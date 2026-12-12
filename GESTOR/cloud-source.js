@@ -13,7 +13,7 @@ const config={
 const app=initializeApp(config);
 const options={persistence:inMemoryPersistence,popupRedirectResolver:browserPopupRedirectResolver};
 const auth=initializeAuth(app,options);
-const calendarAuth=initializeAuth(initializeApp(config,'calendar'),options);
+
 const db=getFirestore(app);
 const record=doc(db,'gestorV2','registro');
 let revision=0;
@@ -22,19 +22,29 @@ export async function login(){
  provider.setCustomParameters({prompt:"select_account"});
  const {user}=await signInWithPopup(auth,provider);
  const base=(await getDocFromServer(doc(db,'gestorV2','base'))).data();
- return {email:user.email,seed:base.seed,accounts:base.accounts.split(',')};
+ return {email:user.email,seed:base.seed,routes:base.routes.split(","),accounts:base.accounts.split(',')};
 }
 export async function read(){
  const data=(await getDocFromServer(record)).data();
  revision=data?.revision??0;
- return data?.cipher;
+ return data;
 }
-export async function write(cipher){
+export async function key(){
+ return (await getDocFromServer(doc(db,'gestorV2','key'))).data().value;
+}
+export function token(){
+ return auth.currentUser.getIdToken();
+}
+export async function write(cipher,key){
  const previous=revision;
  await runTransaction(db,async tx=>{
    const current=(await tx.get(record)).data();
    if((current?.revision??0)!==previous)throw Error('conflict');
-   tx.set(record,{cipher,revision:previous+1});
+   if(key){
+     if(current.format===2)throw Error('already migrated');
+     tx.set(doc(db,'gestorV2','key'),{value:key});
+   }else if(current.format!==2)throw Error('migration required');
+   tx.set(record,{cipher,format:2,revision:previous+1});
  });
  revision=previous+1;
 }
@@ -45,13 +55,4 @@ export function watch(update,fail){
    if(!data)return fail();
    if(data.revision>revision)update(data,()=>{if(data.revision<=revision)return false;revision=data.revision;return true});
  },fail);
-}
-export async function connect(email){
- const provider=new GoogleAuthProvider();
- provider.addScope('https://www.googleapis.com/auth/calendar.events.owned.readonly');
- provider.setCustomParameters({login_hint:email});
- const result=await signInWithPopup(calendarAuth,provider);
- await signOut(calendarAuth);
- if(result.user.email!==email)throw Error('account');
- return GoogleAuthProvider.credentialFromResult(result).accessToken;
 }

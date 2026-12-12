@@ -1,6 +1,6 @@
 // Solo la interfaz y los iconos del gestor. No se interceptan otras rutas.
-const cacheName="cya-gestor-shell-v2";
-const files=["index.html","cloud.js?v=2","manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable.png"]
+const cacheName="cya-gestor-shell-v3";
+const files=["index.html","cloud.js?v=3","manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable.png"]
   .map(path=>new URL(path,self.registration.scope).href);
 self.addEventListener("install",event=>{
   event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(files)));

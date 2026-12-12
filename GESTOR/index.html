@@ -1079,7 +1079,7 @@
     }
   #login-form button{width:100%;margin-top:8px;justify-content:center}
 #login-form #welcome{font-size:14px;line-height:1.5;text-align:center;margin-bottom:16px}
-#connections{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+#destination{display:flex;width:100%}#destination button{flex:1}#connections{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
 #connections button{flex:1 1 155px;font-size:13px;padding:9px}
 #account{min-width:min(260px,85vw)}
 #switch-user{color:inherit}
@@ -1132,7 +1132,7 @@
       <h1>Iniciar sesión</h1>
 <p id="welcome">Acceso privado del estudio</p>
 <button class="primary" id="google" type="button">Continuar con Google</button>
-<button hidden class="secondary" id="pass" type="button">Usar llave de acceso</button>
+
 <div id="credentials" hidden>
         <div>
           <label for="login-username">Usuario</label>
@@ -1143,7 +1143,7 @@
           <div class="field"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-lock"/></svg><input id="login-password" type="password" autocomplete="current-password" required placeholder="Tu contraseña"><button class="icon" type="button" id="reveal" aria-label="Mostrar contraseña"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-eye"/></svg></button></div>
         </div>
         </div><p id="login-error" role="alert" class="hidden"><span></span></p>
-        <button hidden class="primary" id="login-submit">Desbloquear</button>
+        <button hidden class="primary" id="login-submit">Migrar y entrar</button>
 <button type="button" hidden class="plain" id="switch-user">Cambiar de cuenta</button>
 
     </form>
@@ -1159,7 +1159,7 @@
         <button type="button" id="theme-switch" class="icon" aria-label="Modo oscuro" aria-pressed="false" title="Activar modo oscuro"></button>
         <button id="privacy" class="icon" aria-label="Ocultar importes" title="Ocultar importes"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-eye"/></svg></button>
         <button class="avatar" id="profile" title="Enzo" aria-label="Mi sesión" aria-expanded="false"><img alt="Enzo" src="icon-192.png"></button>
-        <div id="account" class="panel hidden"><strong id="account-name"></strong><button class="plain" id="enroll">Activar llave de acceso</button><button class="plain" id="manual-lock">Bloquear ahora</button><button class="plain" data-logout><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-logout"/></svg><span id="profile-exit">Cerrar sesión</span></button></div>
+        <div id="account" class="panel hidden"><strong id="account-name"></strong><button class="plain" id="manual-lock">Bloquear ahora</button><button class="plain" data-logout><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-logout"/></svg><span id="profile-exit">Cerrar sesión</span></button></div>
       </div>
     </header>
     <div id="scrim" hidden></div>
@@ -1329,10 +1329,11 @@
   <dialog id="agenda-dialog" aria-labelledby="agenda-title">
     <header><h2 id="agenda-title"></h2><button class="icon" data-dismiss aria-label="Cerrar">×</button></header>
     <form id="agenda-form">
+      <div class="segmented" id="destination" role="group" aria-label="Calendario de Google"><button type="button">Personal</button><button type="button">Estudio</button></div>
       <label>Evento<input id="event-name" required maxlength="180" placeholder="Audiencia, reunión o vencimiento"></label>
       <div class="pair"><label>Fecha<input id="event-date" type="date" min="1900-01-01" max="2199-12-31" required></label>
       <label>Hora (opcional)<input id="event-time" type="time"></label></div>
-      <label>Notas<textarea id="event-notes" rows="3" maxlength="3000"></textarea></label>
+      <small id="event-hint">Sin hora se guarda todo el día. Con hora, dura una hora.</small><label>Notas<textarea id="event-notes" rows="3" maxlength="3000"></textarea></label>
       <div class="save-line"><button type="button" data-dismiss class="secondary">Cancelar</button><button class="primary">Guardar evento</button></div>
     </form>
   </dialog>
@@ -1341,7 +1342,7 @@
     <form method="dialog" class="tools"><button class="secondary" value="cancel">Cancelar</button><button class="primary" value="yes">Eliminar</button></form>
   </dialog>
   <div id="toast-container" aria-live="polite"></div>
-  <script src="./cloud.js?v=2"></script>
+  <script src="./cloud.js?v=3"></script>
   <script>
   (() => {
     'use strict';
@@ -1878,8 +1879,8 @@
       el("cal-month").textContent=monthName(key);
       el("cal-prev").disabled=key==="1900-01";
       el("cal-next").disabled=key==="2199-12";
-      for(const c of calendars)if(c.token&&c.key!==key)refreshGoogle(c,key);
-      const external=new Map(calendars.flatMap(c=>c.events).map(e=>[e.id,e]));
+      autoAgenda();
+      const external=new Map(calendars.flatMap(c=>c.key===key?c.events:[]).map(e=>[e.id,e]));
       const days=el("days"),events=[...(state.events||[]),...external.values()];
       clear(days);
       const today=localDate();
@@ -1902,14 +1903,18 @@
       const entries=events.filter(e=>e.date===selectedDay).sort((a,b)=>a.time.localeCompare(b.time));
       el("agenda-heading").textContent=cap(new Date(selectedDay+"T12:00:00").toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"}));
       const list=el("agenda-list");clear(list);
-      if(!entries.length)list.append(create("p","empty","No hay eventos para este día."));
+      if(!entries.length&&!calendars.some(c=>c.failed||c.loading))list.append(create("p","empty","No hay eventos para este día."));
       for(const entry of entries){
         const row=create("div","agenda-item"),info=create("div");
         info.append(create("b","",entry.title));
+        if(entry.google)info.append(create("small","",entry.calendar.name));
         if(entry.notes)info.append(create("small","",entry.notes));
         if(entry.google){
           row.append(create("strong","",entry.time||"Todo el día"),info);
-          if(/^https:\/\/(calendar|www)\.google\.com\//.test(entry.link))row.append(button("Abrir en Google Calendar","edit",()=>window.open(entry.link,"_blank","noopener,noreferrer"),"icon"));
+          if(entry.canEdit){
+            row.append(button("Editar evento","edit",()=>editEvent(entry),"icon"),
+              button("Eliminar evento","trash",()=>showConfirmModal("¿Eliminar «"+entry.title+"» del calendario "+entry.calendar.name+" de Google?",()=>removeGoogle(entry)),"icon"));
+          }else if(/^https:\/\/(calendar|www)\.google\.com\//.test(entry.link))row.append(button("Abrir en Google Calendar","edit",()=>window.open(entry.link,"_blank","noopener,noreferrer"),"icon"));
           list.append(row);continue;
         }
         row.append(create("strong","",entry.time||"Todo el día"),info,
@@ -1921,21 +1926,55 @@
       }
     }
     function editEvent(entry){
-      const dialog=el("agenda-dialog"),form=el("agenda-form");
+      const dialog=el("agenda-dialog"),form=el("agenda-form"),dest=el("destination");
+      const g=entry?.google,source=entry?.calendar;
       el("agenda-title").textContent=entry?"Editar evento":"Nuevo evento";
+      const originalDate=g?(g.start.dateTime||g.start.date).slice(0,10):entry?.date||selectedDay;
+      const originalTime=g?.start.dateTime?.slice(11,16)||entry?.time||"";
       el("event-name").value=entry?.title||"";
-      el("event-date").value=entry?.date||selectedDay;
-      el("event-time").value=entry?.time||"";
+      el("event-date").value=originalDate;
+      el("event-time").value=originalTime;
       el("event-notes").value=entry?.notes||"";
-      form.onsubmit=e=>{
+      let choice=source?.index??(entry?-1:1);
+      dest.hidden=!!entry;el("event-hint").hidden=!!entry;
+      function pick(i){
+        choice=i;
+        [...dest.children].forEach((b,k)=>b.setAttribute("aria-pressed",String(k===i)));
+      }
+      [...dest.children].forEach((b,i)=>b.onclick=()=>pick(i));pick(choice);
+      const id=g?.id||clientId();
+      const submit=form.querySelector(".primary");
+      form.onsubmit=async e=>{
         e.preventDefault();
-        const next={id:entry?.id||clientId(),title:el("event-name").value.trim(),date:el("event-date").value,time:el("event-time").value,notes:el("event-notes").value.trim()};
+        if(submit.disabled)return;
+        const next={id,title:el("event-name").value.trim(),date:el("event-date").value,time:el("event-time").value,notes:el("event-notes").value.trim()};
         if(!next.title)return showToast("Ingresá un título para el evento.","error");
-        commitBook({...book(),events:replaceCashItem(state.events,next)},()=>{
+        function done(){
           dialog.close();
           if(state.view==="today"&&next.date!==localDate())setView("calendar");
-          calendarDay(next.date,true);showToast("Evento guardado.");
-        });
+          calendarDay(next.date,true);showToast(choice<0?"Evento guardado.":"Evento guardado en Google Calendar.");
+        }
+        if(choice<0)return commitBook({...book(),events:replaceCashItem(state.events,next)},done);
+        const c=calendars[choice],query={...next,op:g?"update":"create",etag:g?.etag};
+        if(!g||next.date!==originalDate||next.time!==originalTime){
+          if(next.time){
+            const start=next.date+"T"+next.time+":00-03:00";
+            const length=g?.start.dateTime?Date.parse(g.end.dateTime)-Date.parse(g.start.dateTime):3600000;
+            query.start={dateTime:start};query.end={dateTime:new Date(Date.parse(start)+length).toISOString()};
+          }else{
+            const length=g?.start.date?Date.parse(g.end.date)-Date.parse(g.start.date):86400000;
+            query.start={date:next.date};query.end={date:new Date(Date.parse(next.date)+length).toISOString().slice(0,10)};
+          }
+        }
+        dialog.inert=true;submit.disabled=true;submit.textContent="Guardando…";
+        dialog.oncancel=ev=>ev.preventDefault();
+        try{
+          await requestCalendar(c,query);
+          c.last=0;c.events=c.events.filter(x=>x.google.id!==id);
+          done();
+          if(!c.loading)refreshGoogle(c,selectedDay.slice(0,7),true);
+        }catch(err){reportCalendarError(err);refreshGoogle(c,selectedDay.slice(0,7),true)}
+        finally{dialog.inert=false;dialog.oncancel=null;submit.disabled=false;submit.textContent="Guardar evento"}
       };
       dialog.showModal();
       el("event-name").focus();
@@ -3805,90 +3844,50 @@
     const passId=()=>"cya.pass.v2."+activeEmail;
     const decode64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
     const randomBytes=n=>crypto.getRandomValues(new Uint8Array(n));
-    async function wrappingKey(id,salt){
-      const result=await navigator.credentials.get({publicKey:{
-        challenge:randomBytes(32),allowCredentials:[{type:"public-key",id}],
-        userVerification:"required",extensions:{prf:{eval:{first:salt}}}}});
-      const raw=result.getClientExtensionResults().prf?.results?.first;
-      if(!raw)throw Error();
-      return crypto.subtle.importKey("raw",raw,"AES-GCM",false,["wrapKey","unwrapKey"]);
-    }
-    el("enroll").onclick=async()=>{
-      profile(false);
-      if(localStorage.getItem(passId())){
-        showConfirmModal("¿Desactivar el desbloqueo con llave en este navegador?",()=>{
-          localStorage.removeItem(passId());el("enroll").textContent="Activar llave de acceso";
-        });return;
-      }
-      try{
-        const salt=randomBytes(32),iv=randomBytes(12);
-        const c=await navigator.credentials.create({publicKey:{
-          rp:{name:"Gestor Cárdenas y Asociados"},challenge:randomBytes(32),
-          user:{id:randomBytes(32),name:activeEmail,displayName:activeEmail},
-          pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
-          authenticatorSelection:{userVerification:"required",authenticatorAttachment:"platform"},
-          extensions:{prf:{}}}});
-        if(!c.getClientExtensionResults().prf?.enabled)throw Error();
-        const key=await wrappingKey(c.rawId,salt);
-        const cipher=await crypto.subtle.wrapKey("raw",storageKey,key,{name:"AES-GCM",iv});
-        localStorage.setItem(passId(),JSON.stringify([c.rawId,salt,iv,cipher].map(v=>bytes64(new Uint8Array(v)))));
-        el("enroll").textContent="Desactivar llave de acceso";
-        showToast("Llave activada para este navegador.");
-      }catch{showToast("No se activó la llave. Usá un dispositivo compatible con PRF o tu contraseña.","error")}
-    };
+    let routes=[];
+    const importStorage=raw=>crypto.subtle.importKey("raw",raw,"AES-GCM",false,["encrypt","decrypt"]);
     el("google").onclick=async()=>{
       el("google").disabled=true;loginError("");
       try{
         const result=await Cloud.login();
-        activeEmail=result.email;accounts=result.accounts;encryptedDirectory=result.seed;
-        cloudCipher=await Cloud.read();
-        el("google").hidden=true;el("credentials").hidden=false;
-        el("switch-user").hidden=false;
-        el("login-submit").hidden=false;
-        el("welcome").textContent="Desbloqueá el gestor con tus datos de la versión 2.0.";
-        if(cloudCipher&&localStorage.getItem(passId())){
-          el("pass").hidden=false;el("enroll").textContent="Desactivar llave de acceso";
-          el("welcome").textContent="Usá tu llave o ingresá tus datos del gestor.";
+        activeEmail=result.email;accounts=result.accounts;routes=result.routes;
+        const current=await Cloud.read();
+        cloudCipher=current.cipher;
+        if(current.format===2){
+          storageKey=await importStorage(decode64(await Cloud.key()));
+          await openCloud();
+        }else{
+          encryptedDirectory=result.seed;
+          el("google").hidden=true;el("credentials").hidden=false;
+          el("switch-user").hidden=false;el("login-submit").hidden=false;
+          el("welcome").textContent="Por única vez, desbloqueá los datos del 2.0 para pasarlos al acceso con Google.";
         }
       }catch(e){
-        loginError(e.code==="permission-denied"?"Esta cuenta no tiene acceso al gestor.":"No se completó el acceso. Revisá la conexión y permití las ventanas emergentes.");
+        loginError(e.code==="permission-denied"?"Esta cuenta no tiene acceso al gestor.":"No se completó el acceso. Revisá tu conexión y las ventanas emergentes.");
       }finally{el("google").disabled=false}
     };
     el("switch-user").onclick=lockNow;
-    el("pass").onclick=async()=>{
-      el("pass").disabled=true;
-      try{
-        const [id,salt,iv,cipher]=JSON.parse(localStorage.getItem(passId())).map(decode64);
-        const key=await wrappingKey(id,salt);
-        storageKey=await crypto.subtle.unwrapKey("raw",cipher,key,{name:"AES-GCM",iv},"AES-GCM",true,["encrypt","decrypt"]);
-        await openCloud();
-      }catch{loginError("No se pudo desbloquear. Probá con tu usuario y contraseña.")}
-      finally{el("pass").disabled=false}
-    };
     el("login-form").onsubmit=async event=>{
       event.preventDefault();
       if(el("credentials").hidden||!activeEmail||el("login-submit").disabled)return;
       el("login-submit").disabled=true;
       try{
-        const initial=await unlockDirectory(el("login-username").value,el("login-password").value);
-        await openCloud(initial);
-      }catch(e){loginError(e.name==="OperationError"?"Usuario o contraseña incorrectos.":"No se pudo abrir el registro. Recargá y revisá tu conexión.")}
+        await unlockDirectory(el("login-username").value,el("login-password").value);
+        const original=await unpackBook(cloudCipher);
+        const raw=randomBytes(32);
+        storageKey=await importStorage(raw);
+        const cipher=await packBook(original);
+        await unpackBook(cipher);
+        await Cloud.write(cipher,bytes64(raw));
+        raw.fill(0);cloudCipher=cipher;
+        await openCloud();
+      }catch(e){loginError(e.name==="OperationError"?"Usuario o contraseña incorrectos.":"Recargá para verificar el estado de la migración.")}
       finally{el("login-submit").disabled=false}
     };
-    async function openCloud(initial){
-      if(cloudCipher){
-        applyBook(await unpackBook(cloudCipher));
-      }else{
-        applyBook({contacts:initial.map(c=>({...c,plans:[]})),rates:{},cash:emptyCash(),events:[]});
-        const local=localStorage.getItem("cya.clientbook.v1");
-        if(local){
-          const value=await unpackBook(local);
-          if(value.incomeReset)applyBook(value);
-          else throw Error("legacy");
-        }
-        const first=await packBook(book());
-        await unpackBook(first);await Cloud.write(first);cloudCipher=first;
-      }
+    async function openCloud(){
+      applyBook(await unpackBook(cloudCipher));
+      el("login-username").value="";
+      localStorage.removeItem(passId());
       savedBook=cloudCipher;
       el("login-password").value="";
       el("login-screen").classList.add("hidden");
@@ -3914,59 +3913,78 @@
       }catch{stale=true;showToast("Cambió el registro en otro dispositivo. Recargá antes de continuar.","error")}
     }
     const calendars=[];
+    const agendaVisible=()=>state.ready&&!locked&&!document.hidden&&["calendar","today"].includes(state.view);
     function setupCalendars(){
-      for(const [i,email] of accounts.entries()){
-        const btn=create("button","secondary"),name=i?"Estudio":"Personal";
-        const item={email,name,btn,events:[],token:null,key:null};calendars.push(item);
-        btn.textContent="Conectar · "+name;
-        btn.title=email;
-        btn.onclick=async()=>{
-          btn.disabled=true;
-          try{
-            if(!item.token)item.token=await Cloud.connect(email);
-            await refreshGoogle(item,selectedDay.slice(0,7));
-          }catch(e){showToast(e.message==="account"?"Seleccioná la cuenta indicada.":"No se conectó "+name+". Revisá el permiso de Google Calendar.","error")}
-          finally{btn.disabled=false}
-        };
-        el("connections").append(btn);
-      }
+      accounts.forEach((email,index)=>calendars.push({email,index,name:index?"Estudio":"Personal",events:[],key:null,seq:0}));
     }
-    async function refreshGoogle(item,key){
-      if(!item.token||item.loading)return;
-      item.loading=true;item.btn.disabled=true;item.btn.textContent="Actualizando · "+item.name;
-      const next=parseMonth(key);next.setMonth(next.getMonth()+1);
-      const params=new URLSearchParams({timeMin:key+"-01T00:00:00-03:00",timeMax:monthKey(next)+"-01T00:00:00-03:00",
-        singleEvents:"true",timeZone:"America/Argentina/Buenos_Aires",maxResults:"2500",fields:"nextPageToken,items(id,iCalUID,summary,start,end,status,htmlLink)"});
+    async function requestCalendar(c,query){
+      const route=routes[c.index];
+      if(!/^AKfy[\w-]+$/.test(route)||locked)throw Error();
+      const r=await fetch("https://script.google.com/macros/s/"+route+"/exec",{
+        method:"POST",credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",
+        body:JSON.stringify({...query,token:await Cloud.token()}),signal:AbortSignal.timeout(35000)});
+      const {status,data}=await r.json();
+      if(![200,201,204].includes(status))throw Error(String(status));
+      return data;
+    }
+    function syncLabel(){
+      const failing=calendars.filter(c=>c.failed).map(c=>c.name);
+      el("connections").textContent=failing.length?"No se pudo actualizar "+failing.join(" y ")+". Reintentando automáticamente.":calendars.some(c=>c.loading&&!c.events.length)?"Sincronizando agendas…":"";
+      el("connections").hidden=!el("connections").textContent;
+    }
+    async function refreshGoogle(c,key,force=false){
+      if(!agendaVisible()||!force&&c.key===key&&(c.loading||Date.now()-c.last<60000))return;
+      const seq=++c.seq;
+      if(key!==c.key)c.events=[];
+      c.key=key;c.loading=true;c.failed=false;syncLabel();
+      const rows=[];
       try{
-        const rows=[];
-        while(true){
-          const r=await fetch("https://www.googleapis.com/calendar/v3/calendars/primary/events?"+params,{headers:{Authorization:"Bearer "+item.token}});
-          if(!r.ok)throw Error();
-          const data=await r.json();
+        let page;
+        do{
+          const data=await requestCalendar(c,{op:"list",from:key+"-01T00:00:00-03:00",to:addMonths(key,1)+"-01T00:00:00-03:00",page});
+          if(seq!==c.seq||locked)return;
           for(const g of data.items||[]){
             if(g.status==="cancelled"||!g.start)continue;
             const start=g.start.dateTime||g.start.date,end=g.end?.dateTime||g.end?.date||start;
             const until=end.slice(0,10);
             let day=start.slice(0,10)<key+"-01"?key+"-01":start.slice(0,10);
             while(day.startsWith(key)&&(day<until||day===start.slice(0,10)||day===until&&end.slice(11,16)>"00:00")){
-              rows.push({id:(g.iCalUID||g.id)+start+day,date:day,title:g.summary||"Sin título",
-                time:day===start.slice(0,10)?start.slice(11,16):"",notes:"Google · "+item.name,google:true,link:g.htmlLink});
+              const canEdit=(g.eventType||"default")==="default"&&g.organizer?.self&&!g.attendees?.some(a=>!a.self)&&!g.attendeesOmitted&&!g.recurringEventId;
+              rows.push({id:(g.iCalUID||g.id)+start+day,date:day,title:g.summary||"Sin título",notes:g.description||"",
+                time:day===start.slice(0,10)?start.slice(11,16):"",calendar:c,google:g,link:g.htmlLink,canEdit});
               day=new Date(Date.parse(day+"T12:00:00Z")+86400000).toISOString().slice(0,10);
             }
           }
-          if(!data.nextPageToken)break;
-          params.set("pageToken",data.nextPageToken);
+          page=data.nextPageToken;
+        }while(page);
+        c.events=rows;
+      }catch(e){if(seq===c.seq)c.failed=true}
+      finally{
+        if(seq===c.seq){
+          c.loading=false;c.last=Date.now();syncLabel();
+          if(agendaVisible())renderCalendar();
         }
-        item.events=rows;item.key=key;item.btn.textContent="Actualizar · "+item.name;
-      }catch{
-        item.key=null;item.token=null;item.events=[];item.btn.textContent="Reconectar · "+item.name;
-        showToast("No se pudo leer el calendario "+item.name+". Volvé a conectarlo.","error");
-      }finally{
-        item.loading=false;item.btn.disabled=false;
-        if(["today","calendar"].includes(state.view))renderCalendar();
       }
     }
-    setInterval(()=>{if(!document.hidden&&["today","calendar"].includes(state.view))calendars.forEach(c=>refreshGoogle(c,selectedDay.slice(0,7)))},300000);
+    function autoAgenda(){
+      if(agendaVisible())calendars.forEach(c=>refreshGoogle(c,selectedDay.slice(0,7)));
+    }
+    document.addEventListener("visibilitychange",autoAgenda);
+    window.addEventListener("focus",autoAgenda);
+    window.addEventListener("online",autoAgenda);
+    setInterval(autoAgenda,60000);
+    function reportCalendarError(e){
+      showToast(e.message==="412"?"El evento cambió en Google. Revisá la última versión.":"No se pudo confirmar el cambio. Revisá la agenda antes de reintentar.","error");
+    }
+    async function removeGoogle(entry){
+      const c=entry.calendar;
+      try{
+        await requestCalendar(c,{op:"delete",id:entry.google.id,etag:entry.google.etag});
+        c.events=c.events.filter(x=>x.google.id!==entry.google.id);
+        showToast("Evento eliminado de Google Calendar.");
+      }catch(e){reportCalendarError(e)}
+      c.last=0;renderCalendar();if(!c.loading)refreshGoogle(c,selectedDay.slice(0,7),true);
+    }
     async function unlockDirectory(username,password){
       const raw=Uint8Array.from(atob(encryptedDirectory),c=>c.charCodeAt(0));
       const input=new TextEncoder().encode(username.trim().toLowerCase()+"\0"+password.trim().toLowerCase());
