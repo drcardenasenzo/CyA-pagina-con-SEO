@@ -3350,5 +3350,205 @@
  "CONC-080": [
   "/concursos-y-quiebras/articulos/quiebra-inquilino-local-comercial-restitucion-alquileres/",
   "La empresa que alquila mi local quebró y sigue ocupándolo. ¿Cómo recupero el inmueble y reclamo los alquileres?"
+ ],
+ "FAM-213": [
+  "/articulos/cuota-alimentaria-porcentaje-sueldo-o-ipc/",
+  "Me ofrecen una cuota alimentaria por IPC o por porcentaje del sueldo. ¿Qué me conviene firmar?"
+ ],
+ "FAM-214": [
+  "/articulos/cuota-alimentaria-ipc-trimestral-semestral/",
+  "La cuota alimentaria se ajusta cada seis meses por IPC. ¿Puedo pedir que se actualice cada tres?"
+ ],
+ "FAM-215": [
+  "/articulos/demanda-alimentos-otro-trabajo-sueldo-actual-sentencia/",
+  "Me demandaron por alimentos cuando tenía otro trabajo. ¿El juez puede fijar la cuota sobre mi sueldo actual?"
+ ],
+ "FAM-216": [
+  "/articulos/cambiar-cuota-salario-minimo-por-porcentaje-del-sueldo/",
+  "La cuota es un salario mínimo y el padre gana mucho más. ¿Puedo pedir un porcentaje del sueldo?"
+ ],
+ "FAM-217": [
+  "/articulos/porcentaje-cuota-alimentaria-cifra-en-pesos-piso-minimo/",
+  "Mi sentencia dice un porcentaje del sueldo y una cifra en pesos. ¿Esa cifra es el mínimo de la cuota?"
+ ],
+ "FAM-218": [
+  "/articulos/cuota-alimentaria-aumenta-segun-valor-prepaga/",
+  "Ya pago la prepaga de mi hija. ¿También puede subir la cuota alimentaria según lo que aumenta el plan?"
+ ],
+ "FAM-219": [
+  "/articulos/canasta-crianza-indec-cuota-alimentaria-adolescente/",
+  "Mi hijo ya tiene 15 años. ¿Se puede usar la canasta de crianza del INDEC para fijar los alimentos?"
+ ],
+ "FAM-220": [
+  "/articulos/cuota-alimentaria-retroactiva-montos-por-periodos/",
+  "La sentencia de alimentos salió después de un año. ¿Se usa la cuota de hoy para calcular todos los meses anteriores?"
+ ],
+ "FAM-221": [
+  "/articulos/aumentar-porcentaje-cuota-alimentaria-sueldo-hijos-crecieron/",
+  "La cuota ya sube con el sueldo. ¿Puedo pedir un porcentaje mayor porque mis hijos crecieron?"
+ ],
+ "FAM-222": [
+  "/articulos/alimentos-provisorios-juicio-aumento-gastos-por-mitades/",
+  "Me fijaron alimentos provisorios durante el juicio de aumento. ¿Por qué no se divide el gasto por mitades?"
+ ],
+ "FAM-223": [
+  "/articulos/hijos-viven-en-mi-casa-descontar-valor-alquiler-cuota-alimentaria/",
+  "Mis hijos viven en una casa que les aporto. ¿Puedo descontar el valor de un alquiler de la cuota alimentaria?"
+ ],
+ "FAM-224": [
+  "/articulos/canasta-crianza-por-hijo-o-para-los-cuatro-cuota-provisoria/",
+  "Tengo cuatro hijos. ¿La cuota provisoria es una canasta de crianza por hijo o una para los cuatro?"
+ ],
+ "FAM-225": [
+  "/articulos/alimentos-abuela-cuota-complementaria-abuelo-jubilado/",
+  "El abuelo ya paga parte de su jubilación, ¿puedo reclamarle alimentos también a la abuela?"
+ ],
+ "FAM-226": [
+  "/articulos/viajes-exterior-pagados-pareja-cuota-alimentaria/",
+  "Mi ex dice que le regalaron los viajes al exterior. ¿Se pueden tener en cuenta para fijar la cuota alimentaria?"
+ ],
+ "FAM-227": [
+  "/articulos/alimentos-despues-21-constancia-alumno-regular-prueba/",
+  "Tengo más de 21 años y estudio, ¿alcanza la constancia de alumno regular para reclamar alimentos?"
+ ],
+ "FAM-228": [
+  "/articulos/cuidado-compartido-cuota-sueldo-monotributo-otros-trabajos/",
+  "Compartimos el cuidado de nuestros hijos. ¿Cómo se compara mi sueldo con el monotributo y los otros trabajos de mi ex?"
+ ],
+ "FAM-229": [
+  "/articulos/alimentos-hijo-21-apelar-porcentaje-sueldo-alto/",
+  "Ya cumplí 21 y me fijaron una cuota baja, ¿puedo pedir un porcentaje mayor por el sueldo de mi papá?"
+ ],
+ "FAM-230": [
+  "/articulos/retencion-cuota-alimentaria-mercado-pago/",
+  "El padre de mi hijo cobra por Mercado Pago. ¿Pueden retener de ahí la cuota alimentaria?"
+ ],
+ "FAM-231": [
+  "/articulos/abuelo-garante-alimentos-retencion-jubilacion/",
+  "El abuelo firmó como garante de los alimentos. ¿Puedo pedir que la cuota salga de su jubilación?"
+ ],
+ "FAM-232": [
+  "/articulos/viaje-egresados-gasto-extraordinario-alimentos/",
+  "Pagué el viaje de egresados de mi hijo. ¿Puedo reclamarle al padre una parte además de la cuota?"
+ ],
+ "FAM-233": [
+  "/articulos/alquiler-hija-estudia-otra-ciudad-alimentos/",
+  "Mi hija estudia en otra ciudad y ahora tiene que alquilar. ¿El alquiler se paga aparte de la cuota alimentaria?"
+ ],
+ "FAM-234": [
+  "/articulos/prescripcion-reintegro-gastos-extraordinarios-hijo/",
+  "Adelanté los gastos extraordinarios de mi hijo y mi ex no me devolvió su parte. ¿Cuánto tiempo tengo para reclamar?"
+ ],
+ "FAM-235": [
+  "/articulos/costas-acuerdo-juicio-alimentos-honorarios/",
+  "Acordamos la cuota de alimentos en el juicio. ¿Por qué me pusieron las costas a mí?"
+ ],
+ "FAM-236": [
+  "/articulos/devolucion-alimentos-retenidos-no-cobrados-cese-edad/",
+  "Mis hijos ya son mayores y me siguieron descontando alimentos. ¿Puedo recuperar lo que nadie cobró?"
+ ],
+ "FAM-237": [
+  "/articulos/prescripcion-diferencias-alimentos-pagos-parciales/",
+  "Mi ex pagó menos de lo que fijó el juez durante años. ¿Prescribieron las diferencias de alimentos?"
+ ],
+ "FAM-238": [
+  "/articulos/diferencias-alimentos-juicio-filiacion-reconocimiento-adn/",
+  "El padre reconoció a mi hija después del ADN. ¿Puedo cobrar las diferencias de alimentos de los meses que duró el juicio?"
+ ],
+ "FAM-239": [
+  "/articulos/notificar-alimentos-whatsapp-padre-exterior-desconoce-numero/",
+  "Mi ex vive en el exterior y niega que sea su número. ¿Se puede notificar el reclamo de alimentos por WhatsApp?"
+ ],
+ "FAM-240": [
+  "/articulos/mi-casa-dentro-perimetral-reducir-distancia/",
+  "Mi casa queda dentro de la perimetral. ¿Puedo pedir que reduzcan la distancia?"
+ ],
+ "FAM-241": [
+  "/articulos/prorrogas-perimetral-sin-evaluacion-actual-contacto-hija/",
+  "Hace años que me renuevan la perimetral y no veo a mi hija. ¿Puedo pedir una evaluación actual?"
+ ],
+ "FAM-242": [
+  "/articulos/riesgo-moderado-ovd-perimetral-hijos/",
+  "La OVD calificó el riesgo como moderado. ¿Pueden mantener la perimetral para mis hijos?"
+ ],
+ "FAM-243": [
+  "/articulos/mi-ex-publica-fotos-hijos-juicio-familia-redes/",
+  "Mi ex publica fotos de mis hijos y cuenta el juicio de familia en redes. ¿Puedo pedir que pare?"
+ ],
+ "FAM-244": [
+  "/articulos/consumo-alcohol-padre-visitas-acompanadas-hijos/",
+  "Me preocupa el consumo de alcohol del padre de mi hija. ¿Puedo pedir visitas acompañadas?"
+ ],
+ "FAM-245": [
+  "/articulos/visitas-abuelos-tios-causa-penal-contra-padre/",
+  "Los abuelos y tíos quieren ver a mi hija y hay una causa penal contra su padre. ¿Puedo oponerme?"
+ ],
+ "FAM-246": [
+  "/articulos/feria-judicial-contacto-hijo-videollamadas-revinculacion/",
+  "No puedo hablar con mi hijo y empezó la feria judicial. ¿Tengo que esperar hasta febrero?"
+ ],
+ "FAM-247": [
+  "/articulos/primera-noche-otro-progenitor-visitas-asistidas/",
+  "Mi hijo todavía tiene visitas asistidas. ¿Puede quedarse a dormir con el otro progenitor?"
+ ],
+ "FAM-248": [
+  "/articulos/autorizacion-viaje-hija-faltas-colegio-tratamiento/",
+  "Mi ex se opone al viaje porque mi hija va a faltar al colegio y está en terapia. ¿Puedo pedir permiso judicial?"
+ ],
+ "FAM-249": [
+  "/articulos/acepte-viaje-exterior-hijos-sin-acompanante-adulto/",
+  "Acepté que mis hijos viajen al exterior, pero ahora viajarían solos. ¿Puedo objetarlo?"
+ ],
+ "FAM-250": [
+  "/articulos/revocacion-permiso-mudanza-exterior-hijos-radicacion-urgente/",
+  "Mi ex revocó el permiso para mudarme al exterior con mis hijas cuando ya estaba todo listo. ¿Qué puedo hacer?"
+ ],
+ "FAM-251": [
+  "/articulos/adoptar-hijos-expareja-mayores-de-edad-crianza/",
+  "Crié a las hijas de mi ex y ya son mayores de edad. ¿Todavía puedo adoptarlas?"
+ ],
+ "FAM-252": [
+  "/articulos/divorcio-fecha-separacion-disputada-compra-departamento/",
+  "Mi ex puso otra fecha de separación en el divorcio, ¿qué pasa con el departamento que compré?"
+ ],
+ "FAM-253": [
+  "/articulos/auto-soltero-parte-pago-divorcio/",
+  "Entregué mi auto de soltero para comprar otro durante el matrimonio, ¿tengo que repartirlo?"
+ ],
+ "FAM-254": [
+  "/articulos/expensas-pagadas-separacion-reintegro-divorcio/",
+  "Pagué todas las expensas desde que nos separamos, ¿puedo reclamarle una parte a mi ex?"
+ ],
+ "FAM-255": [
+  "/articulos/inhibicion-divorcio-plazo-vencido-venta-inmueble/",
+  "Quiero vender y todavía figura una inhibición del divorcio, ¿qué hago si ya pasó el plazo?"
+ ],
+ "FAM-256": [
+  "/articulos/inventario-judicial-maquinas-negocio-divorcio/",
+  "Mi ex quedó a cargo del negocio, ¿puedo pedir un inventario de las máquinas antes de repartir los bienes?"
+ ],
+ "FAM-257": [
+  "/articulos/plazo-compensacion-economica-divorcio-notificacion-tardia/",
+  "Me notificaron tarde la sentencia de divorcio, ¿perdí el plazo para pedir compensación económica?"
+ ],
+ "FAM-258": [
+  "/articulos/compensacion-divorcio-trabajo-crianza-carrera-postergada/",
+  "Trabajé mientras criaba a nuestros hijos, ¿puedo reclamar una compensación por la carrera que postergué?"
+ ],
+ "FAM-259": [
+  "/articulos/compensacion-divorcio-cuotas-fijas-pago-unico/",
+  "Me reconocieron una compensación por divorcio en cuotas fijas, ¿puedo pedir que se pague de una vez?"
+ ],
+ "FAM-260": [
+  "/articulos/defensa-compensacion-economica-divorcio-negocio-alquileres/",
+  "Mi ex me reclama una compensación por lo que gana mi negocio, ¿cuentan los alquileres que cobra?"
+ ],
+ "FAM-261": [
+  "/articulos/compensacion-union-convivencial-plazo-alimentos-vivienda/",
+  "Me separé sin casarme y ya pedí alimentos y vivienda, ¿sigo a tiempo para reclamar una compensación?"
+ ],
+ "FAM-262": [
+  "/articulos/uso-vivienda-union-convivencial-dos-anos-desde-cuando/",
+  "Mi ex conviviente me pide que deje la casa y no puedo alquilar, ¿desde cuándo se cuentan los dos años?"
  ]
 }
