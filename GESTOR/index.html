@@ -745,6 +745,33 @@
     .client-footer .plain{color:var(--muted)}
     #delete-client,.inline-edit .plain{color:var(--neg)}
     .inline-edit{width:100%;margin:8px 0 12px;white-space:normal}
+    .record-panel{padding-block:10px}
+    .record-section{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;overflow-wrap:anywhere}
+    .record-panel>.record-section:first-child{margin:0;padding:0;border:none}
+    .record-section>.row-between{gap:5px 12px;flex-wrap:wrap;margin:0}
+    .record-section h3{font-size:14px;font-weight:600;letter-spacing:-.015em;margin:5px 0}
+    .record-section h3 small{margin-left:4px;color:var(--muted);font-weight:500}
+    .record-section .text-action{font-size:13px;white-space:normal;text-align:left}
+    .record-item{margin:6px 0 2px;background:var(--soft);border-radius:12px;overflow-wrap:anywhere}
+    .record-item summary{cursor:pointer;padding:12px 14px;font-size:13px;line-height:1.5;font-weight:550}
+    .record-item summary:hover,.record-item summary:focus-visible,.linked-person .text-action:hover{text-decoration:underline;text-underline-offset:3px}
+    .record-body{margin:0 13px;padding-bottom:8px}
+    .record-body .detail-line{padding:7px 0;min-width:0}
+    .record-body p,.matter .record-body p{white-space:pre-line;font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;user-select:text}
+    .record-body .inline-edit{padding-inline:0}
+    .linked-person{background:var(--soft);border-radius:12px;padding:3px 9px;margin-top:6px!important;flex-wrap:nowrap!important}
+    .linked-person .text-action{min-width:0;overflow-wrap:anywhere;justify-content:start}
+    .linked-person .icon{flex:none}
+    .case-detail+.case-detail{margin-top:24px;border-top-width:2px;padding-top:22px}
+    .matter .shared-caption,.shared-caption{margin-top:9px;font-size:12px;line-height:1.55;color:var(--muted)}
+    .matter .quote-choice span{min-width:0;white-space:normal;text-align:left;overflow-wrap:anywhere;margin:0;color:inherit}
+    .record-section .inline-edit .save-line button{white-space:normal;height:auto;line-height:1.4}
+    .record-section .inline-edit,.record-section .form-columns>*,.case-detail .inline-edit .form-columns>*{min-width:0}
+    .record-section .form-columns,.case-detail .inline-edit .form-columns{grid-template-columns:minmax(0,1fr)}
+    .client-grid .detail-line>div:first-child{min-width:0;overflow-wrap:anywhere}
+    .record-panel .inline-edit .form-columns{grid-template-columns:minmax(0,1fr)}
+
+
     .inline-edit .form-columns{grid-template-columns:1fr;gap:12px;margin-top:6px}
     .inline-edit .save-line{gap:7px;flex-wrap:wrap;margin:12px 0 0}
     .inline-edit .save-line button{min-height:36px;padding:7px 10px;font-size:12px}
@@ -2311,11 +2338,32 @@
       };
       const issued=localDate();
       add("Resumen",{"Fecha de emisión":shortCashDate(issued),"Contactos":state.contacts.length,"Planes y acuerdos":cashPlanRows().length,"Egresos recurrentes":state.cash.expenses.length,"Movimientos puntuales":state.cash.entries.length,"Historial":"Los abonos abiertos se detallan hasta el mes actual o el último pago anticipado. La fecha final vacía indica continuidad."});
+      const detailNames={addresses:"Otros domicilios",accounts:"Cuentas bancarias",relatives:"Grupo familiar",lawyers:"Abogados de contraparte",mediators:"Mediadores",courtAccounts:"Cuentas judiciales"};
+      function addDetails(owner,keys,parent){
+        for(const kind of keys)for(const row of owner[kind]||[]){
+          const cells=Object.fromEntries(recordTypes[kind].fields.filter(([key])=>row[key]).map(([key,label])=>[label,showValue(key,row[key])]));
+          add(detailNames[kind],{...parent,...cells});
+        }
+      }
       for(const c of state.contacts){
-        const {plans,cases,parties,children,notes,...basic}=c;
+        const {plans,cases,parties,children,notes,addresses,accounts,relatives,...basic}=c;
         add("Directorio",fields({archived:false,...basic}));
         const parent={Contacto:c.name,"ID de contacto":c.id};
-        for(const [section,items] of [["Causas",cases],["Contrapartes",parties],["Hijos",children],["Notas",notes]]){
+        addDetails(c,["addresses","accounts","relatives"],parent);
+        for(const p of parties||[]){
+          const {addresses,accounts,...data}=p;
+          add("Contrapartes",{...parent,...fields(data)});
+          addDetails(p,["addresses","accounts"],{...parent,Contraparte:p.partyName||"Sin nombre"});
+        }
+        for(const {owner,row} of casesFor(c)){
+          const {links,lawyers,mediators,courtAccounts,...data}=row;
+          const people=participants(owner,row);
+          data.role=people.find(l=>l.clientId===c.id).role;
+          const linked=people.filter(l=>l.clientId!==c.id).map(l=>[state.contacts.find(x=>x.id===l.clientId)?.name,l.role].filter(Boolean).join(" · "));
+          add("Causas",{...parent,...fields(data),"Fichas vinculadas":linked.join(" / ")});
+          if(c===owner)addDetails(row,["lawyers","mediators","courtAccounts"],{...parent,Expediente:row.number||"",Carátula:row.title||row.type,"Fichas vinculadas":linked.join(" / ")});
+        }
+        for(const [section,items] of [["Hijos",children],["Notas",notes]]){
           for(const item of items||[])add(section,{...parent,...fields(item)});
         }
       }
@@ -2343,7 +2391,7 @@
       for(const e of [...(state.events||[])].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))){
         add("Calendario",{Fecha:e.date,Hora:e.time||"Todo el día",Evento:e.title,Notas:e.notes,ID:e.id});
       }
-      const order=["Resumen","Calendario","Directorio","Causas","Contrapartes","Hijos","Notas","Planes","Acuerdos","Referidos","Egresos recurrentes","Puntuales","Ajustes","Valores UMA","Detalle mensual"];
+      const order=["Resumen","Calendario","Directorio","Causas","Contrapartes","Hijos",...Object.values(detailNames),"Notas","Planes","Acuerdos","Referidos","Egresos recurrentes","Puntuales","Ajustes","Valores UMA","Detalle mensual"];
       return {issued,sections:new Map(order.filter(k=>sections.has(k)).map(k=>[k,sections.get(k)]))};
     }
     function exportRecordsExcel(){
@@ -2482,7 +2530,7 @@
       return value;
     }
     const phoneFields=new Set(["phone","partyPhone"]);
-    const identifierFields=new Set(["dni","tax","partyDni","partyTax"]);
+    const identifierFields=new Set(["dni","tax","partyDni","partyTax","holderTax"]);
     const dashes=/[-\u2010-\u2015\u2212]/g;
     function formatContactValue(key,value){
       const text=String(value??"").trim();
@@ -2565,6 +2613,91 @@
       if(detail&&!matchMedia("(prefers-reduced-motion: reduce)").matches)area().animate([{opacity:.3,transform:"translateY(4px)"},{opacity:1,transform:"none"}],{duration:210});
       window.scrollTo(0,0);
     }
+    // Incorporación por única vez. Se trabaja sobre una copia y sólo se completan valores vacíos.
+    function prepareDetails(rows){
+      if(!Array.isArray(rows)||rows.length>500)throw Error("Formato inválido.");
+      const next=structuredClone(state.contacts),changed=new Set(),counts={};
+      const unique=(items,fn,label)=>{
+        const match=items.filter(fn);
+        if(match.length!==1)throw Error("No hay una coincidencia única para "+label+".");
+        return match[0];
+      };
+      const find=name=>unique(next,c=>c.name===name,"la ficha");
+      let current;
+      function count(key){changed.add(current.id);counts[key]=(counts[key]||0)+1}
+      function fill(row,patch,key,label){
+        if(!patch[key])return;
+        if(typeof patch[key]!=="string"||patch[key].length>900)throw Error("Valor no admitido.");
+        if(key==="birth"||key==="partyBirth")validateDetail([[key,"","date"]],{[key]:patch[key]});
+        if(row[key]&&row[key]!==patch[key])throw Error("Ya hay otro dato en "+label+".");
+        if(!row[key]){row[key]=patch[key];count(label)}
+      }
+      function append(where,patch,kinds){
+        for(const kind of kinds){
+          const {fields,title}=recordTypes[kind];
+          for(const item of patch[kind]||[]){
+            const clean={};
+            for(const [k] of fields)if(item[k]){
+              if(typeof item[k]!=="string"||item[k].length>900)throw Error("Dato inválido.");
+              clean[k]=formatContactValue(k,item[k]);
+            }
+            validateDetail(fields,clean);
+            const list=where[kind]??=[];
+            if(list.some(r=>Object.keys(clean).every(k=>r[k]===clean[k])))continue;
+            if(list.some(r=>clean.cbu&&r.cbu===clean.cbu||clean.cvu&&r.cvu===clean.cvu||clean.relativeName&&r.relativeName===clean.relativeName||clean.professional&&r.professional===clean.professional))throw Error("Revisá la coincidencia en "+title+".");
+            list.push(clean);count(title);
+          }
+        }
+      }
+      rows.forEach((patch,i)=>{
+        try{
+          current=find(patch.name);
+          fill(current,patch,"birth","Nacimientos de clientes");
+          append(current,patch,["accounts","relatives","addresses"]);
+          for(const child of patch.children||[]){
+            const match=unique(current.children,c=>c.fullName===child.fullName,"el hijo");
+            fill(match,child,"childDetail","Datos de hijos");
+          }
+          for(const p of patch.parties||[]){
+            const target=unique(current.parties,x=>x.partyName===p.partyName,"la contraparte");
+            fill(target,p,"partyBirth","Nacimientos de contrapartes");
+            fill(target,p,"partyPhone","Teléfonos");
+            append(target,p,["accounts","addresses"]);
+          }
+          for(const m of patch.cases||[]){
+            const {row,owner}=unique(casesFor(current,next),x=>m.number?x.row.number===m.number:!x.row.number&&m.type&&x.row.type===m.type,"la causa");
+            if(m.role&&owner!==current)throw Error("Revisá el rol de la ficha.");
+            fill(row,m,"role","Roles");
+            for(const l of m.links||[]){
+              const person=find(l.name);
+              if(row.links?.some(x=>x.clientId===person.id&&x.role===l.role))continue;
+              if(!m.number||typeof l.role!=="string"||l.role.length>80||!person.cases.some(x=>x.number===m.number&&x.title===row.title&&x.type===row.type&&x.title))throw Error("Las causas son distintas.");
+              linkParticipant(next,owner,row,person,l.role);
+              count("Vínculos");changed.add(person.id);
+            }
+            append(row,m,["lawyers","mediators","courtAccounts"]);
+          }
+        }catch(e){throw Error("Ficha "+(i+1)+". "+e.message)}
+      });
+      return {next,counts,total:changed.size};
+    }
+    async function importDetails(file){
+      const snapshot=savedBook;
+      try{
+        if(file.size>850000||!state.ready||stale||writing)throw Error("No se puede leer el archivo.");
+        const data=JSON.parse(await file.text());
+        if(!state.ready||snapshot!==savedBook||stale||writing)throw Error("Recargá el gestor.");
+        const {next,counts,total}=prepareDetails(data);
+        if(!total)return showToast("Todos los datos ya están en las fichas.");
+        const preview=Object.entries(counts).map(([k,v])=>k+" ("+v+")").join(" · ");
+        showConfirmModal(preview+". Se conservan los datos anteriores, los planes y la caja.",()=>{
+          if(!state.ready||snapshot!==savedBook||stale||writing)return showToast("Recargá el gestor.","error");
+          commitBook({...book(),contacts:next},()=>{clientsHome();showToast("Se actualizaron "+total+" fichas.")});
+        },"Completar "+total+" fichas","Guardar en el gestor");
+      }catch(e){showToast(e instanceof SyntaxError?"Archivo inválido.":e.message,"error")}
+    }
+
+
     function clientsHome(reset=false){
       if(reset){clientQuery="";clientScroll=0;billText="";billFilter="all"}
       if(state.view==="collections")return collectionsPage();
@@ -2572,12 +2705,17 @@
       clientScreen(directoryPages[state.view],`
         <article class="panel">
           <header class="client-tools">
-            <div class="field">${icon("search")}<input id="client-search" type="search" placeholder="Buscar cliente" aria-label="Buscar por nombre, teléfono, DNI, expediente o asunto" value="${htmlText(clientQuery)}"></div>
+            <div class="field">${icon("search")}<input id="client-search" type="search" placeholder="Buscar cliente" aria-label="Buscar por nombre, teléfono, DNI, expediente, asunto, contraparte o profesional" value="${htmlText(clientQuery)}"></div>
             <span id="client-count" role="status"></span>
           </header>
           <div class="client-row table-label" aria-hidden="true"><span>Nombre</span><span>Teléfono</span><span>Asunto</span><span>Identificación</span></div>
           <div id="directory"></div>
+          ${state.view==="clients"?'<button type="button" class="text-action" id="load-details">Importar datos complementarios</button><input type="file" id="detail-file" accept=".json" hidden>':""}
         </article>`,state.view==="filed"?"":`<button class="primary" id="new-client">${icon("plus")}${state.view==="support"?"Nuevo contacto":"Nuevo cliente"}</button>`);
+      if(el("load-details")){
+        el("load-details").onclick=()=>el("detail-file").click();
+        el("detail-file").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)importDetails(f)};
+      }
       if(el("new-client"))el("new-client").onclick=()=>{clientScroll=window.scrollY;editClient()};
       el("client-search").oninput=e=>{clientQuery=e.target.value;renderContacts()};
       renderContacts();
@@ -2586,7 +2724,7 @@
     function renderContacts(){
       const q=normClient(clientQuery.trim());
       const number=/^[+\d\s().-]+$/.test(q)?q.replace(/\D/g,""):"";
-      const list=contactGroup(state.view).filter(c=>[c.name,c.phone,c.email,c.subject,c.dni,c.tax,...c.cases.flatMap(k=>[k.type,k.number,k.title])].some(t=>normClient(t).includes(q))
+      const list=contactGroup(state.view).filter(c=>[c.name,c.phone,c.email,c.subject,c.dni,c.tax,...(c.parties||[]).map(p=>p.partyName),...(c.relatives||[]).map(r=>r.relativeName),...casesFor(c).flatMap(({row:k})=>[k.type,k.number,k.title,...(k.lawyers||[]).map(l=>l.professional),...(k.mediators||[]).map(m=>m.professional)])].some(t=>normClient(t).includes(q))
         ||(number&&[c.phone,c.dni,c.tax].some(v=>String(v||"").replace(/\D/g,"").includes(number))));
       const count=list.length;
       const word=["current","past"].includes(state.view)?"cliente":"contacto";
@@ -2604,15 +2742,15 @@
     }
     const personFields=[
       ["phone","Teléfono","tel"],["email","Correo electrónico","email"],["dni","DNI"],["tax","CUIT / CUIL"],
-      ["address","Domicilio"],["related","Contacto vinculado"]
+      ["birth","Fecha de nacimiento","date"],["address","Domicilio"],["related","Contacto vinculado"]
     ];
 
     // Ficha de cliente. Las ediciones solo reemplazan el dato elegido.
-    const caseFields=[["type","Tipo de causa"],["number","Número de expediente"],["title","Carátula","textarea"]];
-    const childFields=[["fullName","Nombre completo"],["dni","DNI"],["birth","Fecha de nacimiento","date"],["tax","CUIT / CUIL (opcional)"]];
+    const caseFields=[["type","Tipo de causa"],["number","Número de expediente"],["title","Carátula","textarea"],["role","Rol en esta causa"]];
+    const childFields=[["fullName","Nombre completo"],["dni","DNI"],["birth","Fecha de nacimiento","date"],["tax","CUIT / CUIL (opcional)"],["childDetail","Otros datos","textarea"]];
     const partyFields=[
       ["partyName","Nombre completo o razón social"],["partyDni","DNI"],["partyTax","CUIT / CUIL"],
-      ["partyPhone","Teléfono","tel"],["partyEmail","Correo electrónico","email"],
+      ["partyBirth","Fecha de nacimiento","date"],["partyPhone","Teléfono","tel"],["partyEmail","Correo electrónico","email"],
       ["partyAddress","Domicilio","textarea"],["partyExtra","Otros datos","textarea"]
     ];
     const clientFields=[["name","Nombre y apellido"],["group","Identificación"],["subject","Asunto"],...personFields];
@@ -2629,6 +2767,9 @@
     }
     function inputLine([key,label,type="text"],value="",required=false){
       if(key==="group")return `<div class="wide">${choices("group",label,tags,value)}</div>`;
+      if(Array.isArray(type))return `<div class="wide"><label for="field-${key}">${label}</label>
+        <select id="field-${key}" name="${key}"><option value="">Seleccionar ficha</option>
+        ${type.map(([id,text])=>`<option value="${htmlText(id)}">${htmlText(text)}</option>`).join("")}</select></div>`;
       const long=type==="textarea"||["address","related"].includes(key);
       const attrs=`name="${key}" ${required?"required":""}`;
       const field=long?`<textarea ${attrs} rows="2">${htmlText(value)}</textarea>`:
@@ -2647,8 +2788,130 @@
       parties:{fields:partyFields,single:"contraparte",heading:"Contrapartes",add:"Agregar contraparte"},
       children:{fields:childFields,single:"hijo",heading:"Hijos",add:"Agregar hijo"}
     };
+    // Las cuentas personales pertenecen al titular. Las cuentas judiciales se guardan con la causa.
+    const bankFields=[
+      ["bank","Banco o entidad"],["branch","Sucursal"],["accountType","Tipo de cuenta"],["currency","Moneda"],
+      ["accountNumber","Número de cuenta"],["cbu","CBU"],["cvu","CVU"],["alias","Alias"],
+      ["holder","Titular"],["holderTax","CUIT / CUIL del titular"],["detail","Observaciones","textarea"]
+    ];
+    const professionalFields=[["professional","Nombre y apellido"],["license","Matrícula o registro"],
+      ["phone","Teléfono","tel"],["email","Correo de contacto","email"],["address","Domicilio profesional"]];
+    const recordTypes={
+      addresses:{title:"Otros domicilios",single:"domicilio",fields:[["addressType","Tipo de domicilio (laboral, real, otro)"],["address","Domicilio"],["detail","Aclaraciones","textarea"]]},
+      accounts:{title:"Cuentas bancarias",single:"cuenta bancaria",fields:bankFields},
+      relatives:{title:"Grupo familiar",single:"familiar",fields:[["relativeName","Nombre y apellido"],["kinship","Parentesco o vínculo"],["birth","Fecha de nacimiento","date"],["dni","DNI"],["tax","CUIT / CUIL"],["phone","Teléfono","tel"],["email","Correo electrónico","email"],["address","Domicilio"],["detail","Otros datos","textarea"]]},
+      lawyers:{title:"Abogados de la contraparte",single:"abogado",fields:[...professionalFields,["represents","A quién representa"],["capacity","Carácter de la intervención"]]},
+      mediators:{title:"Mediación",single:"mediador",fields:[...professionalFields,["proceeding","Mediación o acta"],["detail","Observaciones","textarea"]]},
+      courtAccounts:{title:"Cuentas judiciales",single:"cuenta judicial",fields:[["court","Juzgado o tribunal"],["secretariat","Secretaría"],["beneficiary","Beneficiario"],...bankFields]}
+    };
+    function showValue(key,value){
+      if((key==="birth"||key==="partyBirth")&&/^\d{4}-\d{2}-\d{2}$/.test(value))return value.split("-").reverse().join("/");
+      return value;
+    }
+    const participants=(owner,row)=>[{clientId:owner.id,role:row.role},...(row.links||[])];
+    function casesFor(c,contacts=state.contacts){
+      const found=[];
+      for(const owner of contacts)owner.cases.forEach((row,index)=>{
+        if(owner.id===c.id||row.links?.some(x=>x.clientId===c.id))found.push({owner,row,index});
+      });
+      return found.sort((a,b)=>Number(b.owner.id===c.id)-Number(a.owner.id===c.id));
+    }
+    const caseKey=v=>String(v||"").toUpperCase().replace(/\s+/g,"");
+    // Hay una sola copia de la causa. El resto de las fichas se vinculan por su ID estable.
+    function linkParticipant(contacts,owner,row,person,role){
+      if(!person||participants(owner,row).some(x=>x.clientId===person.id))throw Error("Elegí otra ficha.");
+      const key=caseKey(row.number);
+      const matches=key?casesFor(person,contacts).filter(x=>caseKey(x.row.number)===key):[];
+      if(matches.length){
+        const previous=matches[0].row;
+        const compatible=matches.length===1&&matches[0].owner===person&&
+          !Object.keys(previous).some(k=>!["number","title","type","role"].includes(k)&&previous[k]?.length)&&
+          ["title","type"].every(k=>!previous[k]||!row[k]||normClient(previous[k])===normClient(row[k]));
+        if(!compatible)throw Error("Esta persona ya tiene una causa con el mismo número y datos distintos. Revisá las dos fichas.");
+        for(const k of ["title","type"])if(!row[k])row[k]=previous[k]||"";
+        role=role||previous.role;
+        person.cases.splice(matches[0].index,1);
+      }
+      (row.links??=[]).push({clientId:person.id,role:role||""});
+    }
+    function detachCase(contacts,owner,index,id){
+      const row=owner.cases[index];
+      if(owner.id!==id){row.links=row.links.filter(l=>l.clientId!==id);return}
+      owner.cases.splice(index,1);
+      const next=row.links?.shift();
+      if(next){
+        row.role=next.role;
+        contacts.find(x=>x.id===next.clientId).cases.push(row);
+      }
+    }
+    function withoutContact(id){
+      const contacts=structuredClone(state.contacts);
+      const person=contacts.find(x=>x.id===id);
+      for(const {owner,index} of casesFor(person,contacts).reverse())detachCase(contacts,owner,index,id);
+      return contacts.filter(x=>x.id!==id);
+    }
+    function recordGroup(parent,kind,scope="person"){
+      const {title,fields,single}=recordTypes[kind],items=parent[kind]||[];
+      const tag=`data-scope="${scope}" data-kind="${kind}"`;
+      const account=kind==="accounts"||kind==="courtAccounts";
+      return `<section class="record-section">
+        <div class="row-between"><h3>${title}${items.length?` <small>${items.length}</small>`:""}</h3>
+          <button type="button" class="text-action" ${tag} aria-label="Agregar ${single}">Agregar</button></div>
+        <div class="record-new"></div>
+        ${items.map((r,i)=>{
+          const keys=fields.filter(([k])=>r[k]);
+          const last=(r.cbu||r.cvu||r.accountNumber||"").slice(-4);
+          const summary=account?[r.bank||(kind==="accounts"?"Cuenta bancaria":"Cuenta judicial"),last?"•••• "+last:r.currency]:
+            [r.professional||r.relativeName||r.addressType||r.address||single,r.kinship||r.represents||r.license];
+          return `<details class="record-item"><summary>${summary.filter(Boolean).map(htmlText).join(" · ")}</summary>
+            <div class="record-body">
+              ${keys.map(([key,label])=>`<div class="detail-line"><div><small>${label}</small><p>${htmlText(showValue(key,r[key]))}</p></div>
+                <button type="button" class="icon" data-value-copy aria-label="Copiar ${label}" title="Copiar ${label}">${icon("copy")}</button></div>`).join("")}
+              <button type="button" class="text-action" ${tag} data-record="${i}">Editar ${single}</button>
+            </div></details>`;
+        }).join("")}
+      </section>`;
+    }
+    function caseCard(c,{owner,row},i){
+      const people=participants(owner,row),scope="case-"+i;
+      const mine=people.find(l=>l.clientId===c.id);
+      return `<div class="matter case-detail">
+        <div class="case-main">
+          <div class="row-between"><strong>${htmlText(row.type||"Causa")}</strong>${pencil("causa",`data-edit-case="${i}"`)}</div>
+          ${row.number?`<span>Expte. ${htmlText(row.number)}</span>`:""}
+          ${row.title?`<p>${htmlText(row.title)}</p>`:""}
+          ${mine.role?`<p>Rol de esta ficha · ${htmlText(mine.role)}</p>`:""}
+          ${people.length>1?'<p class="shared-caption">Causa compartida · Los cambios de la causa se ven en todas las fichas vinculadas.</p>':""}
+        </div>
+        <section class="record-section">
+          <div class="row-between"><h3>Fichas vinculadas</h3><button type="button" class="text-action" data-link-case="${i}">Vincular cliente</button></div>
+          <div class="record-new"></div>
+          ${people.filter(l=>l!==mine).map(l=>{
+            const other=state.contacts.find(x=>x.id===l.clientId);
+            return other?`<div class="row-between linked-person">
+              <button type="button" class="text-action" data-go-client="${htmlText(other.id)}">${htmlText(other.name)}${l.role?" · "+htmlText(l.role):""}</button>
+              ${pencil("vínculo",`data-link-case="${i}" data-person="${htmlText(other.id)}"`)}
+            </div>`:"";
+          }).join("")}
+        </section>
+        ${["lawyers","mediators","courtAccounts"].map(k=>recordGroup(row,k,scope)).join("")}
+      </div>`;
+    }
+    function validateDetail(fields,row){
+      if(!Object.values(row).some(Boolean))throw Error("Completá al menos un dato antes de guardar.");
+      for(const [k,,type] of fields){
+        if(!row[k])continue;
+        if(type==="date"&&(!/^\d{4}-\d{2}-\d{2}$/.test(row[k])||row[k]>localDate()||row[k]<"1900-01-01"||
+          !Number.isFinite(Date.parse(row[k]))||new Date(row[k]).toISOString().slice(0,10)!==row[k]))throw Error("Revisá la fecha de nacimiento.");
+        if(k==="cbu"||k==="cvu"){
+          row[k]=row[k].replace(/[\s.-]/g,"");
+          if(!/^\d{22}$/.test(row[k]))throw Error("El "+k.toUpperCase()+" debe tener 22 dígitos.");
+        }
+      }
+    }
+
+
     function memberCard(person,section,index){
-      const minor=section==="children";
       const spec=relatedInfo[section];
       if(section==="parties"){
         const copy=(key,label)=>`<button type="button" class="icon" data-party="${index}" data-copy="${key}" aria-label="Copiar ${label}" title="Copiar ${label}">${icon("copy")}</button>`;
@@ -2657,22 +2920,22 @@
             <div class="tools">${person.partyName?copy("partyName","nombre de la contraparte"):""}${pencil(spec.single,`data-section="parties" data-index="${index}"`)}</div>
           </div>
           ${partyFields.slice(1).filter(([key])=>person[key]).map(([key,label])=>
-            `<div class="detail-line"><div><small>${label}</small><p>${htmlText(person[key])}</p></div>${copy(key,label+" de la contraparte")}</div>`).join("")}
+            `<div class="detail-line"><div><small>${label}</small><p>${htmlText(showValue(key,person[key]))}</p></div>${copy(key,label+" de la contraparte")}</div>`).join("")}
+          ${recordGroup(person,"addresses","party-"+index)}
+          ${recordGroup(person,"accounts","party-"+index)}
         </div>`;
       }
-      const head=minor?person.fullName:person.type;
-      return `<div class="matter" data-line="${section}-${index}">
-        <div class="row-between"><strong>${htmlText(head||(!minor?"Causa":"Hijo"))} ${minor&&person.birth?`<span class="child-age" data-born="${htmlText(person.birth)}">${ageText(person.birth)}</span>`:""}</strong>
-        ${pencil(spec.single,`data-section="${section}" data-index="${index}"`)}</div>
-        ${minor?[person.dni?"DNI "+person.dni:"",person.birth?"Nacimiento · "+person.birth.split("-").reverse().join("/"):"",person.tax?"CUIT / CUIL "+person.tax:""].filter(Boolean).map(v=>`<p>${htmlText(v)}</p>`).join(""):
-        `${person.number?`<span>Expte. ${htmlText(person.number)}</span>`:""}${person.title?`<p>${htmlText(person.title)}</p>`:""}`}
+      return `<div class="matter" data-line="children-${index}">
+        <div class="row-between"><strong>${htmlText(person.fullName||"Hijo")} ${person.birth?`<span class="child-age" data-born="${htmlText(person.birth)}">${ageText(person.birth)}</span>`:""}</strong>
+        ${pencil(spec.single,`data-section="children" data-index="${index}"`)}</div>
+        ${[person.dni?"DNI "+person.dni:"",person.birth?"Nacimiento · "+showValue("birth",person.birth):"",person.tax?"CUIT / CUIL "+person.tax:"",person.childDetail].filter(Boolean).map(v=>`<p>${htmlText(v)}</p>`).join("")}
       </div>`;
     }
-    function relatedPanel(c,section,creating=false){
+    function relatedPanel(c,section,matters=[]){
       const info=relatedInfo[section];
       return `<article class="panel sheet family-panel"><div class="row-between"><h2>${info.heading}</h2>
         <button type="button" class="text-action" data-section="${section}">${info.add}</button></div>
-        <div id="${section}-lines">${(c[section]||[]).map((v,i)=>memberCard(v,section,i)).join("")}</div>
+        <div id="${section}-lines">${section==="cases"?matters.map((m,i)=>caseCard(c,m,i)).join(""):(c[section]||[]).map((v,i)=>memberCard(v,section,i)).join("")}</div>
       </article>`;
     }
     function notesCard(notes){
@@ -2691,8 +2954,9 @@
       </article>`;
     }
     function showContact(c){
+      const matters=casesFor(c);
       const details=personFields.filter(([key])=>c[key]).map(([key,label])=>{
-        const text=htmlText(c[key]);
+        const text=htmlText(showValue(key,c[key]))+(key==="birth"?` <small data-born="${htmlText(c[key])}">${ageText(c[key])}</small>`:"");
         const href=key==="email"?"mailto:"+encodeURIComponent(c[key]).replace("%40","@"):key==="phone"?"tel:"+c[key].replace(/[^\d+]/g,""):"";
         return `<div class="detail-line" data-line="${key}"><div><small>${label}</small>${href?`<a href="${href}">${text}</a>`:`<p>${text}</p>`}</div>
           <div class="tools"><button class="icon" data-copy="${key}" title="Copiar ${label}" aria-label="Copiar ${label}">${icon("copy")}</button>
@@ -2708,7 +2972,12 @@
               <div class="row-between"><h2>Datos de contacto</h2>${missing.length?'<button class="text-action" id="fill-data">Agregar dato</button>':""}</div>
               <div id="extra-fields"></div>${details}
             </article>
+            <article class="panel sheet family-panel record-panel">
+              ${recordGroup(c,"addresses")}
+              ${recordGroup(c,"accounts")}
+            </article>
             ${relatedPanel(c,"children")}
+            <article class="panel sheet family-panel record-panel">${recordGroup(c,"relatives")}</article>
             ${notesCard(c.notes)}
           </div>
           <div class="client-stack">
@@ -2716,7 +2985,7 @@
               <div class="row-between"><h2>Asunto</h2>${pencil("asunto",'data-field="subject"')}</div>
               <div data-line="subject">${c.subject?`<p class="subject-value">${htmlText(c.subject)}</p>`:'<button class="text-action" data-field="subject">Agregar asunto</button>'}</div>
             </article>
-            ${relatedPanel(c,"cases")}
+            ${relatedPanel(c,"cases",matters)}
             ${relatedPanel(c,"parties")}
             <article class="panel sheet" id="plans"><div class="row-between"><h2>Planes de pago</h2>
               <button id="new-plan" class="text-action">Nuevo plan</button></div><div id="plan-list"></div></article>
@@ -2729,11 +2998,11 @@
       el("new-plan").onclick=()=>leaveClient(()=>editPlan(c));
       area().querySelectorAll("[data-copy],[data-note-copy]").forEach(b=>b.onclick=async()=>{
         const source=b.hasAttribute("data-party")?c.parties[b.dataset.party]:c;
-        try{await navigator.clipboard.writeText(b.hasAttribute("data-note-copy")?c.notes[b.dataset.noteCopy].text:source[b.dataset.copy]);showToast("Dato copiado.")}
+        try{await navigator.clipboard.writeText(b.hasAttribute("data-note-copy")?c.notes[b.dataset.noteCopy].text:showValue(b.dataset.copy,source[b.dataset.copy]));showToast("Dato copiado.")}
         catch{showToast("Seleccioná el dato para copiarlo.","error")}
       });
       const refresh=(person=c,y=window.scrollY)=>{showContact(person);window.scrollTo(0,y)};
-      function openEditor(host,fields,values,apply,label,remove,removeLabel="registro"){
+      function openEditor(host,fields,values,apply,label,remove,removeLabel="registro",question="",removeAction="Eliminar"){
         if(el("inline-edit")){
           el("inline-edit").scrollIntoView({block:"center"});
           showToast("Guardá o cancelá la edición abierta.");
@@ -2754,8 +3023,8 @@
           }
         }
         if(remove){
-          const drop=button("Eliminar "+removeLabel,"trash",()=>showConfirmModal(
-            "¿Eliminar "+removeLabel+" de esta ficha? El resto de los datos se conserva.",remove),"icon");
+          const drop=button(removeAction==="Eliminar"?"Eliminar "+removeLabel:removeAction,"trash",()=>showConfirmModal(
+            question||"¿Eliminar "+removeLabel+" de esta ficha?",remove,"Confirmar acción",removeAction),"icon");
           drop.classList.add("erase-field");
           form.querySelector(".save-line").prepend(drop);
         }
@@ -2774,6 +3043,8 @@
           }
         }
         host.replaceChildren(form);
+        form.querySelectorAll("select").forEach(budgetPicker);
+        form.onchange=()=>{dirtyClient=true};
         form.querySelector(".cancel-field").onclick=()=>refresh();
         form.oninput=()=>{dirtyClient=true};
         form.onsubmit=e=>{
@@ -2785,11 +3056,96 @@
           if(fields===caseFields&&!Object.values(result).some(Boolean))return showToast("Ingresá al menos un dato de la causa.","error");
           if(result.birth&&result.birth>localDate())return showToast("La fecha de nacimiento no puede ser futura.","error");
           const y=window.scrollY;
-          putClient(apply(result),()=>{refresh(state.contacts.find(x=>x.id===c.id),y);showToast("Cambios guardados.")});
+          let next;
+          try{next=apply(result)}catch(err){return showToast(err.message,"error")}
+          if(Array.isArray(next))return saveContacts(next);
+          putClient(next,()=>{refresh(state.contacts.find(x=>x.id===c.id),y);showToast("Cambios guardados.")});
         };
         form.querySelector("input:checked,input:not([type=radio]),textarea")?.focus({preventScroll:true});
         form.scrollIntoView({block:"nearest"});
       }
+      // Se escribe una única versión del libro, también al vincular o desvincular fichas.
+      function editContacts(change){
+        const contacts=structuredClone(state.contacts);
+        change(contacts,contacts.find(x=>x.id===c.id));
+        return contacts;
+      }
+      function saveContacts(contacts){
+        const y=window.scrollY;
+        commitBook({...book(),contacts},()=>{refresh(state.contacts.find(x=>x.id===c.id),y);showToast("Cambios guardados.")});
+      }
+      function editCase(i,change){
+        const {owner,index}=matters[i];
+        return editContacts(contacts=>{
+          const copy=contacts.find(x=>x.id===owner.id);
+          change(copy.cases[index],contacts,copy,index);
+        });
+      }
+      area().querySelectorAll("[data-value-copy]").forEach(b=>b.onclick=async()=>{
+        try{await navigator.clipboard.writeText(b.closest(".detail-line").querySelector("p").textContent);showToast("Dato copiado.")}
+        catch{showToast("Seleccioná el dato para copiarlo.","error")}
+      });
+      area().querySelectorAll("[data-kind][data-scope]").forEach(b=>b.onclick=()=>{
+        const {kind,scope,record}=b.dataset;
+        const [context,index]=scope.split("-");
+        const {fields,single}=recordTypes[kind];
+        const parent=context==="case"?matters[index].row:context==="party"?c.parties[index]:c;
+        const edit=record!==undefined,values=edit?parent[kind][record]:{};
+        const host=edit?b.closest(".record-body"):b.closest(".record-section").querySelector(".record-new");
+        const change=result=>{
+          function update(target){
+            const items=target[kind]??=[];
+            if(!result)items.splice(+record,1);
+            else if(edit)items[record]={...values,...result};
+            else items.push(result);
+          }
+          return context==="case"?editCase(index,update):editContacts((_,client)=>update(context==="party"?client.parties[index]:client));
+        };
+        openEditor(host,fields,values,result=>{
+          validateDetail(fields,result);
+          return change(result);
+        },"Guardar "+single,edit?()=>saveContacts(change(null)):null,single);
+      });
+      area().querySelectorAll("[data-go-client]").forEach(b=>b.onclick=()=>leaveClient(()=>{
+        const person=state.contacts.find(x=>x.id===b.dataset.goClient);
+        if(person)showContact(person);
+      }));
+      area().querySelectorAll("[data-edit-case]").forEach(b=>b.onclick=()=>{
+        const i=b.dataset.editCase,{owner,row}=matters[i];
+        const mine=participants(owner,row).find(l=>l.clientId===c.id);
+        const shared=!!row.links?.length;
+        openEditor(b.closest(".case-main"),caseFields,{...row,role:mine.role},({role,...base})=>{
+          if(!Object.values(base).some(Boolean))throw Error("Completá al menos un dato de la causa.");
+          return editCase(i,(target,contacts,source)=>{
+            const key=caseKey(base.number);
+            if(key&&key!==caseKey(target.number)&&participants(source,target).some(l=>
+              casesFor(contacts.find(x=>x.id===l.clientId),contacts).some(x=>x.row!==target&&caseKey(x.row.number)===key)))
+              throw Error("Ya hay una causa con ese número en una de las fichas.");
+            Object.assign(target,base);
+            if(owner.id===c.id)target.role=role;
+            else target.links.find(l=>l.clientId===c.id).role=role;
+          });
+        },"Guardar causa",()=>saveContacts(editCase(i,(_,contacts,source,index)=>detachCase(contacts,source,index,c.id))),
+          "causa",shared?"Se quitará esta ficha de la causa. Los demás participantes conservarán el expediente y sus datos.":"¿Eliminar esta causa junto con los profesionales y cuentas judiciales asociados?",shared?"Desvincular ficha":"Eliminar causa");
+      });
+      area().querySelectorAll("[data-link-case]").forEach(b=>b.onclick=()=>{
+        const {linkCase:i,person:id}=b.dataset,{owner,row}=matters[i],people=participants(owner,row);
+        const available=state.contacts.filter(x=>x.group!=="support"&&!people.some(l=>l.clientId===x.id));
+        if(!id&&!available.length)return showToast("No hay otras fichas disponibles.");
+        const target=id?b.closest(".linked-person"):b.closest(".record-section").querySelector(".record-new");
+        const fields=id?[]:[["personId","Cliente",available.map(x=>[x.id,[x.name,x.dni?"DNI "+x.dni:x.phone,x.archived?"Archivo":""].filter(Boolean).join(" · ")])]];
+        fields.push(["role","Rol en esta causa (coactor, demandada, otro)"]);
+        const other=state.contacts.find(x=>x.id===id);
+        openEditor(target,fields,people.find(l=>l.clientId===id)||{},result=>editCase(i,(copy,contacts,source)=>{
+          if(!id)linkParticipant(contacts,source,copy,contacts.find(x=>x.id===result.personId),result.role);
+          else if(id===owner.id)copy.role=result.role;
+          else copy.links.find(l=>l.clientId===id).role=result.role;
+        }),id?"Guardar rol":"Vincular",id?()=>saveContacts(editCase(i,(_,contacts,source,index)=>detachCase(contacts,source,index,id))):null,
+          "vínculo",other?"¿Desvincular a "+other.name+" de esta causa? El expediente seguirá en las demás fichas.":"", "Desvincular");
+        const form=el("inline-edit");
+        if(form?.parentElement===target&&!id)form.prepend(create("p","shared-caption","Se compartirá solo la causa, incluidos sus profesionales y cuentas judiciales. Si la otra ficha tiene la misma causa sin datos adicionales, se unificará."));
+      });
+
       function deleteAndRefresh(next){
         const y=window.scrollY;
         putClient(next,()=>{refresh(next,y);showToast("Dato eliminado.")});
@@ -2824,16 +3180,17 @@
         if(add)host.prepend(target);
         openEditor(target,group.fields,add?{}:records[index],result=>{
           const list=records.slice();
-          list[add?list.length:+index]=result;
+          if(section==="cases"&&caseKey(result.number)&&matters.some(m=>caseKey(m.row.number)===caseKey(result.number)))throw Error("La causa ya está en esta ficha.");
+          list[add?list.length:+index]={...records[index],...result};
           return {...c,[section]:list};
-        },"Guardar "+group.single,add?null:()=>putClient({...c,[section]:records.filter((_,i)=>i!==+index)},()=>refresh(state.contacts.find(x=>x.id===c.id))),group.single);
+        },"Guardar "+group.single,add?null:()=>putClient({...c,[section]:records.filter((_,i)=>i!==+index)},()=>refresh(state.contacts.find(x=>x.id===c.id))),group.single,section==="parties"?"¿Eliminar la contraparte con sus domicilios y cuentas bancarias?":"");
       });
       el("archive-client").onclick=()=>leaveClient(()=>{
         putClient({...c,archived:!c.archived},()=>{clientsHome();showToast(c.archived?"Ficha restaurada.":"Ficha archivada.")});
       });
       el("delete-client").onclick=()=>leaveClient(()=>{
-        showConfirmModal("¿Eliminar definitivamente la ficha de "+c.name+"? Se borrarán sus datos, hijos, causas, contrapartes, planes y pagos de este navegador. Esta acción no se puede deshacer.",
-          ()=>commitBook({...book(),contacts:state.contacts.filter(x=>x.id!==c.id)},()=>{clientsHome();showToast("Ficha eliminada.")}));
+        showConfirmModal("¿Eliminar definitivamente la ficha de "+c.name+"? Se borrarán sus datos, hijos, causas, contrapartes, planes y pagos. Las causas compartidas quedarán en las demás fichas. Esta acción no se puede deshacer.",
+          ()=>commitBook({...book(),contacts:withoutContact(c.id)},()=>{clientsHome();showToast("Ficha eliminada.")}));
       });
       showPlans(c);
     }
