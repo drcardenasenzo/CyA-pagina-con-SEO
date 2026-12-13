@@ -135,6 +135,7 @@
   };
   const hydrateArticleImage = (img) => {
     if (!img || img.dataset.articleHydrated === "1") return;
+    if (img.getAttribute("src") && !img.getAttribute("src").includes("/placeholders/")) return;
     const slug = getArticleSlug(img);
     if (!slug) return;
     img.dataset.articleImage = `/assets/img/articles/${slug}.webp`;
@@ -258,14 +259,14 @@
       activeFilter = filter;
       visibleCount = pageSize();
       filters.forEach((button) => {
-        const active = button.dataset.articleFilter === activeFilter;
+        const active = normalize(button.dataset.articleFilter) === activeFilter;
         button.classList.toggle("is-active", active);
         button.setAttribute("aria-pressed", String(active));
       });
       updateArchive();
     };
     filters.forEach((button) =>
-      button.addEventListener("click", () => applyFilter(button.dataset.articleFilter)),
+      button.addEventListener("click", () => applyFilter(normalize(button.dataset.articleFilter))),
     );
     moreButton?.addEventListener("click", () => {
       visibleCount += pageSize();
@@ -277,7 +278,7 @@
     });
     const requestedTopic = normalize(new URLSearchParams(location.search).get("tema") || "");
     const knownFilter = filters.some(
-      (button) => button.dataset.articleFilter === requestedTopic,
+      (button) => normalize(button.dataset.articleFilter) === requestedTopic,
     );
     applyFilter(knownFilter ? requestedTopic : "todos");
   }
@@ -287,12 +288,15 @@
     const visibleCards = [...grid.querySelectorAll(".article-card")].filter(
       (card) => !card.hidden,
     );
+    // Un listado largo conserva la misma pila sin empujar las últimas filas fuera de la pantalla.
+    const mobileStep = Math.min(8, 88 / Math.max(1, visibleCards.length - 1));
+    const desktopStep = Math.min(10, 70 / Math.max(1, Math.ceil(visibleCards.length / 3) - 1));
     visibleCards.forEach((card, index) => {
       card.style.setProperty("--service-article-order", String(index + 1));
-      card.style.setProperty("--service-article-mobile-offset", `${index * 8}px`);
+      card.style.setProperty("--service-article-mobile-offset", `${index * mobileStep}px`);
       card.style.setProperty(
         "--service-article-desktop-offset",
-        `${Math.floor(index / 3) * 10}px`,
+        `${Math.floor(index / 3) * desktopStep}px`,
       );
     });
   };
