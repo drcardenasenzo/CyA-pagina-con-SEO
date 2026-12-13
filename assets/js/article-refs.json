@@ -2750,5 +2750,205 @@
  "PREV-064": [
   "/previsional/articulos/jubilacion-aportes-argentina-espana/",
   "Trabajé en Argentina y España: qué revisar antes de pedir la jubilación"
+ ],
+ "SALUD-061": [
+  "/amparos-de-salud/articulos/enfermeria-pediatrica-24-horas-cobertura-parcial/",
+  "Mi hijo necesita enfermería las 24 horas en casa y la obra social cubre solo una parte"
+ ],
+ "SALUD-062": [
+  "/amparos-de-salud/articulos/doble-jornada-apoyo-escolar-cuatro-horas/",
+  "Mi hijo va a doble jornada y solo le cubren cuatro horas de apoyo escolar"
+ ],
+ "SALUD-063": [
+  "/amparos-de-salud/articulos/reintegro-acompanante-terapeutico-sin-vacantes/",
+  "Pagué un acompañante terapéutico porque no había profesionales en cartilla. ¿Puedo pedir el reintegro?"
+ ],
+ "SALUD-064": [
+  "/amparos-de-salud/articulos/recambio-procesador-implante-coclear-reparacion/",
+  "El procesador del implante coclear falla y solo me ofrecen repararlo. ¿Cuándo puedo reclamar el recambio?"
+ ],
+ "SALUD-065": [
+  "/amparos-de-salud/articulos/transporte-discapacidad-espera-regreso-terapia/",
+  "¿El transporte por discapacidad debe cubrir la espera y el regreso de terapia?"
+ ],
+ "SALUD-066": [
+  "/amparos-de-salud/articulos/cud-durante-amparo-ampliar-cobertura-medicamento/",
+  "Obtuve el CUD durante el amparo. ¿Puedo pedir que amplíen la cobertura del medicamento al 100 %?"
+ ],
+ "SALUD-067": [
+  "/amparos-de-salud/articulos/escuela-especial-acompanante-terapeutico/",
+  "Mi hijo va a una escuela especial. ¿Pueden negarle el acompañante terapéutico durante las clases?"
+ ],
+ "SALUD-068": [
+  "/amparos-de-salud/articulos/discapacidad-cobertura-colegio-privado-cambio-escuela/",
+  "Mi hijo tiene CUD y quieren cambiarlo de colegio. ¿Cuándo se puede reclamar la cuota de la escuela privada?"
+ ],
+ "SALUD-069": [
+  "/amparos-de-salud/articulos/equinoterapia-traslado-discapacidad/",
+  "¿La obra social puede rechazar la equinoterapia y el traslado de mi hijo con discapacidad?"
+ ],
+ "SALUD-070": [
+  "/amparos-de-salud/articulos/reintegro-centro-discapacidad-sin-inscripcion/",
+  "Me rechazan el reintegro porque el centro de discapacidad no figura en el registro. ¿Pierdo la cobertura?"
+ ],
+ "SALUD-071": [
+  "/amparos-de-salud/articulos/andador-bipedestador-cobertura-ambos/",
+  "Mi hijo necesita un andador y un bipedestador. ¿Pueden autorizar solo uno de los dos?"
+ ],
+ "SALUD-072": [
+  "/amparos-de-salud/articulos/protesis-rodilla-electronica-amputacion/",
+  "Después de una amputación me indicaron una prótesis con rodilla electrónica y la prepaga la rechazó"
+ ],
+ "SALUD-073": [
+  "/amparos-de-salud/articulos/rehabilitacion-visual-acv-cambio-afiliacion/",
+  "Después de un ACV me niegan la rehabilitación visual. ¿Quién debe cubrirla si cambió mi afiliación?"
+ ],
+ "SALUD-074": [
+  "/amparos-de-salud/articulos/viajes-estadia-controles-hospital-fuera-cartilla/",
+  "El hospital de mi hija salió de cartilla. ¿Quién cubre los viajes y la estadía para sus controles?"
+ ],
+ "SALUD-075": [
+  "/amparos-de-salud/articulos/quimioterapia-medicamentos-autorizados-sin-entrega/",
+  "Tengo fecha de quimioterapia y la prepaga autorizó los remedios pero no los entrega"
+ ],
+ "SALUD-076": [
+  "/amparos-de-salud/articulos/preservar-fertilidad-congelar-ovulos-quimioterapia/",
+  "Empiezo quimioterapia y me niegan la cobertura para congelar óvulos. ¿Hay tiempo para un amparo?"
+ ],
+ "SALUD-077": [
+  "/amparos-de-salud/articulos/quimioterapia-doble-afiliacion-obra-social/",
+  "Me niegan la quimioterapia porque figuro en otra obra social. ¿A quién le reclamo?"
+ ],
+ "SALUD-078": [
+  "/amparos-de-salud/articulos/retinoblastoma-control-anestesia-fuera-cartilla/",
+  "Mi hijo tiene retinoblastoma y rechazan el control bajo anestesia con su especialista"
+ ],
+ "SALUD-079": [
+  "/amparos-de-salud/articulos/enfortumab-cancer-vejiga-rechazo-cobertura/",
+  "Me indicaron enfortumab para cáncer de vejiga y la prepaga ofrece otro tratamiento"
+ ],
+ "SALUD-080": [
+  "/amparos-de-salud/articulos/esclerosis-multiple-demora-cladribina/",
+  "Tengo esclerosis múltiple y se demora el primer ciclo de cladribina. ¿Qué puedo reclamar?"
+ ],
+ "SALUD-081": [
+  "/amparos-de-salud/articulos/botox-migrana-cronica-cobertura-prepaga/",
+  "Me rechazaron el bótox para migraña crónica. ¿Cuándo puede cubrirlo la prepaga?"
+ ],
+ "SALUD-082": [
+  "/amparos-de-salud/articulos/vence-cautelar-medicacion-biologica/",
+  "Vence la cautelar y sigo necesitando la medicación biológica. ¿Cómo evitar que se corte la cobertura?"
+ ],
+ "SALUD-083": [
+  "/amparos-de-salud/articulos/hormona-crecimiento-pubertad-precoz-cobertura/",
+  "Mi hijo necesita hormona de crecimiento y otro medicamento por pubertad precoz. ¿Pueden cubrir uno solo?"
+ ],
+ "SALUD-084": [
+  "/amparos-de-salud/articulos/cirugia-cardiaca-valvula-insumos-amparo/",
+  "Necesito una cirugía cardíaca y todavía no cubren la válvula ni los insumos. ¿Cuándo pedir un amparo?"
+ ],
+ "SALUD-085": [
+  "/amparos-de-salud/articulos/apnea-sueno-autocpap-mascara-cobertura-parcial/",
+  "Tengo apnea del sueño y me cubren solo la mitad del AutoCPAP. ¿Puedo reclamar el equipo y la máscara?"
+ ],
+ "SALUD-086": [
+  "/amparos-de-salud/articulos/cirugia-reparadora-despues-bariatrica/",
+  "Después de la cirugía bariátrica me niegan la cirugía reparadora porque dicen que es estética"
+ ],
+ "SALUD-087": [
+  "/amparos-de-salud/articulos/embarazo-prepaga-carencia-meses-espera/",
+  "Estoy embarazada y la prepaga me exige meses de espera. ¿Pueden dejarme sin cobertura?"
+ ],
+ "SALUD-088": [
+  "/amparos-de-salud/articulos/jubilacion-mantener-prepaga-conyuge/",
+  "Me jubilo. ¿Puedo conservar la prepaga y mantener a mi cónyuge en el mismo plan?"
+ ],
+ "SALUD-089": [
+  "/amparos-de-salud/articulos/fallecimiento-titular-prepaga-continuidad-familia/",
+  "Falleció el titular de la cobertura médica. ¿Pueden dejar sin plan al resto de la familia?"
+ ],
+ "SALUD-090": [
+  "/amparos-de-salud/articulos/lentes-intraoculares-faquicas-miopia-astigmatismo/",
+  "La prepaga rechazó las lentes intraoculares para miopía y astigmatismo. ¿Cuándo reclamar?"
+ ],
+ "SALUD-091": [
+  "/amparos-de-salud/articulos/segunda-cirugia-calculos-urinarios-rechazo/",
+  "Me quedaron cálculos y la prepaga rechaza la segunda cirugía porque ya cubrió la primera"
+ ],
+ "SALUD-092": [
+  "/amparos-de-salud/articulos/pancreatina-cantidad-mensual-insuficiente/",
+  "La cantidad de pancreatina que me autorizaron no alcanza para todo el mes. ¿Qué puedo reclamar?"
+ ],
+ "SALUD-093": [
+  "/amparos-de-salud/articulos/silla-ruedas-motorizada-todo-terreno/",
+  "La silla de ruedas que me dieron no sirve para salir de casa. ¿Puedo reclamar una motorizada para todo terreno?"
+ ],
+ "SALUD-094": [
+  "/amparos-de-salud/articulos/cirugia-ortognatica-honorarios-fuera-cartilla/",
+  "Me cubren la cirugía de mandíbula pero no todos los honorarios del cirujano. ¿Qué puedo reclamar?"
+ ],
+ "SALUD-095": [
+  "/amparos-de-salud/articulos/angioplastia-urgente-interconsulta-otra-provincia/",
+  "Me piden una interconsulta lejos de casa y se demora una angioplastia urgente. ¿Tengo que esperar?"
+ ],
+ "SALUD-096": [
+  "/amparos-de-salud/articulos/leche-formula-bebe-prepaga-indicacion-medica/",
+  "Mi bebé necesita leche de fórmula por indicación médica y la prepaga la rechaza"
+ ],
+ "SALUD-097": [
+  "/amparos-de-salud/articulos/baja-prepaga-grupo-familiar-ortesis-hijo/",
+  "Pedí una órtesis para mi hijo y dieron de baja a toda la familia. ¿Cómo reclamar la reafiliación?"
+ ],
+ "SALUD-098": [
+  "/amparos-de-salud/articulos/rehabilitacion-intensiva-postoperatoria-centro-fuera-cartilla/",
+  "Necesito rehabilitación intensiva después de una cirugía y mi plan cerrado excluye el centro indicado"
+ ],
+ "FAM-151": [
+  "/articulos/alimentos-provisorios-denuncia-violencia-familiar/",
+  "Denuncié violencia familiar. ¿Puedo pedir alimentos provisorios para mis hijos en el mismo expediente?"
+ ],
+ "FAM-152": [
+  "/articulos/apelar-cuota-provisoria-pago-colegio-prepaga/",
+  "Ya pago el colegio y la prepaga. ¿Puedo apelar la cuota provisoria que me fijaron en efectivo?"
+ ],
+ "FAM-153": [
+  "/articulos/reducir-cuota-alimentaria-nacimiento-otro-hijo/",
+  "Mi ex pide bajar la cuota alimentaria porque tuvo otro hijo. ¿Puede hacerlo solo por ese motivo?"
+ ],
+ "FAM-154": [
+  "/articulos/apelacion-aumento-alimentos-cobrar-diferencia/",
+  "Apelaron el aumento de la cuota alimentaria. ¿Puedo cobrar la diferencia mientras se resuelve?"
+ ],
+ "FAM-155": [
+  "/articulos/incumplimiento-alimentos-boleta-luz/",
+  "Ya hay sentencia y sigue sin pagar alimentos. ¿Se puede cobrar parte de la cuota en la boleta de luz?"
+ ],
+ "FAM-156": [
+  "/articulos/prohibicion-salir-pais-deuda-alimentos-garantia/",
+  "Me prohibieron salir del país por una deuda de alimentos. ¿Puedo ofrecer una garantía para viajar?"
+ ],
+ "FAM-157": [
+  "/articulos/suspension-licencia-conducir-deuda-alimentos-trabajo/",
+  "Me suspendieron la licencia por deuda de alimentos y la necesito para trabajar. ¿Puedo pedir que revisen la medida?"
+ ],
+ "FAM-158": [
+  "/articulos/alimentos-entre-conyuges-durante-divorcio/",
+  "Dejé de trabajar para criar a mis hijos. ¿Puedo pedir alimentos a mi cónyuge mientras se tramita el divorcio?"
+ ],
+ "FAM-159": [
+  "/articulos/hijo-estudia-cumple-21-continuidad-cuota-alimentaria/",
+  "Mi hijo cumple 21 y estudia. ¿Cómo evitar que se corte la cuota mientras se resuelve el reclamo?"
+ ],
+ "FAM-160": [
+  "/articulos/reintegro-hijo-se-opone-vivir-otro-progenitor/",
+  "Ordenaron que mi hijo vuelva a vivir con el otro progenitor y él se opone. ¿Se puede revisar la decisión?"
+ ],
+ "FAM-161": [
+  "/articulos/mudanza-hijos-juzgado-ejecutar-acuerdo-alimentos/",
+  "Mis hijos se mudaron. ¿En qué juzgado puedo exigir que se cumpla el acuerdo familiar?"
+ ],
+ "FAM-162": [
+  "/articulos/acuerdo-divorcio-cuidado-perro-gastos-veterinario/",
+  "¿Podemos incluir en el divorcio un acuerdo sobre quién cuida al perro y paga el veterinario?"
  ]
 }
