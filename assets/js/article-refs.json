@@ -2950,5 +2950,405 @@
  "FAM-162": [
   "/articulos/acuerdo-divorcio-cuidado-perro-gastos-veterinario/",
   "¿Podemos incluir en el divorcio un acuerdo sobre quién cuida al perro y paga el veterinario?"
+ ],
+ "FAM-163": [
+  "/articulos/impugnar-liquidacion-alimentos-intereses-pagos-omitidos/",
+  "Me llegó una liquidación de alimentos con intereses que no reconozco. ¿Puedo impugnarla?"
+ ],
+ "FAM-164": [
+  "/articulos/revisar-cuota-suplementaria-alimentos-descuento-sueldo/",
+  "Me fijaron una cuota suplementaria por lo que duró el juicio de alimentos. ¿Puedo pedir que la revisen?"
+ ],
+ "FAM-165": [
+  "/articulos/embargo-departamento-venta-inminente-deuda-alimentos/",
+  "Me deben alimentos y están por vender el único departamento. ¿Puedo pedir un embargo antes de la escritura?"
+ ],
+ "FAM-166": [
+  "/articulos/embargo-alquileres-cobrar-cuota-alimentaria-inquilino/",
+  "El padre de mis hijos cobra alquileres. ¿Puedo pedir que parte de esa renta se destine a la cuota alimentaria?"
+ ],
+ "FAM-167": [
+  "/articulos/garantia-alimentos-futuros-atrasos-reiterados-sin-deuda/",
+  "Mi ex paga la deuda de alimentos cuando lo intimo y vuelve a atrasarse. ¿Puedo pedir una garantía para las próximas cuotas?"
+ ],
+ "FAM-168": [
+  "/articulos/sustituir-embargo-cuenta-bancaria-alimentos-otra-garantia/",
+  "Me embargaron la cuenta por alimentos. ¿Puedo ofrecer otra garantía para liberar los fondos?"
+ ],
+ "FAM-169": [
+  "/articulos/baja-registro-deudores-alimentarios-caba-deuda-pagada/",
+  "Pagué la deuda de alimentos y sigo en el registro de morosos de CABA. ¿Cómo pido la baja?"
+ ],
+ "FAM-170": [
+  "/articulos/hijo-se-mudo-conmigo-cese-retencion-cuota-alimentaria/",
+  "Mi hijo se mudó conmigo y me siguen descontando la cuota alimentaria del sueldo. ¿Qué puedo pedir?"
+ ],
+ "FAM-171": [
+  "/articulos/cuota-alimentaria-dos-hijos-uno-cumple-21-retencion/",
+  "Pago una cuota por dos hijos y uno cumplió 21 años. ¿Cómo se revisa el descuento del sueldo?"
+ ],
+ "FAM-172": [
+  "/articulos/depositar-alimentos-directamente-hijo-18-anos/",
+  "Mi hijo cumplió 18 años y quiere que le deposite los alimentos a él. ¿Puedo cambiar el destinatario?"
+ ],
+ "FAM-173": [
+  "/articulos/baja-prepaga-hijos-separacion-cuota-alimentaria/",
+  "Después de separarnos, mi ex sacó a los chicos de la prepaga. ¿Puedo pedir que vuelva a pagarla como parte de los alimentos?"
+ ],
+ "FAM-174": [
+  "/articulos/cobrar-alimentos-deudor-exterior-bienes-argentina/",
+  "El otro progenitor se fue del país pero dejó bienes en Argentina. ¿Puedo cobrar acá los alimentos que debe?"
+ ],
+ "FAM-175": [
+  "/articulos/progenitor-afin-alimentos-hijo-expareja-tras-separacion/",
+  "Mi expareja me reclama alimentos para su hijo. ¿Cuándo puede responder un progenitor afín?"
+ ],
+ "FAM-176": [
+  "/articulos/alimentos-despues-divorcio-enfermedad-grave-preexistente/",
+  "Me divorcié y una enfermedad anterior al divorcio me impide trabajar. ¿Puedo reclamar alimentos?"
+ ],
+ "FAM-177": [
+  "/articulos/rechazo-perimetral-apelacion-pedido-urgente-caba/",
+  "Me rechazaron la perimetral y sigo en riesgo. ¿Puedo apelar o pedir una medida urgente?"
+ ],
+ "FAM-178": [
+  "/articulos/perimetral-mismo-lugar-trabajo-aclaracion-judicial/",
+  "Me notificaron una perimetral y trabajamos en el mismo lugar. ¿Cómo evito incumplirla?"
+ ],
+ "FAM-179": [
+  "/articulos/archivo-causa-penal-revisar-prorroga-perimetral-familia/",
+  "Archivaron la causa penal pero me renovaron la perimetral. ¿Puedo pedir que la revisen en Familia?"
+ ],
+ "FAM-180": [
+  "/articulos/perimetral-entrega-hijos-por-tercero-regimen-comunicacion/",
+  "Hay una perimetral y me toca retirar a mis hijos. ¿Puedo pedir que los entregue un tercero?"
+ ],
+ "FAM-181": [
+  "/articulos/vencimiento-perimetral-suspension-visitas-hijos-violencia/",
+  "Suspendieron las visitas por violencia familiar. ¿Se retoman cuando vence la perimetral?"
+ ],
+ "FAM-182": [
+  "/articulos/violencia-economica-sin-dinero-amenaza-venta-bienes/",
+  "Mi pareja me dejó sin acceso al dinero y amenaza con vender los bienes. ¿Qué protección puedo pedir por violencia económica?"
+ ],
+ "FAM-183": [
+  "/articulos/violencia-digital-publicacion-domicilio-amenazas-preservar-prueba/",
+  "Mi ex publicó mi domicilio y me amenaza en redes. ¿Puedo pedir que retiren el contenido y preservar la prueba?"
+ ],
+ "FAM-184": [
+  "/articulos/violencia-familiar-recuperar-documentos-herramientas-trabajo/",
+  "Denuncié violencia familiar y mi expareja retiene mis documentos y herramientas de trabajo. ¿Puedo pedir que me los devuelva?"
+ ],
+ "FAM-185": [
+  "/articulos/mi-ex-no-devuelve-hijo-reintegro-urgente-argentina/",
+  "Mi ex llevó a nuestro hijo por el fin de semana y no lo devuelve. ¿Qué medida urgente puedo pedir?"
+ ],
+ "FAM-186": [
+  "/articulos/regimen-visitas-amplio-fijar-dias-horarios-entrega-hijo/",
+  "Acordamos un régimen de visitas amplio y nunca puedo ver a mi hijo. ¿Puedo pedir días y horarios fijos?"
+ ],
+ "FAM-187": [
+  "/articulos/revinculacion-judicial-sin-turnos-cambio-centro/",
+  "El juzgado ordenó una revinculación con mi hijo y el centro no tiene turnos. ¿Cómo destrabo el expediente?"
+ ],
+ "FAM-188": [
+  "/articulos/mi-ex-no-me-informa-salud-escuela-hijo/",
+  "Mi ex no me informa sobre la salud ni la escuela de mi hijo. ¿Puedo exigir que me mantenga al tanto?"
+ ],
+ "FAM-189": [
+  "/articulos/regimen-comunicacion-hijo-ex-pareja/",
+  "Crié al hijo de mi pareja y después de separarnos no me dejan verlo. ¿Puedo pedir un régimen de comunicación?"
+ ],
+ "FAM-190": [
+  "/articulos/demanda-filiacion-reconocer-hijo-juicio/",
+  "Recibí una demanda de filiación y quiero reconocer a mi hijo. ¿Qué queda pendiente en el juicio?"
+ ],
+ "FAM-191": [
+  "/articulos/danos-reconocimiento-tardio-paternidad-juicio-filiacion/",
+  "Mi padre me reconoció recién durante el juicio de filiación. ¿Puedo reclamar daños por la demora?"
+ ],
+ "FAM-192": [
+  "/articulos/contestar-demanda-divorcio-propuesta-casa-hijos/",
+  "Me llegó una demanda de divorcio y no acepto la propuesta sobre la casa y los hijos. ¿Qué puedo contestar?"
+ ],
+ "FAM-193": [
+  "/articulos/departamento-ganancial-omitido-acuerdo-divorcio/",
+  "Nos divorciamos hace años y un departamento quedó fuera del acuerdo. ¿Todavía puedo pedir mi parte?"
+ ],
+ "FAM-194": [
+  "/articulos/reclamar-alquileres-departamento-ganancial-mi-ex/",
+  "Mi ex se queda con todo el alquiler de un departamento ganancial. ¿Puedo reclamar mi parte desde la separación?"
+ ],
+ "FAM-195": [
+  "/articulos/quedarme-casa-divorcio-pagar-parte-mi-ex/",
+  "Quiero quedarme con la casa en el divorcio y pagarle su parte a mi ex. ¿Puede oponerse?"
+ ],
+ "FAM-196": [
+  "/articulos/construir-casa-terreno-propio-mi-ex-divorcio/",
+  "Construimos la casa durante el matrimonio en un terreno que ya era de mi ex. ¿Qué puedo reclamar por la obra?"
+ ],
+ "FAM-197": [
+  "/articulos/contrato-alquiler-nombre-mi-ex-seguir-viviendo-hijos/",
+  "El contrato de alquiler está a nombre de mi ex. ¿Puedo seguir viviendo ahí con mis hijos hasta que venza?"
+ ],
+ "FAM-198": [
+  "/articulos/vencio-uso-vivienda-familiar-divorcio-recuperar-casa/",
+  "Venció el plazo que tenía mi ex para usar la casa tras el divorcio y no se va. ¿Cómo puedo recuperarla?"
+ ],
+ "FAM-199": [
+  "/articulos/ejecutar-convenio-divorcio-saldo-impago-bienes/",
+  "Mi ex se quedó con los bienes y no pagó la suma acordada en el divorcio. ¿Puedo ejecutar el convenio?"
+ ],
+ "FAM-200": [
+  "/articulos/recuperar-aporte-compra-casa-nombre-pareja-sin-casarnos/",
+  "Compramos una casa sin casarnos y quedó a nombre de mi pareja. ¿Puedo recuperar lo que aporté?"
+ ],
+ "FAM-201": [
+  "/articulos/mis-hermanos-sucesion-sin-incluirme-ampliar-declaratoria/",
+  "Mis hermanos hicieron la sucesión sin incluirme y ya hay declaratoria. ¿Cómo reclamo mi parte?"
+ ],
+ "FAM-202": [
+  "/articulos/vender-casa-fallecieron-mis-padres-sucesion-pendiente/",
+  "Murieron mis dos padres y nunca hicimos la primera sucesión. ¿Qué necesitamos resolver para vender la casa?"
+ ],
+ "FAM-203": [
+  "/articulos/murio-heredero-antes-particion-quien-firma-venta/",
+  "Uno de los herederos murió antes de repartir la herencia. ¿Quién firma ahora la venta?"
+ ],
+ "FAM-204": [
+  "/articulos/reserva-venta-casa-heredada-heredero-menor-edad/",
+  "Tenemos comprador para la casa heredada y uno de los herederos es menor. ¿Podemos firmar una reserva?"
+ ],
+ "FAM-205": [
+  "/articulos/banco-no-libera-dolares-plazo-fijo-declaratoria-herederos/",
+  "Ya salió la declaratoria de herederos y el banco no libera los dólares ni el plazo fijo. ¿Qué falta?"
+ ],
+ "FAM-206": [
+  "/articulos/embargo-derechos-hereditarios-hermano-vender-casa-sucesion/",
+  "Un acreedor de mi hermano embargó sus derechos hereditarios. ¿Podemos vender igual la casa de la sucesión?"
+ ],
+ "FAM-207": [
+  "/articulos/aparecio-inmueble-despues-particion-herencia/",
+  "Apareció otro inmueble después de repartir la herencia. ¿Hay que volver a abrir la sucesión?"
+ ],
+ "FAM-208": [
+  "/articulos/particion-parcial-herencia-inmueble-otros-bienes-juicio/",
+  "¿Podemos repartir un solo inmueble de la herencia si los demás bienes siguen en juicio?"
+ ],
+ "FAM-209": [
+  "/articulos/discutir-tasacion-baja-departamento-sucesion-hermano/",
+  "Mi hermano quiere quedarse con el departamento por una tasación muy baja. ¿Puedo discutir el valor en la sucesión?"
+ ],
+ "FAM-210": [
+  "/articulos/ceder-derechos-hereditarios-sin-firma-hermanos/",
+  "Quiero vender mi parte de la herencia antes de la partición. ¿Qué puedo ceder sin la firma de mis hermanos?"
+ ],
+ "FAM-211": [
+  "/articulos/recuperar-expensas-arreglos-urgentes-casa-heredada/",
+  "Pagué las expensas y los arreglos urgentes de la casa heredada. ¿Puedo recuperar ese dinero al repartir?"
+ ],
+ "FAM-212": [
+  "/articulos/exclusion-conyuge-herencia-separacion-hecho-padre/",
+  "Mi padre estaba separado de hecho y su cónyuge se presentó a heredar. ¿Podemos cuestionarlo?"
+ ],
+ "SALUD-099": [
+  "/amparos-de-salud/articulos/despido-baja-obra-social-antes-cirugia/",
+  "Me despidieron y me cortaron la obra social antes de una operación. ¿Sigo cubierto?"
+ ],
+ "SALUD-100": [
+  "/amparos-de-salud/articulos/reserva-puesto-enfermedad-baja-obra-social/",
+  "Estoy en reserva de puesto por enfermedad y me dieron de baja de la obra social. ¿Cómo reclamo?"
+ ],
+ "SALUD-101": [
+  "/amparos-de-salud/articulos/antiguedad-prepaga-plan-corporativo-a-individual/",
+  "Dejé la empresa y la prepaga quiere tomarme como afiliado nuevo. ¿Puedo conservar mi antigüedad?"
+ ],
+ "SALUD-102": [
+  "/amparos-de-salud/articulos/baja-prepaga-cuotas-impagas-sin-intimacion-familia/",
+  "La prepaga dio de baja a mi familia por cuotas impagas sin avisarme. ¿Puedo pedir la reincorporación?"
+ ],
+ "SALUD-103": [
+  "/amparos-de-salud/articulos/continuidad-prepaga-divorcio-plan-propio-tratamiento/",
+  "Después del divorcio me sacaron de la prepaga en pleno tratamiento. ¿Puedo seguir con un plan propio?"
+ ],
+ "SALUD-104": [
+  "/amparos-de-salud/articulos/cuota-extra-prepaga-enfermedad-preexistente-declarada/",
+  "Declaré una enfermedad al afiliarme y la prepaga me exige una cuota extra. ¿Puedo discutir el monto?"
+ ],
+ "SALUD-105": [
+  "/amparos-de-salud/articulos/aumento-prepaga-mayores-65-antiguedad-cambio-plan/",
+  "Tengo más de 65 años y me aumentaron la prepaga por edad. ¿Cómo se cuenta la antigüedad si cambié de plan?"
+ ],
+ "SALUD-106": [
+  "/amparos-de-salud/articulos/neonatologia-bebe-cobertura-obra-social-abuela/",
+  "Mi bebé sigue en neonatología y la obra social de la abuela quiere cortar la cobertura al mes. ¿A quién le reclamo?"
+ ],
+ "SALUD-107": [
+  "/amparos-de-salud/articulos/hijo-discapacidad-21-anos-baja-obra-social/",
+  "Mi hijo con discapacidad cumplió 21 años y lo dieron de baja de la obra social. ¿Cómo sostengo su tratamiento?"
+ ],
+ "SALUD-108": [
+  "/amparos-de-salud/articulos/obra-social-deuda-centro-corte-terapias-discapacidad/",
+  "La obra social no le paga al centro y mi hijo se queda sin terapias. ¿Puedo evitar el corte?"
+ ],
+ "SALUD-109": [
+  "/amparos-de-salud/articulos/reintegro-insuficiente-terapias-discapacidad-prepaga/",
+  "La prepaga reintegra cada vez menos de las terapias de mi hijo. ¿Puedo reclamar la diferencia mensual?"
+ ],
+ "SALUD-110": [
+  "/amparos-de-salud/articulos/centro-dia-discapacidad-despues-escuela-especial/",
+  "Terminó la escuela especial y la obra social rechaza el centro de día. ¿Cómo evitar que mi hijo se quede sin apoyo?"
+ ],
+ "SALUD-111": [
+  "/amparos-de-salud/articulos/radioterapia-intensidad-modulada-imrt-obra-social-cautelar/",
+  "La obra social no autoriza la radioterapia de intensidad modulada que indicó mi oncólogo. ¿Puedo pedir una cautelar?"
+ ],
+ "SALUD-112": [
+  "/amparos-de-salud/articulos/recambio-implantes-mamarios-radioterapia-cobertura-prepaga/",
+  "Después de la radioterapia necesito cambiar los implantes mamarios y la prepaga solo cubre retirarlos. ¿Qué puedo reclamar?"
+ ],
+ "SALUD-113": [
+  "/amparos-de-salud/articulos/reintegro-oncotype-dx-obra-social-quimioterapia/",
+  "Pagué el test Oncotype DX para decidir la quimioterapia. ¿Puedo reclamar el reintegro a la obra social?"
+ ],
+ "SALUD-114": [
+  "/amparos-de-salud/articulos/asistente-domiciliario-discapacidad-obra-social-apoyo-familiar/",
+  "Necesito un asistente domiciliario por discapacidad y la obra social dice que debe ocuparse mi familia. ¿Qué se evalúa?"
+ ],
+ "SALUD-115": [
+  "/amparos-de-salud/articulos/implantes-cirugia-escoliosis-obra-social-perder-turno/",
+  "Mi hijo tiene fecha de cirugía por escoliosis y faltan los implantes. ¿Puedo reclamar antes de perder el turno?"
+ ],
+ "SALUD-116": [
+  "/amparos-de-salud/articulos/internacion-anorexia-prepaga-ofrece-consultas-ambulatorias/",
+  "Mi hija necesita internación por anorexia y la prepaga solo ofrece consultas ambulatorias. ¿Qué puedo reclamar?"
+ ],
+ "SALUD-117": [
+  "/amparos-de-salud/articulos/alta-oxigeno-domiciliario-obra-social-no-entrega-concentrador/",
+  "Tengo el alta con oxígeno domiciliario y la obra social no entrega el concentrador. ¿Qué puedo hacer?"
+ ],
+ "SALUD-118": [
+  "/amparos-de-salud/articulos/cuidados-paliativos-domicilio-prepaga-visitas-equipo/",
+  "Nos indicaron cuidados paliativos en casa y la prepaga solo cubre medicación. ¿Cómo reclamar la atención del equipo?"
+ ],
+ "SALUD-119": [
+  "/amparos-de-salud/articulos/prepaga-apelo-cautelar-salud-cumplimiento-tratamiento/",
+  "La prepaga apeló la cautelar que cubre mi tratamiento. ¿Puede dejar de cumplirla mientras tanto?"
+ ],
+ "SALUD-120": [
+  "/amparos-de-salud/articulos/rechazo-cautelar-salud-revision-urgente-fecha-cirugia/",
+  "Me rechazaron la cautelar de salud y ya tengo fecha de cirugía. ¿Puedo pedir una revisión urgente?"
+ ],
+ "LAB-060": [
+  "/laboral-empleadores/articulos/monotributista-facturo-anos-reclama-despido-empresa/",
+  "Un monotributista que nos facturó durante años reclama indemnización por despido. ¿Cómo se defiende la empresa?"
+ ],
+ "LAB-061": [
+  "/laboral-empleadores/articulos/compre-negocio-demanda-laboral-deuda-dueno-anterior/",
+  "Compré un negocio y me demandó un empleado por deudas del dueño anterior. ¿Hasta dónde respondo?"
+ ],
+ "LAB-062": [
+  "/laboral-empleadores/articulos/incumplimiento-cuota-acuerdo-seclo-ejecucion-saldo/",
+  "Nos atrasamos en una cuota del acuerdo del SECLO y ahora nos exigen todo el saldo. ¿Se puede discutir?"
+ ],
+ "LAB-063": [
+  "/laboral-empleadores/articulos/pyme-pagar-sentencia-laboral-cuotas-articulo-277/",
+  "Mi pyme perdió un juicio laboral. ¿Puede pedir pagar la condena en cuotas?"
+ ],
+ "LAB-064": [
+  "/laboral-empleadores/articulos/empleado-renuncio-telegrama-alega-presion-empresa/",
+  "Un empleado renunció por telegrama y ahora dice que lo obligamos. ¿Cómo responde la empresa?"
+ ],
+ "LAB-065": [
+  "/laboral-empleadores/articulos/prescripcion-demanda-laboral-dos-anos-despido-seclo/",
+  "Nos demandaron por un despido de hace más de dos años. ¿El paso por el SECLO cambió el plazo?"
+ ],
+ "LAB-066": [
+  "/laboral-empleadores/articulos/despido-periodo-prueba-reingreso-mismo-empleador/",
+  "Despedimos a un trabajador en período de prueba y reclama indemnización porque ya había trabajado en la empresa. ¿Qué cambia?"
+ ],
+ "LAB-067": [
+  "/laboral-empleadores/articulos/vencio-contrato-plazo-fijo-reclamo-despido-empresa/",
+  "Venció el contrato a plazo fijo y el empleado reclama como si fuera permanente. ¿Qué puede discutir la empresa?"
+ ],
+ "LAB-068": [
+  "/laboral-empleadores/articulos/demanda-despido-matrimonio-indemnizacion-agravada-empleador/",
+  "Nos demandaron por despedir a un empleado después de su casamiento. ¿Cuándo se discute una indemnización agravada?"
+ ],
+ "LAB-069": [
+  "/laboral-empleadores/articulos/demanda-personal-eventual-empresa-usuaria-agencia/",
+  "Un trabajador de una agencia de personal eventual demandó a mi empresa. ¿Qué nos puede reclamar?"
+ ],
+ "ARCA-046": [
+  "/ejecuciones-fiscales-arca/articulos/arca-embargo-vivienda-bien-familia-remate/",
+  "ARCA embargó mi casa y está inscripta como bien de familia. ¿Pueden rematarla?"
+ ],
+ "ARCA-047": [
+  "/ejecuciones-fiscales-arca/articulos/ejecucion-anticipos-ganancias-arca-declaracion-anual/",
+  "ARCA ejecuta anticipos de Ganancias y ya presentamos la declaración anual. ¿Qué puede seguir cobrando?"
+ ],
+ "ARCA-048": [
+  "/ejecuciones-fiscales-arca/articulos/arca-cobro-duplicado-pago-embargo-recuperar-dinero/",
+  "Pagué para levantar un embargo de ARCA y después se cobró dos veces. ¿Cómo recupero el dinero?"
+ ],
+ "ARCA-049": [
+  "/ejecuciones-fiscales-arca/articulos/embargo-arca-cuenta-conjunta-deuda-pareja/",
+  "ARCA embargó nuestra cuenta conjunta por una deuda de mi pareja. ¿Puedo recuperar mi parte?"
+ ],
+ "ARCA-050": [
+  "/ejecuciones-fiscales-arca/articulos/ejecucion-fiscal-arca-deuda-fallecido-herederos-bienes/",
+  "Me llegó una ejecución fiscal de ARCA por la deuda de un familiar fallecido. ¿Respondo con mis bienes?"
+ ],
+ "ARCA-051": [
+  "/ejecuciones-fiscales-arca/articulos/arca-ejecuta-iva-compensacion-saldo-favor/",
+  "ARCA me ejecuta por IVA aunque pedí compensarlo con un saldo a favor. ¿Qué puedo discutir?"
+ ],
+ "ARCA-052": [
+  "/ejecuciones-fiscales-arca/articulos/deuda-arca-compra-fondo-comercio-dueno-anterior/",
+  "Compré un fondo de comercio y ARCA me reclama impuestos del dueño anterior. ¿Cuándo puedo responder?"
+ ],
+ "ARCA-053": [
+  "/ejecuciones-fiscales-arca/articulos/orden-embargo-arca-proveedor-transferencia-realizada/",
+  "Mi empresa recibió una orden de ARCA para retener el pago a un proveedor. ¿Qué pasa si ya le transferimos?"
+ ],
+ "ARCA-054": [
+  "/ejecuciones-fiscales-arca/articulos/ejecucion-fiscal-multa-arca-recurrida-exigibilidad/",
+  "Recurrí una multa de ARCA y me llegó una ejecución fiscal. ¿Podían cobrarla antes de resolver el recurso?"
+ ],
+ "ARCA-055": [
+  "/ejecuciones-fiscales-arca/articulos/declaracion-jurada-rectificativa-menos-ejecucion-arca/",
+  "Rectificamos la declaración jurada y ARCA ejecuta el monto original. ¿Qué valor tiene la rectificativa?"
+ ],
+ "CONC-073": [
+  "/concursos-y-quiebras/articulos/acreedor-logro-quiebra-reposicion-levantamiento-deposito/",
+  "Me enteré de que un acreedor logró que me declararan en quiebra. ¿Todavía puedo pedir que la levanten?"
+ ],
+ "CONC-074": [
+  "/concursos-y-quiebras/articulos/quiebra-progenitor-alimentos-atrasados-cuota-mensual/",
+  "El padre de mis hijos se declaró en quiebra. ¿Dónde reclamo los alimentos atrasados y la cuota de este mes?"
+ ],
+ "CONC-075": [
+  "/concursos-y-quiebras/articulos/herencia-durante-quiebra-aceptar-renunciar-inmueble/",
+  "Heredé un inmueble mientras estoy en quiebra. ¿Puedo aceptar la herencia o renunciar?"
+ ],
+ "CONC-076": [
+  "/concursos-y-quiebras/articulos/quiebra-constructora-boleto-compraventa-exigir-escritura/",
+  "Compré un departamento con boleto y quebró la constructora. ¿Puedo exigir la escritura?"
+ ],
+ "CONC-077": [
+  "/concursos-y-quiebras/articulos/recuperar-maquinas-alquiladas-remate-quiebra/",
+  "La empresa que alquilaba mis máquinas quebró y las incluyeron en el remate. ¿Cómo las recupero?"
+ ],
+ "CONC-078": [
+  "/concursos-y-quiebras/articulos/sindico-reclama-devolucion-pago-factura-quiebra/",
+  "Cobré una factura y ahora el síndico de mi cliente me pide devolver el dinero. ¿Cómo puedo defenderme?"
+ ],
+ "CONC-079": [
+  "/concursos-y-quiebras/articulos/viajar-exterior-quiebra-administrador-sociedad-autorizacion/",
+  "Quebró mi empresa y tengo un viaje al exterior. ¿Necesito autorización judicial como administrador?"
+ ],
+ "CONC-080": [
+  "/concursos-y-quiebras/articulos/quiebra-inquilino-local-comercial-restitucion-alquileres/",
+  "La empresa que alquila mi local quebró y sigue ocupándolo. ¿Cómo recupero el inmueble y reclamo los alquileres?"
  ]
 }
