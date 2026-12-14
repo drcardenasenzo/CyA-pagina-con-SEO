@@ -242,7 +242,7 @@ const QuotePDF=(()=>{
       const start=L+(B-labelWidth-offerWidth-measure(url,7.8,'bold'))/2;
       text('PUBLICIDAD',start,790,6.8,'bold',105);
       text(offer,start+labelWidth,790,7.8,'normal',70);
-      text(url,start+labelWidth+offerWidth,790,7.8,'bold',ink,false,B,generator);
+      text(url,start+labelWidth+offerWidth,790,7.8,'bold',ink,false,B,generator+'/');
     }
     // El aviso se compone una sola vez para que todas las páginas sean idénticas.
     const footer=[];

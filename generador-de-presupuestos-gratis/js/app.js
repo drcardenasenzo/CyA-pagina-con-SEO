@@ -1,5 +1,6 @@
 'use strict';
 (()=>{
+  const workerURL='./sw.js'+new URL(document.currentScript.src).search;
   const $=id=>document.getElementById(id), all=selector=>document.querySelectorAll(selector);
   const icon=name=>'<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icons[name]+'</svg>';
   const safe=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -532,7 +533,7 @@
       p=loadProfile();d=db.get('draft')||M.draft(p);
       registerEvents();await route();Metrics.prepare();
       if('serviceWorker' in navigator&&location.protocol!=='file:'){
-        navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>notify('No se pudo activar el uso sin conexión.'));
+        navigator.serviceWorker.register(workerURL,{updateViaCache:'none'}).catch(()=>notify('No se pudo activar el uso sin conexión.'));
       }
     }catch(e){
       console.error(e);problem('No se pudo iniciar el generador. Revisá que tu navegador permita guardar datos en este sitio y recargá la página.');

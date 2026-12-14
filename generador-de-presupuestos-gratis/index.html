@@ -2,6 +2,12 @@
 <html lang="es-AR">
 <head>
 <meta charset="utf-8">
+<script>
+  // El alojamiento puede redirigir a HTTP al completar la barra de la carpeta.
+  if (location.protocol === 'http:' && location.hostname === 'www.cardenasyasociados.com.ar') {
+    location.replace('https://' + location.host + location.pathname + location.search + location.hash);
+  }
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,12 +27,12 @@
 <script defer src="assets/fonts.js"></script>
 <script defer src="js/core.js"></script>
 <script defer src="js/numbers.js"></script>
-<script defer src="js/document.js"></script>
+<script defer src="js/document.js?v=20261214-9"></script>
 <script defer src="js/storage.js"></script>
 <script defer src="js/config.js"></script>
 <script defer src="js/metrics.js"></script>
 <script defer src="js/choices.js"></script>
-<script defer src="js/app.js"></script>
+<script defer src="js/app.js?v=20261214-9"></script>
 </head>
 <body>
 <div id="splash" aria-hidden="true"><img src="assets/mark.svg" alt="" width="60" height="60"><strong>Presupuestos</strong></div>
@@ -117,11 +123,11 @@
         <details class="examples">
           <summary class="plain">Ver ejemplos en PDF<i data-icon="chevron-down"></i></summary>
           <div class="card">
-            <a href="https://www.cardenasyasociados.com.ar/generador-de-presupuestos-gratis/ejemplos/01-Carpinteria-a-medida.pdf" target="_blank" rel="noopener noreferrer">Carpintería a medida<i data-icon="arrow-up-right"></i></a>
-            <a href="https://www.cardenasyasociados.com.ar/generador-de-presupuestos-gratis/ejemplos/02-Tienda-online-en-dolares.pdf" target="_blank" rel="noopener noreferrer">Tienda online en dólares<i data-icon="arrow-up-right"></i></a>
-            <a href="https://www.cardenasyasociados.com.ar/generador-de-presupuestos-gratis/ejemplos/03-Catering-para-72-personas.pdf" target="_blank" rel="noopener noreferrer">Catering para 72 personas<i data-icon="arrow-up-right"></i></a>
-            <a href="https://www.cardenasyasociados.com.ar/generador-de-presupuestos-gratis/ejemplos/04-Imprenta-y-packaging.pdf" target="_blank" rel="noopener noreferrer">Imprenta y packaging<i data-icon="arrow-up-right"></i></a>
-            <a href="https://www.cardenasyasociados.com.ar/generador-de-presupuestos-gratis/ejemplos/05-Renovacion-de-consultorios.pdf" target="_blank" rel="noopener noreferrer">Renovación de consultorios<i data-icon="arrow-up-right"></i></a>
+            <a href="https://www.cardenasyasociados.com.ar/generador-de-presupuestos-gratis/ejemplos/01-Carpinteria-a-medida.pdf?v=20261214-9" target="_blank" rel="noopener noreferrer">Carpintería a medida<i data-icon="arrow-up-right"></i></a>
+            <a href="https://www.cardenasyasociados.com.ar/generador-de-presupuestos-gratis/ejemplos/02-Tienda-online-en-dolares.pdf?v=20261214-9" target="_blank" rel="noopener noreferrer">Tienda online en dólares<i data-icon="arrow-up-right"></i></a>
+            <a href="https://www.cardenasyasociados.com.ar/generador-de-presupuestos-gratis/ejemplos/03-Catering-para-72-personas.pdf?v=20261214-9" target="_blank" rel="noopener noreferrer">Catering para 72 personas<i data-icon="arrow-up-right"></i></a>
+            <a href="https://www.cardenasyasociados.com.ar/generador-de-presupuestos-gratis/ejemplos/04-Imprenta-y-packaging.pdf?v=20261214-9" target="_blank" rel="noopener noreferrer">Imprenta y packaging<i data-icon="arrow-up-right"></i></a>
+            <a href="https://www.cardenasyasociados.com.ar/generador-de-presupuestos-gratis/ejemplos/05-Renovacion-de-consultorios.pdf?v=20261214-9" target="_blank" rel="noopener noreferrer">Renovación de consultorios<i data-icon="arrow-up-right"></i></a>
           </div>
         </details>
       </div>
