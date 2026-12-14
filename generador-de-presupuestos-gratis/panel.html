@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<script>
+  if(location.protocol==='http:'&&location.hostname==='www.cardenasyasociados.com.ar'){
+    location.replace('https://www.cardenasyasociados.com.ar/generador-de-presupuestos-gratis/panel.html');
+  }
+</script>
+<title>Estadísticas de presupuestos</title>
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/panel.css?v=20261214-1">
+<script defer src="assets/firebase.js?v=20261214-1"></script>
+<script defer src="js/panel-config.js?v=20261214-1"></script>
+<script defer src="js/panel.js?v=20261214-1"></script>
+</head>
+<body>
+<header class="site"><div class="wrap top"><a class="brand" href="./"><img src="assets/mark.svg" width="36" alt="">Presupuestos</a><span>Panel privado</span><button id="exit" class="outline" hidden>Cerrar sesión</button></div></header>
+<main class="wrap">
+  <section class="card part" id="gate">
+    <img src="assets/mark.svg" width="48" alt="">
+    <h1>Estadísticas</h1>
+    <p class="hint" id="intro">La sesión quedará abierta en este navegador.</p>
+    <button class="primary" id="login" disabled>Ingresar con Google</button>
+    <button class="outline" id="retry" hidden>Reintentar</button>
+    <p id="notice" role="status" class="hint"></p>
+  </section>
+  <section id="dashboard" hidden>
+    <div class="heading"><h1>Estadísticas</h1></div>
+    <div class="stats" aria-live="polite">
+      <article class="card part"><h2>Instalaciones</h2><strong id="installed">—</strong></article>
+      <article class="card part"><h2>Presupuestos emitidos</h2><strong id="count">—</strong></article>
+    </div>
+    <p id="live" role="status" class="hint" hidden></p>
+  </section>
+</main>
+</body>
+</html>
