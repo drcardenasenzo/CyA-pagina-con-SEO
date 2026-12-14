@@ -3750,5 +3750,205 @@
  "LAB-119": [
   "/laboral-empleadores/articulos/suspensiones-falta-trabajo-reclamo-sueldos/",
   "Bajaron los pedidos, suspendimos turnos y ahora nos reclaman el sueldo completo. ¿Qué revisa el juez?"
+ ],
+ "TRAB-037": [
+  "/laboral-trabajadores/articulos/me-hicieron-renunciar-amenaza-despido/",
+  "Me hicieron mandar un telegrama de renuncia bajo presión. ¿Puedo reclamar?"
+ ],
+ "TRAB-038": [
+  "/laboral-trabajadores/articulos/retiro-voluntario-escribano-no-pagaron/",
+  "Firmé el retiro voluntario ante escribano y dejaron de pagarme las cuotas. ¿Qué puedo exigir?"
+ ],
+ "TRAB-039": [
+  "/laboral-trabajadores/articulos/cambio-dueno-negocio-antiguedad-despido/",
+  "El negocio cambió de dueño y me indemnizaron solo por los últimos años. ¿Perdí la antigüedad?"
+ ],
+ "TRAB-040": [
+  "/laboral-trabajadores/articulos/despido-reingreso-misma-empresa-antiguedad/",
+  "Me fui de la empresa, volví y ahora me despidieron. ¿También cuentan los años de antes?"
+ ],
+ "TRAB-041": [
+  "/laboral-trabajadores/articulos/despido-segundo-periodo-prueba-reingreso/",
+  "Me volvieron a contratar y me despidieron en período de prueba. ¿Pueden usar ese período por segunda vez?"
+ ],
+ "TRAB-042": [
+  "/laboral-trabajadores/articulos/monotributista-facturaba-empresa-me-despidieron/",
+  "Facturé durante años a una empresa y ahora me desvincularon. ¿Puedo reclamar un despido?"
+ ],
+ "TRAB-043": [
+  "/laboral-trabajadores/articulos/cierre-empresa-mitad-indemnizacion-despido/",
+  "Cerraron mi sucursal y me ofrecieron la mitad de la indemnización. ¿Cuándo corresponde?"
+ ],
+ "TRAB-044": [
+  "/laboral-trabajadores/articulos/gerente-fuera-convenio-tope-despido/",
+  "Soy gerente fuera de convenio. ¿Por qué calcularon el despido con un sueldo mucho menor?"
+ ],
+ "TRAB-045": [
+  "/laboral-trabajadores/articulos/despido-antes-fin-contrato-plazo-fijo/",
+  "Mi contrato vencía en diciembre y me despidieron en mayo. ¿Me deben los meses que faltan?"
+ ],
+ "TRAB-046": [
+  "/laboral-trabajadores/articulos/agencia-eventual-fin-asignacion-trabajador/",
+  "Trabajaba por agencia y la empresa me dio de baja. ¿A quién le reclamo?"
+ ],
+ "TRAB-047": [
+  "/laboral-trabajadores/articulos/abandono-trabajo-certificado-medico-intimacion/",
+  "Estoy de licencia y me intimaron a volver bajo apercibimiento de abandono. ¿Me pueden despedir?"
+ ],
+ "TRAB-048": [
+  "/laboral-trabajadores/articulos/bloquearon-acceso-sistemas-trabajo-remoto/",
+  "Me sacaron del correo y del sistema de la empresa. ¿Sigo trabajando o me despidieron?"
+ ],
+ "TRAB-049": [
+  "/laboral-trabajadores/articulos/traslado-sucursal-lejos-casa-perjuicio/",
+  "Me cambiaron de sucursal y ahora viajo tres horas más. ¿Puedo oponerme?"
+ ],
+ "TRAB-050": [
+  "/laboral-trabajadores/articulos/reduccion-sueldo-firma-anexo-laboral/",
+  "Me piden firmar una reducción de sueldo para conservar el puesto. ¿Qué implica aceptar?"
+ ],
+ "TRAB-051": [
+  "/laboral-trabajadores/articulos/suspensiones-laborales-acumuladas-despido/",
+  "Me acumulan suspensiones y me dicen que la próxima termina en despido. ¿Puedo discutirlas?"
+ ],
+ "TRAB-052": [
+  "/laboral-trabajadores/articulos/empresa-no-retira-telegrama-laboral/",
+  "La empresa no recibió mi telegrama laboral. ¿Puedo considerarme despedido igual?"
+ ],
+ "TRAB-053": [
+  "/laboral-trabajadores/articulos/temporada-no-me-llamaron-trabajar/",
+  "Empezó la temporada y llamaron a todos menos a mí. ¿Me corresponde indemnización?"
+ ],
+ "TRAB-054": [
+  "/laboral-trabajadores/articulos/empresa-dice-abandono-mutuo-dos-meses/",
+  "La empresa dice que el contrato terminó porque pasaron dos meses sin trabajar. ¿Es así?"
+ ],
+ "TRAB-055": [
+  "/laboral-trabajadores/articulos/despido-perdida-confianza-faltante-mercaderia/",
+  "Me echaron por un faltante en el depósito que usábamos entre varios. ¿Se puede impugnar?"
+ ],
+ "TRAB-056": [
+  "/laboral-trabajadores/articulos/cambio-contratista-limpieza-antiguedad-salarios/",
+  "Cambió la empresa de limpieza y nadie me toma ni me paga. ¿A quién le reclamo?"
+ ],
+ "TRAB-057": [
+  "/laboral-trabajadores/articulos/comisiones-ventas-cobradas-despues-despido/",
+  "Cerré las ventas antes de irme y el cliente pagó después. ¿Me deben la comisión?"
+ ],
+ "TRAB-058": [
+  "/laboral-trabajadores/articulos/bono-anual-despido-antes-fecha-pago/",
+  "Cumplí los objetivos y me despidieron antes de cobrar el bono anual. ¿Lo pierdo?"
+ ],
+ "TRAB-059": [
+  "/laboral-trabajadores/articulos/sueldo-dolares-pesos-tipo-cambio-despido/",
+  "Me pagaban parte del sueldo en dólares y al despedirme calcularon todo en pesos. ¿Está bien?"
+ ],
+ "TRAB-060": [
+  "/laboral-trabajadores/articulos/media-jornada-trabajo-tiempo-completo/",
+  "Me anotaron por cuatro horas y hago jornada completa. ¿Qué sueldo puedo reclamar?"
+ ],
+ "TRAB-061": [
+  "/laboral-trabajadores/articulos/banco-de-horas-francos-que-no-me-dieron/",
+  "Me fui de la empresa con horas acumuladas y nunca me dieron los francos. ¿Se cobran?"
+ ],
+ "TRAB-062": [
+  "/laboral-trabajadores/articulos/trabajo-nocturno-jornada-mixta-ocho-minutos/",
+  "Mi turno termina de madrugada y me pagan como si fuera de día. ¿Hay una diferencia?"
+ ],
+ "TRAB-063": [
+  "/laboral-trabajadores/articulos/guardias-pasivas-celular-fuera-horario/",
+  "Me exigen atender el celular de guardia por las noches. ¿Qué tiempo me tienen que pagar?"
+ ],
+ "TRAB-064": [
+  "/laboral-trabajadores/articulos/tiempo-antes-fichar-despues-cierre/",
+  "Me hacen fichar la salida y seguir trabajando. ¿Se pueden reclamar esas horas?"
+ ],
+ "TRAB-065": [
+  "/laboral-trabajadores/articulos/descuento-faltante-caja-sueldo-liquidacion/",
+  "Me descontaron del sueldo un faltante de caja que manejábamos entre varios. ¿Puedo reclamar?"
+ ],
+ "TRAB-066": [
+  "/laboral-trabajadores/articulos/reemplazo-jefe-sin-aumento-sueldo/",
+  "Hace meses que reemplazo a mi jefe sin aumento. ¿Puedo reclamar la diferencia?"
+ ],
+ "TRAB-067": [
+  "/laboral-trabajadores/articulos/incapacidad-absoluta-indemnizacion-articulo-212/",
+  "Ya no puedo trabajar por una enfermedad. ¿Me corresponde una indemnización aunque no me despidan?"
+ ],
+ "TRAB-068": [
+  "/laboral-trabajadores/articulos/licencia-enfermedad-no-pagan-comisiones/",
+  "Estoy de licencia médica y me pagan solo el básico. ¿Qué pasa con mis comisiones?"
+ ],
+ "TRAB-069": [
+  "/laboral-trabajadores/articulos/empresa-extinguio-contrato-reserva-puesto-alta/",
+  "Me dieron el alta y la empresa dice que la reserva de puesto venció. ¿Todavía puedo volver?"
+ ],
+ "TRAB-070": [
+  "/laboral-trabajadores/articulos/alta-medico-empresa-tratante-reposo-salario/",
+  "Mi médico me indica reposo y el de la empresa exige que vuelva. ¿Pueden dejar de pagarme?"
+ ],
+ "TRAB-071": [
+  "/laboral-trabajadores/articulos/despido-por-matrimonio-trabajador-varon/",
+  "Soy varón y me despidieron después de casarme. ¿Me corresponde la protección por matrimonio?"
+ ],
+ "TRAB-072": [
+  "/laboral-trabajadores/articulos/despido-despues-denuncia-interna-acoso/",
+  "Denuncié acoso en Recursos Humanos y después me despidieron. ¿Cómo se prueba una represalia?"
+ ],
+ "TRAB-073": [
+  "/laboral-trabajadores/articulos/no-me-reincorporan-despues-excedencia-maternidad/",
+  "Termina mi excedencia por maternidad y me ofrecen una categoría menor. ¿Tengo que aceptar?"
+ ],
+ "TRAB-074": [
+  "/laboral-trabajadores/articulos/rechazo-certificado-medico-papel-descuento/",
+  "Entregué un certificado en papel y me descontaron la licencia. ¿Puedo reclamar el sueldo?"
+ ],
+ "TRAB-075": [
+  "/laboral-trabajadores/articulos/intimacion-jubilarme-despido-sin-indemnizacion/",
+  "La empresa me exige que me jubile. ¿Puede terminar el contrato sin indemnización?"
+ ],
+ "TRAB-076": [
+  "/laboral-trabajadores/articulos/fallecio-trabajador-indemnizacion-conviviente-hijos/",
+  "Mi pareja falleció mientras trabajaba en relación de dependencia. ¿Qué podemos reclamar sus hijos y yo?"
+ ],
+ "TRAB-077": [
+  "/laboral-trabajadores/articulos/empresa-no-se-presento-audiencia-seclo/",
+  "La empresa no se presentó a la audiencia del SECLO. ¿Ya puedo iniciar el juicio laboral?"
+ ],
+ "TRAB-078": [
+  "/laboral-trabajadores/articulos/incumplimiento-acuerdo-seclo-cuotas-impagas/",
+  "Firmé un acuerdo en el SECLO y la empresa dejó de pagar. ¿Puedo cobrar todo el saldo?"
+ ],
+ "TRAB-079": [
+  "/laboral-trabajadores/articulos/cuanto-tiempo-reclamar-despido-despues-seclo/",
+  "Pasó más de un año desde que me despidieron y cerré el SECLO sin acuerdo. ¿Todavía puedo reclamar?"
+ ],
+ "TRAB-080": [
+  "/laboral-trabajadores/articulos/depositaron-indemnizacion-sin-firmar-falta-dinero/",
+  "Me depositaron la indemnización sin pedirme que firme. ¿Qué pasa si falta dinero?"
+ ],
+ "TRAB-081": [
+  "/laboral-trabajadores/articulos/empleador-concurso-preventivo-pronto-pago-laboral/",
+  "Mi empleador está en concurso preventivo. ¿Puedo pedir el pronto pago de sueldos e indemnización?"
+ ],
+ "TRAB-082": [
+  "/laboral-trabajadores/articulos/quiebra-empresa-segui-trabajando-indemnizacion/",
+  "Quebró la empresa y seguí trabajando. ¿Quién me paga el sueldo y la indemnización?"
+ ],
+ "TRAB-083": [
+  "/laboral-trabajadores/articulos/embargo-preventivo-laboral-empresa-vende-bienes/",
+  "La empresa está sacando las máquinas del local. ¿Puedo pedir un embargo antes de ganar el juicio laboral?"
+ ],
+ "TRAB-084": [
+  "/laboral-trabajadores/articulos/sentencia-laboral-pago-en-doce-cuotas/",
+  "Gané el juicio laboral. ¿La empresa puede pagar la sentencia en doce cuotas?"
+ ],
+ "TRAB-085": [
+  "/laboral-trabajadores/articulos/cobrar-parte-firme-sentencia-laboral-apelada/",
+  "La empresa apeló solo una parte de la sentencia. ¿Puedo cobrar el resto mientras espero a la Cámara?"
+ ],
+ "TRAB-086": [
+  "/laboral-trabajadores/articulos/descuentan-aportes-no-figuran-historia-laboral/",
+  "Me descuentan los aportes del sueldo pero faltan meses en mi historia laboral. ¿Qué puedo reclamar?"
  ]
 }
