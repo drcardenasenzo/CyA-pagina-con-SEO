@@ -3029,6 +3029,23 @@
         <div class="dni-name">${dniGlyph("card")}${p.dniMedia?"Documento de identidad":"Adjuntar DNI"}</div>
         ${p.dniMedia?'<div class="dni-open">Ver DNI</div>':""}</button>`;
     }
+    // Calcula la perspectiva del visor a partir de las cuatro esquinas normalizadas.
+    // La imagen original se conserva completa y se usa sin recorte al ampliar.
+    function dniProjection(quad,width,height){
+      if(!width||!height||!Array.isArray(quad)||quad.length!==8||!quad.every(x=>Number.isFinite(x)&&x>=0&&x<=1))return "";
+      const [a,b,c,d,e,f,g,h]=quad,dx=c-e,dy=d-f,ex=g-e,ey=h-f;
+      const det=dx*ey-ex*dy;
+      if(Math.abs(det)<.01)return "";
+      const u=((a-c+e-g)*ey-(b-d+f-h)*ex)/det;
+      const v=(dx*(b-d+f-h)-dy*(a-c+e-g))/det;
+      const A=c*(1+u)-a,B=g*(1+v)-a,D=d*(1+u)-b,E=h*(1+v)-b;
+      const scale=A*E-B*D;
+      if(Math.abs(scale)<.01)return "";
+      const t=[E-b*v,(b*u-D)*height/width,0,(D*v-E*u)/width,
+        (a*v-B)*width/height,A-a*u,0,(B*u-A*v)/height,
+        0,0,scale,0,(B*b-a*E)*width,(a*D-A*b)*height,0,scale];
+      return "matrix3d("+t.map(x=>x/scale).join(",")+")";
+    }
     function showDni(c,index,attach=false){
       if(locked||stale||writing||!state.ready)return showToast("Recargá el gestor para consultar la ficha.","error");
       if(el("inline-edit"))return showToast("Guardá o cancelá la edición abierta.");
@@ -3036,7 +3053,8 @@
       const dialog=create("dialog","dni-dialog"),urls=new Set();
       const makeURL=blob=>{const url=URL.createObjectURL(blob);urls.add(url);return url};
       const release=url=>{if(urls.delete(url))URL.revokeObjectURL(url)};
-      const cleanup=()=>{dialog.remove();for(const url of urls)release(url)};
+      let observer;
+      const cleanup=()=>{observer?.disconnect();dialog.remove();for(const url of urls)release(url)};
       const leave=()=>{if(dialog.open)dialog.close();cleanup()};
       dialog.setAttribute("aria-labelledby","dni-title");
       dialog.innerHTML=`<header><div><h2 id="dni-title">${edit?(p.dniMedia?"Reemplazar DNI":"Adjuntar DNI"):"Documento de identidad"}</h2>
@@ -3142,6 +3160,18 @@
           img.style.transform="translate(-50%,-50%) rotate("+rot+"deg)";
         };
         turn.querySelectorAll("img").forEach((img,i)=>place(img,i));
+        if(idSides.some(k=>p.dniMedia[k].quad)){
+          const fit=()=>{
+            turn.querySelectorAll("img").forEach((img,i)=>{
+              const quad=p.dniMedia[idSides[i]].quad;
+              const matrix=dniProjection(quad,stage.clientWidth,stage.clientHeight);
+              if(!matrix)return;
+              Object.assign(img.style,{left:"0",top:"0",width:"100%",height:"100%",objectFit:"fill",transformOrigin:"0 0",transform:matrix});
+            });
+          };
+          fit();
+          if(typeof ResizeObserver!=="undefined"){observer=new ResizeObserver(fit);observer.observe(stage)}
+        }
         let back=false,angle=0,drag=null,skip=0,enlarged=false;
         function size(){
           const img=detail.querySelector("img"),box=detail.firstElementChild;
