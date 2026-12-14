@@ -1,7 +1,6 @@
 'use strict';
 (()=>{
   const workerURL='./sw.js'+new URL(document.currentScript.src).search;
-  const appTitle=document.title;
   const $=id=>document.getElementById(id), all=selector=>document.querySelectorAll(selector);
   const icon=name=>'<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icons[name]+'</svg>';
   const safe=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -381,7 +380,7 @@
     }
     screen=name;
     document.querySelector('.site').hidden=legal;
-    document.title=legal?$('legalTitle').textContent:appTitle;
+    document.title=legal?$('legalTitle').textContent:'Generador de presupuestos';
     clearError(document.querySelector('[aria-invalid=true]'));
     all('dialog[open]').forEach(el=>el.close());
     names.forEach(k=>$(k).hidden=k!==name);
