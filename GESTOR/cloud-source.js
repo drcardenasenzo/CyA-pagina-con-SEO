@@ -1,5 +1,5 @@
 import {initializeApp} from "firebase/app";
-import {initializeAuth,inMemoryPersistence,browserPopupRedirectResolver,GoogleAuthProvider,signInWithPopup,signOut} from "firebase/auth";
+import {initializeAuth,indexedDBLocalPersistence,browserLocalPersistence,inMemoryPersistence,onAuthStateChanged,browserPopupRedirectResolver,GoogleAuthProvider,signInWithPopup,signOut} from "firebase/auth";
 import {getFirestore,doc,getDocFromServer,runTransaction,onSnapshot} from "firebase/firestore";
 const config={
       apiKey: "AIzaSyBvXXACPC7r_Ix-taS_P_ZJBxhyZAzrg-A",
@@ -11,7 +11,11 @@ const config={
       measurementId: "G-N4NGD4XDTK"
     };
 const app=initializeApp(config);
-const options={persistence:inMemoryPersistence,popupRedirectResolver:browserPopupRedirectResolver};
+// Solo se conserva la sesión de Firebase. El registro y su clave se leen del servidor.
+const options={
+ persistence:[indexedDBLocalPersistence,browserLocalPersistence,inMemoryPersistence],
+ popupRedirectResolver:browserPopupRedirectResolver
+};
 const auth=initializeAuth(app,options);
 
 const db=getFirestore(app);
@@ -20,8 +24,20 @@ let revision=0;
 export async function login(){
  const provider=new GoogleAuthProvider();
  provider.setCustomParameters({prompt:"select_account"});
- const {user}=await signInWithPopup(auth,provider);
+ await signInWithPopup(auth,provider);
+}
+export function logout(){
+ return signOut(auth);
+}
+export function onSession(change){
+ return onAuthStateChanged(auth,user=>change(user?.uid??null));
+}
+export async function profile(uid,restore){
+ const user=auth.currentUser;
+ if(!user||user.uid!==uid)throw Error("session changed");
+ if(restore)await user.getIdToken(true);
  const base=(await getDocFromServer(doc(db,'gestorV2','base'))).data();
+ if(auth.currentUser?.uid!==uid)throw Error("session changed");
  return {email:user.email,seed:base.seed,routes:base.routes.split(","),accounts:base.accounts.split(',')};
 }
 export async function read(){

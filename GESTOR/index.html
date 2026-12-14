@@ -106,8 +106,9 @@
     #login-form h1{text-align:center;font-size:27px;letter-spacing:-.04em;margin-bottom:24px}
     #login-form .field{margin-bottom:18px}
     #login-form .field input{height:47px}
-    #google,#login-submit{width:100%;font-size:15px;min-height:48px;margin-top:26px}
-    #login-error{color:var(--neg);font-size:13px}
+    #google,#retry-access,#login-submit{width:100%;font-size:15px;min-height:48px;margin-top:26px}
+    #login-error{color:var(--neg);font-size:13px;text-align:center;margin-top:12px}
+    #session-note{margin:16px auto 0;line-height:1.5;text-align:center;text-wrap:pretty}
     /* Navegación */
     .top{height:var(--top);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;position:fixed;top:0;left:0;right:0;z-index:12;background:#071b3dfb;color:white;backdrop-filter:blur(18px);padding:0 26px;gap:16px;box-shadow:0 3px 12px #071b3d0a}
     .brand{justify-self:start;color:var(--gold);font:700 20px/1.1 Arial,sans-serif;letter-spacing:-.018em;white-space:nowrap}
@@ -1238,9 +1239,11 @@
   <section id="login-screen">
     <form id="login-form">
       <div class="seal"><img id="firm-logo" alt="Cárdenas & Asociados · Estudio Jurídico"></div>
-      <h1>Iniciar sesión</h1>
-<p id="welcome">Acceso privado del estudio</p>
-<button class="primary" id="google" type="button">Continuar con Google</button>
+      <h1 id="access-title">Gestor del estudio</h1>
+      <p id="welcome" role="status">Verificando sesión…</p>
+      <button class="primary" id="google" type="button" hidden>Continuar con Google</button>
+      <button class="primary" id="retry-access" type="button" hidden>Reintentar</button>
+      <p class="hint" id="session-note" hidden>La sesión quedará abierta en este navegador. Usá un dispositivo de confianza.</p>
 
 <div id="credentials" hidden>
         <div>
@@ -1451,7 +1454,7 @@
     <form method="dialog" class="tools"><button class="secondary" value="cancel">Cancelar</button><button class="primary" value="yes">Eliminar</button></form>
   </dialog>
   <div id="toast-container" aria-live="polite"></div>
-  <script src="./cloud.js?v=4"></script>
+  <script src="./cloud.js?v=905cd300d188"></script>
   <script>
   (() => {
     'use strict';
@@ -4488,24 +4491,58 @@
       }catch(error){showToast(error.message,"error")}
     }
 
-    let encryptedDirectory,accounts,activeEmail,cloudCipher,locked=false,stale=false,lastActivity=0;
+    let encryptedDirectory,accounts,activeEmail,cloudCipher,locked=false,stale=false;
+    let sessionUid,stopWatching,signingOut=false;
     const loginError=msg=>{el("login-error").textContent=msg;el("login-error").classList.toggle("hidden",!msg)};
-    function lockNow(){
-      if(locked)return;
+    function accessPanel(title,message,mode){
+      el("access-title").textContent=title;
+      el("welcome").textContent=message;
+      el("google").hidden=el("session-note").hidden=mode!=="login";
+      el("retry-access").hidden=mode!=="retry";
+      el("credentials").hidden=el("login-submit").hidden=mode!=="migrate";
+      el("switch-user").hidden=!(sessionUid&&["retry","migrate","denied","logout"].includes(mode));
+      el("switch-user").textContent=mode==="logout"?"Reintentar cierre de sesión":"Cambiar de cuenta";
+      el("login-screen").classList.remove("hidden");
+      loginError("");
+    }
+    function hideBook(){
       locked=true;state.ready=false;dirtyClient=false;writing=false;storageKey=null;
-      document.documentElement.style.visibility="hidden";
+      stopWatching?.();stopWatching=null;
+      el("app-container").classList.add("hidden");
       document.querySelectorAll("dialog[open]").forEach(d=>d.close());
+      el("login-password").value="";
+    }
+    function reloadLocked(){
+      hideBook();
       location.reload();
     }
-    function checkIdle(e){
-      if(!lastActivity||locked)return;
-      if(Date.now()-lastActivity>=10800000){lockNow();return}
-      if(e?.isTrusted&&e.type!=="visibilitychange"&&e.type!=="pageshow")lastActivity=Date.now();
+    async function logout(){
+      if(signingOut)return;
+      signingOut=true;
+      hideBook();
+      accessPanel("Gestor del estudio","Cerrando sesión…");
+      try{
+        // Esperar a que Firebase elimine la sesión guardada antes de recargar.
+        await Cloud.logout();
+        location.reload();
+      }catch{
+        signingOut=false;
+        accessPanel("No se pudo cerrar la sesión","Volvé a intentarlo antes de dejar este dispositivo.","logout");
+      }
     }
-    ["pointerdown","pointermove","keydown","wheel","touchstart","visibilitychange","pageshow"].forEach(t=>window.addEventListener(t,checkIdle,true));
-    setInterval(checkIdle,15000);
+    function accessFailed(error){
+      if(locked)return;
+      hideBook();
+      if(error?.code==="permission-denied"){
+        accessPanel("Cuenta sin acceso","Ingresá con una cuenta autorizada por el estudio.","denied");
+      }else{
+        accessPanel("Acceso privado","No se pudo verificar el acceso al registro. Revisá tu conexión y volvé a intentarlo.","retry");
+      }
+    }
+    el("retry-access").onclick=reloadLocked;
+    window.addEventListener("online",()=>{if(!el("retry-access").hidden)reloadLocked()});
     window.addEventListener("pagehide",()=>{document.documentElement.style.visibility="hidden"});
-    window.addEventListener("pageshow",e=>{if(e.persisted)lockNow();else document.documentElement.style.visibility=""});
+    window.addEventListener("pageshow",e=>{if(e.persisted)reloadLocked();else document.documentElement.style.visibility=""});
     const passId=()=>"cya.pass.v2."+activeEmail;
     const decode64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
     const randomBytes=n=>crypto.getRandomValues(new Uint8Array(n));
@@ -4513,25 +4550,41 @@
     const importStorage=raw=>crypto.subtle.importKey("raw",raw,"AES-GCM",false,["encrypt","decrypt"]);
     el("google").onclick=async()=>{
       el("google").disabled=true;loginError("");
+      try{await Cloud.login()}
+      catch(e){
+        if(!sessionUid&&e.code!=="auth/popup-closed-by-user")
+          loginError("No se completó el acceso. Revisá tu conexión y las ventanas emergentes.");
+      }finally{el("google").disabled=false}
+    };
+    // El primer aviso restaura la sesión. Los siguientes incluyen cambios en otras pestañas.
+    async function sessionChanged(uid){
+      if(locked||sessionUid===uid)return;
+      if(sessionUid)return reloadLocked();
+      const restore=sessionUid===undefined;
+      sessionUid=uid;
+      if(!uid)return accessPanel("Iniciar sesión","Acceso privado del estudio","login");
+      accessPanel("Gestor del estudio","Verificando acceso…");
       try{
-        const result=await Cloud.login();
+        const result=await Cloud.profile(uid,restore);
+        if(locked)return;
         activeEmail=result.email;accounts=result.accounts;routes=result.routes;
         const current=await Cloud.read();
+        if(locked)return;
         cloudCipher=current.cipher;
         if(current.format===2){
-          storageKey=await importStorage(decode64(await Cloud.key()));
+          const key=await importStorage(decode64(await Cloud.key()));
+          if(locked)return;
+          storageKey=key;
           await openCloud();
         }else{
           encryptedDirectory=result.seed;
-          el("google").hidden=true;el("credentials").hidden=false;
-          el("switch-user").hidden=false;el("login-submit").hidden=false;
-          el("welcome").textContent="Por única vez, desbloqueá los datos del 2.0 para pasarlos al acceso con Google.";
+          accessPanel("Migrar registro","Por única vez, desbloqueá los datos del 2.0 para pasarlos al acceso con Google.","migrate");
         }
-      }catch(e){
-        loginError(e.code==="permission-denied"?"Esta cuenta no tiene acceso al gestor.":"No se completó el acceso. Revisá tu conexión y las ventanas emergentes.");
-      }finally{el("google").disabled=false}
-    };
-    el("switch-user").onclick=lockNow;
+      }catch(error){accessFailed(error)}
+    }
+    el("switch-user").onclick=logout;
+    if(window.Cloud?.onSession)Cloud.onSession(sessionChanged);
+    else accessFailed();
     el("login-form").onsubmit=async event=>{
       event.preventDefault();
       if(el("credentials").hidden||!activeEmail||el("login-submit").disabled)return;
@@ -4550,18 +4603,20 @@
       finally{el("login-submit").disabled=false}
     };
     async function openCloud(){
-      applyBook(await unpackBook(cloudCipher));
+      const value=await unpackBook(cloudCipher);
+      if(locked)return;
+      applyBook(value);
       el("login-username").value="";
-      localStorage.removeItem(passId());
+      try{localStorage.removeItem(passId())}catch{}
       savedBook=cloudCipher;
       el("login-password").value="";
       el("login-screen").classList.add("hidden");
       el("app-container").classList.remove("hidden");
       el("account-name").textContent=activeEmail;
-      lastActivity=Date.now();state.ready=true;
+      state.ready=true;
       setupCalendars();
       setView("home");
-      Cloud.watch(receive,lockNow);
+      stopWatching=Cloud.watch(receive,accessFailed);
     }
     async function receive(data,accept){
       if(data.cipher===savedBook)return;
@@ -4741,8 +4796,7 @@
     click("menu",()=>drawer(!el("side").classList.contains("open")));
     click("scrim",()=>drawer(false));
     document.querySelector(".brand").onclick=()=>setView("home");
-    document.querySelectorAll("[data-logout]").forEach(b=>b.onclick=()=>leaveClient(lockNow));
-    el("manual-lock").onclick=()=>leaveClient(lockNow);
+    document.querySelectorAll("#manual-lock,[data-logout]").forEach(b=>b.onclick=()=>leaveClient(logout));
     function profile(show){
       el("account").classList.toggle("hidden",!show);
       el("profile").setAttribute("aria-expanded",String(show));
