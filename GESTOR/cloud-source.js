@@ -35,7 +35,15 @@ export async function key(){
 export function token(){
  return auth.currentUser.getIdToken();
 }
-export async function write(cipher,key){
+// Los identificadores aleatorios van dentro del registro cifrado. No se enumera la colección.
+function side(id){
+ if(!/^[a-f0-9]{32}$/.test(id))throw Error('invalid identity reference');
+ return doc(record,'identidad',id);
+}
+export async function identityPart(id){
+ return (await getDocFromServer(side(id))).data()?.cipher;
+}
+export async function write(cipher,key,attachments){
  const previous=revision;
  await runTransaction(db,async tx=>{
    const current=(await tx.get(record)).data();
@@ -44,6 +52,8 @@ export async function write(cipher,key){
      if(current.format===2)throw Error('already migrated');
      tx.set(doc(db,'gestorV2','key'),{value:key});
    }else if(current.format!==2)throw Error('migration required');
+   for(const {id,cipher} of attachments?.add||[])tx.set(side(id),{cipher});
+   for(const id of attachments?.remove||[])tx.delete(side(id));
    tx.set(record,{cipher,format:2,revision:previous+1});
  });
  revision=previous+1;

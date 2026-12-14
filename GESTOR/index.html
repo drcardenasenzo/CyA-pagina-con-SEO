@@ -1115,6 +1115,83 @@
 #connections button{flex:1 1 155px;font-size:13px;padding:9px}
 #account{min-width:min(260px,85vw)}
 #switch-user{color:inherit}
+    /* El documento se muestra únicamente al abrirlo, dentro de la ficha. */
+    .dni-entry{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:14px 0 2px;
+      border:1px solid var(--line);padding:9px 12px;border-radius:13px;width:100%;text-align:left;background:var(--paper)}
+    .dni-entry .ic{flex:none}
+    .dni-entry .dni-name{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;line-height:1.35}
+    .dni-entry .dni-name svg{width:23px;height:23px;color:var(--blue);flex:none}
+    .dni-entry .dni-open{font-size:12px;color:var(--blue);font-weight:650;padding:7px 11px;border:1px solid var(--line);
+      border-radius:30px;background:var(--surface,#fff);flex:none}
+    .dni-entry:hover,.dni-entry:focus-visible{background:var(--ivory);border-color:var(--gold)}
+    .dni-entry.dni-new{border:0;padding:0;justify-content:flex-start;width:auto;min-height:36px;margin:6px 0 0;
+      color:var(--muted);background:transparent}
+    .dni-new:hover{color:var(--blue)}
+    .dni-new .dni-name svg{width:18px;height:18px;color:currentColor}
+    .dni-new .dni-name{font-size:12px}
+    dialog.dni-dialog{width:min(622px,94vw);background:var(--surface,#fff);padding:clamp(16px,4vw,26px);
+      box-shadow:0 22px 75px #07193240;overflow:auto;overscroll-behavior:contain}
+    .dni-dialog::backdrop{background:#04132899;backdrop-filter:blur(5px)}
+    .dni-dialog header{gap:12px;margin:0 0 18px;display:flex;align-items:flex-start;justify-content:space-between}
+    .dni-dialog h2{font-size:clamp(21px,4vw,25px);line-height:1.2}
+    .dni-dialog header p{margin-top:6px;font-size:13px;overflow-wrap:anywhere;color:var(--muted)}
+    .dni-dialog .icon{width:38px;height:38px;flex:none;display:inline-flex;border-radius:50%;background:var(--soft);color:var(--blue)}
+    .dni-dialog .icon:hover{background:var(--line)}
+    .dni-view{position:relative;width:100%;isolation:isolate}
+    .dni-stage{position:relative;display:block;width:100%;aspect-ratio:1.585;perspective:1550px;
+      touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;cursor:pointer;border-radius:15px}
+    .dni-turn,.dni-face{display:block;position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+    .dni-turn{transform-style:preserve-3d;transform:rotateY(var(--angle,0deg));transition:transform .59s cubic-bezier(.34,.05,.2,1)}
+    .dni-face{backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;
+      background:#fafbfd;box-shadow:0 9px 19px -7px #081a3b42,0 1px 4px #0c1e3119;transform:rotateY(0deg)}
+    .dni-face:last-child{transform:rotateY(180deg)}
+    .dni-face:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px #14355618;border-radius:inherit}
+    .dni-face img{display:block;position:absolute;width:100%;height:100%;max-width:none;max-height:none;
+      inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);object-fit:fill;user-select:none;-webkit-user-drag:none}
+    .dni-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px;flex-wrap:wrap}
+    .dni-actions button{min-height:42px;border-radius:30px;gap:8px;flex:none}
+    .dni-actions .secondary,.dni-actions .primary{font-size:13px;padding:10px 16px}
+    .dni-actions svg,.dni-tools svg{width:18px;height:18px;flex-shrink:0}
+    .dni-side{display:flex;gap:5px;align-items:center;font-size:13px;font-weight:600;color:var(--muted)}
+    .dni-side i{display:block;background:var(--line);width:6px;height:6px;border-radius:12px}
+    .dni-side i.on{width:16px;background:var(--blue)}
+    .dni-side b{margin-left:4px;font-weight:550}
+    .dni-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;border-top:1px solid var(--line);padding-top:10px}
+    .dni-tools button{min-height:36px;font-size:12px;font-weight:550;color:var(--muted)}
+    .dni-tools button:hover{color:var(--navy)}
+    .dni-tools button:last-child:hover{color:var(--neg)}
+    .dni-status{font-size:14px;text-align:center;color:var(--muted);padding:24px 0}
+    .dni-status:empty{display:none}
+    .dni-status[role=alert]{color:var(--neg);padding:10px 0}
+    .dni-zoom{display:block;width:100%;position:relative;overflow:auto;overscroll-behavior:contain;border-radius:10px;
+      max-height:55dvh;background:var(--soft);touch-action:pan-x pan-y pinch-zoom}
+    .dni-zoom>div{position:relative;width:200%;aspect-ratio:1.585;overflow:hidden}
+    .dni-zoom img{position:absolute;top:50%;left:50%;display:block;max-width:none;max-height:none}
+    .dni-dialog.enlarged{width:min(1100px,96vw)}
+    .dni-range{display:flex;gap:12px;align-items:center;margin-top:15px;justify-content:center}
+    .dni-range input{border:0;background:none;padding:0;margin:0;accent-color:var(--blue);width:min(80%,360px);box-shadow:none}
+    .dni-range output{font-size:13px;font-variant-numeric:tabular-nums}
+    .dni-files{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+    .dni-files label{position:relative;cursor:pointer;display:grid;gap:6px;margin:0}
+    .dni-files input{position:absolute;opacity:0;inset:0;height:100%;width:100%;cursor:pointer}
+    .dni-files label:focus-within{outline:2px solid var(--gold);outline-offset:3px;border-radius:10px}
+    .dni-files label>div{display:flex;align-items:center;justify-content:center;aspect-ratio:1.585;border:1px dashed var(--muted);
+      background:var(--paper);border-radius:10px;overflow:hidden;width:100%;color:var(--muted);font-size:12px}
+    .dni-files img{object-fit:contain;width:100%;height:100%;max-height:170px}
+    .dni-files label>div:has(img){border-style:solid}
+    .dni-check{display:flex;gap:9px;align-items:flex-start;line-height:1.5;margin-top:12px;font-size:13px;font-weight:500}
+    .dni-check input{width:18px;min-height:0;height:18px;margin:1px 0;flex:none;accent-color:var(--blue)}
+    @media(max-width:490px){
+      .dni-dialog{max-width:96vw;border-radius:18px}
+      .dni-dialog .dni-stage{border-radius:11px}
+      .dni-actions{gap:8px;margin-top:16px}
+      .dni-actions .secondary,.dni-actions .primary{font-size:12px;padding:9px 12px;gap:6px}
+      .dni-actions .dni-side b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+      .dni-tools{gap:8px}.dni-tools button{font-size:12px;gap:6px}
+    }
+    @media(max-width:350px){.dni-side i{display:none}.dni-actions{gap:4px}.dni-actions .primary,.dni-actions .secondary{padding:9px 10px}}
+    @media(prefers-reduced-motion:reduce){.dni-turn{transition:none!important}}
+    @media print{.dni-dialog,.dni-entry,.dni-dialog::backdrop{display:none!important}}
 </style>
 </head>
 <body>
@@ -1374,7 +1451,7 @@
     <form method="dialog" class="tools"><button class="secondary" value="cancel">Cancelar</button><button class="primary" value="yes">Eliminar</button></form>
   </dialog>
   <div id="toast-container" aria-live="polite"></div>
-  <script src="./cloud.js?v=3"></script>
+  <script src="./cloud.js?v=4"></script>
   <script>
   (() => {
     'use strict';
@@ -2328,6 +2405,7 @@
       Object.assign(names,{id:"ID",group:"Grupo",archived:"Archivado",type:"Tipo",text:"Texto",date:"Fecha",start:"Desde",end:"Hasta",unit:"Moneda",amount:"Importe",kind:"Modalidad",payer:"Pagador",concept:"Concepto",percent:"Porcentaje",colleague:"Colega",recordedOn:"Registrado el",ars:"ARS",usd:"USD",uma:"UMA"});
       function fields(obj){
         return Object.fromEntries(Object.entries(obj).map(([k,v])=>{
+          if(k==="dniMedia")return ["DNI adjunto",v?"Frente y dorso":""];
           if(k==="group")v=tags[v]||v;
           if(k==="unit"&&v)v=v.toUpperCase();
           if(k==="kind")v=({subscription:"Abono mensual",installments:"Plan de cuotas"})[v]||v;
@@ -2561,21 +2639,83 @@
       state.cash=value.cash||emptyCash();
       state.events=value.events||[];
     }
-    async function commitBook(value,done){
+    const idSides=["front","back"];
+    const dniNumber=p=>String(p.dni||"").replace(/[.\s-]/g,"");
+    const dniRef=id=>/^[0-9a-f]{32}$/.test(id);
+    function dniBinding(client,p,side,index,parts){
+      return new TextEncoder().encode(JSON.stringify(["CyA/identidad/v1",client.id,client===p?"titular":"hijo",
+        dniNumber(p),side,index,parts]));
+    }
+    function imageFormat(a){
+      const at=(i,s)=>s.split("").every((ch,k)=>a[i+k]===ch.charCodeAt(0));
+      if(a[0]===255&&a[1]===216&&a[2]===255)return "image/jpeg";
+      if(a[0]===137&&at(1,"PNG\r\n\x1a\n"))return "image/png";
+      if(at(0,"RIFF")&&at(8,"WEBP"))return "image/webp";
+      throw Error("Formato de imagen no admitido.");
+    }
+    async function protectFace(client,p,side,bytes,add){
+      imageFormat(bytes);
+      const step=540000,parts=Array.from({length:Math.ceil(bytes.length/step)},clientId);
+      for(let i=0;i<parts.length;i++){
+        const iv=randomBytes(12),additionalData=dniBinding(client,p,side,i,parts);
+        const sealed=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData},storageKey,bytes.subarray(i*step,(i+1)*step));
+        add.push({id:parts[i],cipher:"DNI1."+bytes64(iv)+bytes64(new Uint8Array(sealed))});
+      }
+      return {parts};
+    }
+    async function readFace(client,p,side){
+      const {parts}=p.dniMedia[side];
+      if(!Array.isArray(parts)||!parts.length||parts.length>13||!parts.every(dniRef))throw Error();
+      const data=await Promise.all(parts.map(async(id,i)=>{
+        const encoded=await Cloud.identityPart(id);
+        if(locked||!storageKey||!encoded?.startsWith("DNI1."))throw Error();
+        const raw=decode64(encoded.slice(5));
+        const additionalData=dniBinding(client,p,side,i,parts);
+        return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:raw.slice(0,12),additionalData},storageKey,raw.slice(12)));
+      }));
+      const blob=new Blob(data,{type:imageFormat(data[0])});
+      for(const chunk of data)chunk.fill(0);
+      return blob;
+    }
+    // Eliminar o reemplazar la ficha y sus imágenes es una sola operación.
+    function dniChanges(before,after,add){
+      function refs(contacts){
+        const map=new Map();
+        for(const c of contacts)for(const p of [c,...(c.children||[])]){
+          if(!p.dniMedia)continue;
+          if(dniNumber(p)!==p.dniMedia.dni)throw Error("DNI_CHANGED");
+          for(const side of idSides)for(const id of p.dniMedia[side].parts){
+            if(!dniRef(id)||map.has(id))throw Error("DNI_REF");
+            map.set(id,JSON.stringify([c.id,p===c,dniNumber(p),side]));
+          }
+        }
+        return map;
+      }
+      const old=refs(before),next=refs(after),added=new Set(add.map(x=>x.id));
+      for(const [id,binding] of next){
+        if(old.has(id)?old.get(id)!==binding:!added.has(id))throw Error("DNI_REF");
+      }
+      for(const id of added)if(!next.has(id)||old.has(id))throw Error("DNI_REF");
+      return {add,remove:Array.from(old.keys()).filter(id=>!next.has(id))};
+    }
+
+    async function commitBook(value,done,add=[]){
       if(writing)return;
       if(storageError)return showToast("Guardado bloqueado. Revisá el almacenamiento del navegador.","error");
       writing=true;
       area().inert=true;
       try{
+        const media=dniChanges(state.contacts,value.contacts,add);
         const next=await packBook(value);
         if(stale){
           showToast("Hubo cambios en otra pestaña. Recargá antes de guardar.","error");
           return;
         }
-        await unpackBook(next);await Cloud.write(next);
+        await unpackBook(next);await Cloud.write(next,undefined,media);
         savedBook=next;
         applyBook(value);
-      }catch{
+      }catch(error){
+        if(error.message==="DNI_CHANGED")return showToast("Quitá las imágenes del DNI antes de cambiar su número.","error");
         showToast("No se guardó. Revisá tu conexión y recargá si hubo cambios en otro dispositivo.","error");
         return;
       }finally{area().inert=false;writing=false}
@@ -2850,6 +2990,7 @@
         <div class="row-between"><strong>${htmlText(person.fullName||"Hijo")} ${person.birth?`<span class="child-age" data-born="${htmlText(person.birth)}">${ageText(person.birth)}</span>`:""}</strong>
         ${pencil(spec.single,`data-section="children" data-index="${index}"`)}</div>
         ${[person.dni?"DNI "+person.dni:"",person.birth?"Nacimiento · "+showValue("birth",person.birth):"",person.tax?"CUIT / CUIL "+person.tax:"",person.childDetail].filter(Boolean).map(v=>`<p>${htmlText(v)}</p>`).join("")}
+        ${dniEntry(person,index)}
       </div>`;
     }
     function relatedPanel(c,section,matters=[]){
@@ -2874,6 +3015,200 @@
         </div>`).join("")}
       </article>`;
     }
+    const dniArt={
+      card:"M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM5 16c.5-2.7 5.5-2.7 6 0M14 10h5m-5 4h3",
+      flip:"M9 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM4 9c-4 1.6-3 5.7 8 5.7S24 10.6 20 9M9 12l3 2.7-3 2.7",
+      zoom:"M10.5 3a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15ZM16 16l5 5M7 10.5h7M10.5 7v7",
+      fit:"M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"
+    };
+    const dniGlyph=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+dniArt[k]+'"/></svg>';
+    function dniEntry(p,i=-1){
+      if(!p.dniMedia&&!/^\d{7,8}$/.test(dniNumber(p)))return "";
+      return `<button class="dni-entry${p.dniMedia?"":" dni-new"}" type="button" data-dni="${i}" aria-haspopup="dialog"
+        aria-label="${p.dniMedia?"Ver":"Adjuntar"} DNI de ${htmlText(p.fullName||p.name)}">
+        <div class="dni-name">${dniGlyph("card")}${p.dniMedia?"Documento de identidad":"Adjuntar DNI"}</div>
+        ${p.dniMedia?'<div class="dni-open">Ver DNI</div>':""}</button>`;
+    }
+    function showDni(c,index,attach=false){
+      if(locked||stale||writing||!state.ready)return showToast("Recargá el gestor para consultar la ficha.","error");
+      if(el("inline-edit"))return showToast("Guardá o cancelá la edición abierta.");
+      const p=index===-1?c:c.children[index],name=p.fullName||p.name,edit=attach||!p.dniMedia;
+      const dialog=create("dialog","dni-dialog"),urls=new Set();
+      const makeURL=blob=>{const url=URL.createObjectURL(blob);urls.add(url);return url};
+      const release=url=>{if(urls.delete(url))URL.revokeObjectURL(url)};
+      const cleanup=()=>{dialog.remove();for(const url of urls)release(url)};
+      const leave=()=>{if(dialog.open)dialog.close();cleanup()};
+      dialog.setAttribute("aria-labelledby","dni-title");
+      dialog.innerHTML=`<header><div><h2 id="dni-title">${edit?(p.dniMedia?"Reemplazar DNI":"Adjuntar DNI"):"Documento de identidad"}</h2>
+        <p>${htmlText(name)} · DNI ${htmlText(p.dni)}</p></div>
+        <button class="icon" type="button" aria-label="Cerrar" autofocus>${icon("close")}</button></header>
+        <div class="dni-body"></div><div class="dni-status" role="status"></div>`;
+      const one=s=>dialog.querySelector(s),body=one(".dni-body"),status=one(".dni-status"),exit=one("header button");
+      const message=(text,err=false)=>{status.setAttribute("role",err?"alert":"status");status.textContent=text};
+      exit.onclick=leave;
+      dialog.oncancel=e=>{e.preventDefault();if(!exit.disabled)leave()};
+      dialog.onclose=cleanup;
+      document.body.append(dialog);dialog.showModal();
+      const save=async(media,add=[])=>{
+        const next=structuredClone(c),target=index===-1?next:next.children[index];
+        if(media)target.dniMedia=media;else delete target.dniMedia;
+        const top=window.scrollY;
+        await commitBook({...book(),contacts:state.contacts.map(r=>r.id===c.id?next:r)},()=>{
+          leave();showContact(next);window.scrollTo(0,top);showToast(media?"DNI guardado.":"Se quitaron las imágenes del DNI.");
+        },add);
+      };
+      if(edit){
+        body.innerHTML=`<p class="hint">Elegí una imagen por lado, en horizontal. JPG, PNG o WebP, hasta 6 MB en total.</p>
+          <form><div class="dni-files">${["Frente","Dorso"].map((s,i)=>`
+            <label>${s}<div>${icon("plus")} Elegir foto</div><input type="file" required name="${idSides[i]}" aria-label="${s}"
+              accept="image/jpeg,image/png,image/webp"></label>`).join("")}</div>
+          <label class="dni-check"><input type="checkbox" required>Verifiqué que las dos caras corresponden a esta persona y al mismo ejemplar.</label>
+          <div class="dni-actions"><button type="button" class="secondary">Cancelar</button>
+          <button type="submit" class="primary">Guardar DNI</button></div></form>`;
+        const form=one("form"),check=one('[type="checkbox"]');
+        const picks=idSides.map(side=>form.elements[side]);
+        one(".secondary").onclick=leave;
+        picks.forEach(input=>input.onchange=()=>{
+          const area=input.previousElementSibling,prev=area.querySelector("img"),f=input.files[0];
+          if(prev)release(prev.src);
+          area.innerHTML=icon("plus")+" Elegir foto";check.checked=false;message("");
+          if(!f)return;
+          if(f.size>6000000||!["image/jpeg","image/png","image/webp"].includes(f.type)){
+            input.value="";message("Elegí una imagen JPG, PNG o WebP de hasta 6 MB.",true);return;
+          }
+          const preview=new Image();preview.alt="";preview.src=makeURL(f);area.replaceChildren(preview);
+        });
+        form.onsubmit=async e=>{
+          e.preventDefault();
+          const files=picks.map(x=>x.files[0]);
+          if(files.some(f=>!f)||!check.checked||form.inert)return;
+          if(files[0].size+files[1].size>6000000)return message("El frente y el dorso juntos superan los 6 MB.",true);
+          exit.disabled=true;form.inert=true;message("Guardando las dos caras…");
+          try{
+            const images=Array.from(form.querySelectorAll("img"));
+            if(images.length!==2)throw Error();
+            await Promise.all(images.map(img=>img.decode()));
+            if(images.some(img=>img.naturalWidth<img.naturalHeight))return message("Las dos imágenes deben estar en horizontal.",true);
+            const raw=await Promise.all(files.map(async f=>new Uint8Array(await f.arrayBuffer())));
+            if(raw[0].length===raw[1].length&&raw[0].every((x,i)=>x===raw[1][i]))return message("Elegiste la misma imagen para las dos caras.",true);
+            const add=[],media={dni:dniNumber(p)};
+            for(const [i,side] of idSides.entries())media[side]=await protectFace(c,p,side,raw[i],add);
+            for(const bytes of raw)bytes.fill(0);
+            if(dialog.open&&!locked){message("");await save(media,add)}
+          }catch{message("No se pudo leer el frente o el dorso. Revisá las imágenes.",true)}
+          finally{form.inert=false;exit.disabled=false}
+        };
+        return;
+      }
+      async function load(){
+        body.replaceChildren();message("Abriendo el DNI…");
+        try{
+          const blobs=await Promise.all(idSides.map(side=>readFace(c,p,side)));
+          if(!dialog.open||locked)return;
+          const sources=blobs.map(makeURL);
+          await Promise.all(sources.map(src=>{const img=new Image();img.src=src;return img.decode()}));
+          if(!dialog.open||locked)return;
+          message("");render(sources);
+        }catch{
+          if(!dialog.open)return;
+          for(const url of urls)release(url);
+          message("No se pudo abrir el documento completo. Revisá la conexión y volvé a intentar.",true);
+          body.innerHTML='<button type="button" class="secondary">Reintentar</button>';
+          one(".secondary").onclick=load;
+        }
+      }
+      function render(sources){
+        body.innerHTML=`<div class="dni-view"><button type="button" class="dni-stage">
+          <span class="dni-turn"><span class="dni-face"><img draggable="false" alt=""></span>
+            <span class="dni-face"><img draggable="false" alt=""></span></span></button>
+          <div class="dni-zoom" hidden tabindex="0"><div><img draggable="false" alt=""></div></div></div>
+          <div class="dni-range" hidden><input type="range" min="100" max="400" step="25" value="200" aria-label="Ampliación"><output>200 %</output></div>
+          <div class="dni-actions"><div class="dni-side" aria-live="polite"><i></i><i></i><b></b></div>
+            <button type="button" class="secondary" data-zoom></button>
+            <button type="button" class="primary" data-flip></button></div>
+          <div class="dni-tools"><button type="button" data-replace>${icon("edit")}Reemplazar</button>
+            <button type="button" data-remove>${icon("trash")}Quitar imágenes</button></div>`;
+        const stage=one(".dni-stage"),turn=one(".dni-turn"),flip=one("[data-flip]"),zoom=one("[data-zoom]");
+        const detail=one(".dni-zoom"),slider=one(".dni-range input");
+        const place=(img,i,full=false)=>{
+          const face=p.dniMedia[idSides[i]],rot=face.turn===-1?-90:0;
+          img.src=sources[i];
+          img.style.objectFit=face.frame&&!full?"fill":"contain";
+          // El encuadre pertenece al visor. Al ampliar se ven todos los píxeles originales.
+          const [x,y,w,h]=(!full&&face.frame)||[0,0,1,1];
+          img.style.width=((rot?1/1.585:1)*100/w)+"%";
+          img.style.height=((rot?1.585:1)*100/h)+"%";
+          img.style.left=((.5-x)*100/w)+"%";img.style.top=((.5-y)*100/h)+"%";
+          img.style.transform="translate(-50%,-50%) rotate("+rot+"deg)";
+        };
+        turn.querySelectorAll("img").forEach((img,i)=>place(img,i));
+        let back=false,angle=0,drag=null,skip=0,enlarged=false;
+        function size(){
+          const img=detail.querySelector("img"),box=detail.firstElementChild;
+          const ratio=img.naturalWidth/img.naturalHeight;
+          const r=ratio?(p.dniMedia[idSides[+back]].turn===-1?1/ratio:ratio):1.585;
+          box.style.aspectRatio=String(r);
+          if(p.dniMedia[idSides[+back]].turn===-1){img.style.width=100/r+"%";img.style.height=r*100+"%"}
+          const old=box.clientWidth||1,fraction=+slider.value/100;
+          const midX=(detail.scrollLeft+detail.clientWidth/2)/old;
+          const midY=(detail.scrollTop+detail.clientHeight/2)/(box.clientHeight||1);
+          box.style.width=(fraction*100)+"%";one("output").textContent=slider.value+" %";
+          detail.scrollLeft=box.clientWidth*midX-detail.clientWidth/2;
+          detail.scrollTop=box.clientHeight*midY-detail.clientHeight/2;
+        }
+        function present(next,dir=1){
+          if(next!==back)angle+=dir*180;
+          back=next;
+          const current=back?"Dorso":"Frente",other=back?"frente":"dorso";
+          turn.style.setProperty("--angle",angle+"deg");
+          turn.style.removeProperty("transform");turn.style.removeProperty("transition");
+          one(".dni-side b").textContent=current;
+          dialog.querySelectorAll(".dni-side i").forEach((dot,i)=>dot.classList.toggle("on",i===+back));
+          stage.setAttribute("aria-label",current+" del DNI. Girar para ver el "+other);
+          flip.innerHTML=dniGlyph("flip")+" Ver "+other;
+          zoom.innerHTML=dniGlyph(enlarged?"fit":"zoom")+(enlarged?"Reducir":"Ampliar");
+          dialog.classList.toggle("enlarged",enlarged);
+          stage.hidden=enlarged;detail.hidden=one(".dni-range").hidden=!enlarged;
+          if(enlarged){
+            const img=detail.querySelector("img");
+            img.alt=current+" del DNI";img.onload=size;place(img,+back,true);size();
+            detail.scrollLeft=(detail.scrollWidth-detail.clientWidth)/2;detail.scrollTop=(detail.scrollHeight-detail.clientHeight)/2;
+          }
+        }
+        slider.oninput=size;
+        zoom.onclick=()=>{enlarged=!enlarged;present(back)};
+        flip.onclick=()=>present(!back);
+        stage.onclick=e=>{if(!e.detail||performance.now()>skip)present(!back)};
+        stage.onkeydown=e=>{if(["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();present(!back,e.key==="ArrowLeft"?-1:1)}};
+        stage.onpointerdown=e=>{
+          if(e.button!==0||!e.isPrimary||drag)return;
+          drag={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false};
+          stage.setPointerCapture?.(e.pointerId);
+        };
+        stage.onpointermove=e=>{
+          if(!drag||drag.id!==e.pointerId)return;
+          const dx=e.clientX-drag.x;
+          if(!drag.moved&&(Math.abs(dx)<8||Math.abs(dx)<Math.abs(e.clientY-drag.y)))return;
+          drag.moved=true;
+          if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+          turn.style.transition="none";
+          turn.style.transform="rotateY("+(angle+Math.max(-1,Math.min(1,dx/stage.clientWidth))*180)+"deg)";
+        };
+        stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=e=>{
+          if(!drag||drag.id!==e.pointerId)return;
+          const g=drag;drag=null;
+          if(!g.moved)return;
+          skip=performance.now()+350;
+          const dx=e.clientX-g.x,far=e.type==="pointerup"&&Math.abs(dx)>Math.min(58,stage.clientWidth*.15);
+          present(far?!back:back,dx<0?-1:1);
+        };
+        one("[data-replace]").onclick=()=>{leave();showDni(c,index,true)};
+        one("[data-remove]").onclick=()=>showConfirmModal("Se quitarán el frente y el dorso de "+name+". Se conservará el número de DNI.",()=>save(null),"¿Quitar las imágenes?","Quitar");
+        present(false);
+      }
+      load();
+    }
+
     function showContact(c){
       const matters=casesFor(c);
       const details=personFields.filter(([key])=>c[key]).map(([key,label])=>{
@@ -2892,6 +3227,7 @@
             <article class="panel sheet" id="personal-sheet">
               <div class="row-between"><h2>Datos de contacto</h2>${missing.length?'<button class="text-action" id="fill-data">Agregar dato</button>':""}</div>
               <div id="extra-fields"></div>${details}
+              ${dniEntry(c)}
             </article>
             <article class="panel sheet family-panel record-panel">
               ${recordGroup(c,"addresses")}
@@ -2923,6 +3259,7 @@
           <button class="plain" id="delete-client">${icon("trash")}Eliminar ${c.group==="support"?"contacto":"cliente"}</button></footer>`,
         pencil("nombre",'data-field="name"'),true);
       el("back-client").onclick=()=>leaveClient(clientsHome);
+      area().querySelectorAll("[data-dni]").forEach(btn=>btn.onclick=()=>showDni(c,+btn.dataset.dni));
       el("new-plan").onclick=()=>leaveClient(()=>editPlan(c));
       area().querySelectorAll("[data-copy],[data-note-copy]").forEach(b=>b.onclick=async()=>{
         const source=b.hasAttribute("data-party")?c.parties[b.dataset.party]:c;
@@ -3130,7 +3467,7 @@
         putClient({...c,archived:!c.archived},()=>{clientsHome();showToast(c.archived?"Ficha restaurada.":"Ficha archivada.")});
       });
       el("delete-client").onclick=()=>leaveClient(()=>{
-        showConfirmModal("¿Eliminar definitivamente la ficha de "+c.name+"? Se borrarán sus datos, hijos, causas, contrapartes, planes y pagos. Las causas compartidas quedarán en las demás fichas. Esta acción no se puede deshacer.",
+        showConfirmModal("¿Eliminar definitivamente la ficha de "+c.name+"? Se borrarán sus datos, las imágenes de DNI, hijos, causas, contrapartes, planes y pagos. Las causas compartidas quedarán en las demás fichas. Esta acción no se puede deshacer.",
           ()=>commitBook({...book(),contacts:withoutContact(c.id)},()=>{clientsHome();showToast("Ficha eliminada.")}));
       });
       showPlans(c);
