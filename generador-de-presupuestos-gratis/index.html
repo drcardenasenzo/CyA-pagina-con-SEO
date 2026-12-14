@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Presupuestos">
+<meta name="description" content="Creá y descargá presupuestos profesionales en pesos y dólares. Gratis y sin registro.">
+<title>Generador de presupuestos gratis en PDF</title>
+<link rel="canonical" href="https://www.cardenasyasociados.com.ar/generador-de-presupuestos-gratis/">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="assets/app.css">
+<script>
+  window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();window.installOffer=event});
+</script>
+<script defer src="assets/icons.js"></script>
+<script defer src="assets/pdf.min.js"></script>
+<script defer src="assets/fonts.js"></script>
+<script defer src="js/core.js"></script>
+<script defer src="js/numbers.js"></script>
+<script defer src="js/document.js"></script>
+<script defer src="js/storage.js"></script>
+<script defer src="js/config.js"></script>
+<script defer src="js/metrics.js"></script>
+<script defer src="js/choices.js"></script>
+<script defer src="js/app.js"></script>
+</head>
+<body>
+<div id="splash" aria-hidden="true"><img src="assets/mark.svg" alt="" width="60" height="60"><strong>Presupuestos</strong></div>
+<header class="site">
+  <div class="wrap top">
+    <a class="brand" href="#nuevo"><img src="assets/mark.svg" width="36" height="36" alt="">Presupuestos</a>
+    <nav aria-label="Secciones">
+      <a href="#nuevo"><i data-icon="square-pen"></i>Nuevo</a>
+      <a href="#historial"><i data-icon="history"></i>Historial</a>
+      <a href="#configuracion"><i data-icon="settings"></i>Configuración</a>
+    </nav>
+    <button id="install" class="outline"><i data-icon="download"></i>Instalar<span>aplicación</span></button>
+  </div>
+</header>
+<div id="problem" role="alert" class="wrap" hidden></div>
+<main class="wrap">
+  <section id="nuevo" hidden>
+    <div class="heading">
+      <div><h1>Nuevo presupuesto</h1>
+        <div class="meta"><button id="number" class="plain" title="Configurar numeración"></button><span class="vline"></span><i data-icon="calendar-days"></i><span id="today"></span></div>
+      </div>
+    </div>
+    <div class="workspace">
+      <div class="editor">
+        <div id="people">
+          <section class="card part" id="issuer" aria-label="Tus datos">
+            <button id="profileSummary" class="fold" aria-expanded="false" aria-controls="profileFields" hidden>
+              <i data-icon="store"></i><span class="business"><span>Tus datos</span><span class="saved-mark" role="img" aria-label="Datos del emisor guardados" title="Datos del emisor guardados" hidden><i data-icon="circle-check"></i></span><span id="profileName"></span></span><span class="edit">Editar<i data-icon="pencil"></i></span>
+            </button>
+            <div id="profileFields">
+              <h2><i data-icon="store"></i>Tus datos<span class="saved-mark" role="img" aria-label="Datos del emisor guardados" title="Datos del emisor guardados" hidden><i data-icon="circle-check"></i></span></h2>
+              <input id="p-name" data-bind="p.name" autocomplete="organization" placeholder="Tu nombre o el de tu negocio" aria-label="Nombre del emisor" maxlength="110" required enterkeyhint="next">
+              <button class="toggle more-data" aria-expanded="false" aria-controls="extraP">Más datos<i data-icon="chevron-down"></i></button>
+              <div id="extraP" class="fields" hidden></div>
+            </div>
+          </section>
+          <section class="card part" id="client" aria-label="Cliente">
+            <h2><i data-icon="user-round"></i>Cliente <span class="optional">Opcional</span></h2>
+            <input id="c-name" data-bind="c.name" autocomplete="off" placeholder="Nombre o razón social" aria-label="Nombre del cliente" maxlength="110" enterkeyhint="next">
+            <button class="toggle more-data" aria-expanded="false" aria-controls="extraC">Más datos<i data-icon="chevron-down"></i></button>
+            <div id="extraC" class="fields" hidden></div>
+          </section>
+        </div>
+        <section class="card part" id="concepts">
+          <div class="row">
+            <h2><i data-icon="list"></i>Conceptos</h2>
+            <div class="switch" role="group" aria-label="Moneda">
+              <button data-currency="ARS" aria-pressed="true">ARS</button><button data-currency="USD" aria-pressed="false">USD</button>
+            </div>
+          </div>
+          <div id="exchange" class="fields" hidden>
+            <label>Pesos por dólar<input id="rate" inputmode="decimal" data-number="rate" data-bind="d.rate" placeholder="Ej. 1.500,00" maxlength="32"></label>
+            <label>Referencia <span class="optional">Opcional</span><input id="source" data-bind="d.source" placeholder="Ej. Banco Nación, venta" maxlength="70"></label>
+            <p class="all hint">Ingresá los precios en dólares.</p>
+          </div>
+          <div class="itemhead itemgrid"><span>Concepto</span><span>Cant.</span><span>Precio unitario</span><span>Importe</span></div>
+          <div id="items"></div>
+          <div class="row line-actions">
+            <button class="plain" id="add"><i data-icon="plus"></i>Agregar concepto</button>
+            <button class="plain" aria-expanded="false" aria-controls="discountFields" id="discountBtn"><i data-icon="percent"></i><span>Descuento</span></button>
+          </div>
+          <div id="discountFields" class="fields" hidden>
+            <label>Descuento (%)<input id="discount" data-bind="d.discount" data-number="percent" placeholder="0" inputmode="decimal" maxlength="16"></label>
+            <label>Motivo <span class="optional">Opcional</span><input id="reason" data-bind="d.reason" placeholder="Ej. Pago al contado" maxlength="60"></label>
+          </div>
+          <div id="breakdown" hidden></div>
+        </section>
+        <section class="card" id="conditions">
+          <div class="part">
+            <h2><button class="fold" aria-expanded="false" aria-controls="paymentFields">
+              <i data-icon="credit-card"></i><span>Pago y condiciones<small id="paymentSummary"></small></span><i data-icon="chevron-down"></i>
+            </button></h2>
+            <div class="fields" id="paymentFields" hidden>
+              <label>Forma de pago<button type="button" data-choice="payment" data-bind="d.payment" id="payment" aria-label="Forma de pago"></button></label>
+              <div class="formlabel">Vigencia<div class="inputgroup"><input data-bind="d.days" data-number="integer" id="days" aria-label="Vigencia en días" inputmode="numeric" maxlength="8"><button type="button" data-choice="dayType" aria-label="Tipo de días" data-bind="d.dayType"></button></div></div>
+              <label id="feeField" class="all" hidden>Recargo por tarjeta (%) <span class="optional">Opcional</span><input id="fee" data-bind="d.fee" data-number="percent" inputmode="decimal" placeholder="Sin recargo" maxlength="16"></label>
+              <label class="all">Detalle del pago<textarea id="terms" data-bind="d.terms" rows="2" maxlength="2000" placeholder="Anticipo, cuotas o medios de pago combinados"></textarea></label>
+              <label class="all">Cláusulas adicionales<textarea id="clauses" data-bind="d.clauses" rows="3" maxlength="8000"></textarea></label>
+            </div>
+          </div>
+          <div class="part">
+            <h2><button class="fold" aria-expanded="false" aria-controls="workFields">
+              <i data-icon="align-left"></i><span>Descripción del trabajo<small id="workSummary"></small></span><i data-icon="chevron-down"></i>
+            </button></h2>
+            <div id="workFields" hidden><textarea aria-label="Descripción del trabajo" data-bind="d.work" id="work" rows="4" placeholder="Alcance, materiales, plazos…" maxlength="30000"></textarea></div>
+          </div>
+        </section>
+        <details class="examples">
+          <summary class="plain">Ver ejemplos en PDF<i data-icon="chevron-down"></i></summary>
+          <div class="card">
+            <a href="https://www.cardenasyasociados.com.ar/generador-de-presupuestos-gratis/ejemplos/01-Carpinteria-a-medida.pdf" target="_blank" rel="noopener noreferrer">Carpintería a medida<i data-icon="arrow-up-right"></i></a>
+            <a href="https://www.cardenasyasociados.com.ar/generador-de-presupuestos-gratis/ejemplos/02-Tienda-online-en-dolares.pdf" target="_blank" rel="noopener noreferrer">Tienda online en dólares<i data-icon="arrow-up-right"></i></a>
+            <a href="https://www.cardenasyasociados.com.ar/generador-de-presupuestos-gratis/ejemplos/03-Catering-para-72-personas.pdf" target="_blank" rel="noopener noreferrer">Catering para 72 personas<i data-icon="arrow-up-right"></i></a>
+            <a href="https://www.cardenasyasociados.com.ar/generador-de-presupuestos-gratis/ejemplos/04-Imprenta-y-packaging.pdf" target="_blank" rel="noopener noreferrer">Imprenta y packaging<i data-icon="arrow-up-right"></i></a>
+            <a href="https://www.cardenasyasociados.com.ar/generador-de-presupuestos-gratis/ejemplos/05-Renovacion-de-consultorios.pdf" target="_blank" rel="noopener noreferrer">Renovación de consultorios<i data-icon="arrow-up-right"></i></a>
+          </div>
+        </details>
+      </div>
+      <aside class="viewer">
+        <div id="previewCard" class="card">
+          <div class="toolbar row"><h2><i data-icon="eye"></i>Vista previa</h2>
+            <div class="tools">
+              <div class="pagination"><button class="icon" data-page="-1" aria-label="Página anterior"><i data-icon="chevron-left"></i></button>
+              <span class="pager" aria-live="polite"></span>
+              <button class="icon" data-page="1" aria-label="Página siguiente"><i data-icon="chevron-right"></i></button></div>
+              <button class="icon" id="expand" aria-label="Ampliar vista previa" title="Ampliar"><i data-icon="maximize-2"></i></button>
+            </div>
+          </div>
+          <div class="preview-area"><div class="paper" id="paper" title="Ampliar vista previa"></div></div>
+        </div>
+        <div class="summary card">
+          <div class="total"><span>Total <b id="totalcode">ARS</b></span><strong id="total" aria-live="polite">$ 0,00</strong></div>
+          <div class="tools">
+            <button class="outline" id="mobilePreview"><i data-icon="eye"></i>Vista previa</button>
+            <button class="primary issue"><i data-icon="download"></i>Descargar PDF</button>
+          </div>
+        </div>
+        <p class="adnote">PDF gratuito con publicidad de Cárdenas &amp; Asociados</p>
+      </aside>
+    </div>
+  </section>
+  <section id="historial" hidden>
+    <div class="heading"><h1>Historial</h1><a class="primary" href="#nuevo"><i data-icon="plus"></i>Nuevo</a></div>
+    <div class="search"><i data-icon="search"></i><input id="search" type="search" placeholder="Buscar por cliente o número" aria-label="Buscar presupuesto"></div>
+    <div id="records" class="card"></div>
+  </section>
+  <section id="configuracion" hidden>
+    <div class="heading"><h1>Configuración</h1></div>
+    <div class="setgrid">
+      <div class="editor">
+        <section class="card part" id="cfgIssuer">
+          <h2><i data-icon="store"></i>Tus datos<span class="saved-mark" role="img" aria-label="Datos del emisor guardados" title="Datos del emisor guardados" hidden><i data-icon="circle-check"></i></span></h2>
+          <input id="cfg-name" data-conf="name" aria-label="Nombre del emisor" maxlength="110" placeholder="Tu nombre o el de tu negocio" autocomplete="organization">
+          <button class="toggle more-data" aria-expanded="false" aria-controls="cfgExtra">Más datos<i data-icon="chevron-down"></i></button>
+          <div id="cfgExtra" class="fields" hidden></div>
+        </section>
+        <section class="card part">
+          <div class="row"><h2><i data-icon="sliders-horizontal"></i>Preferencias</h2></div>
+          <div class="fields">
+            <div class="number-setting all">
+              <label>Próximo número <span id="year"></span><input id="start" inputmode="numeric" maxlength="9" aria-describedby="numberHelp"></label>
+              <p id="numberHelp">Elegí desde qué número empezar a contar tus presupuestos. Si el último fue el 24, ingresá 25. Cada año la numeración vuelve a 0001.</p>
+            </div>
+            <label>Forma de pago<button type="button" data-choice="payment" data-conf="payment" id="cfg-payment" aria-label="Forma de pago"></button></label>
+            <div class="formlabel">Vigencia<div class="inputgroup"><input data-conf="days" data-number="integer" id="cfg-days" aria-label="Vigencia en días" inputmode="numeric" maxlength="8"><button type="button" data-choice="dayType" aria-label="Tipo de días" data-conf="dayType"></button></div></div>
+            <label class="all">Cláusulas adicionales<textarea data-conf="clauses" rows="4" maxlength="8000" placeholder="Texto al pie de todos los presupuestos"></textarea></label>
+          </div>
+          <button class="toggle under" aria-expanded="false" aria-controls="cfgMore">Recargo por tarjeta<i data-icon="chevron-down"></i></button>
+          <label id="cfgMore" hidden>Recargo al elegir tarjeta (%)<input id="cfg-fee" inputmode="decimal" data-number="percent" data-conf="fee" maxlength="16" placeholder="Sin recargo"></label>
+        </section>
+      </div>
+      <div class="editor">
+        <section class="card part"><div class="row"><h2><i data-icon="lock-keyhole"></i>En este dispositivo</h2></div>
+          <p class="hint">Tus datos, los borradores y el historial se guardan en este navegador. Conservá una copia de tus PDF.</p>
+          <p class="hint">El generador de presupuestos es gratuito gracias a la publicidad de Cárdenas &amp; Asociados que figura al pie de cada página del presupuesto.</p>
+          <a class="plain legal-link" id="legalLink" href="#terminos-y-privacidad">Términos, condiciones y privacidad<i data-icon="chevron-right"></i></a>
+        </section>
+        <div class="savebar"><button id="save" class="primary"><i data-icon="check"></i>Guardar cambios</button></div>
+      </div>
+    </div>
+  </section>
+  <article id="terminos-y-privacidad" class="legal" aria-labelledby="legalTitle" hidden>
+    <a id="legalBack" class="plain" href="#configuracion"><i data-icon="arrow-left"></i>Volver a Configuración</a>
+    <h1 id="legalTitle" tabindex="-1">Términos, condiciones y privacidad</h1>
+    <div class="card">
+      <section class="part">
+        <h2>Términos y condiciones de uso</h2>
+        <p>Al navegar por este sitio, instalar la aplicación, utilizarla o emitir un presupuesto, aceptás estos términos y condiciones y la política de privacidad.</p>
+        <p>Podés crear, descargar y compartir tus presupuestos de forma gratuita. La publicidad de Cárdenas &amp; Asociados se incluye al pie de todas las carillas de cada presupuesto emitido en PDF.</p>
+      </section>
+      <section class="part">
+        <h2>Política de privacidad</h2>
+        <p>Tus datos, los de tus clientes, los borradores y el historial de presupuestos se guardan en el navegador del teléfono o la computadora que utilizás. Cárdenas &amp; Asociados no recibe ni almacena los datos personales que ingresás en el generador ni conserva copias de tus presupuestos.</p>
+        <p>El resguardo de esa información queda exclusivamente a tu cargo. Protegé el acceso a tu dispositivo y conservá una copia de los PDF. Si borrás los datos del navegador o cambiás de equipo, podés perder el historial.</p>
+        <p>Sos responsable del tratamiento que les des a los datos personales de tus clientes, desde su obtención y uso hasta su conservación, comunicación y eliminación.</p>
+        <p>Cárdenas &amp; Asociados solo contabiliza las instalaciones de la aplicación y el total de presupuestos emitidos. Una persona puede instalar la aplicación en más de un dispositivo. Las estadísticas no identifican a los emisores ni a sus clientes.</p>
+      </section>
+      <section class="part">
+        <h2>Propiedad intelectual</h2>
+        <p>El Generador de Presupuestos es un software original de Cárdenas &amp; Asociados. Los componentes de terceros se rigen por sus respectivas licencias.</p>
+        <p class="rights">© Cárdenas &amp; Asociados. Todos los derechos reservados.</p>
+      </section>
+    </div>
+  </article>
+</main>
+<div id="choiceMenu" role="listbox" hidden></div>
+<dialog id="zoom" aria-labelledby="zoomTitle">
+  <div class="toolbar row"><h2 id="zoomTitle">Vista previa</h2>
+    <div class="tools">
+      <div class="pagination"><button class="icon" data-page="-1" aria-label="Página anterior"><i data-icon="chevron-left"></i></button><span class="pager" aria-live="polite"></span>
+      <button class="icon" data-page="1" aria-label="Página siguiente"><i data-icon="chevron-right"></i></button></div>
+      <button class="icon" id="zoomScale" aria-label="Ampliar página" aria-pressed="false"><i data-icon="maximize-2"></i></button>
+      <button class="icon" data-close aria-label="Cerrar vista previa"><i data-icon="x"></i></button>
+    </div>
+  </div>
+  <div id="zoomArea"><div class="paper" id="large"></div></div>
+  <div class="zoomFoot"><button class="outline" data-close>Volver</button><button class="primary issue"><i data-icon="download"></i>Descargar PDF</button></div>
+</dialog>
+<dialog id="modal" aria-labelledby="dialogTitle"><div class="row"><h2 id="dialogTitle"></h2><button class="icon" data-close aria-label="Cerrar"><i data-icon="x"></i></button></div><div id="dialogBody"></div><div id="actions"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<noscript>Activá JavaScript para usar el generador.</noscript>
+</body>
+</html>
