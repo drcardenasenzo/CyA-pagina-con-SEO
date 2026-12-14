@@ -1,0 +1,55 @@
+/* Lectura y ejemplos de las guías. Los controles y la tipografía son los de la app. */
+.guide{--reading:740px;--rail:1000px}
+.guide .wrap{max-width:var(--rail)}
+.guide .top{display:flex;justify-content:space-between;min-height:72px;padding-block:10px}
+.guide .primary{min-height:44px;font-size:14px}
+.guide main.wrap{max-width:var(--reading);padding-block:clamp(32px,5vw,64px) 40px}
+.guide article{font-size:16px;line-height:1.68;overflow-wrap:anywhere}
+.guide h1{font-size:clamp(30px,4.3vw,44px);line-height:1.12;text-wrap:balance;letter-spacing:-.047em}
+.guide .topic{font-size:13px;font-weight:560;color:var(--soft);margin-bottom:12px;display:flex;gap:10px;align-items:center}
+.guide .topic::before{content:"";width:22px;border-top:1.5px solid currentColor}
+.guide article p{margin-top:14px;color:#393b41}
+.guide article .intro{font-size:clamp(17px,2vw,19px);line-height:1.58;margin-top:18px}
+.guide article strong{font-weight:640;color:var(--ink)}
+.guide h2{display:block;font-size:clamp(20px,3vw,24px);margin:36px 0 12px;line-height:1.25;letter-spacing:-.036em}
+.guide article a:not(.primary,.outline){text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93959c}
+.guide article a:hover{text-decoration-color:var(--ink)}
+.guide figure{margin:26px 0 32px;padding:0 clamp(16px,3.5vw,28px);font-size:15px}
+.guide figcaption{font-weight:625;letter-spacing:-.025em;line-height:1.36;padding:19px 0;border-bottom:1px solid var(--edge)}
+.guide table{border-collapse:collapse;width:100%;line-height:1.45;font-size:inherit}
+.guide th,.guide td{padding:13px 0;border-bottom:1px solid var(--line)}
+.guide th{text-align:left;font-weight:490}
+.guide th small{display:block;font-size:13px;color:var(--soft);font-weight:410;margin-top:2px}
+.guide td{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:14px}
+.guide tfoot :is(th,td){font-weight:670;font-size:1.07em;border:0;padding:16px 0}
+.guide tfoot td{padding-left:10px}
+.guide .quote{margin:0;padding:18px 0 22px;line-height:1.65;color:#383a42}
+.guide .quote p{margin:0}
+.guide .quote p+p{margin-top:14px}
+.guide .sample{border-top:1px solid var(--edge);display:flex;align-items:center;justify-content:space-between;gap:12px;color:#484a50;font-size:14px;font-weight:560;padding:14px 0;line-height:1.45;min-height:48px}
+.guide .sample::after{content:"↗";font-size:18px}
+.guide ol{list-style:none;counter-reset:steps;padding:0;margin:6px 0 24px}
+.guide li{position:relative;counter-increment:steps;padding:9px 0 9px 40px;color:#393b41}
+.guide li::before{content:counter(steps);position:absolute;top:9px;left:0;border-radius:50%;text-align:center;font:580 13px/26px Inter,sans-serif;width:26px;color:var(--ink);background:white;border:1px solid #d8dade}
+.guide .cta{width:fit-content;margin:28px 0 0;min-height:48px}
+.guide .next{margin-top:38px;border-top:1px solid var(--edge);padding-top:24px}
+.guide .next h2{font-size:17px;margin:0 0 12px}
+.guide .next a{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 0;min-height:48px;border-bottom:1px solid var(--edge);font-size:15px;font-weight:525}
+.guide .next a::after{content:"→";color:var(--soft)}
+.guide .next a:hover{text-decoration:underline;text-underline-offset:3px}
+.guide .attribution{color:var(--soft);margin-top:24px;font-size:13px}
+@media(max-width:600px){
+  .guide .top{min-height:62px}
+  .guide .brand{gap:6px;font-size:16px}
+  .guide .brand img{width:27px;height:27px}
+  .guide .top .primary{font-size:13px;padding-inline:12px;min-height:42px}
+  .guide .top .ico{display:none}
+  .guide th small{font-size:12.5px}
+  .guide figure{font-size:14px}
+  .guide .cta{width:100%}
+}
+@media(max-width:355px){
+  .guide .top .primary{font-size:12px;padding-inline:9px}
+  .guide .brand{font-size:15px}
+  .guide figure{font-size:13px;padding-inline:12px}
+}

@@ -83,14 +83,23 @@ h2 .optional{margin:1px 0 0 -2px}
 .fold>.ico:last-child{width:17px;height:17px;color:var(--soft)}
 .fold small{display:block;font-size:13px;font-weight:440;letter-spacing:-.01em;color:var(--soft);margin-top:4px;line-height:1.4}
 #workSummary{text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
-.examples summary{min-height:44px;justify-content:center;list-style:none;color:var(--soft)}
-.examples summary::-webkit-details-marker{display:none}
-.examples .ico{width:16px;height:16px;color:var(--soft)}
-.examples[open] summary .ico{transform:rotate(180deg)}
-.examples .card{padding:0 var(--pad)}
-.examples a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding-block:10px;font-weight:520}
-.examples a+a{border-top:1px solid var(--line)}
-.examples a:hover{text-decoration:underline;text-underline-offset:3px}
+.resources{display:grid;gap:0 18px;grid-template-columns:1fr 1fr}
+.resources:has(details[open]){grid-template-columns:1fr;row-gap:8px}
+.resources summary,.help summary{display:flex;align-items:center;min-height:44px;list-style:none}
+.resources summary{justify-content:center;color:var(--soft);text-align:center}
+.resources summary::-webkit-details-marker,.help summary::-webkit-details-marker{display:none}
+.resources .ico,.help .ico{width:16px;height:16px;color:var(--soft)}
+.resources [open] summary .ico,.help [open] summary .ico{transform:rotate(180deg)}
+.resources .card,.help .card{padding:0 var(--pad)}
+.resources a,.help summary{justify-content:space-between;gap:12px;min-height:48px;padding-block:12px;font-weight:540}
+.resources a{display:flex;align-items:center}
+.guides a::after{content:"→";color:var(--soft)}
+.resources a+a,.help details+details{border-top:1px solid var(--line)}
+.resources a:hover,.help summary:hover{text-decoration:underline;text-underline-offset:3px}
+.help h2{margin:4px 0 14px}
+.help p{line-height:1.6;color:#53555c;padding:0 24px 16px 0}
+.help strong{font-weight:600;color:var(--ink)}
+@container (max-width:390px){.resources{grid-template-columns:1fr}}
 .fold small:empty,.fold[aria-expanded=true] small{display:none}
 #paymentFields,#workFields{padding:1px 0 var(--pad)}
 /* Campos */

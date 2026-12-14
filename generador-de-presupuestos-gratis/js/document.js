@@ -5,7 +5,7 @@ const QuotePDF=(()=>{
   const ink=24,muted=93,rule=213;
   const {currency,qty,percent,validity,date,serial,calculate}=Model;
   const studio='https://www.cardenasyasociados.com.ar/';
-  const generator=studio+'generador-de-presupuestos-gratis';
+  const generator=studio+'generador-de-presupuestos-gratis/';
   const chat='https://wa.me/5491131166233?text='+encodeURIComponent('Hola, vi el aviso de Cárdenas & Asociados en un presupuesto. Quisiera hacer una consulta jurídica.');
   const email='info@cardenasyasociados.com.ar';
   let metrics,logo='',supported;
@@ -236,13 +236,13 @@ const QuotePDF=(()=>{
       text(email,R,764,8.3,'normal',ink,true,B,'mailto:'+email);
 
       line(776);
-      const offer='Creá tus presupuestos 100 % gratis en',url=generator.slice('https://'.length);
+      const offer='Creá tus presupuestos 100 % gratis en',url=generator;
       // Centrar el renglón completo con espacios explícitos también en la vista SVG.
       const labelWidth=measure('PUBLICIDAD',6.8,'bold')+12,offerWidth=measure(offer,7.8)+5.5;
       const start=L+(B-labelWidth-offerWidth-measure(url,7.8,'bold'))/2;
       text('PUBLICIDAD',start,790,6.8,'bold',105);
       text(offer,start+labelWidth,790,7.8,'normal',70);
-      text(url,start+labelWidth+offerWidth,790,7.8,'bold',ink,false,B,generator+'/');
+      text(url,start+labelWidth+offerWidth,790,7.8,'bold',ink,false,B,generator);
     }
     // El aviso se compone una sola vez para que todas las páginas sean idénticas.
     const footer=[];
