@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
   <link rel="icon" type="image/png" sizes="64x64" id="brand-icon" href="./favicon-64.png">
   <link rel="apple-touch-icon" id="touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-  <link rel="manifest" href="./manifest.webmanifest?v=ca10">
+  <link rel="manifest" href="./manifest.webmanifest?v=ca11">
   <meta name="application-name" content="Gestor CyA">
   <script>
     try {
@@ -2364,8 +2364,6 @@ html[data-theme=dark] {
     width:20px;height:20px;opacity:.91;stroke-width:1.72;transition:transform .23s var(--curve),opacity .15s;
   }
   html[data-theme] #side nav button[aria-current] .ic{opacity:1}
-  html[data-theme] #side nav button[aria-current] .ic path{fill:currentColor;fill-opacity:.1}
-  html[data-theme] #side nav button[aria-current] .ic path.rail-no-fill{fill:none}
   html[data-theme] #side :is(#modules,#reports-nav) button[aria-current] {
     color:var(--ink);font-weight:600;background:var(--lens-silk);box-shadow:var(--lens-rim)
   }
@@ -4603,6 +4601,16 @@ html.quiet #cya-scenery-palette .cya-swatch{opacity:.46}
   #cya-scenery-palette button:hover .cya-swatch{scale:1.035;opacity:1}
   #cya-scenery-palette button:active .cya-swatch{scale:.94}
 }
+/* Motion 15.0.3 · spring({duration, bounce, keyframes:[0,1]}). Curvas precalculadas
+   (540, .02), (410, .20), (450, .32). Sin motor de animación en tiempo de ejecución. */
+:root{--motion-glide:cubic-bezier(.19,.76,.2,1);--motion-snap:cubic-bezier(.21,.82,.24,1.06);--motion-pulse:cubic-bezier(.18,.8,.25,1.19)}
+@supports (animation-timing-function:linear(0,1)){
+  :root{
+    --motion-glide:linear(0, 0.0968, 0.2815, 0.4672, 0.6226, 0.7412, 0.8269, 0.8866, 0.9269, 0.9536, 0.9709, 0.982, 0.989, 0.9933, 0.996, 0.9976, 0.9986, 1);
+    --motion-snap:linear(0, 0.1699, 0.4624, 0.7109, 0.8741, 0.9629, 1.0023, 1.0144, 1.0142, 1.01, 1.0058, 1.0028, 1.001, 1, 1);
+    --motion-pulse:linear(0, 0.1833, 0.5098, 0.7873, 0.9589, 1.0365, 1.0543, 1.0438, 1.0261, 1.0112, 1.002, 0.998, 0.9971, 0.9976, 1);
+  }
+}
 /* La cabecera comparte la navegación del estudio. Cada acción se resuelve una sola vez. */
 .head-start,.head-end{display:contents}
 #desktop-dock{display:none}
@@ -4683,7 +4691,8 @@ html.quiet #cya-scenery-palette .cya-swatch{opacity:.46}
   #desktop-dock #desktop-lookup .ic{width:21px;height:21px;stroke-width:1.9}
   #desktop-dock button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
   @media(prefers-reduced-motion:no-preference){
-    #desktop-tabs.animated .desktop-lens{transition:transform .31s cubic-bezier(.2,.8,.2,1),width .27s var(--curve)}
+    #desktop-tabs.animated .desktop-lens{transition:transform .42s var(--motion-snap),width .34s var(--motion-glide)}
+    #desktop-tabs.animated.tracking .desktop-lens{transition-duration:.28s,.24s}
     #desktop-dock button .ic{transition:transform .18s var(--curve)}
     #desktop-dock button:hover .ic{transform:translateY(-1px) scale(1.05)}
     #desktop-dock button:active .ic{transform:scale(.92)}
@@ -4742,10 +4751,7 @@ html[data-theme] body #login-screen #login-form .seal{
   border-radius:23%;box-shadow:0 6px 16px #0002,0 1px 3px #0002,0 0 0 1px #8884;
 }
 html[data-theme] #login-screen .seal img{display:block;filter:none;object-fit:contain}
-html[data-theme] #app-container #side .sidebar-scroll h3.studio-label{
-  display:flex;align-items:center;gap:8px;opacity:1;color:var(--sub);font-weight:560;
-}
-.studio-label img{display:block;border-radius:24%;box-shadow:0 1px 3px #0002,0 0 0 1px #8885}
+html[data-theme] #app-container #side #modules{margin-top:clamp(9px,1.65dvh,17px)}
 html[data-theme] body #install-dialog[open]{
   border:0;width:min(418px,calc(100vw - 28px));border-radius:27px;padding:23px;
   background:var(--floating);color:var(--ink);box-shadow:var(--lq-bead),0 18px 72px #0004
@@ -4797,6 +4803,8 @@ html[data-theme] body #canvas :is(#kind-trigger,#entry-currency-trigger) span{li
   html[data-theme] body #canvas #register-view .registry-tools #kind-trigger{width:100%}
 }
 @media(max-width:880px){
+  /* Las tiras con su propio desplazamiento conservan el gesto horizontal nativo. */
+  html[data-theme] #app-container #canvas{touch-action:pan-y pinch-zoom}
   html[data-theme] #app-container.cya-grip #scrim[hidden]{
     display:block!important;opacity:var(--grip,0);transition:none;visibility:visible;pointer-events:none
   }
@@ -4804,11 +4812,18 @@ html[data-theme] body #canvas :is(#kind-trigger,#entry-currency-trigger) span{li
 }
 @media(max-width:880px) and (prefers-reduced-motion:no-preference){
   html[data-theme]:not([data-still]) #app-container:not(.cya-grip) #side{
-    transition:transform 305ms cubic-bezier(.18,.82,.18,1),visibility 0s 305ms
+    transition:transform var(--settle,320ms) var(--motion-glide),visibility 0s var(--settle,320ms)
   }
   html[data-theme]:not([data-still]) #app-container:not(.cya-grip) #side.open{
-    transition:transform 385ms cubic-bezier(.16,.82,.19,1.015),visibility 0s
+    transition:transform var(--settle,435ms) var(--motion-snap),visibility 0s
   }
+  html[data-theme]:not([data-still]) #app-container:not(.cya-grip) #canvas{transition:translate var(--settle,360ms) var(--motion-glide)}
+  html[data-theme]:not([data-still]) #app-container #mobile-tabs:not(.tracking) .mobile-lens{transition:transform .39s var(--motion-snap),opacity .16s}
+  html[data-theme]:not([data-still]) #app-container #mobile-tabs.tracking .mobile-lens{
+    transition:opacity .15s,scale .18s var(--motion-snap);
+    transform:translateX(calc(var(--slide,var(--slot)) * 100%)) scale(1.06,1.035)
+  }
+  #mobile-tabs.tracking button.aimed .ic{transform:translateY(-1px) scale(1.14)}
 }
 
 @media(min-width:881px){
@@ -4833,10 +4848,11 @@ html[data-theme] body #canvas :is(#kind-trigger,#entry-currency-trigger) span{li
   #desktop-dock #desktop-tabs button:not([aria-current]):hover{background:transparent}
   #desktop-dock #desktop-tabs button .ic{
     transform-origin:50% 80%;
-    transition:transform .27s cubic-bezier(.22,.76,.25,1.25);
-    transform:translateY(calc(-1px * var(--proximity,0))) scale(calc(1 + var(--proximity,0) * .21))
+    transition:transform .34s var(--motion-pulse);
+    transform:translateY(calc(-1.6px * var(--proximity,0))) scale(calc(1 + var(--proximity,0) * .30))
   }
-  #desktop-dock #desktop-tabs.tracking button .ic{transition-duration:.11s}
+  #desktop-dock #desktop-tabs.tracking button .ic{transition:transform .15s var(--motion-glide)}
+  #desktop-dock #desktop-tabs.tracking button:hover{color:var(--ink)}
   #desktop-dock #desktop-tabs button:active .ic{transform:scale(.91)}
   #desktop-dock #desktop-lookup:hover .ic{transform:translateY(-1px) scale(1.15)}
 }
@@ -4891,12 +4907,12 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
 #app-container.finding :is(#desktop-tabs,#mobile-tabs){opacity:0;transform:translateX(-54px) scale(.92);pointer-events:none}
 #app-container.finding :is(#desktop-lookup,#mobile-lookup){opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
-  #desktop-tabs,#desktop-lookup{transition:opacity .17s,transform .33s cubic-bezier(.24,.83,.21,1)}
-  #app-container.finding #desktop-tabs{transition:opacity .18s ease .03s,transform .31s var(--curve)}
-  #finder[open] .finder-input{animation:expand-finder .38s cubic-bezier(.19,.79,.19,1) both}
-  #finder[open] .finder-input>.ic{animation:slide-search .38s cubic-bezier(.19,.79,.19,1) both}
+  #desktop-tabs,#desktop-lookup{transition:opacity .17s,transform .4s var(--motion-snap)}
+  #app-container.finding #desktop-tabs{transition:opacity .18s ease .03s,transform .36s var(--motion-glide)}
+  #finder[open] .finder-input{animation:expand-finder .42s var(--motion-glide) both}
+  #finder[open] .finder-input>.ic{animation:slide-search .42s var(--motion-glide) both}
   #finder[open] .finder-input :is(input,button){animation:reveal-input .17s ease-out .115s both}
-  #finder[open] .finder-results{animation:drop-matches .26s ease-out .115s both;transform-origin:50% top}
+  #finder[open] .finder-results{animation:drop-matches .34s var(--motion-snap) .105s both;transform-origin:50% top}
   @keyframes expand-finder{from{clip-path:inset(3px 0 3px calc(100% - var(--h) + 6px) round 60px)}to{clip-path:inset(0 round 60px)}}
   @keyframes slide-search{from{transform:translateX(calc(var(--w) - 28px - var(--h) / 2))}}
   @keyframes reveal-input{from{opacity:0}}
@@ -4915,48 +4931,253 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
 @media(prefers-reduced-transparency:reduce){
   html[data-theme] #finder :is(.finder-input,.finder-results){background:var(--surface);backdrop-filter:none}
 }
+
+/* Una línea de luz sigue al cursor. Las superficies con información conservan su contraste. */
+@media screen and (prefers-contrast:no-preference) and (forced-colors:none){
+  html[data-theme]:not([data-opaque]) #desktop-dock :is(#desktop-tabs,#desktop-lookup)::after{
+    content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;padding:1px;
+    background:radial-gradient(100px 48px at var(--glow-x,22%) 0,#ffffffa3,transparent),linear-gradient(165deg,#ffffff45,transparent 52%,#ffffff16);
+    -webkit-mask:linear-gradient(#000,#000) content-box,linear-gradient(#000,#000);
+    mask:linear-gradient(#000,#000) content-box,linear-gradient(#000,#000);
+    -webkit-mask-composite:xor;mask-composite:exclude
+  }
+  html[data-theme]:not([data-opaque]) #desktop-dock .desktop-lens{
+    box-shadow:inset 0 1px 1px var(--tray-edge),inset 0 0 0 .8px var(--tray-line),0 2px 5px #0001
+  }
+  html[data-theme]:not([data-opaque]) #mobile-tabs.tracking .mobile-lens{
+    background:radial-gradient(ellipse at 50% 0,#ffffff37,transparent 76%),var(--lq-pressed);
+    box-shadow:var(--lq-bead),0 4px 12px #0001
+  }
+}
+@media screen and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) and (prefers-contrast:no-preference){
+  html[data-theme] #app-container :is(#appearance,#menu,#picker,#lookup,#back-client,#client-more,#client-edit){
+    position:relative;isolation:isolate
+  }
+  html[data-theme]:not([data-opaque]) #app-container :is(#appearance,#menu,#picker,#lookup,#back-client,#client-more,#client-edit)::after{
+    content:"";position:absolute;pointer-events:none;inset:0;border-radius:inherit;opacity:0;
+    background:radial-gradient(65px 28px at var(--mx,50%) -6px,#ffffff48,transparent);
+    box-shadow:inset 0 .8px var(--tray-rim,#ffffff35);transition:opacity .22s
+  }
+  html[data-theme]:not([data-opaque]) #app-container :is(#appearance,#menu,#picker,#lookup,#back-client,#client-more,#client-edit):hover::after{opacity:1}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+  html[data-theme] body dialog[open]:not(#finder){
+    transition-timing-function:ease,var(--motion-glide),var(--motion-snap),ease,ease;
+    transition-duration:.21s,.32s,.34s,.21s,.21s
+  }
+  html[data-theme] body dialog:not(#finder)[open]::backdrop{
+    animation:glass-veil .26s ease-out both
+  }
+  @keyframes glass-veil{from{opacity:0}to{opacity:1}}
+  html[data-theme] body #app-container #side #account:not(.hidden),
+  html[data-theme] body #period-panel:not([hidden]),
+  html[data-theme] body .quote-choices:not([hidden]),
+  html[data-theme] body #app-container #canvas .page-head #client-actions #client-secondary:not([hidden]){
+    animation:glass-menu .33s var(--motion-snap)
+  }
+  @keyframes glass-menu{from{opacity:.16;scale:.956;translate:0 -5px}to{opacity:1;scale:1;translate:0 0}}
+  html[data-theme] body #finder[open]::backdrop{
+    -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:glass-veil .24s ease-out both
+  }
+}
+@media screen and (prefers-reduced-transparency:reduce),screen and (prefers-contrast:more){
+  html[data-theme] body #finder[open]::backdrop,html[data-theme] body dialog[open]::backdrop{-webkit-backdrop-filter:none;backdrop-filter:none}
+  html[data-theme] #desktop-dock :is(#desktop-tabs,#desktop-lookup)::after{display:none}
+}
+@media screen and (max-width:880px){
+  html[data-theme] body #finder #find-close{width:44px;height:44px}
+  html[data-theme] body #finder .finder-input{padding-right:5px}
+  html[data-theme] #canvas #appearance .icon{position:relative}
+}
+/* En horizontal, la fecha y el enlace comparten una línea para dejar ver los dos saldos. */
+@media screen and (min-width:500px) and (max-width:880px) and (max-height:500px) {
+  html[data-theme] body #app-container #canvas #home-view #cya-welcome{
+    font-size:clamp(23px,4.45cqw,32px);margin:5px 0 0
+  }
+  #canvas #home-view #cya-welcome>span{display:inline-block}
+  html[data-theme] body #app-container #canvas #home-view #study-phrase{
+    display:inline-flex;vertical-align:middle;width:auto;min-height:36px;margin:0 20px 0 0
+  }
+  html[data-theme] body #app-container #canvas #home-view #cya-briefing{vertical-align:middle;margin:0}
+  html[data-theme] #app-container #canvas #home-view>.balance.lead{padding:14px 19px;row-gap:13px;margin-top:2px}
+  html[data-theme] #canvas #home-view>.balance.lead #net{font-size:clamp(26px,min(6.7cqw,calc(122cqw / var(--length,11))),44px)}
+}
+
+/* La aplicación instalada cede al sistema sus controles y sus zonas de seguridad.
+   El mismo dock conserva los atajos, el foco y el estado de navegación. */
+#window-strip{display:none}
+@media screen {
+  html[data-titlebar]{
+    --frame:0px;--window-r:0px;--reveal:0px;
+    --window-row:max(var(--window-height),54px);
+  }
+  html[data-titlebar] #app-container{
+    inset:0;padding-top:var(--window-row);border-radius:0;background:var(--base);box-shadow:none
+  }
+  html[data-titlebar] #app-container::after,html[data-titlebar] #app-container main#canvas::after{content:none}
+  html[data-titlebar] #app-container main#canvas{box-shadow:none;border-radius:0}
+  html[data-titlebar] #window-strip{
+    display:block;position:absolute;inset:0 0 auto;height:var(--window-row);z-index:22;
+    background:radial-gradient(ellipse at 65% -65%,var(--pressed),transparent 78%),var(--base);
+  }
+  html[data-titlebar] #window-lane,html[data-titlebar] #login-screen::before{
+    position:absolute;top:var(--window-y);left:var(--window-x);width:var(--window-width);
+    height:calc(var(--window-row) - var(--window-y));display:flex;align-items:center;justify-content:center;
+    user-select:none;-webkit-user-select:none;app-region:drag;-webkit-app-region:drag
+  }
+  html[data-titlebar] #login-screen{padding-top:calc(16px + var(--window-row))}
+  html[data-titlebar] #login-screen::before{
+    content:"";position:fixed;z-index:2;inset-inline-end:auto;bottom:auto;
+    height:var(--window-height);background:var(--base)
+  }
+  html[data-titlebar] #window-lane #desktop-dock,html[data-titlebar] #window-lane button,
+  html[data-titlebar] body:has(dialog[open]) #window-lane{app-region:no-drag;-webkit-app-region:no-drag}
+  html[data-titlebar] #app-container #canvas[data-page=home] .mountain{
+    -webkit-mask-image:linear-gradient(to top,transparent 1%,#000 35%,#000 82%,transparent);
+    mask-image:linear-gradient(to top,transparent 1%,#000 35%,#000 82%,transparent)
+  }
+}
+@media screen and (min-width:881px){
+  /* Etiquetas en línea cuando el ancho deja espacio para los controles laterales. */
+  @container desk (min-width:1250px){
+    #desktop-dock{--tray-width:clamp(563px,44.8cqw,650px);--tray-height:46px}
+    #desktop-dock #desktop-tabs{grid-template-columns:.9fr 1.04fr .84fr 1fr 1.43fr .99fr}
+    #desktop-dock #desktop-tabs button{flex-direction:row;gap:7px;font-size:clamp(12px,.93cqw,13px)}
+    #desktop-dock #desktop-tabs button .ic{width:18px;height:18px}
+  }
+  html[data-titlebar]:not([data-tight]) #app-container #canvas .wrap .page-head{
+    grid-template-columns:minmax(0,1fr) auto;min-height:60px;padding-block:8px
+  }
+  html[data-titlebar]:not([data-tight]) #app-container #canvas .page-head :is(.head-start,.head-end){grid-row:1}
+  #window-lane #desktop-dock{
+    --tray-height:44px;--tray-width:min(618px,calc(var(--window-width) - 132px));
+    /* Centrar respecto de la ventana, reservando al menos 20 px libres por lado
+       para arrastrar incluso con los controles nativos a la derecha. */
+    --room-x:calc((var(--window-width) - var(--tray-width) - 50px)/2 - 20px);
+    position:relative;left:clamp(calc(-1 * var(--room-x)),calc(50vw - var(--window-x) - var(--window-width)/2),var(--room-x));
+    flex:none;gap:8px;margin:0
+  }
+  #window-lane #desktop-dock #desktop-tabs{grid-template-columns:.9fr 1.04fr .84fr 1fr 1.43fr .99fr;padding:4px}
+  #window-lane #desktop-dock #desktop-tabs button{flex-direction:row;gap:7px;font-size:13px}
+  #window-lane #desktop-dock #desktop-tabs button .ic{width:18px;height:18px}
+  #window-lane #desktop-dock #desktop-lookup{height:42px;width:42px}
+  #window-lane #desktop-dock .desktop-lens{top:4px;bottom:4px}
+  #window-lane[data-compact] #desktop-dock{--tray-width:min(330px,calc(var(--window-width) - 96px))}
+  #window-lane[data-compact] #desktop-dock #desktop-tabs{grid-template-columns:repeat(6,1fr)}
+  #window-lane[data-compact] #desktop-dock #desktop-tabs span:not(.desktop-lens){display:none}
+  html[data-titlebar][data-tight]{--window-row:var(--window-height)}
+}
+@media screen and (max-width:880px){
+  /* Una ventana de escritorio angosta mantiene la isla inferior y puede arrastrarse. */
+  html[data-titlebar]{--window-row:var(--window-height)}
+  html[data-titlebar] #app-container{padding-top:0;top:var(--window-row);overflow:visible}
+  html[data-titlebar] #window-strip{top:calc(-1 * var(--window-row))}
+  html[data-titlebar] #app-container #side{max-height:calc(100dvh - var(--window-row) - 16px)}
+}
 </style>
 </head>
 <body>
-  <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
-      <path id="i-user" d="M20 21v-2a6 6 0 0 0-6-6h-4a6 6 0 0 0-6 6v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0"/>
-      <path id="i-lock" d="M6 10H18Q20 10 20 12V19Q20 21 18 21H6Q4 21 4 19V12Q4 10 6 10M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/>
-      <path id="i-moon" d="M20.9 14.3A9.3 9.3 0 0 1 9.7 3.1 9.15 9.15 0 1 0 20.9 14.3Z"/>
-      <path id="i-sun" d="M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 1v2.5M12 20.5V23M1 12h2.5M20.5 12H23M4.2 4.2 6 6M18 18l1.8 1.8M4.2 19.8 6 18M18 6l1.8-1.8"/>
-      <path id="i-eye" d="M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/>
-      <path id="i-eyeOff" d="M3 3 21 21M9 5Q17 3 22 12L19 16M6 7 2 12Q8 22 17 18M10 10a3 3 0 0 0 4 4"/>
-      <path id="i-layout" d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>
-      <path id="i-menu" d="M5.65 4h12.7q3.15 0 3.15 3.15v9.7q0 3.15-3.15 3.15H5.65q-3.15 0-3.15-3.15v-9.7q0-3.15 3.15-3.15M9.4 4v16M5.4 7.76h1.23M5.4 10.96h1.23m-1.23 3.2h1.23"/>
-      <path id="i-search" d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0M16 16l5 5"/>
-      <path id="i-logout" d="M10 3H5Q3 3 3 5V19Q3 21 5 21H10M10 12H22M17 7l5 5-5 5"/>
-      <path id="i-calendar" d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4M17 3v4M3 10h18M7 14h1M12 14h1M7 17h1"/>
-      <path id="i-plus" d="M12 5v14M5 12h14"/>
-      <path id="i-wallet" d="M3 7V6q0-2 2-2h13v4M3 6q0 2 2 2h14q2 0 2 2v8q0 2-2 2H5q-2 0-2-2V6M21 12h-5v4h5"/>
-      <path id="i-card" d="M5 5h14q2 0 2 2v10q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M3 10h18M7 15h4"/>
-      <path id="i-close" d="M6 6l12 12M6 18 18 6"/>
-      <path id="i-list" d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"/>
-      <path id="i-book" d="M6 3H20V21H6Q3 21 3 18V6Q3 3 6 3M3 18Q3 15 6 15H20M8 7h7M8 10h5"/>
-      <path id="i-archive" d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/>
-      <path id="i-chart" d="M4 20V11M12 20V4M20 20V8"/>
-      <path id="i-clock" d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l3 2"/>
-      <path id="i-file" d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h4"/>
-      <path id="i-table" d="M3 4h18v16H3zM3 9h18M3 14h18M10 9v11"/>
-      <path id="i-edit" d="M15 5l4 4M4 20l4-1L21 6 18 3 5 16zM13 20h8"/>
-      <path id="i-download" d="M12 3v12M7 10l5 5 5-5M3 16v4h18v-4"/>
-      <path id="i-link" d="M9 15l6-6M13 6l2-2a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-5 0M11 18l-2 2a4 4 0 0 1-6-6l4-4a4 4 0 0 1 5 0"/>
-      <path id="i-bank" d="M2 9l10-6 10 6H2ZM5 12v6M12 12v6M19 12v6M3 21h18"/>
-      <path id="i-trash" d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/>
-      <path id="i-cloud" d="M7 19a5 5 0 0 1-1-10 7 7 0 0 1 13 2 4 4 0 0 1-1 8H7ZM9 13l2 2 4-5"/>
-      <path id="i-copy" d="M9 9h12v12H9zM15 6V3H3v12h3"/>
+  <!-- Lucide Static 1.95.0 · https://lucide.dev
+ISC License
 
-    <path id="i-clients" d="M15 20v-2c0-3-2-5-5-5H7c-3 0-5 2-5 5v2M12.5 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M16 4a3.5 3.5 0 0 1 0 7M18 14q4 .5 4 6"/>
-    <path id="i-phone" d="M3 5q0-2 2-2h3l2 5-2 2q2 4 6 6l2-2 5 2v3q0 2-2 2C11 21 3 13 3 5Z"/>
-    <path id="i-mail" d="M5 5h14q2 0 2 2v10q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M4 7l8 6 8-6"/>
-    <path id="i-more" d="M5 12h.1m6.9 0h.1m6.9 0h.1" stroke-width="3.5"/>
-    <path id="i-minus" d="M5 12h14"/>
-    <path id="i-check" d="m4 12 5 5L20 6"/>
-    <path id="i-back" d="M20 12H4m7-7-7 7 7 7"/>
-<path id="i-export" d="M4 5q0-2 2-2h12q2 0 2 2v14q0 2-2 2H6q-2 0-2-2ZM8 17v-5m4 5V7m4 10v-7"/>
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+Feather icons · MIT License
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Motion 15.0.3 · https://motion.dev
+The MIT License (MIT)
+
+Copyright (c) 2024 [Motion](https://motion.dev) B.V.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+  -->
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+    <path id="i-menu" d="M5.65 4h12.7q3.15 0 3.15 3.15v9.7q0 3.15-3.15 3.15H5.65q-3.15 0-3.15-3.15v-9.7q0-3.15 3.15-3.15M9.4 4v16M5.4 7.76h1.23M5.4 10.96h1.23m-1.23 3.2h1.23"/>
+    <g id="i-user"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></g>
+    <g id="i-lock"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></g>
+    <g id="i-moon"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></g>
+    <g id="i-sun"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></g>
+    <g id="i-eye"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /><circle cx="12" cy="12" r="3" /></g>
+    <g id="i-eyeOff"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49" /><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /><path d="m2 2 20 20" /></g>
+    <g id="i-layout"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></g>
+    <g id="i-search"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></g>
+    <g id="i-logout"><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></g>
+    <g id="i-calendar"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></g>
+    <g id="i-plus"><path d="M5 12h14" /><path d="M12 5v14" /></g>
+    <g id="i-wallet"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></g>
+    <g id="i-card"><rect width="20" height="14" x="2" y="5" rx="2" /><line x1="2" x2="22" y1="10" y2="10" /><path d="M6 14h2" /></g>
+    <g id="i-close"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></g>
+    <g id="i-list"><path d="M3 5h.01" /><path d="M3 12h.01" /><path d="M3 19h.01" /><path d="M8 5h13" /><path d="M8 12h13" /><path d="M8 19h13" /></g>
+    <g id="i-book"><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></g>
+    <g id="i-archive"><rect width="20" height="5" x="2" y="3" rx="1" /><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /><path d="M10 12h4" /></g>
+    <g id="i-chart"><path d="M16 7h6v6" /><path d="m22 7-8.5 8.5-5-5L2 17" /></g>
+    <g id="i-clock"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></g>
+    <g id="i-file"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></g>
+    <g id="i-table"><path d="M3 9h18" /><path d="M9 3v18" /><rect x="3" y="3" width="18" height="18" rx="2" /></g>
+    <g id="i-edit"><path d="M13 21h8" /><path d="m15 5 4 4" /><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /></g>
+    <g id="i-download"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></g>
+    <g id="i-link"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" /><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" /><path d="m9 15 6-6" /></g>
+    <g id="i-bank"><path d="M10 18v-7" /><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" /><path d="M14 18v-7" /><path d="M18 18v-7" /><path d="M3 22h18" /><path d="M6 18v-7" /></g>
+    <g id="i-trash"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></g>
+    <g id="i-cloud"><path d="m17 15-5.5 5.5L9 18" /><path d="M5.516 16.07A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 3.501 7.327" /></g>
+    <g id="i-copy"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></g>
+    <g id="i-clients"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></g>
+    <g id="i-phone"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" /></g>
+    <g id="i-mail"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /><rect x="2" y="4" width="20" height="16" rx="2" /></g>
+    <g id="i-more"><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" /></g>
+    <g id="i-minus"><path d="M5 12h14" /></g>
+    <g id="i-check"><path d="M20 6 9 17l-5-5" /></g>
+    <g id="i-back"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></g>
+    <g id="i-export"><path d="M12 3v12" /><path d="m17 8-5-5-5 5" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></g>
+    <g id="i-history"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l4 2" /></g>
   </defs></svg>
   <!-- Acceso privado -->
   <section id="login-screen">
@@ -4986,11 +5207,11 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
 
 <div id="wallpaper" aria-hidden="true"></div>
 <div id="app-container" class="hidden fold">
+ <div id="window-strip"><div id="window-lane"></div></div>
  <div id="scrim" hidden></div>
  <aside id="side" aria-label="Barra lateral" inert>
    <div class="sidebar-scroll">
     <button class="find" id="lookup" aria-label="Buscar en el gestor" aria-controls="finder" aria-haspopup="dialog" aria-expanded="false"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-search"/></svg>Buscar <kbd>⌘ K</kbd></button>
-    <h3 class="studio-label"><img width="21" height="21" alt="" src="./favicon-64.png"> Estudio</h3>
     <nav id="modules" aria-label="Secciones"></nav>
     <h3>Informes</h3>
     <nav id="reports-nav" aria-label="Informes"></nav>
@@ -5257,6 +5478,7 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
 
     const el = id => document.getElementById(id);
     const state={view:"home"};
+    const motionCurve=name=>getComputedStyle(document.documentElement).getPropertyValue("--motion-"+name).trim()||"ease-out";
     const cap = (value) => value ? value.charAt(0).toUpperCase() + value.slice(1) : "";
     const currentMonth = () => monthKey(new Date());
     const monthKey = (date) => String(date.getFullYear()) + "-" + String(date.getMonth() + 1).padStart(2, "0");
@@ -5270,7 +5492,7 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
     const modules = {
       finance: ["Inicio", "layout", "home", {
         "Inicio": [["home","layout","Resumen"], ["month","list","Movimientos del mes"]],
-        "Informes": [["projection","chart","Proyección"], ["history","clock","Historial mensual"]],
+        "Informes": [["projection","chart","Proyección"], ["history","history","Historial mensual"]],
         "Exportar registros": [["pdf","file","Descargar PDF"], ["excel","table","Descargar Excel"], ["install","download","Descargar PWA"]]
       }],
       clients:["Clientes","clients","current",{
@@ -5394,6 +5616,7 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
       hideBudgetMenu();
       drawer(false);
       const was=state.view;
+      const before=canvas.dataset.section;
       state.view=page;
       state.kind=kind;
       const [title,,,groups]=modules[key];
@@ -5429,8 +5652,17 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
       el("privacy").setAttribute("aria-pressed",String(state.masked));
       canvas.scrollTo(0,0);
       if(page!==was&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
-        const panels=document.querySelectorAll(".wrap > section:not([hidden])");
-        panels.forEach(p=>p.animate([{opacity:.25,transform:"translateY(5px)"},{opacity:1,transform:"none"}],{duration:240,easing:"cubic-bezier(.22,.75,.24,1)"}));
+        const order=["finance","clients","till","calendar","budgets","links"];
+        const direction=before?Math.sign(order.indexOf(key)-order.indexOf(before)):0;
+        const easing=motionCurve("glide");
+        for(const p of canvas.querySelectorAll(".wrap > section:not([hidden])")){
+          p.animate([{opacity:.32,translate:(direction*9)+"px 5px"},{opacity:1,translate:"0 0"}],{duration:340,easing});
+        }
+        if(key==="calendar"&&before!==key){
+          document.querySelectorAll("#nav-calendar .ic,#desktop-tabs [data-module=calendar] .ic,#mobile-tabs [data-module=calendar] .ic").forEach(node=>{
+            if(node.getClientRects().length)node.animate([{rotate:"x -48deg",opacity:.44},{rotate:"x 0deg",opacity:1}],{duration:445,easing:motionCurve("pulse")});
+          });
+        }
       }
     }
     function showToast(message,tone="info"){
@@ -6735,12 +6967,14 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
       const to=namePosition(node);
       if(!from||!to||!node.animate)return;
       const dy=from.y-to.y;
-      const duration=(opening?485:390)+Math.min(175,Math.round(Math.abs(dy)*.34));
-      if(opening)el("client-profile")?.animate([{opacity:0},{opacity:0,offset:.35},{opacity:1}],{duration,easing:"cubic-bezier(.36,.08,.24,1)"});
+      const duration=(opening?570:460)+Math.min(180,Math.round(Math.abs(dy)*.38));
+      if(opening)el("client-profile")?.animate([{opacity:0,translate:"0 9px"},{opacity:0,offset:.22},{opacity:1,translate:"0 0"}],{duration,easing:"cubic-bezier(.32,.18,.24,1)"});
+      const dx=from.x-to.x,ratio=from.size/to.size;
       node.animate([
-        {transform:"translate("+(from.x-to.x)+"px,"+dy+"px) scale("+from.size/to.size+")",opacity:.68},
+        {transform:"translate("+dx+"px,"+dy+"px) scale("+ratio+")",opacity:.86,easing:"ease-in"},
+        {transform:"translate("+dx*.91+"px,"+dy*.91+"px) scale("+(ratio*.91+.09)+")",offset:.14,easing:motionCurve("glide")},
         {transform:"none",opacity:1}
-      ],{duration,easing:"cubic-bezier(.31,.095,.21,1)"});
+      ],{duration});
     }
 
     function renderContacts(){
@@ -8810,7 +9044,39 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
     // Instalación en ventana propia. La interfaz del navegador solamente se invoca al confirmar.
     const installableOrigin=location.protocol==="https:"||["localhost","127.0.0.1","[::1]"].includes(location.hostname);
     const installedMedia=matchMedia("(display-mode: standalone)");
-    const installedWindow=()=>installedMedia.matches||navigator.standalone===true;
+    const overlayMedia=matchMedia("(display-mode: window-controls-overlay)");
+    const overlay=navigator.windowControlsOverlay;
+    const installedWindow=()=>installedMedia.matches||overlayMedia.matches||overlay?.visible===true||navigator.standalone===true;
+    function layoutTitlebar(){
+      const root=document.documentElement,lane=el("window-lane"),dock=el("desktop-dock");
+      const head=canvas.querySelector(".page-head");
+      const bounds=overlay?.visible&&overlay.getTitlebarAreaRect?.();
+      const left=Math.max(0,bounds?.x||0),top=Math.max(0,bounds?.y||0);
+      const width=bounds?Math.min(bounds.width,innerWidth-left):0;
+      const visible=!!bounds&&width>0&&bounds.height>0;
+      const integrated=visible&&!compact.matches&&width>=390;
+      root.toggleAttribute("data-titlebar",visible);
+      root.toggleAttribute("data-tight",visible&&!integrated);
+      lane.toggleAttribute("data-compact",width<715);
+      if(visible){
+        for(const [k,v] of Object.entries({x:left,y:top,width,height:top+bounds.height})){
+          root.style.setProperty("--window-"+k,v+"px");
+        }
+      }
+      if(dock.parentNode!==(integrated?lane:head)){
+        const focus=dock.contains(document.activeElement)?document.activeElement:null;
+        if(integrated)lane.append(dock);
+        else head.insertBefore(dock,head.querySelector(".head-end"));
+        if(focus&&dock.offsetWidth)focus.focus({preventScroll:true});
+      }
+      if(el("finder").open)positionFinder();
+    }
+    if(overlay){
+      layoutTitlebar();
+      overlay.addEventListener("geometrychange",layoutTitlebar);
+      window.addEventListener("resize",layoutTitlebar);
+      overlayMedia.addEventListener("change",layoutTitlebar);
+    }
     const installDevice=(()=>{
       const ua=navigator.userAgent,os=[navigator.userAgentData?.platform,navigator.platform].join(" ");
       if(/iPad/.test(ua)||(/Mac/i.test(os)&&navigator.maxTouchPoints>1))return "iPad";
@@ -8861,6 +9127,8 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
       showToast("Gestor CyA instalado.");
     });
     installedMedia.addEventListener("change",renderInstall);
+    overlayMedia.addEventListener("change",renderInstall);
+    overlay?.addEventListener("geometrychange",renderInstall);
     installNow.onclick=async()=>{
       const request=installRequest;
       if(!request)return;
@@ -8917,15 +9185,24 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
     // Abrir la barra desde el contenido. Una vez elegido el eje, un desplazamiento
     // vertical, una selección, una tira desplazable o un segundo dedo tienen prioridad.
     (()=>{
-      let drag=null,blockClick=0;
+      let drag=null,blockClick=0,releaseTimer;
       const motion=matchMedia("(prefers-reduced-motion: reduce)");
-      function stop(commit=false){
+      function stop(commit=false,speed=0){
         const g=drag;drag=null;
         if(!g?.moving)return;
         if(app.hasPointerCapture?.(g.id))app.releasePointerCapture(g.id);
         if(commit){
           if(g.open)profile(false);
           drawer(!g.open);
+        }
+        // El último tramo dura menos si queda poco recorrido o el gesto fue rápido.
+        if(!motion.matches){
+          const target=commit?!g.open:g.open;
+          const remaining=Math.abs(Number(target)-g.progress);
+          const duration=Math.round(Math.max(160,(195+245*remaining)/(1+Math.min(2,Math.abs(speed))*.32)));
+          app.style.setProperty("--settle",duration+"ms");
+          clearTimeout(releaseTimer);
+          releaseTimer=setTimeout(()=>app.style.removeProperty("--settle"),duration+20);
         }
         app.classList.remove("cya-grip");
         app.style.removeProperty("--grip");
@@ -8944,7 +9221,7 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
           if(node.scrollWidth>node.clientWidth+2&&/auto|scroll/.test(getComputedStyle(node).overflowX))return;
         }
         drag={id:e.pointerId,open,x:e.clientX,y:e.clientY,last:e.clientX,at:e.timeStamp,
-          width:rail.getBoundingClientRect().width+16,velocity:0,moving:false};
+          width:rail.getBoundingClientRect().width+16,velocity:0,moving:false,progress:Number(open)};
       },{passive:true,capture:true});
       app.addEventListener("pointermove",e=>{
         const g=drag;
@@ -8965,8 +9242,8 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
           g.last=e.clientX;g.at=e.timeStamp;
         }
         if(!motion.matches){
-          const progress=Math.min(1,Math.max(0,(g.open?1:0)+dx/g.width));
-          app.style.setProperty("--grip",String(progress));
+          g.progress=Math.min(1,Math.max(0,Number(g.open)+dx/g.width));
+          app.style.setProperty("--grip",String(g.progress));
         }
       },{passive:true,capture:true});
       app.addEventListener("pointerup",e=>{
@@ -8974,7 +9251,7 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
         if(!g||g.id!==e.pointerId)return;
         const dir=g.open?-1:1,distance=dir*(e.clientX-g.x);
         const velocity=e.timeStamp-g.at<95?dir*g.velocity:0;
-        stop(velocity>-.36&&(distance>=Math.min(88,g.width*.27)||distance>32&&velocity>.36));
+        stop(velocity>-.36&&(distance>=Math.min(88,g.width*.27)||distance>32&&velocity>.36),velocity);
       },true);
       for(const type of ["pointercancel","lostpointercapture"])app.addEventListener(type,e=>{
         if(drag?.id===e.pointerId&&(type==="pointercancel"||e.target===app))stop();
@@ -9155,7 +9432,7 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
       const dock=el(compact.matches?"mobile-dock":"desktop-dock");
       const box=dock.getBoundingClientRect();
       const width=Math.min(innerWidth-24,compact.matches?Math.max(0,innerWidth-24):box.width);
-      const y=compact.matches?Math.max(12,parseFloat(getComputedStyle(canvas).paddingTop)||0):box.top;
+      const y=compact.matches?Math.max(canvas.getBoundingClientRect().top+12,parseFloat(getComputedStyle(canvas).paddingTop)||0):box.top;
       const x=compact.matches?(innerWidth-width)/2:box.left;
       finder.style.setProperty("--x",x+"px");
       finder.style.setProperty("--y",y+(view?.offsetTop||0)+"px");
@@ -9444,7 +9721,7 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
   })();
   </script>
   <script>
-/* Lente y glifos dibujados para la barra lateral. Sin alterar los botones de la aplicación. */
+/* Lente y fecha actual de la barra lateral. */
 (() => {
   "use strict";
   const at=id=>document.getElementById(id);
@@ -9455,36 +9732,12 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
   const lens=document.createElement("span");
   lens.id="rail-lens";lens.hidden=true;lens.setAttribute("aria-hidden","true");
   rail.prepend(lens);
-  const ns="http://www.w3.org/2000/svg";
-  const make=(tag,attrs={})=>{
-    const n=document.createElementNS(ns,tag);
-    for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);
-    return n;
-  };
-  const forms={
-    "nav-finance":"M4.2 10.5v8a2.1 2.1 0 0 0 2.1 2.1h3.3v-5.4a.8.8 0 0 1 .8-.8h3.2a.8.8 0 0 1 .8.8v5.4h3.3a2.1 2.1 0 0 0 2.1-2.1v-8 M2.1 11.6l8.6-7.8a1.9 1.9 0 0 1 2.6 0l8.6 7.8",
-    "nav-clients":"M12.8 8a3.6 3.6 0 1 1-7.2 0 3.6 3.6 0 1 1 7.2 0ZM2.1 19.1C2.1 16 5.4 14 9.2 14s7.1 2 7.1 5.1a.9.9 0 0 1-.9.9H3a.9.9 0 0 1-.9-.9ZM16.1 5.1a3.35 3.35 0 0 1 .1 6.5M17.6 14.5c2.65.78 4.3 2.43 4.3 4.6a.9.9 0 0 1-.9.9h-1.3",
-    "nav-till":"M2.7 8.7v-2a2.2 2.2 0 0 1 2.2-2.2h12a1.2 1.2 0 0 1 1.2 1.2v2.1M2.7 6.7a2 2 0 0 0 2 2h14.5a2.1 2.1 0 0 1 2.1 2.1v7.3a2.1 2.1 0 0 1-2.1 2.1H5.4a2.7 2.7 0 0 1-2.7-2.7V8.7m18.6 3.5h-4.7a2.2 2.2 0 1 0 0 4.4h4.7",
-    "nav-budgets":"M4.7 4.5a2 2 0 0 1 2-2h6.4a2 2 0 0 1 1.4.6l4.2 4.2a2 2 0 0 1 .6 1.4v10.8a2 2 0 0 1-2 2H6.7a2 2 0 0 1-2-2zM13 3v4a1.7 1.7 0 0 0 1.7 1.7h4M8.5 12.4h7m-7 3.8h4.2",
-    "nav-calendar":"M5.4 4.5h13.2A2.8 2.8 0 0 1 21.4 7.3v10.6a2.8 2.8 0 0 1-2.8 2.8H5.4a2.8 2.8 0 0 1-2.8-2.8V7.3a2.8 2.8 0 0 1 2.8-2.8ZM2.6 9.1h18.8M7.7 2.8v3.3m8.6-3.3v3.3",
-    "nav-links":"M10.4 7.4l2.6-2.6a4.45 4.45 0 1 1 6.3 6.3l-3.5 3.5a4.45 4.45 0 0 1-6.3 0m4.1 2-2.6 2.6a4.45 4.45 0 1 1-6.3-6.3l3.5-3.5a4.45 4.45 0 0 1 6.3 0",
-    "go-month":"M8 5.7h12m-12 6.3h12m-12 6.3h12M3.5 5.7h.25M3.5 12h.25m-.25 6.3h.25",
-    "go-projection":"M3 20.4h18M4.7 15.8l4-5a1 1 0 0 1 1.5-.1l2.3 2.2a1 1 0 0 0 1.5 0l6-8M15.8 4.9H20v4.3",
-    "go-history":"M3.3 10.2a8.9 8.9 0 1 1 .95 6.4M2 5.8v4.8h4.8M12 6.8V12l3.5 2.3",
-    "open-export":"M4 15.5v3.1a2.1 2.1 0 0 0 2.1 2.1h11.8a2.1 2.1 0 0 0 2.1-2.1v-3.1M12 15V3.3m-4.7 4.6L12 3.2l4.7 4.7"
-  };
-  let day;
-  for (const [id,d] of Object.entries(forms)){
-    const svg=at(id)?.querySelector(".ic");
-    if(!svg)continue;
-    const path=make("path",{d});
-    if(id.startsWith("go-")||id==="nav-links"||id==="open-export")path.setAttribute("class","rail-no-fill");
-    svg.replaceChildren(path);
-    if(id==="nav-calendar"){
-      day=make("text",{class:"rail-day",x:"12",y:"18.4","text-anchor":"middle","font-size":"9.4","font-weight":"675","letter-spacing":"-.3",stroke:"none",fill:"currentColor"});
-      svg.append(day);
-    }
-  }
+  // La fecha forma parte del mismo icono en las tres barras.
+  const day=document.createElementNS("http://www.w3.org/2000/svg","text");
+  const attrs={class:"rail-day",x:"12",y:"18.3","text-anchor":"middle","font-size":"9.2",
+    "font-weight":"675","letter-spacing":"-.3",stroke:"none",fill:"currentColor"};
+  for(const [key,value] of Object.entries(attrs))day.setAttribute(key,value);
+  at("nav-calendar").querySelector(".ic").append(day);
   const calendarDate=()=>{
     const d=String(new Date().getDate()),mirror=document.querySelector("#mobile-tabs .rail-day");
     for(const n of [day,mirror,document.querySelector("#desktop-tabs .rail-day")])if(n&&n.textContent!==d)n.textContent=d;
@@ -9594,6 +9847,12 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
   move(home.querySelector('.overview'), [{opacity:.55,translate:'0 7px'},{opacity:1,translate:'none'}], 440, 44);
 
   // La luz del control también acompaña al dedo, no sólo al puntero.
+  const highlights='#appearance,#menu,#picker,#lookup,#back-client,#client-more,#client-edit';
+  byId('app-container').addEventListener('pointermove',e=>{
+    if(reduced.matches||e.pointerType!=="mouse")return;
+    const target=e.target.closest(highlights);
+    if(target)target.style.setProperty('--mx',(e.clientX-target.getBoundingClientRect().left)+'px');
+  },{passive:true});
   document.addEventListener('pointerdown', e => {
     if ((reduced.matches) || e.button !== 0 || !e.isPrimary) return;
     if (e.pointerType !== 'mouse') {
@@ -9692,6 +9951,7 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
   }
   const buttons=entries.map(([key,label])=>{
     const button=control(get('nav-'+key),label);
+    button.dataset.module=key;
     const text=document.createElement('span');
     text.textContent=label;button.append(text);
     tabs.append(button);
@@ -9722,24 +9982,33 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
   }
   // Los centros y las zonas de clic permanecen fijos. Sólo se amplían los símbolos.
   const hoverable=matchMedia("(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)");
-  let hoverFrame=0,mouseX=0;
+  let hoverFrame=0,mouseX=0,hoverTarget=null;
   function followCursor(){
     hoverFrame=0;
     const box=strip.getBoundingClientRect();
     if(!box.width)return;
-    const x=mouseX-box.left;
-    const weights=desktopButtons.map(b=>{
-      const dx=(x-b.offsetLeft-b.offsetWidth/2)/(b.offsetWidth*1.04);
-      return Math.exp(-1.8*dx*dx);
-    });
+    // La isla puede estar recuperando su escala al cerrar la búsqueda.
+    const x=(mouseX-box.left)*strip.offsetWidth/box.width;
+    // Medir en distancias entre centros mantiene la misma ampliación aunque
+    // «Presupuestos» sea más ancho que «Caja». Los botones nunca cambian de lugar.
+    const centers=desktopButtons.map(b=>b.offsetLeft+b.offsetWidth/2);
+    const end=centers.length-1;
+    let index=0;
+    while(index<end-1&&x>centers[index+1])index++;
+    const point=index+(x-centers[index])/(centers[index+1]-centers[index]);
+    const weights=centers.map((_,i)=>Math.exp(-.92*(point-i)**2));
+    const target=desktopButtons[Math.max(0,Math.min(end,Math.round(point)))];
+    if(hoverTarget!==target){hoverTarget=target;alignLens()}
     strip.classList.add("tracking");
     strip.style.setProperty("--glow-x",x+"px");
     desktopButtons.forEach((b,i)=>b.style.setProperty("--proximity",weights[i].toFixed(3)));
   }
   function endHover(){
     cancelAnimationFrame(hoverFrame);hoverFrame=0;
+    hoverTarget=null;
     strip.classList.remove("tracking");
     for(const b of desktopButtons)b.style.removeProperty("--proximity");
+    alignLens();
   }
   strip.addEventListener("pointermove",e=>{
     if(!hoverable.matches||e.pointerType==="touch"||app.classList.contains("finding"))return;
@@ -9748,10 +10017,15 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
   },{passive:true});
   strip.addEventListener("pointerleave",endHover);
   strip.addEventListener("pointercancel",endHover);
+  strip.addEventListener("focusin",()=>alignLens());
+  strip.addEventListener("focusout",()=>requestAnimationFrame(()=>alignLens()));
+  // Limpiar al entrar al buscador. El evento «close» llega más tarde y
+  // puede cancelar el primer movimiento del puntero al volver a la isla.
+  get("query").addEventListener("focus",endHover);
   window.addEventListener("blur",endHover);
   hoverable.addEventListener("change",endHover);
   function alignLens(){
-    const selected=strip.querySelector('[aria-current]');
+    const selected=hoverTarget||strip.querySelector('button:focus-visible')||strip.querySelector('[aria-current]');
     if(!selected||!selected.offsetWidth)return;
     strip.style.setProperty('--lens-width',selected.offsetWidth+'px');
     strip.style.setProperty('--lens-left',selected.offsetLeft+'px');
@@ -9797,13 +10071,16 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
   // Deslizar sobre la cápsula previsualiza el destino. Soltar fuera cancela.
   // Se conserva el desplazamiento vertical, el zoom y la activación por teclado.
   let gesture=null,avoidClickUntil=0;
-  function slot(ev){
+  function slot(ev,slide=false){
     const r=tabs.getBoundingClientRect();
     if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top-14||ev.clientY>r.bottom+14)return -1;
-    return Math.min(3,Math.max(0,Math.floor(4*(ev.clientX-r.left-5)/(r.width-10))));
+    const point=buttons.length*(ev.clientX-r.left-5)/(r.width-10);
+    if(slide)tabs.style.setProperty('--slide',String(Math.min(buttons.length-1,Math.max(0,point-.5))));
+    return Math.min(buttons.length-1,Math.max(0,Math.floor(point)));
   }
   function reset(){
     gesture=null;tabs.classList.remove('tracking');
+    tabs.style.removeProperty('--slide');
     buttons.forEach(b=>b.classList.remove('aimed'));place(active);
   }
   tabs.addEventListener('pointerdown',ev=>{
@@ -9820,7 +10097,7 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
       gesture.moved=true;
       tabs.classList.add('tracking');
     }
-    const i=slot(ev);
+    const i=slot(ev,true);
     if(i===gesture.hover)return;
     gesture.hover=i;
     buttons.forEach((button,n)=>button.classList.toggle('aimed',n===i));
@@ -9834,6 +10111,8 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
     if(i>=0&&!dock.inert)buttons[i].click();
   });
   tabs.addEventListener('pointercancel',reset);
+  compact.addEventListener('change',reset);
+  window.addEventListener('blur',reset);
   tabs.addEventListener('click',ev=>{
     if(ev.isTrusted&&ev.detail!==0&&performance.now()<avoidClickUntil){
       ev.preventDefault();ev.stopImmediatePropagation();

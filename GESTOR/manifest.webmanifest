@@ -5,6 +5,7 @@
   "lang": "es-AR",
   "start_url": "./index.html",
   "scope": "./",
+  "display_override": ["window-controls-overlay"],
   "display": "standalone",
   "background_color": "#171717",
   "theme_color": "#171717",
