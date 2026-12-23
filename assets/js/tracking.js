@@ -15,19 +15,19 @@
     document.head.appendChild(script);
   }
   const areas=[
-    ['/amparos-de-salud/','SALUD','Amparos de Salud','Necesito asesoramiento porque mi obra social o prepaga:'],
-    ['/ejecuciones-fiscales-arca/','ARCA','Ejecuciones Fiscales de ARCA','Recibí una intimación, demanda o embargo y necesito asesoramiento sobre:'],
-    ['/laboral-trabajadores/','TRAB','Derecho Laboral para Trabajadores','Necesito asesoramiento por un conflicto laboral sobre:'],
-    ['/concursos-y-quiebras/','CONC','Concursos y Quiebras','Necesito asesoramiento sobre:'],
-    ['/defensa-consumidor/','CONS','Defensa del Consumidor','Necesito asesoramiento por un reclamo de consumo sobre:'],
-    ['/patrimonial/','PATR','Contratos, Desalojos y Trámites','Quisiera consultar por:'],
-    ['/penal/','PENAL','Derecho Penal en CABA','Necesito asesoramiento por:'],
-    ['/previsional/','PREV','Derecho Previsional','Quisiera consultar por:'],
-    ['/accidentes-laborales/','ART','Accidentes Laborales y ART','Necesito asesoramiento por un accidente o enfermedad laboral:'],
-    ['/accidentes-transito/','TRANS','Accidentes de Tránsito','Necesito asesoramiento por un accidente con lesiones:']
+    ['/amparos-de-salud/','SALUD'],
+    ['/ejecuciones-fiscales-arca/','ARCA'],
+    ['/laboral-trabajadores/','TRAB'],
+    ['/concursos-y-quiebras/','CONC'],
+    ['/defensa-consumidor/','CONS'],
+    ['/patrimonial/','PATR'],
+    ['/penal/','PENAL'],
+    ['/previsional/','PREV'],
+    ['/accidentes-laborales/','ART'],
+    ['/accidentes-transito/','TRANS']
   ];
   const area = areas.find(([path]) => location.pathname.startsWith(path)) ||
-    ['/','FAM','Derecho de Familia','Necesito asesoramiento sobre lo siguiente:'];
+    ['/','FAM'];
   const code = en ? 'EN' : lab ? 'LAB' : area[1];
   const ownRef = document.querySelector('meta[name="cya-ref"]')?.content || '';
   const now = new Date();
@@ -80,18 +80,15 @@
     sessionStorage.setItem(visitKey, JSON.stringify({entry,channel,at:now.getTime()}));
   } catch (_) { /* Sin almacenamiento se identifica igualmente la página actual. */ }
   const primary = ownRef || entry;
-  const refs = [primary, ownRef && entry && ownRef !== entry ? entry : '', channel].filter(Boolean);
-  const reference = refs.length ? ' Ref. ' + refs.join(' / ') + '.' : '';
+  const references = ownRef && entry && ownRef !== entry ? ownRef + ' / ' + entry : primary || code;
+  const heading = (en ? 'Hello!' : '¡Hola!') + ' *' + references + '*' + (channel ? ' · ' + channel : '');
   const tracking = gclid && time ? (en
     ? ' My automatic enquiry code is: GCLID ' + gclid + '; TIME ' + time + '. [Please do not delete].'
     : ' Mi código automático de consulta es: GCLID ' + gclid + '; TIME ' + time + '. [Por favor, no borrar].') : '';
-  const message = en
-    ? 'Hello! *EN* — I am contacting Cárdenas & Associates through the English-language website.' + reference + tracking +
-      ' I need advice about a legal matter connected to Argentina. Please note: you may receive an automatic reply in Spanish, but you can write or send a voice message in English. The lawyer will reply in English. My enquiry is: '
-    : lab
-    ? '¡Hola! *LAB* — Me contacto desde Laboral Empleadores de Cárdenas & Asociados. Recibí un reclamo laboral y necesito asesoramiento.' +
-      reference + tracking + ' Necesito asesoramiento sobre lo siguiente: '
-    : '¡Hola! *' + code + '* — Me contacto desde ' + area[2] + ' de Cárdenas & Asociados.' + reference + tracking + ' ' + area[3] + ' ';
+  const body = en
+    ? "I'm contacting *Cárdenas & Associates* through your website. I'd like to know your fees and availability for a legal consultation.\n\n_If you receive an automatic reply in Spanish, feel free to write or send a voice message in English. The lawyer will reply in English._"
+    : 'Me contacto desde la web de *Cárdenas & Asociados*. Quisiera conocer los honorarios y la disponibilidad para una asesoría jurídica.';
+  const message = heading + '\n\n' + body + (tracking ? '\n\n' + tracking.trimStart() : '');
 
   const selector = 'a[href*="wa.me"],a[href*="api.whatsapp.com"]';
   const encoded = encodeURIComponent(message);
