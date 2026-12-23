@@ -1,16 +1,31 @@
 {
-  "id":"./",
-  "name":"Gestor | Cárdenas y Asociados",
-  "short_name":"Gestor CyA",
-  "lang":"es-AR",
-  "start_url":"./index.html",
-  "scope":"./",
-  "display":"standalone",
-  "background_color":"#171717",
-  "theme_color":"#171717",
-  "icons":[
-    {"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
-    {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
-    {"src":"icon-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  "id": "./",
+  "name": "Gestor | Cárdenas y Asociados",
+  "short_name": "Gestor CyA",
+  "lang": "es-AR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#171717",
+  "theme_color": "#171717",
+  "icons": [
+    {
+      "src": "icon-192.png?v=ca10",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png?v=ca10",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable.png?v=ca10",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
