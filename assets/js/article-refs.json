@@ -3950,5 +3950,165 @@
  "TRAB-086": [
   "/laboral-trabajadores/articulos/descuentan-aportes-no-figuran-historia-laboral/",
   "Me descuentan los aportes del sueldo pero faltan meses en mi historia laboral. ¿Qué puedo reclamar?"
+ ],
+ "ARCA-056": [
+  "/ejecuciones-fiscales-arca/articulos/embargo-mercado-pago-arca-ventas/",
+  "ARCA me embargó Mercado Pago y no puedo usar el dinero de las ventas"
+ ],
+ "ARCA-057": [
+  "/ejecuciones-fiscales-arca/articulos/arca-embargo-cuenta-sueldo-haberes/",
+  "ARCA embargó la cuenta donde cobro el sueldo. ¿Puedo recuperar mis haberes?"
+ ],
+ "ARCA-058": [
+  "/ejecuciones-fiscales-arca/articulos/juicio-arca-deuda-monotributo-meses-sin-factura/",
+  "Me llegó un juicio de ARCA por monotributo de meses en los que no facturé"
+ ],
+ "ARCA-059": [
+  "/ejecuciones-fiscales-arca/articulos/ejecucion-fiscal-arca-despues-baja-actividad/",
+  "Cerré mi negocio y ARCA me reclama IVA de períodos posteriores a la baja"
+ ],
+ "ARCA-060": [
+  "/ejecuciones-fiscales-arca/articulos/vender-inmueble-inhibicion-arca-escritura/",
+  "El escribano encontró una inhibición de ARCA antes de vender mi departamento"
+ ],
+ "ARCA-061": [
+  "/ejecuciones-fiscales-arca/articulos/arca-embargo-auto-camioneta-herramienta-trabajo/",
+  "ARCA embargó la camioneta que uso para trabajar. ¿Puedo conservarla?"
+ ],
+ "ARCA-062": [
+  "/ejecuciones-fiscales-arca/articulos/contador-no-aviso-notificacion-ejecucion-arca/",
+  "Mi contador no me avisó de la intimación de ARCA y ahora tengo un juicio"
+ ],
+ "LAB-120": [
+  "/laboral-empleadores/articulos/demanda-empleada-domestica-defensa-empleador-caba/",
+  "Mi empleada doméstica me inició una demanda en CABA. ¿Cómo preparo mi defensa?"
+ ],
+ "LAB-121": [
+  "/laboral-empleadores/articulos/monto-demanda-laboral-excesivo-liquidacion-empresa/",
+  "Mi empresa recibió una demanda laboral millonaria. ¿Hay rubros duplicados?"
+ ],
+ "LAB-122": [
+  "/laboral-empleadores/articulos/reclamo-sueldo-en-negro-transferencias-terceros-empresa/",
+  "Mi exempleado dice que le pagábamos en negro desde la cuenta de un socio"
+ ],
+ "LAB-123": [
+  "/laboral-empleadores/articulos/encargado-edificio-demanda-laboral-consorcio-administrador/",
+  "El encargado del edificio demandó al consorcio. ¿Qué debe hacer la administración?"
+ ],
+ "LAB-124": [
+  "/laboral-empleadores/articulos/certificado-medico-falso-despido-reclamo-trabajador/",
+  "Despedí a un empleado por un certificado médico presuntamente falso y me reclama"
+ ],
+ "LAB-125": [
+  "/laboral-empleadores/articulos/embargo-maquinaria-alquilada-juicio-laboral-tercero/",
+  "Embargaron una máquina alquilada por un juicio laboral de mi empresa"
+ ],
+ "FAM-263": [
+  "/articulos/demanda-alimentos-40-por-ciento-sueldo-defensa/",
+  "Me demandaron por alimentos y piden el 40% de mi sueldo. ¿Cómo me defiendo?"
+ ],
+ "FAM-264": [
+  "/articulos/cobra-dolares-paga-cuota-alimentaria-pesos/",
+  "Mi ex cobra en dólares y la cuota alimentaria quedó fija en pesos"
+ ],
+ "FAM-265": [
+  "/articulos/cuota-alimentaria-sueldo-ingresos-alquileres/",
+  "Mi ex tiene sueldo en blanco y cobra alquileres. ¿La cuota incluye esas rentas?"
+ ],
+ "FAM-266": [
+  "/articulos/alimentos-trabajo-remoto-empresa-extranjera/",
+  "El padre trabaja desde Argentina para una empresa extranjera. ¿Cómo reclamo alimentos?"
+ ],
+ "FAM-267": [
+  "/articulos/deuda-colegio-privado-incumplimiento-pago-alimentos/",
+  "Mi ex dejó de pagar el colegio privado y la escuela me reclama la deuda"
+ ],
+ "FAM-268": [
+  "/articulos/mi-ex-oculta-domicilio-hijos-mudanza/",
+  "Mi ex se mudó con mis hijos y no me dice dónde viven. ¿Qué puedo pedir?"
+ ],
+ "FAM-269": [
+  "/articulos/denuncia-violencia-familiar-durante-divorcio/",
+  "¿Puede avanzar mi divorcio si tengo una perimetral por violencia familiar?"
+ ],
+ "SALUD-121": [
+  "/amparos-de-salud/articulos/esclerosis-multiple-cambio-tratamiento-rechazo-obra-social/",
+  "Tengo esclerosis múltiple y mi obra social solo cubre la medicación anterior"
+ ],
+ "SALUD-122": [
+  "/amparos-de-salud/articulos/obra-social-cubre-un-audifono-necesito-dos/",
+  "La obra social me cubre un solo audífono y me indicaron dos. ¿Puedo reclamar?"
+ ],
+ "SALUD-123": [
+  "/amparos-de-salud/articulos/artrodesis-columna-tornillos-implantes-diferencia-prepaga/",
+  "Me autorizan la cirugía de columna pero me cobran los tornillos de la artrodesis"
+ ],
+ "SALUD-124": [
+  "/amparos-de-salud/articulos/renovacion-terapias-discapacidad-ciclo-lectivo-obra-social/",
+  "Empiezan las clases y la obra social no renovó las terapias de mi hijo con CUD"
+ ],
+ "SALUD-125": [
+  "/amparos-de-salud/articulos/prepaga-rechaza-tratamiento-oncologico-experimental/",
+  "La prepaga rechazó mi tratamiento contra el cáncer porque lo considera experimental"
+ ],
+ "FAM-270": [
+  "/articulos/hermanos-aceptaron-oferta-venta-casa-heredada-sin-mi-firma/",
+  "Mis hermanos aceptaron una oferta muy baja por la casa heredada sin mi firma"
+ ],
+ "FAM-271": [
+  "/articulos/padre-vendio-casa-hermano-simulacion-usufructo/",
+  "Mi padre le vendió la casa a mi hermano y siguió viviendo ahí. ¿Puedo reclamar?"
+ ],
+ "FAM-272": [
+  "/articulos/buscar-inversiones-cuentas-comitentes-ocultas-sucesion/",
+  "Encontré rastros de inversiones que no figuran en la sucesión de mi padre"
+ ],
+ "EN-011": [
+  "/en/articles/child-taken-to-argentina-without-permission-no-custody-order/",
+  "My child was taken to Argentina without my permission. Do I need a custody order?"
+ ],
+ "EN-012": [
+  "/en/articles/selling-inherited-property-argentina-power-of-attorney-abroad/",
+  "Can I sell inherited property in Argentina without travelling there?"
+ ],
+ "FAM-273": [
+  "/articulos/dos-embargos-cuota-alimentaria-mismo-sueldo/",
+  "Me descuentan dos cuotas alimentarias del mismo sueldo. ¿Se pueden revisar?"
+ ],
+ "FAM-274": [
+  "/articulos/un-hijo-con-cada-progenitor-cuota-alimentaria/",
+  "Un hijo vive conmigo y el otro con mi ex. ¿Quién paga la cuota alimentaria?"
+ ],
+ "FAM-275": [
+  "/articulos/ortodoncia-brackets-hijo-gasto-extraordinario-alimentos/",
+  "Mi hijo necesita brackets. ¿La ortodoncia se paga aparte de la cuota alimentaria?"
+ ],
+ "FAM-276": [
+  "/articulos/otro-progenitor-no-retira-hijo-dias-acordados/",
+  "Mi ex no viene a buscar a nuestro hijo los días que le corresponden"
+ ],
+ "FAM-277": [
+  "/articulos/escuela-no-permite-retirar-hijo-regimen-comunicacion/",
+  "El colegio no me deja retirar a mi hijo aunque tengo régimen de comunicación"
+ ],
+ "FAM-278": [
+  "/articulos/tengo-perimetral-mi-ex-me-escribe-whatsapp/",
+  "Tengo una perimetral y mi ex me escribe por WhatsApp. ¿Puedo responder?"
+ ],
+ "FAM-279": [
+  "/articulos/alimentos-provisorios-exclusion-hogar-violencia-familiar/",
+  "Después de la exclusión del hogar me quedé sin dinero para mis hijos. ¿Puedo pedir alimentos?"
+ ],
+ "FAM-280": [
+  "/articulos/divorcio-no-se-donde-vive-mi-ex-caba/",
+  "Quiero divorciarme y no sé dónde vive mi ex. ¿Puedo iniciar el trámite?"
+ ],
+ "FAM-281": [
+  "/articulos/divorcio-departamento-pozo-cuotas-escritura/",
+  "Nos divorciamos antes de escriturar un departamento en pozo. ¿Cómo se divide?"
+ ],
+ "FAM-282": [
+  "/articulos/hermano-usa-auto-fallecido-sucesion-venta/",
+  "Mi hermano usa el auto de mi padre fallecido y no quiere entregarlo. ¿Qué puedo pedir?"
  ]
 }

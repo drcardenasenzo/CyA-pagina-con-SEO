@@ -91,7 +91,8 @@
   const message = heading + '\n\n' + body + (tracking ? '\n\n' + tracking.trimStart() : '');
 
   const selector = 'a[href*="wa.me"],a[href*="api.whatsapp.com"]';
-  const encoded = encodeURIComponent(message);
+  // Chrome serializa el apóstrofo como %27 en href. Usar el mismo formato evita reescrituras en bucle.
+  const encoded = encodeURIComponent(message).replace(/'/g, '%27');
   function update(link) {
     const href = link.getAttribute('href') || '';
     if (!/^https:\/\/(?:api\.whatsapp\.com|wa\.me)\//i.test(href)) return;
