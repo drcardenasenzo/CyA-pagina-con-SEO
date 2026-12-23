@@ -13,6 +13,7 @@
   <link rel="apple-touch-icon" id="touch-icon">
   <script>
     try {
+      if(localStorage.getItem("cya.scenery")==="off")document.documentElement.classList.add("quiet");
       if (localStorage.getItem("cya.appearance")==="light") {
         document.documentElement.dataset.theme="light";
         document.querySelector('meta[name="theme-color"]').content="#eeeeee";
@@ -3629,8 +3630,8 @@ html[data-theme] #app-container #canvas .page-head #client-actions :is(#client-e
   #canvas #client-profile button.icon:is(:hover,:focus-visible){background:var(--pressed)}
 }
 /* Inicio · la agenda y el paisaje comparten un primer plano, sin casillas ni tarjetas. */
-html[data-theme][data-landscape]:not([data-landscape=sierra]) #wallpaper,
-html[data-theme][data-landscape]:not([data-landscape=sierra]) #canvas .mountain::before{
+html[data-theme][data-landscape] #wallpaper,
+html[data-theme][data-landscape] #canvas .mountain::before{
   background-image:var(--cya-art);background-size:cover;background-repeat:no-repeat;
 }
 html[data-theme] #app-container #canvas[data-page=home] .mountain{
@@ -4532,6 +4533,204 @@ html[data-theme] body #app-container #canvas .choice-group .choice-set label spa
 }
 
 
+html[data-theme] #app-container #side #profile .initials{overflow:hidden;flex:none}
+html[data-theme] #app-container #side #profile .initials img{width:100%;height:100%;border-radius:inherit;display:block;object-fit:cover}
+html[data-theme] #app-container #side #profile .initials:has(img){background:none;text-shadow:none;box-shadow:0 0 0 .5px var(--line)}
+#account #portrait-choices{display:flex;align-items:center;min-width:0;border-top:1px solid var(--line);padding-top:4px;gap:0}
+html[data-theme] body #app-container #side #account #portrait-choices button{display:flex;margin:0;min-height:42px;font-size:13px;line-height:1.2;gap:10px;font-weight:520;color:var(--ink)}
+html[data-theme] body #app-container #side #account #portrait-choices #portrait-pick{min-width:0;flex:1;padding-right:4px;white-space:normal}
+#portrait-choices .ic{width:18px;height:18px;flex:none;stroke-width:1.6}
+html[data-theme] body #app-container #side #account #portrait-choices #portrait-remove{
+  color:var(--sub);font-size:12px;width:auto;padding-inline:8px;flex:none;border-radius:12px
+}
+html[data-theme] body #app-container #side #account.portrait-open>:not(#portrait-panel,#portrait-status){display:none!important}
+#portrait-status{display:block;padding:7px 10px 9px;color:var(--sub);font-size:12px;line-height:1.4}
+#account #portrait-panel{display:flex;flex-direction:column;align-items:center;min-width:0;padding:6px 2px 0}
+#portrait-panel h2{font:580 15px/1.24 var(--sans);color:var(--ink);letter-spacing:-.02em;text-align:center;padding-bottom:14px}
+#portrait-frame{
+  display:block;width:min(148px,84%,38dvh);max-width:100%;height:auto;aspect-ratio:1;flex:none;cursor:grab;
+  border-radius:50%;box-shadow:0 0 0 .6px var(--line),0 2px 14px #0002;touch-action:none;user-select:none
+}
+#portrait-frame:focus-visible,#portrait-zoom:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+html[data-theme] body #app-container #side #account #portrait-zoom{
+  display:block;width:86%;padding:0 4px;height:34px;margin:9px 0 1px;appearance:auto;-webkit-appearance:auto;
+  background:none;box-shadow:none;border:none;min-height:34px;accent-color:var(--ink);cursor:pointer;border-radius:12px
+}
+html[data-theme] body #app-container #side #account #portrait-help{font-size:12px;text-align:center;color:var(--sub);padding:0 5px 12px;text-wrap:pretty;line-height:1.4}
+#portrait-panel .portrait-footer{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-self:stretch;border-top:1px solid var(--line);padding-top:6px}
+html[data-theme] body #app-container #side #account #portrait-panel .portrait-footer button{
+  display:flex;align-items:center;justify-content:center;margin:0;min-height:39px;padding-inline:6px;font-size:13px;font-weight:515
+}
+html[data-theme] body #app-container #side #account #portrait-panel #portrait-accept{font-weight:635;background:var(--soft)}
+@media(pointer:coarse){
+ html[data-theme] body #app-container #side #account #portrait-panel .portrait-footer button,
+ html[data-theme] body #app-container #side #account #portrait-choices button{min-height:44px}
+}
+html[data-theme] body #app-container #side #account #scenery{
+  display:flex;justify-content:space-between;font-weight:565;border-top:1px solid var(--line);
+  padding-top:5px;margin-top:2px;border-radius:0;
+}
+#cya-scenery-palette{
+  display:grid;gap:6px 7px;grid-template-columns:repeat(3,minmax(0,1fr));padding:7px 11px 10px;
+}
+html[data-theme] body #app-container #side #account #cya-scenery-palette button{
+  display:flex;flex-direction:column;justify-content:start;text-align:center;
+  width:100%;height:auto;min-height:48px;min-width:0;
+  gap:6px;margin:0;padding:3px 0 4px;border:none;box-shadow:none;
+  background:transparent;color:var(--sub);font-size:11.5px;line-height:1.2;
+  letter-spacing:-.01em;font-weight:475;transition:color .2s;
+}
+html[data-theme] body #app-container #side #account #cya-scenery-palette button::before,
+html[data-theme] body #app-container #side #account #cya-scenery-palette button::after{display:none}
+#cya-scenery-palette .cya-swatch{
+  display:block;width:100%;aspect-ratio:1.76;box-sizing:border-box;border-radius:9px;
+  background-size:cover;background-position:74% center;
+  box-shadow:inset 0 .7px 1px #fffa,inset 0 0 0 .6px #ffffff47,0 1px 4px #0003;
+  filter:grayscale(1);transition:scale .28s var(--curve),opacity .28s,box-shadow .28s;
+}
+html:not(.quiet) #cya-scenery-palette [aria-pressed=true] .cya-swatch{
+  outline:1.55px solid var(--ink);outline-offset:2px;
+}
+html[data-theme]:not(.quiet) body #app-container #side #account #cya-scenery-palette button[aria-pressed=true]{
+  color:var(--ink);font-weight:620;
+}
+html.quiet #cya-scenery-palette .cya-swatch{opacity:.46}
+@media screen and (prefers-reduced-motion:no-preference){
+  #cya-scenery-palette button:hover .cya-swatch{scale:1.035;opacity:1}
+  #cya-scenery-palette button:active .cya-swatch{scale:.94}
+}
+/* La cabecera comparte la navegación del estudio. Cada acción se resuelve una sola vez. */
+.head-start,.head-end{display:contents}
+#desktop-dock{display:none}
+@media screen and (min-width:881px){
+  html[data-theme]{
+    --frame:clamp(3px,.33vw,7px);
+    --reveal:2px;
+    --window-r:clamp(17px,1.55vw,26px);
+    --pad:clamp(24px,2.4vw,50px);
+    --top:78px;
+  }
+  html[data-theme] #app-container #canvas .wrap{max-width:1920px}
+  html[data-theme] #app-container #canvas .wrap .page-head{
+    display:grid;grid-template-columns:minmax(min-content,1fr) auto minmax(max-content,1fr);
+    gap:clamp(9px,1.2cqw,20px);align-items:center;
+    padding-block:10px;
+  }
+  #canvas .page-head :is(.head-start,.head-end){display:flex;align-items:center;gap:clamp(9px,1cqw,16px)}
+  #canvas .page-head .head-end{justify-content:flex-end}
+  #canvas .page-head .head-start{justify-content:flex-start}
+  html[data-theme] #app-container #canvas .page-head #page-title{
+    min-width:0;overflow-wrap:normal;line-height:1.13;font-size:clamp(18px,1.75cqw,24px)
+  }
+  html[data-theme] #app-container #canvas .wrap .page-head #menu{width:40px;min-width:40px;height:40px}
+  html[data-theme] #app-container #canvas .wrap .page-head #menu .ic{width:22px;height:22px;stroke-width:1.6}
+  html[data-theme] #app-container #canvas #home-view #cya-welcome{
+    margin:clamp(7px,1.2cqw,22px) 0 3px;font-size:clamp(31px,3.6cqw,57px);line-height:1.1
+  }
+  html[data-theme] body #app-container #canvas #home-view #cya-briefing{
+    margin-bottom:clamp(13px,1.12cqw,22px)
+  }
+  html[data-theme] #app-container #canvas #home-view>.balance.lead{
+    padding:clamp(22px,2.11cqw,40px) clamp(24px,2.62cqw,46px);
+    row-gap:clamp(16px,1.3cqw,22px);border-radius:clamp(22px,2cqw,33px);
+  }
+  #canvas #home-view .overview>section{padding-block:clamp(20px,2.12cqw,35px)}
+  #desktop-dock{
+    --tray-width:clamp(476px,39cqw,610px);--tray-height:58px;
+    --tray-face:rgba(250,250,250,.78);--tray-line:#16161621;--tray-edge:#ffffffed;
+    --tray-lens:rgba(0,0,0,.078);--tray-shadow:0 5px 15px #1111110e,0 1px 3px #1111110c;
+    display:flex;gap:9px;align-items:center;width:max-content;isolation:isolate;
+    height:var(--tray-height);margin:auto;justify-self:center;-webkit-user-select:none;user-select:none
+  }
+  html[data-theme=dark] #desktop-dock{
+    --tray-face:rgba(40,40,40,.81);--tray-line:#ffffff14;--tray-edge:#ffffff3b;
+    --tray-lens:#ffffff24;--tray-shadow:0 6px 18px #0002,0 1px 3px #0003
+  }
+  #desktop-dock :is(#desktop-tabs,#desktop-lookup){
+    position:relative;isolation:isolate;border:0;border-radius:99px;color:var(--ink);
+    background:linear-gradient(165deg,#ffffff0e,transparent 45%,#00000004),var(--tray-face);
+    box-shadow:inset 0 1px .7px var(--tray-edge),inset 0 0 0 .8px var(--tray-line),inset 0 -1px .6px #0001,0 0 0 .5px var(--tray-line),var(--tray-shadow);
+    -webkit-backdrop-filter:blur(28px) saturate(0);backdrop-filter:blur(28px) saturate(0);
+  }
+  #desktop-dock #desktop-tabs{
+    display:grid;grid-template-columns:.96fr 1fr .86fr 1.31fr 1fr .97fr;
+    width:var(--tray-width);height:100%;padding:5px;
+  }
+  #desktop-dock .desktop-lens{
+    position:absolute;top:5px;bottom:5px;left:0;pointer-events:none;z-index:-1;
+    border-radius:60px;background:linear-gradient(150deg,#ffffff0e,transparent 54%),var(--tray-lens);
+    box-shadow:inset 0 1px .7px var(--tray-line),inset 0 -1px .5px #00000008;
+    width:var(--lens-width,0);transform:translateX(var(--lens-left,0));
+  }
+  #desktop-dock #desktop-tabs button{
+    display:flex;align-items:center;justify-content:center;flex-flow:column;gap:3px;
+    font-size:clamp(11px,.92cqw,12.5px);font-weight:510;letter-spacing:-.016em;line-height:1.1;
+    min-width:0;padding:0;border:0;border-radius:60px;white-space:nowrap;
+    background:transparent;color:var(--sub);transition:background-color .2s,color .2s
+  }
+  #desktop-dock #desktop-tabs button[aria-current]{color:var(--ink);font-weight:655}
+  #desktop-dock #desktop-tabs button:not([aria-current]):hover{background:var(--soft);color:var(--ink)}
+  #desktop-dock #desktop-tabs button .ic{width:20px;height:20px;stroke-width:1.7;overflow:visible}
+  #desktop-dock #desktop-tabs button[aria-current] .ic{stroke-width:1.95}
+  #desktop-dock #desktop-lookup{
+    display:grid;place-items:center;width:calc(var(--tray-height) - 6px);height:calc(var(--tray-height) - 6px);
+    margin:0;padding:0
+  }
+  #desktop-dock #desktop-lookup .ic{width:21px;height:21px;stroke-width:1.9}
+  #desktop-dock button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+  @media(prefers-reduced-motion:no-preference){
+    #desktop-tabs.animated .desktop-lens{transition:transform .31s cubic-bezier(.2,.8,.2,1),width .27s var(--curve)}
+    #desktop-dock button .ic{transition:transform .18s var(--curve)}
+    #desktop-dock button:hover .ic{transform:translateY(-1px) scale(1.05)}
+    #desktop-dock button:active .ic{transform:scale(.92)}
+  }
+  @media(prefers-contrast:more),(prefers-reduced-transparency:reduce){
+    #desktop-dock :is(#desktop-tabs,#desktop-lookup){background:var(--surface)}
+    #desktop-dock #desktop-tabs button[aria-current]{outline:1px solid currentColor;outline-offset:-1px}
+  }
+  @container desk (max-width:1140px){
+    #desktop-dock{--tray-width:425px;--tray-height:54px;gap:7px}
+    #desktop-dock #desktop-tabs button{font-size:10.7px}
+    #desktop-dock #desktop-tabs button .ic{width:18px;height:18px}
+    #canvas .page-head :is(.head-start,.head-end){gap:8px}
+    html[data-theme] #app-container #canvas .wrap .page-head{padding-inline:20px}
+    html[data-theme] #app-container #canvas .wrap .page-head .period{font-size:13px;padding-inline:12px}
+  }
+  @container desk (max-width:976px){
+    #desktop-dock{--tray-width:292px;--tray-height:48px;gap:7px}
+    #desktop-dock #desktop-tabs{grid-template-columns:repeat(6,1fr)}
+    #desktop-dock #desktop-tabs button span{display:none}
+    #desktop-dock #desktop-tabs button .ic{width:20px;height:20px}
+  }
+  @container desk (max-width:832px){
+    html[data-theme] #app-container #canvas .wrap .page-head{grid-template-columns:1fr auto;gap:9px}
+    #desktop-dock{grid-area:1 / 1 / 2 / -1}
+    #canvas .page-head :is(.head-start,.head-end){grid-row:2}
+  }
+}
+@media screen and (min-width:881px) and (max-height:730px){
+  html[data-theme]{--top:66px}
+  html[data-theme] #app-container #canvas .wrap .page-head{padding-block:7px}
+  #desktop-dock{--tray-height:53px}
+  html[data-theme] #app-container #canvas #home-view #cya-welcome{margin:6px 0 1px;font-size:clamp(30px,3.36cqw,45px)}
+}
+#side #account{overscroll-behavior:contain;scrollbar-width:thin}
+html[data-theme] #app-container #side #account :is(#manual-lock,#install-gestor){border-top:1px solid var(--line);border-radius:0}
+html[data-theme] body #app-container #side #account #scenery{gap:5px;min-height:42px}
+html[data-theme] body #app-container #side #account #scenery i{flex:none}
+html[data-theme] body #app-container #side #account #portrait-adjust{
+  display:flex;align-items:center;gap:9px;color:var(--sub);font-size:13px;min-height:36px;
+}
+html[data-theme] body #app-container #side #account [hidden]{display:none!important}
+html[data-theme] #app-container #side #account .portrait-footer button{color:var(--ink)}
+html[data-theme] body #app-container #side #account #portrait-choices button{padding-inline:9px}
+html[data-theme] #app-container #side #account .ic{flex:none}
+html[data-theme] body #app-container #side #account #portrait-choices #portrait-remove:hover{color:var(--ink);background:var(--soft)}
+@media(max-width:880px){
+  html[data-theme] body #app-container #side #account.panel:not(.hidden){width:auto;left:10px;right:10px;max-width:none}
+}
+
+
 </style>
 </head>
 <body>
@@ -4543,7 +4742,7 @@ html[data-theme] body #app-container #canvas .choice-group .choice-set label spa
       <path id="i-eye" d="M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/>
       <path id="i-eyeOff" d="M3 3 21 21M9 5Q17 3 22 12L19 16M6 7 2 12Q8 22 17 18M10 10a3 3 0 0 0 4 4"/>
       <path id="i-layout" d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>
-      <path id="i-menu" d="M3 5h18M3 12h18M3 19h18"/>
+      <path id="i-menu" d="M5.65 4h12.7q3.15 0 3.15 3.15v9.7q0 3.15-3.15 3.15H5.65q-3.15 0-3.15-3.15v-9.7q0-3.15 3.15-3.15M9.4 4v16M5.4 7.76h1.23M5.4 10.96h1.23m-1.23 3.2h1.23"/>
       <path id="i-search" d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0M16 16l5 5"/>
       <path id="i-logout" d="M10 3H5Q3 3 3 5V19Q3 21 5 21H10M10 12H22M17 7l5 5-5 5"/>
       <path id="i-calendar" d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4M17 3v4M3 10h18M7 14h1M12 14h1M7 17h1"/>
@@ -4602,9 +4801,9 @@ html[data-theme] body #app-container #canvas .choice-group .choice-set label spa
   </section>
 
 <div id="wallpaper" aria-hidden="true"></div>
-<div id="app-container" class="hidden">
+<div id="app-container" class="hidden fold">
  <div id="scrim" hidden></div>
- <aside id="side" aria-label="Barra lateral">
+ <aside id="side" aria-label="Barra lateral" inert>
    <div class="sidebar-scroll">
     <button class="find" id="lookup" aria-label="Buscar clientes"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-search"/></svg>Buscar <kbd>⌘ K</kbd></button>
     <h3>Estudio</h3>
@@ -4613,17 +4812,45 @@ html[data-theme] body #app-container #canvas .choice-group .choice-set label spa
     <nav id="reports-nav" aria-label="Informes"></nav>
    </div>
    <div class="side-profile">
-     <button id="profile" aria-label="Mi sesión" aria-controls="account" aria-expanded="false"><span class="initials">EC</span><span>Enzo Cárdenas<small>Mi cuenta</small></span><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-more"/></svg></button>
-        <div id="account" class="panel hidden"><strong id="account-name"></strong><button type="button" class="plain" id="install-gestor"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"/></svg>Instalar gestor</button><button class="plain" id="manual-lock"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-lock"/></svg>Bloquear ahora</button><button class="plain" data-logout><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-logout"/></svg><span id="profile-exit">Cerrar sesión</span></button></div>
+     <button id="profile" aria-label="Mi cuenta" aria-controls="account" aria-expanded="false"><span class="initials">EC</span><span>Enzo Cárdenas<small>Mi cuenta</small></span><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-more"/></svg></button>
+        <div id="account" class="panel hidden"><strong id="account-name"></strong>
+      <div id="portrait-choices">
+        <button id="portrait-pick" type="button" class="plain">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6 9.2 4.3q.4-.6 1.1-.6h3.4q.7 0 1.1.6L16 6h2.5q3 0 3 3v8.2q0 3-3 3h-13q-3 0-3-3V9q0-3 3-3Z"/><circle cx="12" cy="13" r="4.1"/><path d="M18.2 9.3h.1"/></svg>
+          <span>Elegir foto de perfil</span>
+        </button>
+        <button id="portrait-remove" type="button" hidden aria-label="Quitar foto de perfil">Quitar</button>
+      </div>
+      <button type="button" id="portrait-adjust" class="plain" hidden>
+        <svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3v13q0 2 2 2h13M3 6h13q2 0 2 2v13"/></svg>Reencuadrar foto
+      </button>
+      <input id="portrait-file" type="file" hidden accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif">
+      <section id="portrait-panel" aria-labelledby="portrait-label" hidden>
+        <h2 id="portrait-label">Foto de perfil</h2>
+        <canvas id="portrait-frame" width="320" height="320" tabindex="0" aria-label="Encuadrar la foto con las teclas de dirección" aria-describedby="portrait-help"></canvas>
+        <input type="range" id="portrait-zoom" min="100" max="300" value="100" step="1" aria-label="Ampliación de la foto">
+        <p id="portrait-help">Arrastrá para encuadrar. La foto se guarda solo en este navegador.</p>
+        <div class="portrait-footer"><button id="portrait-discard" type="button">Cancelar</button><button type="button" id="portrait-accept">Listo</button></div>
+      </section>
+      <span id="portrait-status" role="status" aria-live="polite" hidden></span>
+      <button id="scenery" class="plain" role="switch" aria-checked="true">Fondo de pantalla<i></i></button>
+      <div id="cya-scenery-palette" role="group" aria-label="Elegir fondo de pantalla"></div>
+      <button type="button" class="plain" id="install-gestor"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"/></svg>Instalar gestor</button><button class="plain" id="manual-lock"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-lock"/></svg>Bloquear ahora</button><button class="plain" data-logout><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-logout"/></svg><span id="profile-exit">Cerrar sesión</span></button></div>
    </div>
  </aside>
  <main id="canvas">
    <div class="mountain" aria-hidden="true"></div>
    <div class="wrap">
      <div class="page-head">
-       <button id="menu" class="icon" aria-label="Alternar barra lateral" aria-controls="side" aria-expanded="true"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-menu"/></svg></button>
+       <div class="head-start">
+         <button id="menu" class="icon" aria-label="Alternar barra lateral" aria-controls="side" aria-expanded="false"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-menu"/></svg></button>
        <button id="back-client" class="secondary" hidden>Volver</button>
           <h1 id="page-title" tabindex="-1"></h1>
+       </div>
+       <nav id="desktop-dock" aria-label="Accesos rápidos del escritorio">
+         <div id="desktop-tabs"><span class="desktop-lens" aria-hidden="true"></span></div>
+       </nav>
+       <div class="head-end">
           <div id="client-actions" hidden></div>
           <div class="tools" id="finance-tools">
             <button class="period" id="picker" aria-expanded="false" aria-controls="period-panel"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-calendar"/></svg><span id="month-name"></span></button>
@@ -4634,6 +4861,7 @@ html[data-theme] body #app-container #canvas .choice-group .choice-set label spa
           </div>
        <div id="appearance">        <button id="privacy" class="icon" aria-label="Ocultar importes" title="Ocultar importes"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-eye"/></svg></button>
         <button type="button" id="theme-switch" class="icon" aria-label="Modo oscuro" aria-pressed="false" title="Activar modo oscuro"></button>
+       </div>
        </div>
      </div>
      <nav id="options" aria-label="Opciones de la sección"></nav>
@@ -4896,7 +5124,7 @@ html[data-theme] body #app-container #canvas .choice-group .choice-set label spa
       canvas.inert=show;
       rail.inert=narrow?!show:app.classList.contains("fold");
       el("menu").setAttribute("aria-expanded",String(!rail.inert));
-      if(show)el("lookup").focus({preventScroll:true});
+      if(show&&el("account").classList.contains("hidden"))el("lookup").focus({preventScroll:true});
     }
     const shortcuts=[["month","list","Movimientos"],["projection","chart","Proyección"],["history","clock","Historial mensual"]];
     for (const [id,glyph,text] of shortcuts) {
@@ -8221,6 +8449,7 @@ html[data-theme] body #app-container #canvas .choice-group .choice-set label spa
       el("login-screen").classList.add("hidden");
       el("app-container").classList.remove("hidden");
       el("account-name").textContent=activeEmail;
+      portrait.restore();
       state.ready=true;
       setupCalendars();
       setView("home");
@@ -8406,7 +8635,11 @@ html[data-theme] body #app-container #canvas .choice-group .choice-set label spa
       if(!compact.matches)app.classList.toggle("fold");
       drawer(!rail.classList.contains("open"));
     });
-    compact.addEventListener("change",()=>drawer(false));
+    compact.addEventListener("change",()=>{
+      const open=!rail.inert;
+      app.classList.toggle("fold",compact.matches||!open);
+      drawer(open);
+    });
     canvas.addEventListener("scroll",()=>canvas.classList.toggle("scrolled",canvas.scrollTop>5),{passive:true});
     function searchClients(){
       if(!state.ready||locked||document.querySelector("dialog[open]"))return;
@@ -8429,12 +8662,147 @@ html[data-theme] body #app-container #canvas .choice-group .choice-set label spa
     click("install-gestor",()=>{profile(false);navigate("install")});
     click("scrim",()=>drawer(false));
     document.querySelectorAll("#manual-lock,[data-logout]").forEach(b=>b.onclick=()=>leaveClient(logout));
+    // La preferencia de cuenta conserva únicamente la miniatura elegida en este equipo.
+    const portrait = (()=>{
+      const id=key=>el("portrait-"+key), box=el("account"), initials=el("profile").querySelector(".initials");
+      const field=id("file"),pick=id("pick"),remove=id("remove"),panel=id("panel"),frame=id("frame"),zoom=id("zoom"),status=id("status");
+      const adjust=id("adjust");
+      let storeKey="";
+      let source=null, previewURL="", seq=0,drag=null, x=0,y=0, ratio=1;
+      function note(text){
+        status.textContent=text;status.hidden=!text;
+      }
+      function render(data){
+        initials.replaceChildren();
+        if(data){
+          const image=create("img");
+          image.alt="";image.width=40;image.height=40;
+          image.onerror=()=>{if(initials.contains(image))render("")};
+          image.src=data;
+          initials.append(image);
+        }else initials.textContent="EC";
+        adjust.hidden=remove.hidden=!data;
+        pick.querySelector("span").textContent=data?"Cambiar foto":"Elegir foto de perfil";
+        pick.setAttribute("aria-label",data?"Cambiar foto de perfil":"Elegir foto de perfil");
+      }
+      function restore(){
+        storeKey="cya.portrait."+sessionUid;
+        render("");
+        try{
+          const cached=localStorage.getItem(storeKey);
+          if(cached&&/^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(cached)&&cached.length<520000)render(cached);
+        }catch{}
+      }
+      function store(data){
+        render(data);
+        try{
+          if(data)localStorage.setItem(storeKey,data);else localStorage.removeItem(storeKey);
+          note("");
+        }catch{
+          note("El navegador solo permite este cambio durante la sesión.");
+        }
+      }
+      function stop(focus=false){
+        seq++;drag=null;
+        if(previewURL){URL.revokeObjectURL(previewURL);previewURL=""}
+        if(source)frame.getContext("2d")?.clearRect(0,0,frame.width,frame.height);
+        source=null;pick.disabled=remove.disabled=adjust.disabled=false;
+        field.value="";panel.hidden=true;box.classList.remove("portrait-open");
+        note("");
+        if(focus)pick.focus({preventScroll:true});
+      }
+      function crop(){
+        if(!source)return;
+        const w=source.naturalWidth,h=source.naturalHeight,size=frame.width;
+        ratio=size/Math.min(w,h)*(Number(zoom.value)/100);
+        const W=w*ratio,H=h*ratio;
+        x=Math.max((size-W)/2,Math.min((W-size)/2,x));
+        y=Math.max((size-H)/2,Math.min((H-size)/2,y));
+        const ctx=frame.getContext("2d",{alpha:false});
+        ctx.fillStyle="#e8e8e8";ctx.fillRect(0,0,size,size);
+        ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+        ctx.drawImage(source,(size-W)/2+x,(size-H)/2+y,W,H);
+        zoom.setAttribute("aria-valuetext",zoom.value+" %");
+      }
+      pick.onclick=()=>{field.value="";field.click()};
+      remove.onclick=()=>{stop(true);store("")};
+      field.onchange=async()=>{
+        const img=field.files?.[0];
+        if(!img)return;
+        stop();
+        if(img.size>25*1024*1024)return note("Elegí una imagen de hasta 25 MB.");
+        if(!/^image\/(jpeg|png|webp|avif|heic|heif)$/i.test(img.type)&&!(!img.type&&/\.(jpe?g|png|webp|avif|heic|heif)$/i.test(img.name)))return note("Elegí una foto en formato JPG, PNG, WebP o AVIF.");
+        await edit(img);
+      };
+      adjust.onclick=()=>{
+        const data=initials.querySelector("img")?.src;
+        if(data){stop();edit(data)}
+      };
+      async function edit(img){
+        const ticket=seq;
+        try{
+          pick.disabled=remove.disabled=adjust.disabled=true;
+          const bitmap=new Image();
+          if(typeof img==="string")bitmap.src=img;
+          else{previewURL=URL.createObjectURL(img);bitmap.src=previewURL}
+          await bitmap.decode();
+          if(ticket!==seq)return;
+          if(!bitmap.naturalWidth||!bitmap.naturalHeight||!frame.getContext("2d",{alpha:false}))throw Error();
+          source=bitmap;x=y=0;zoom.value="100";crop();
+          panel.hidden=false;box.classList.add("portrait-open");box.scrollTop=0;
+          frame.focus({preventScroll:true});
+        }catch{
+          if(ticket!==seq)return;
+          stop(true);note("No pudimos abrir esa imagen. Probá con una foto JPG o PNG.");
+        }
+      };
+      zoom.oninput=()=>{
+        if(!source)return;
+        const after=frame.width/Math.min(source.naturalWidth,source.naturalHeight)*(Number(zoom.value)/100);
+        x*=after/ratio;y*=after/ratio;crop();
+      };
+      frame.onpointerdown=e=>{
+        if(!source||e.isPrimary===false||e.button!==0)return;
+        frame.setPointerCapture?.(e.pointerId);
+        drag={id:e.pointerId,left:e.clientX,top:e.clientY,x,y,f:frame.width/Math.max(1,frame.getBoundingClientRect().width)};
+        frame.style.cursor="grabbing";
+      };
+      frame.onpointermove=e=>{
+        if(!drag||drag.id!==e.pointerId)return;
+        x=drag.x+(e.clientX-drag.left)*drag.f;y=drag.y+(e.clientY-drag.top)*drag.f;crop();
+      };
+      frame.onpointerup=frame.onpointercancel=frame.onlostpointercapture=()=>{drag=null;frame.style.cursor=""};
+      frame.onkeydown=e=>{
+        const d=({ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]})[e.key];
+        if(!d)return;
+        e.preventDefault();const step=e.shiftKey?20:4;x+=d[0]*step;y+=d[1]*step;crop();
+      };
+      id("discard").onclick=()=>stop(true);
+      id("accept").onclick=()=>{
+        if(!source)return;
+        try{
+          const img=frame.toDataURL("image/jpeg",.90);
+          if(!img.startsWith("data:image/jpeg;base64,"))throw Error();
+          stop(true);store(img);
+        }catch{note("No se pudo crear la miniatura. Elegí otra foto.")}
+      };
+      document.addEventListener("keydown",e=>{
+        if(e.key!=="Escape"||box.classList.contains("hidden")||document.querySelector("dialog[open]"))return;
+        e.preventDefault();e.stopImmediatePropagation();
+        if(!panel.hidden)stop(true);
+        else{profile(false);el("profile").focus({preventScroll:true})}
+      },true);
+      return {stop,restore};
+    })();
     function profile(show){
+      if(!show&&!el("account").classList.contains("hidden"))portrait.stop();
       el("account").classList.toggle("hidden",!show);
+      if(show)el("account").scrollTop=0;
       el("profile").setAttribute("aria-expanded",String(show));
     }
     click("profile",()=>profile(el("account").classList.contains("hidden")));
     document.addEventListener("click",e=>{if(!e.target.closest("#profile,#account"))profile(false)});
+
     click("privacy",()=>{
       const hidden=state.masked=!state.masked;
       renderAll();
@@ -8443,7 +8811,13 @@ html[data-theme] body #app-container #canvas .choice-group .choice-set label spa
     });
     window.addEventListener("keydown",e=>{
       if(el("app-container").classList.contains("hidden")||document.querySelector("dialog[open]"))return;
-      if(e.key==="Escape"){drawer(false);profile(false)}
+      if(e.key==="Escape"){
+        if(!compact.matches&&!rail.inert&&!periodTarget&&!el("client-secondary")?.matches(":not([hidden])")){
+          app.classList.add("fold");
+          el("menu").focus({preventScroll:true});
+        }
+        drawer(false);profile(false);
+      }
     });
     click("picker",()=>openPeriod(el("picker"),state.month,m=>{state.month=m;renderAll()}));
     click("period-current",()=>selectPeriod(currentMonth()));
@@ -8466,7 +8840,6 @@ html[data-theme] body #app-container #canvas .choice-group .choice-set label spa
     click("view-all",()=>setView("month"));
     document.querySelectorAll("[data-range]").forEach(b=>b.onclick=()=>{state.range=Number(b.dataset.range);renderChart()});
     window.addEventListener("resize",()=>{
-      if(innerWidth>1080&&el("side").classList.contains("open"))drawer(false);
       if(state.ready&&state.view==="home")renderChart();
     });
     on("records-search","input",renderRegistry);
@@ -8552,7 +8925,7 @@ html[data-theme] body #app-container #canvas .choice-group .choice-set label spa
   }
   const calendarDate=()=>{
     const d=String(new Date().getDate()),mirror=document.querySelector("#mobile-tabs .rail-day");
-    for(const n of [day,mirror])if(n&&n.textContent!==d)n.textContent=d;
+    for(const n of [day,mirror,document.querySelector("#desktop-tabs .rail-day")])if(n&&n.textContent!==d)n.textContent=d;
   };
   calendarDate();
   document.addEventListener("visibilitychange",calendarDate);
@@ -8765,12 +9138,50 @@ html[data-theme] body #app-container #canvas .choice-group .choice-set label spa
   const search=control(get('lookup'),'Buscar clientes');
   search.id='mobile-lookup';
   dock.append(tabs,search);app.append(dock);
+
+  // La isla usa las mismas acciones que la barra lateral y respeta los avisos de edición.
+  const desktop=get('desktop-dock'), strip=get('desktop-tabs');
+  const desktopEntries=[...entries,['budgets','Presupuestos'],['links','Enlaces']];
+  const desktopButtons=desktopEntries.map(([key,label])=>{
+    const button=control(get('nav-'+key),label);
+    button.dataset.module=key;
+    button.title=label==='Agenda'?'Calendario':label;
+    const text=document.createElement('span');
+    text.textContent=label;button.append(text);
+    strip.append(button);
+    return button;
+  });
+  const find=control(get('lookup'),'Buscar clientes');
+  find.id='desktop-lookup';
+  find.title='Buscar clientes · '+get('lookup').querySelector('kbd').textContent;
+  desktop.append(find);
+  function alignLens(){
+    const selected=strip.querySelector('[aria-current]');
+    if(!selected||!selected.offsetWidth)return;
+    strip.style.setProperty('--lens-width',selected.offsetWidth+'px');
+    strip.style.setProperty('--lens-left',selected.offsetLeft+'px');
+    strip.classList.add('animated');
+  }
+  function syncDesktop(){
+    for(const button of desktopButtons){
+      if(button.dataset.module===canvas.dataset.section)button.setAttribute('aria-current','page');
+      else button.removeAttribute('aria-current');
+    }
+    alignLens();
+  }
+  if(window.ResizeObserver){
+    const resized=new ResizeObserver(alignLens);
+    resized.observe(strip);
+    desktopButtons.forEach(button=>resized.observe(button));
+  }else window.addEventListener('resize',alignLens);
+
   let active=-1;
   function place(i){
     tabs.classList.toggle('no-lens',i<0);
     if(i>=0)tabs.style.setProperty('--slot',String(i));
   }
   function sync(){
+    syncDesktop();
     dock.inert=!compact.matches||canvas.inert||canvas.classList.contains('subpage');
     active=entries.findIndex(([key])=>key===canvas.dataset.section);
     buttons.forEach((button,i)=>{
@@ -8977,11 +9388,16 @@ html[data-theme] body #app-container #canvas .choice-group .choice-set label spa
   }).observe(preview,{attributes:true,attributeFilter:['hidden']});
 })();
 
+/* Fondos originales del gestor. La selección se conserva en el navegador. */
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
+  const chooser = $('cya-scenery-palette'), toggle = $('scenery'), wall = $('wallpaper');
   const canvas = $('canvas'), scene = canvas.querySelector('.mountain');
   const root = document.documentElement, reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  if (!chooser || !toggle || !wall || !scene) return;
+
+  // Cada fondo se guarda como una selección; no se escriben imágenes ni datos de la agenda.
   function art(content){
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660">'+content+'</svg>';
     return 'url("data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg)+'")';
@@ -8995,7 +9411,11 @@ html[data-theme] body #app-container #canvas .choice-group .choice-set label spa
   const spot = (id,points,axis) => '<radialGradient id="'+id+'" '+axis+'>'+stops(points)+'</radialGradient>';
   const bg = id => '<rect width="1200" height="660" fill="url(#'+id+')"/>';
   const path = (d,fill,stroke='none',w=1,alpha=1) => '<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'" opacity="'+alpha+'"/>';
+  const count = (n,fn) => Array.from({length:n},(_,i)=>fn(i)).join('');
   const right = 'x1="0" y1="0" x2="1" y2="0"', diagonal = 'x1=".07" y1="0" x2=".91" y2=".76"';
+  let seed = 6137;
+  const random = () => (seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
+
   function silk(){
     // Ondas con luces en el canto y contraluz variable en cada pliegue.
     let s = spot('sky','0:e4e4e4 18:bcbcbc 38:6e6e6e 66:353535 100:0d0e0f','cx=".70" cy=".16" r=".76"') + bg('sky');
@@ -9015,7 +9435,103 @@ html[data-theme] body #app-container #canvas .choice-group .choice-set label spa
     });
     return art(s);
   }
-  root.style.setProperty('--cya-art',silk());
+  function mist(){
+    // Cordillera, reflejo y pinar trazados para un único punto de fuga.
+    let s = grad('air','0:46484a 35:c0c0c0 55:ededed 100:7b7b7b') + bg('air') +
+      spot('sun','0:fff 19:fff 20:fff:.68 100:fff:0','cx=".78" cy=".32" r=".46" gradientTransform="translate(0 -.256) scale(1 1.8)"')+bg('sun');
+    s+='<circle cx="936" cy="210" r="42" fill="#fff"/>';
+    for (let j=0;j<5;j++) {
+      const tone=132-j*25, col=(tone).toString(16).repeat(3);
+      const gap=j*59, y=x=>Math.round(179+gap+56*Math.cos(x/150+j*.9)+32*Math.sin(x/79+j*.43)+66*Math.cos(x/366-2));
+      let d='M-5 670';
+      for(let x=-5;x<=1210;x+=5) d+=' L'+x+' '+(y(x)+Math.round(random()*5));
+      s+=grad('a'+j,'0:'+col+' 62:d9d9d9 100:ddd')+path(d+'V680Z','url(#a'+j+')');
+      if(j>=3) s+=count(199,i=>{
+        const x=i*6+Math.round(random()*4),top=y(x)+8,h=5+Math.round(random()*(j===3?12:32)),w=Math.round(h*.19);
+        return '<path d="M'+x+' '+(top-h)+' l'+w+' '+h+' h-'+2*w+' Z" fill="#'+col+'"/>';
+      });
+    }
+    return art(s);
+  }
+  function glass(){
+    const s=grad('moon','0:080808 26:535353 57:c8c8c8 82:eee 100:8c8c8c',diagonal)+bg('moon')+
+      spot('lens','0:fff:.52 40:b1b1b1:.62 63:444:.64 72:151515:.87 84:000:.92 92:4e4e4e:.94 96:a9a9a9:.97 99:fff:.9 100:313131:.8','cx=".5" cy=".5" r=".5" fx=".69" fy=".25"')+
+      grad('edge','0:fff 23:fff:.3 49:000:.05 75:111 100:fff',diagonal);
+    return art(s+[[535,459,367],[1108,45,274],[858,226,178],[1110,518,194],[669,39,72],[587,284,74],[964,457,22]].map(([x,y,r])=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="url(#lens)" stroke="url(#edge)" stroke-width="2"/>').join(''));
+  }
+  function twilight(){
+    let s=grad('city','0:101012 28:49494a 56:b4b4b4 72:555 100:111')+bg('city');
+    s+=count(48,()=>'<circle cx="'+Math.round(random()*1200)+'" cy="'+Math.round(random()*230)+'" r="'+(.4+random()*.9).toFixed(1)+'" fill="#fff" opacity=".54"/>');
+    s+='<circle cx="939" cy="133" r="41" fill="#fafafa"/>';
+    for(let row=0;row<3;row++){
+      const stride=25+row*11,c=['#6e6e6e','#363636','#121212'][row];
+      for(let x=-row*7;x<1200;x+=stride){
+        const high=Math.round(200+row*70+random()*163);
+        s+='<path d="M'+x+' 670 V'+high+' h'+(stride-2)+'V670" fill="'+c+'"/>';
+        if(random()>.5)s+=path('M'+(x+6)+' '+high+'v-14h'+(stride*.5)+'v14Z',c);
+        if(row>0) s+=count(5,i=>random()>.46?path('M'+(x+6)+' '+(high+12+i*13)+'h'+(stride-12),'none','#efefef',3,.33):'');
+      }
+    }
+    s+=path('M763 660 L779 140 L791 112 L803 140 L820 660Z','#bbb')+path('M791 112 L803 140 L820 660 L793 660Z','#373737')+path('M788 166h-4v12h4Z','#505050');
+    return art(s);
+  }
+  function dune(){
+    let s=grad('sky','0:545456 38:d3d3d3 70:f7f7f7 100:ececec')+bg('sky');
+    for(let k=0;k<4;k++){
+      const h=k*67,offset=23*k;
+      s+=grad('s'+k,'0:fff 16:efefef 56:919191 100:313131')+grad('w'+k,'0:1d1d1e 24:5c5c5c 56:b3b3b3 100:d1d1d1',right);
+      s+='<g transform="translate(-'+offset+' '+h+')">'+path('M0 259 Q155 154 447 212 T1012 126 Q1160 76 1340 131 V741 H0Z','url(#s'+k+')')+path('M1012 126 C856 185 892 296 490 390 C926 371 1204 208 1340 241 V131 Q1160 76 1012 126Z','url(#w'+k+')')+'</g>';
+    }
+    return art(s);
+  }
+  const collection = [
+    ['seda','Seda',silk()],['sierra','Montaña','url("./montana-bacf7da47a.png")'],['bruma','Bruma',mist()],
+    ['orbita','Órbita',glass()],['ciudad','Ciudad',twilight()],['dunas','Dunas',dune()]
+  ];
+  const storage = 'cya.landscape';
+  const switchKey = 'cya.scenery';
+  const syncToggle = () => toggle.setAttribute('aria-checked',String(!root.classList.contains('quiet')));
+  syncToggle();
+  toggle.addEventListener('click',()=>{
+    const off=root.classList.toggle('quiet');
+    syncToggle();
+    try{localStorage.setItem(switchKey,off?'off':'on')}catch{}
+  });
+  let saved;
+  try { saved = localStorage.getItem(storage); } catch {}
+  for(const [key, label, url] of collection){
+    const b=document.createElement('button'), sample=document.createElement('span');
+    b.type='button'; b.dataset.landscape=key;
+    sample.className='cya-swatch'; sample.setAttribute('aria-hidden','true');
+    if(url)sample.style.backgroundImage=url;
+    b.append(sample,document.createTextNode(label));
+    b.addEventListener('click',()=>{
+      if(root.classList.contains('quiet'))toggle.click();
+      if(root.dataset.landscape!==key) choose(key,true);
+      try{localStorage.setItem(storage,key)}catch{}
+    });
+    chooser.append(b);
+  }
+  function choose(key,animate){
+    const item=collection.find(o=>o[0]===key)||collection[0];
+    root.dataset.landscape=item[0];
+    for(const node of [wall,scene]){
+      if(item[2])node.style.setProperty('--cya-art',item[2]);
+      else node.style.removeProperty('--cya-art');
+    }
+    for(const b of chooser.children)b.setAttribute('aria-pressed',String(b.dataset.landscape===item[0]));
+    if(animate && !(reduced.matches) && scene.animate && canvas.dataset.page==='home'){
+      scene.animate([{opacity:.44},{opacity:1}],{duration:420,easing:'cubic-bezier(.2,.78,.2,1)'});
+    }
+  }
+  choose(saved,false);
+  window.addEventListener('storage',e=>{
+    if(e.key===storage||e.key===null)choose(e.newValue,false);
+    if(e.key===switchKey||e.key===null){
+      root.classList.toggle('quiet',e.newValue==='off');syncToggle();
+    }
+  });
+
   // La cúspide se mueve unos pocos puntos bajo el vidrio fijo. Solo mientras haya interacción.
   let frame=0,x=0,y=0;
   function paint(){
