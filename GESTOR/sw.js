@@ -1,12 +1,12 @@
 // Solo la interfaz y los iconos del gestor. No se interceptan otras rutas.
-const cacheName="cya-gestor-shell-v11";
+const cacheName="cya-gestor-shell-v12";
 const files=["index.html","cloud.js?v=905cd300d188","manifest.webmanifest?v=ca11","icon-192.png?v=ca10","icon-512.png?v=ca10","icon-maskable.png?v=ca10","favicon-32.png","favicon-64.png","apple-touch-icon.png","montana-bacf7da47a.png"]
   .map(path=>new URL(path,self.registration.scope).href);
 self.addEventListener("install",event=>{
   event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(files)));
 });
 self.addEventListener("activate",event=>{
-  event.waitUntil(Promise.all([self.clients.claim(),...[5,6,7,8,9,10].map(v=>caches.delete("cya-gestor-shell-v"+v))]));
+  event.waitUntil(Promise.all([self.clients.claim(),...[5,6,7,8,9,10,11].map(v=>caches.delete("cya-gestor-shell-v"+v))]));
 });
 self.addEventListener("fetch",event=>{
   const request=event.request;

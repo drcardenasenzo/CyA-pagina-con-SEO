@@ -5608,11 +5608,88 @@ SOFTWARE.
       el("report-view").hidden=!state.ready||!["home","projection","history"].includes(page);
       el("register-view").hidden=!state.ready||page!=="month";
     }
+    function moduleFor(page){
+      return Object.keys(modules).find(name=>Object.values(modules[name][3]).some(list=>list.some(([id])=>id===page)));
+    }
+    // El historial del sistema sólo contiene la sección y su posición. Las búsquedas,
+    // los filtros y las fichas se conservan en memoria mientras dura la sesión.
+    const viewMemory=new Map();
+    let viewIndex=0,openRecord=null;
+    function readView(entry){
+      const route=entry?.cyaView;
+      if(!Number.isSafeInteger(route?.index)||route.index<0||!moduleFor(route.page))return;
+      if(["pdf","excel","download","install"].includes(route.page))return;
+      return route;
+    }
+    function startViews(){
+      const route=readView(history.state)||{index:0,page:"home"};
+      viewIndex=route.index;
+      history.scrollRestoration="manual";
+      history.replaceState({cyaView:route},"");
+      showView(route.page,"all",moduleFor(route.page),{});
+    }
+    function rememberView(){
+      const saved={top:canvas.scrollTop,kind:state.kind,month:state.month};
+      if(state.view==="month")saved.search=el("records-search").value;
+      if(state.view==="calendar")Object.assign(saved,{selectedDay,dayChosen});
+      if(!el("clients-view").hidden)saved.directory={clientQuery,clientScroll,billText,billFilter,archivedPlans,openRecord};
+      viewMemory.set(viewIndex,saved);
+      if(viewMemory.size>50)viewMemory.delete(viewMemory.keys().next().value);
+    }
+    function visitView(page){
+      if(page===state.view)return;
+      rememberView();
+      history.pushState({cyaView:{index:viewIndex+1,page}},"");
+      viewIndex++;
+      for(const index of viewMemory.keys())if(index>=viewIndex)viewMemory.delete(index);
+    }
+    function closeTopLayer(){
+      const dialog=document.querySelector("dialog[open]");
+      if(dialog){
+        if(dialog.requestClose)dialog.requestClose();
+        else if(dialog.dispatchEvent(new Event("cancel",{cancelable:true})))dialog.close();
+      }else if(periodTarget)periodMenu(false);
+      else if(document.querySelector(".quote-choices"))hideBudgetMenu();
+      else if(el("client-more")?.getAttribute("aria-expanded")==="true")dismissClientActions(true);
+      else if(!el("account").classList.contains("hidden"))profile(false);
+      else if(rail.classList.contains("open"))drawer(false);
+      else return false;
+      return true;
+    }
+    window.addEventListener("popstate",event=>{
+      if(!state.ready||locked)return;
+      const route=readView(event.state);
+      if(!route||route.index===viewIndex)return;
+      const steps=route.index-viewIndex;
+      // Al cerrar un menú o una ficha, conservar la entrada actual sin duplicarla.
+      // El botón Volver de la ficha ya pide confirmación si hay cambios sin guardar.
+      if(writing||closeTopLayer()){
+        history.go(-steps);
+        return;
+      }
+      if(steps<0&&!el("back-client").hidden){
+        history.go(-steps);
+        el("back-client").click();
+        return;
+      }
+      if(dirtyClient){
+        history.go(-steps);
+        leaveClient(()=>history.go(steps));
+        return;
+      }
+      rememberView();
+      viewIndex=route.index;
+      const saved=viewMemory.get(viewIndex)||{};
+      showView(route.page,saved.kind||"all",moduleFor(route.page),saved);
+    });
     function setView(page,kind="all"){
-      const key=Object.keys(modules).find(name=>Object.values(modules[name][3]).some(list=>list.some(([id])=>id===page)));
+      const key=moduleFor(page);
       if(key)leaveClient(()=>showView(page,kind,key));
     }
-    function showView(page,kind,key){
+    function showView(page,kind,key,saved){
+      if(!saved)visitView(page);
+      if(saved?.month)state.month=saved.month;
+      openRecord=null;
       hideBudgetMenu();
       drawer(false);
       const was=state.view;
@@ -5624,14 +5701,14 @@ SOFTWARE.
       el("page-title").textContent=financeTitles[page]||title;
       displayFinance(page);
       for(const area of ["clients","budgets","links","calendar"])el(area+"-view").hidden=key!==area;
-      el("records-search").value="";
+      el("records-search").value=saved?.search||"";
       el("kind").value=kind;syncKind();
       const directory=key==="clients"||key==="till";
       el("clients-view").hidden=!directory;
       el("client-actions").hidden=!directory;
       if(!directory)el("client-actions").replaceChildren();
       el("back-client").hidden=true;
-      if(directory)clientsHome(true);
+      if(directory)restoreDirectory(saved?.directory);
       if(key==="budgets"){
         el("fees").hidden=page!=="budgets";
         el("costs").hidden=page!=="costs";
@@ -5641,16 +5718,16 @@ SOFTWARE.
         renderBudgetPreview();
       }
       if(key==="calendar"){
-        dayChosen=false;
-        if(page==="today")selectedDay=localDate();
-        else if(was==="today")selectedDay=localDate();
+        dayChosen=!!saved?.dayChosen;
+        if(saved?.selectedDay)selectedDay=saved.selectedDay;
+        else if(page==="today"||was==="today")selectedDay=localDate();
         renderCalendar();
       }
       if(key==="links")renderSiteLinks();
       if(key==="finance")renderAll();
       el("privacy").hidden=key!=="finance";
       el("privacy").setAttribute("aria-pressed",String(state.masked));
-      canvas.scrollTo(0,0);
+      canvas.scrollTo(0,saved?.top||0);
       if(page!==was&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
         const order=["finance","clients","till","calendar","budgets","links"];
         const direction=before?Math.sign(order.indexOf(key)-order.indexOf(before)):0;
@@ -6919,6 +6996,7 @@ SOFTWARE.
       },"Cambios sin guardar","Descartar cambios");
     }
     function clientScreen(title,content,tools="",detail=false){
+      openRecord=null;
       periodMenu(false);
       dirtyClient=false;
       updateCounters();
@@ -6937,6 +7015,20 @@ SOFTWARE.
       if(!detail)el(inCash?"cash-section":"client-group").onchange=e=>setView(e.target.value);
       if(detail&&!matchMedia("(prefers-reduced-motion: reduce)").matches)area().animate([{opacity:.3,transform:"translateY(4px)"},{opacity:1,transform:"none"}],{duration:210});
       canvas.scrollTo(0,0);
+    }
+    function restoreDirectory(saved){
+      if(!saved)return clientsHome(true);
+      ({clientQuery,clientScroll,billText,billFilter,archivedPlans}=saved);
+      // Resolver las referencias contra los datos actuales, incluso si se eliminó la ficha.
+      const record=saved.openRecord;
+      if(record?.plan){
+        const row=cashPlanRows().find(x=>x.p.id===record.plan&&x.c?.id===record.client);
+        if(row)return planDetail(row);
+      }else if(record?.client){
+        const contact=state.contacts.find(c=>c.id===record.client);
+        if(contact)return showContact(contact);
+      }
+      clientsHome();
     }
     function clientsHome(reset=false){
       if(reset){clientQuery="";clientScroll=0;billText="";billFilter="all"}
@@ -7546,6 +7638,7 @@ SOFTWARE.
         <footer class="client-footer"><button class="plain" id="archive-client">${icon(c.archived?"back":"archive")}${c.archived?"Restaurar":"Archivar"}</button>
           <button class="plain" id="delete-client">${icon("trash")}Eliminar ${c.group==="support"?"contacto":"cliente"}</button></footer>`,
         '<button type="button" id="client-edit" class="icon" aria-label="Editar ficha"></button>',true);
+      openRecord={client:c.id};
       el("back-client").onclick=()=>leaveClient(()=>{
         const prior=namePosition(area().querySelector(".identity h2"));
         clientsHome();
@@ -8490,6 +8583,7 @@ SOFTWARE.
             <h2>Administrar</h2><div id="plan-tools"></div>
           </aside>
         </div>`,"",true);
+      openRecord={client:c?.id,plan:p.id};
       el("back-client").onclick=()=>cashPage();
       const list=el("plan-ledger");
       rows.forEach(({m,payment,value},i)=>{
@@ -8815,6 +8909,7 @@ SOFTWARE.
     }
     function hideBook(){
       locked=true;state.ready=false;dirtyClient=false;writing=false;storageKey=null;
+      viewMemory.clear();openRecord=null;
       stopWatching?.();stopWatching=null;
       el("app-container").classList.add("hidden");
       document.querySelectorAll("dialog[open]").forEach(d=>d.close());
@@ -8924,7 +9019,7 @@ SOFTWARE.
       portrait.restore();
       state.ready=true;
       setupCalendars();
-      setView("home");
+      startViews();
       stopWatching=Cloud.watch(receive,accessFailed);
     }
     async function receive(data,accept){
