@@ -39,7 +39,14 @@
       if(!r.rate||!r.low)return [['Saldo en UMA','—',''],['Capital al pago','—','']];
       return [['Saldo en UMA',exact(r.low),''],['Capital al pago',money(r.low.mul(r.rate)),'']];
     }
-    const pair=(v,label,absent)=>[label,v?uma(v):absent,v?money(v.mul(r.rate)):''];
+    if(r.deal?.change){
+      const value=r.rate&&r.base;
+      return [['Base de referencia',value?money(r.base):'—',''],['Equivalente',value?exact(r.base.div(r.rate)):'—','']];
+    }
+    const units=v=>r.deal&&v.mul(100).d!==1n?exact(v):uma(v);
+    const pair=(v,label,absent)=>[label,v?units(v):absent,v?money(v.mul(r.rate)):''];
+    if(r.deal&&!r.deal.court)return [pair(r.low,'Mínimo estimado','Sin mínimo expreso'),
+      pair(r.high,'Máximo de referencia','Sin tope expreso')];
     return [pair(r.low,r.manual?'Inferior simulado':'Mínimo estimado','Sin mínimo expreso'),
       pair(r.high,r.manual?'Superior simulado':'Máximo estimado',r.high?'':r.warnings.some(x=>x.includes('ambos extremos'))?'Revisar escala':'Sin máximo expreso')];
   }
@@ -85,28 +92,37 @@
       label(555,59,'CyA  ·  '+id+'   /   '+dateLabel(issued),9,false,.34,242,true);
       rule(78);
       if(pages.length===1){
-        label(40,114,'Constancia de cálculo de honorarios',25,true);
+        label(40,114,r.request?'Propuesta de honorarios':'Constancia de cálculo de honorarios',25,true);
         const jurisdiction=r.rows.find(x=>x.key==='scope');
-        label(40,137,[jurisdiction?jurisdiction.list[jurisdiction.value]:'Pago de honorarios',r.title,r.subtitle,r.instance==='first'?'':r.instance==='appeal'?'Alzada':'Instancia ulterior'].filter(Boolean).join('    /    '),11.5,false,.28);
-        box(40,154,515,102,12);
-        draw('.33 G .6 w 297 672 m 297 603 l S');
+        label(40,137,[jurisdiction?jurisdiction.list[jurisdiction.value]:'Pago de honorarios',r.title,r.subtitle,r.deal?.route,r.instance==='first'?'':r.instance==='appeal'?'Alzada':'Instancia ulterior'].filter(Boolean).join('    /    '),11.5,false,.28);
+        const offer=r.request,top=offer?210:154;
+        box(40,154,515,offer?144:102,12);
+        if(offer){
+          label(57,178,'Honorarios solicitados a la contraparte',11,true,.99,223);
+          label(57,195,offer.ask==='low'?'Mínimo estimado':'Monto propuesto',9.6,false,.77,196);
+          label(538,188,offer.text,16,true,1,263,true);
+          rule(209,57,538,.34);
+        }
+        draw('.33 G .6 w 297 '+(842-top-14)+' m 297 '+(842-top-(offer?74:86))+' l S');
         summary(r).forEach(([caption,value,ars],i)=>{
           const x=58+257*i;
-          label(x,178,caption,10.8,false,.87,218);
-          label(x,ars?210:222,value,23.5,true,1,219);
-          if(ars)label(x,237,ars,16.6,false,.97,219);
+          label(x,top+23,caption,10.8,false,.87,218);
+          label(x,top+(offer?(ars?49:58):(ars?56:68)),value,offer?20:23.5,true,1,219);
+          if(ars)label(x,top+(offer?72:83),ars,offer?14.8:16.6,false,.97,219);
         });
-        y=279;
+        y=offer?317:279;
       }else{label(40,107,'Constancia de cálculo de honorarios  /  '+r.title,15,true);y=128;}
     }
+    const compact=r.deal&&r.steps.length+r.data.length>=12;
     const space=n=>{if(y+n>798)start()};
     function heading(t){space(58);label(40,y+13,t,14,true);y+=25}
     function row(key,val,math=false){
       const left=wrap(key,math?187:129,10.25,!math),right=wrap(val,math?308:355,10.25,math);
-      const h=Math.max(left.length,right.length)*13.5+10;
+      const h=Math.max(left.length,right.length)*13.5+(compact?5:r.deal?8:10);
       space(h);
-      left.forEach((s,i)=>label(44,y+14+i*13.5,s,10.25,!math,math?.34:.11,math?187:129));
-      right.forEach((s,i)=>label(math?551:188,y+14+i*13.5,s,10.25,math,.1,math?308:355,math));
+      const first=y+(compact?12.5:14);
+      left.forEach((s,i)=>label(44,first+i*13.5,s,10.25,!math,math?.34:.11,math?187:129));
+      right.forEach((s,i)=>label(math?551:188,first+i*13.5,s,10.25,math,.1,math?308:355,math));
       y+=h;rule(y);
     }
     function paragraph(s,bold=false){
@@ -122,7 +138,7 @@
     r.data.forEach(([k,v])=>row(k,v));
     const origin=r.rows.find(f=>f.key==='outcome');
     if(origin&&origin.value!=='complete')row('Finalización',origin.list[origin.value]);
-    if(r.mode!=='pay'&&r.instance==='first'&&!r.data.some(([k])=>k==='Etapas'))row('Instancia','Primera instancia');
+    if(!r.deal&&r.mode!=='pay'&&r.instance==='first'&&!r.data.some(([k])=>k==='Etapas'))row('Instancia','Primera instancia');
     if(r.steps.length){
       y+=16;heading(r.mode==='pay'?'Composición del saldo':'Determinación de la base y cálculo');
       r.steps.forEach(([k,v])=>row(k,v,true));
@@ -130,8 +146,13 @@
     y+=12;
     if(r.comparison&&r.mode==='pay')paragraph(r.comparison,true);
     if(r.reason)paragraph(r.reason,true);
+    if(r.deal&&!r.reason){
+      paragraph(r.deal.info);
+      if(r.request)paragraph('Propuesta sujeta a aceptación. No acredita deuda de la contraparte ni impone costas.');
+    }
     for(const note of r.warnings)if(note!==r.reason&&!note.startsWith('Art. 21. El piso'))paragraph(note);
-    if(r.mode!=='pay')paragraph('Estimación del estudio sujeta a la labor acreditada (arts. 15 y 16). No constituye una regulación judicial, un convenio ni un recibo. Importes sin IVA, aportes, gastos, costas ni intereses por mora.');
+    if(r.deal)paragraph('Estimación del estudio sujeta a la labor acreditada (arts. 15 y 16). No constituye una regulación judicial ni un recibo. Se excluyen la retribución del mediador, el trámite separado de homologación, IVA, aportes y gastos.');
+    else if(r.mode!=='pay')paragraph('Estimación del estudio sujeta a la labor acreditada (arts. 15 y 16). No constituye una regulación judicial, un convenio ni un recibo. Importes sin IVA, aportes, gastos, costas ni intereses por mora.');
     else paragraph('Equivalencia conforme al art. 51. Los conceptos adicionales se informan por separado. Esta constancia no acredita el pago.');
     if(pages.length>1)pages.forEach((p,i)=>{
       page=p;
@@ -139,13 +160,23 @@
     });
     return file(pages);
   }
+  const filename=id=>'Constancia-CyA-'+id+'.pdf';
+  function attachment(r,id,issued){
+    return new File([create(r,id,issued)],filename(id),{type:'application/pdf'});
+  }
+  function canShare(){
+    try{
+      return !!(navigator.share&&navigator.canShare&&navigator.canShare({
+        files:[new File(['%PDF-1.4'],'Constancia.pdf',{type:'application/pdf'})]
+      }));
+    }catch{return false}
+  }
   function save(r,id,issued){
-    const bytes=create(r,id,issued);
-    const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+    const url=URL.createObjectURL(new Blob([create(r,id,issued)],{type:'application/pdf'}));
     const a=document.createElement('a');
-    a.href=url;a.download='Constancia-CyA-'+id+'.pdf';
+    a.href=url;a.download=filename(id);
     document.body.append(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),60000);
   }
-  return {create,summary,save};
+  return {create,summary,save,attachment,canShare};
 });

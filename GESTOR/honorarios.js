@@ -87,7 +87,7 @@
     const drop=i>0&&high.cmp(scale(prev).high)<0;
     return {low,high,limit,lower,upper,anchor,excess,prev,last,grade:i+1,gap,drop};
   }
-  const modes={estimate:'Estimar',check:'Controlar regulación',pay:'Valor al pago'};
+  const modes={estimate:'Estimar',agreement:'Acuerdo',check:'Controlar regulación',pay:'Valor al pago'};
   const kinds={
     general:'General',food:'Alimentos',estate:'Sucesiones',family:'Familia',writ:'Amparo y acciones constitucionales',
     incident:'Incidentes y tercerías',execution:'Ejecutivos y ejecución',injunction:'Cautelares',eviction:'Desalojo',
@@ -165,7 +165,9 @@
       return s;
     };
     const mode=seg('mode','Operación',modes);
-    if(mode!=='pay') kind=pick('kind','Asunto',kinds);
+    const isDeal=mode==='agreement';
+    let deal=null, request=null;
+    if(mode!=='pay') kind=pick('kind','Asunto',isDeal?{food:'Alimentos',general:'General'}:kinds);
     const isPay=mode==='pay', isCheck=mode==='check', isExtra=kind==='extra';
     title=isPay?'Valor al pago':kinds[kind];
     link('Ley 27.423','N1');
@@ -184,8 +186,8 @@
     function result(){
       if(reason){low=null;high=null;comparison='';}
       if(!unitValue)return {rows,errors,links:[...links],data:[],steps:[],warnings:[],base:null,low:null,high:null,
-        mode,rate:null,date,kind,reason:'',title,subtitle,comparison:'',instance,grade:null,criterion:false,manual:false};
-      return {rows,steps,warnings,errors,links:[...links],data,base,low,high,mode,rate,date,kind,reason,title,subtitle,comparison,instance,grade,criterion,manual};
+        mode,deal,request:null,rate:null,date,kind,reason:'',title,subtitle,comparison:'',instance,grade:null,criterion:false,manual:false};
+      return {rows,steps,warnings,errors,links:[...links],data,base,low,high,mode,deal,request,rate,date,kind,reason,title,subtitle,comparison,instance,grade,criterion,manual};
     }
     if(isPay){
       const total=uq('regulated','Regulación firme');
@@ -216,7 +218,29 @@
     if(tribunal)data.push(['Tribunal',tribunal]);
     if(task)data.push(['Actuación',task]);
     group='practice';
-    if(!isExtra&&kind!=='court'&&kind!=='other')instance=seg('instance','Instancia',{first:'Primera',appeal:'Alzada',later:'Ulterior'});
+    if(isDeal){
+      group='main';
+      const channels={mediation:'Mediación',outside:'Extrajudicial'};
+      if(kind==='general')channels.court='Judicial';
+      const channel=seg('channel','Vía del acuerdo',channels);
+      const court=channel==='court';
+      const route=court?'Transacción judicial':channel==='mediation'?'Acuerdo en mediación':'Acuerdo extrajudicial';
+      const states={unspecified:'Sin indicar',pending:'Por solicitar',filed:'En trámite',approved:'Homologado',none:'Sin homologación'};
+      const approval=pick('approval','Homologación',states);
+      let percent=50;
+      if(court){
+        const phases={unset:'Elegí el momento',before:'Antes de la apertura',after:'Desde la apertura'};
+        const timing=pick('timing','Apertura a prueba',phases);
+        if(timing==='unset')fail('timing','Indicá si la transacción fue anterior o posterior al decreto de apertura a prueba.');
+        if(timing==='after')percent=100;
+        if(timing!=='unset')data.push(['Transacción',phases[timing]+' a prueba']);
+      }
+      if(approval!=='unspecified')data.push(['Homologación',states[approval]]);
+      if(channel==='mediation')link('Mediación · art. 26','N9');
+      deal={channel,route,approval,court,percent,change:false,info:'',notice:''};
+    }
+    group='practice';
+    if(!isDeal&&!isExtra&&kind!=='court'&&kind!=='other')instance=seg('instance','Instancia',{first:'Primera',appeal:'Alzada',later:'Ulterior'});
     let appeal=false,reversal=false,known=false;
     if(instance!=='first'){
       appeal=true;
@@ -337,6 +361,12 @@
     }
     if(!known)switch(kind){
       case 'general': case 'labor': {
+        if(isDeal){
+          base=amount('amount','Monto del acuerdo');
+          data.push(['Monto del acuerdo',money(base)]);
+          if(deal.court)floor=10;
+          break;
+        }
         if(kind==='labor'){
           const type=selectTask('laborKind','Proceso',{regular:'Contradictorio',administrative:'Ejecución administrativa',housing:'Vivienda laboral',risk:'Trámite ante comisión médica'});
           if(type==='risk'){review('Verificar exclusión del art. 2 del DNU 157/2018 y régimen de la Ley 27.348.');link('DNU 157','N7');break}
@@ -355,7 +385,8 @@
         base=ordinary();allowStage=true;floor=10;break;
       }
       case 'food': {
-        const action=seg('action','Alimentos',{initial:'Fijación',change:'Modificación',collect:'Ejecución'});
+        const action=isDeal?pick('action','Objeto',{initial:'Fijación inicial',change:'Modificación'}):
+          seg('action','Alimentos',{initial:'Fijación',change:'Modificación',collect:'Ejecución'});
         if(action==='initial'){
           subtitle='Fijación inicial';
           const type=pick('quotaType','Cuota',{fixed:'Monto fijo',percent:'Porcentaje de ingresos'});
@@ -383,8 +414,8 @@
           }
           data.push(['Cuota mensual',money(monthly)+(type==='percent'?' · calculada sobre ingresos':' · monto fijo')]);
           base=monthly.mul(24);
-          add('Base de 24 meses · art. 39',money(monthly)+' × 24 = '+money(base));
-          allowStage=true;
+          add(isDeal?'Base de referencia · art. 39':'Base de 24 meses · art. 39',money(monthly)+' × 24 = '+money(base));
+          allowStage=!isDeal;
         }else if(action==='change'){
           const change=selectTask('change','Modificación',{up:'Aumento',down:'Disminución',stop:'Cese',share:'Coparticipación'});
           const old=number('oldQuota','Cuota anterior',{zero:change==='share'});
@@ -394,7 +425,15 @@
           if(change==='share')data.push(['Parte afectada',text('affected','Porción afectada','Indicar a quién corresponde',true)]);
           add('Variación mensual',short(next)+' − '+short(old)+' = '+money(delta));
           base=delta.abs().mul(24);add('Diferencia · art. 39',short(delta.abs())+' × 24 = '+money(base));
-          incident();
+          if(isDeal){
+            // No se usa la escala inicial para un incidente ni se reactiva el art. 47 observado.
+            deal.change=true;
+            deal.info='La variación se proyecta a 24 meses (art. 39). El art. 47 fue observado por el Decreto 1077/2017. No se determina un rango automático.';
+            link('Decreto 1077/17','N2');
+            applyRole=false;
+            const role=pick('role','Carácter',roles);
+            data.unshift(['Intervención',roles[role]]);
+          }else incident();
         }else{
           subtitle='Ejecución de alimentos';
           const due=amount('arrears','Cuotas vencidas'),paid=number('paidARS','Pagos imputados',{zero:true,optional:true});
@@ -595,7 +634,7 @@
 
     if(base&&base.cmp(0)<=0&&!errors.length)fail('base','La base regulatoria debe ser positiva.');
     group='practice';
-    if(base&&!low&&!high&&!reason){
+    if(base&&!low&&!high&&!reason&&!deal?.change){
       if(['general','labor'].includes(kind)){
         const party=pick('interestType','Interés defendido',{all:'Total de la parte',share:'Litisconsorte o cuota parte'});
         if(party==='share'){
@@ -605,7 +644,7 @@
         }
       }
       const units=base.cmp(0)>0?base.div(rate):q(0);
-      add('Conversión · arts. 19 y 51',money(base)+' ÷ '+short(rate)+' = '+exact(units));
+      add(isDeal?'Conversión a UMA':'Conversión · arts. 19 y 51',money(base)+' ÷ '+short(rate)+' = '+exact(units));
       const g=scale(units);grade=g.grade;
       low=g.low;high=g.high;
       if(g.prev){
@@ -622,6 +661,23 @@
         warn((g.gap?'Base fraccionaria entre grados. ':'')+(g.drop?'El extremo alto queda por debajo del cierre del tramo previo. ':'')+'Confirmá el cálculo sobre el excedente real antes de emitir.');
         if(pick('gradeOK','Revisión de escala',{no:'Pendiente',yes:'Confirmo el criterio indicado'})!=='yes') fail('gradeOK','Confirmá el criterio del art. 21.');
         group='practice';
+      }
+      if(isDeal){
+        // La homologación, por sí sola, no vuelve a reducir la escala.
+        if(deal.court){
+          multiply('Transacción · art. 25',q(deal.percent).div(100));
+          deal.info='Se aplica el '+deal.percent+' % de la escala del art. 21 según el momento de la transacción (art. 25).';
+        }else{
+          multiply('Acuerdo · art. 19 inc. b',q('0.5'));
+          const attendance=deal.channel==='mediation';
+          const min=q(attendance?2:1);
+          if(low.cmp(min)<0){
+            low=min;
+            if(high.cmp(min)<0)high=null;
+            add(attendance?'Asistencia · art. 19 inc. b':'Piso · art. 19 inc. b',exact(min)+' · sin acumulación');
+          }
+          deal.info='Se toma el 50 % de la escala como referencia de negociación (art. 19 inc. b). '+(high?'El extremo superior no es un tope legal.':'No hay un tope legal expreso.');
+        }
       }
       if(scaleFactor.cmp(1)){
         const article={labor:input.laborVia==='sentence'?41:34,food:41,estate:35,execution:input.execType==='sentence'?41:34,injunction:37,property:38,eviction:40,admin:44,collective:49}[kind];
@@ -685,7 +741,7 @@
         else review('La labor posterior requiere la regulación principal para calcular su tope.');
       }
     }
-    if(!known&&!reason&&base&&low&&!isExtra&&kind!=='estate'&&kind!=='incident'&&!manual&&kind!=='other'){
+    if(!isDeal&&!known&&!reason&&base&&low&&!isExtra&&kind!=='estate'&&kind!=='incident'&&!manual&&kind!=='other'){
       group='scope';
       if(pick('management','Gestión útil (art. 42)',yesNo)==='yes'){
         const extra=amount('available','Fondos disponibles a terceros').pct(4).div(rate);
@@ -723,6 +779,29 @@
         add('Costas · art. 730 CCyC','25 % = '+money(limit)+' · parte proporcional '+money(owed));
         warn('Solo primera o única instancia. Excluí profesionales del condenado en costas. El prorrateo limita la responsabilidad sin reducir la regulación.');
         link('CCyC','N3');
+      }
+    }
+    if(isDeal&&!reason){
+      group='offer';
+      const options=deal.change?{none:'Solo cálculo',custom:'Otro monto'}:{none:'Solo cálculo',low:'Mínimo',custom:'Otro monto'};
+      const ask=seg('ask','Honorarios solicitados',options);
+      if(ask!=='none'){
+        let units=low,unit='uma';
+        if(ask==='custom'){
+          unit=seg('askUnit','Moneda de la propuesta',{ars:'Pesos',uma:'UMA'});
+          units=unit==='ars'?amount('askARS','Monto solicitado').div(rate):uq('askUMA','Monto solicitado');
+        }
+        if(units?.n&&unitValue){
+          const pesos=units.mul(rate);
+          if(q(pesos.decimal()).cmp(0)<=0)fail('askUMA','La propuesta debe alcanzar un centavo.');
+          const equivalent=units.mul(100).d===1n?uma(units):exact(units);
+          const text=unit==='ars'?money(pesos)+'  ·  '+equivalent:equivalent+'  ·  '+money(pesos);
+          request={ask,unit,units,pesos,text};
+          if(ask==='custom'&&low&&q(pesos.decimal()).cmp(q(low.mul(rate).decimal()))<0)
+            deal.notice='La propuesta es inferior al mínimo estimado. Revisá el importe y el encuadre antes de compartirla.';
+          if(ask==='custom'&&high&&q(pesos.decimal()).cmp(q(high.mul(rate).decimal()))>0)
+            deal.notice='La propuesta supera el extremo superior del cálculo. Se identifica por separado en la constancia.';
+        }
       }
     }
     if(!reason&&criterion&&!manual&&grade>1)warn('Art. 21. El piso surge de la ley. Para ambos extremos se usa el excedente según “Bobeda”. Verificá el criterio del tribunal.');

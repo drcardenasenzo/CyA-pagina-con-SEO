@@ -66,6 +66,8 @@ window.mountCyAFees = function(root,services) {
   document.addEventListener('visibilitychange',onVisibility);
   loadRate();
   const drafts=new Map();
+  const shareEnabled=receipt.canShare();
+  let lastDealKind='',ordinaryKind='general';
   let mode='estimate',kind='general';
   const draftKey=()=>mode==='pay'?'pay':mode+'-'+kind;
   function loadDraft(){
@@ -85,15 +87,34 @@ window.mountCyAFees = function(root,services) {
     const before=document.getElementById(id)?.getBoundingClientRect().top;
     if(key==='mode'||key==='kind'){
       const previous=current;
-      if(key==='mode')mode=value;else kind=value;
+      if(key==='mode'){
+        if(mode==='agreement')lastDealKind=kind;
+        else if(mode!=='pay')ordinaryKind=kind;
+        mode=value;
+        if(mode==='agreement'){
+          kind=previous.kind==='food'?'food':previous.kind==='general'&&previous.amount?'general':lastDealKind||'food';
+        }else if(mode!=='pay')kind=ordinaryKind;
+      }else kind=value;
       if(!drafts.has(draftKey())){
-        const carry=key==='mode'&&mode!=='pay'&&previous.mode!=='pay'?{...previous}:
-          {date:previous.date};
+        const sameKind=previous.kind===kind;
+        let carry={date:previous.date};
+        if(mode==='agreement'&&sameKind){
+          // Comparar sin trasladar etapas, homologación, propuestas ni reducciones de otro cálculo.
+          const keys=kind==='food'?['quota','quotaType','income','deduct','percent','quotaMin','evidence','components','people','inKind','extraInfo']:['amount'];
+          if(kind==='food'&&previous.action==='change')keys.push('action','change','oldQuota','newQuota','affected');
+          for(const k of [...keys,'role','regime','scope'])if(previous[k]!==undefined)carry[k]=previous[k];
+        }else if(key==='mode'&&sameKind&&mode!=='pay'&&previous.mode!=='pay'&&previous.mode!=='agreement'){
+          carry={...previous};
+        }
         drafts.set(draftKey(),{...carry,mode,kind});
       }
       loadDraft();
     }else {
       current[key]=value;
+      if(mode==='agreement'&&key==='channel')delete current.timing;
+      if(mode==='agreement'&&['action','change'].includes(key)){
+        delete current.ask;delete current.askUMA;delete current.askARS;
+      }
       if(['origin','breakdown'].includes(key))delete current.outcome;
       if(['decision','firstUnit'].includes(key)){
         delete current.firstFee;delete current.firstARS;delete current.firstRate;
@@ -103,7 +124,7 @@ window.mountCyAFees = function(root,services) {
         delete current.incidentLow;delete current.incidentHigh;delete current.precedent;
       }
     }
-    if(key!=='gradeOK')delete current.gradeOK;
+    if(!['gradeOK','ask','askUnit','approval'].includes(key))delete current.gradeOK;
     expanded={...expanded,archive:false};
     paint();
     restoreFocus(id,before);
@@ -114,6 +135,10 @@ window.mountCyAFees = function(root,services) {
     for(const [value,name] of Object.entries(row.list)){
       const id='hc-'+row.key+'-'+value;
       const b=button(name,()=>set(row.key,value,id));
+      if(row.key==='mode'&&['check','pay'].includes(value)){
+        b.setAttribute('aria-label',name);
+        b.replaceChildren(ui('span','hc-long',name),ui('span','hc-short',value==='pay'?'Al pago':'Controlar'));
+      }
       b.id=id;b.setAttribute('aria-pressed',String(value===row.value));
       box.append(b);
     }
@@ -177,7 +202,7 @@ window.mountCyAFees = function(root,services) {
         editingRate=true;rateValue=entry.value;
         for(const draft of drafts.values())delete draft.gradeOK;
       }else current[row.key]=entry.value;
-      delete current.gradeOK;
+      if(!['askARS','askUMA'].includes(row.key))delete current.gradeOK;
       if(row.type==='date')return;
       // Conservar el nodo de entrada y el teclado al cruzar un tramo de la escala.
       report=values();
@@ -240,14 +265,14 @@ window.mountCyAFees = function(root,services) {
     const block=ui('section','hc-result hc-card');
     block.id='hc-result';block.setAttribute('aria-label','Resultado');
     const title=ui('div','hc-result-head');
-    title.append(ui('h2','',r.mode==='pay'?'Saldo al pago':r.mode==='check'?'Control de regulación':r.instance==='first'?
+    title.append(ui('h2','',r.deal?r.deal.route:r.mode==='pay'?'Saldo al pago':r.mode==='check'?'Control de regulación':r.instance==='first'?
       (r.kind==='extra'?'Honorarios':r.reason?'Revisión del caso':'Primera instancia'):r.instance==='appeal'?'Alzada':'Instancia ulterior'));
     if(valid&&r.grade)title.append(ui('span','hc-grade','Art. 21 · Grado '+r.grade));
     block.append(title);
     const meter=ui('div','hc-meter');
     meter.setAttribute('role','status');meter.setAttribute('aria-live','polite');
     const uncertainty=r.errors[0]?.message||r.reason;
-    const preview=r.errors.length===1&&r.errors[0].key==='gradeOK';
+    const preview=!valid&&r.errors.every(e=>['gradeOK','askARS','askUMA'].includes(e.key));
     const parts=receipt.summary(r);
     for(const [idx,[what,value,ars]] of parts.entries()){
       const part=ui('div','hc-limit');
@@ -260,8 +285,17 @@ window.mountCyAFees = function(root,services) {
       else if(!show&&!idx&&!r.reason)amounts.append(ui('span','hc-muted',r.mode==='pay'?'UMA':'UMA  /  ARS'));
       part.append(amounts);meter.append(part);
     }
+    if(valid&&r.request){
+      const proposed=ui('div','hc-proposed');
+      proposed.append(ui('div','hc-caption','Honorarios solicitados a la contraparte'),ui('strong','',r.request.text));
+      block.append(proposed);
+    }
     block.append(meter);
-    if((valid||preview)&&r.base&&!r.reason)block.append(pair('Base de cálculo',exact(r.base.div(r.rate)),'hc-base'));
+    if((valid||preview)&&r.base&&!r.reason&&!r.deal?.change)block.append(pair('Base de cálculo',exact(r.base.div(r.rate)),'hc-base'));
+    if((valid||preview)&&r.deal&&!r.reason){
+      block.append(ui('p','hc-note hc-explain',r.deal.info));
+      if(r.deal.notice)block.append(ui('p','hc-hint',r.deal.notice));
+    }
     if(uncertainty)block.append(ui('p','hc-hint',uncertainty));
 
     if(valid&&r.comparison)block.append(ui('p','hc-status',r.comparison));
@@ -278,8 +312,17 @@ window.mountCyAFees = function(root,services) {
     for(const [name,url] of r.links)sources.append(anchor(name,url));
     proof.append(sources);
     block.append(details('Detalle del cálculo','proof',proof));
-    const download=button(r.reason?'Descargar constancia de revisión':'Descargar constancia',downloadPDF,'hc-primary','download');
-    download.id='hc-download';download.disabled=!valid;block.append(download);
+    const actions=ui('div','hc-delivery');
+    const download=button(r.reason?'Descargar constancia de revisión':'Descargar constancia',()=>issuePDF(false),'hc-primary','download');
+    download.id='hc-download';download.disabled=!valid;actions.append(download);
+    if(shareEnabled&&r.deal&&!r.reason){
+      const share=button('Compartir PDF',()=>issuePDF(true),'hc-share');
+      share.id='hc-share';share.disabled=!valid;actions.append(share);
+    }
+    block.append(actions);
+    if(r.kind==='extra'&&r.rows.some(f=>f.key==='extraKind'&&f.value==='settlement')){
+      block.append(button('Calcular un acuerdo con la escala',()=>set('mode','agreement','hc-mode-agreement'),'hc-minor hc-deal-link'));
+    }
     if(valid&&!r.reason&&mode==='estimate'&&(r.low||r.high)){
       const actions=ui('div','hc-transfer');
       actions.append(ui('p','hc-note','Usar como honorario fijo en una cuota. El presupuesto queda como borrador.'));
@@ -297,18 +340,26 @@ window.mountCyAFees = function(root,services) {
       if(input?.closest('details')&&!input.closest('details').open&&e===r.errors[0])input.closest('details').open=true;
     }
   }
-  function downloadPDF(){
+  async function issuePDF(share){
     rememberRate();
     const r=values();
     if(r.errors.length){report=r;output();return}
     const id=today().replaceAll('-','').slice(2)+'-'+crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase().padStart(6,'0');
     const item={id,report:r,input:{...current},issued:today()};
     try{
-      receipt.save(r,id,item.issued);
+      if(share){
+        const file=receipt.attachment(r,id,item.issued);
+        if(!navigator.canShare({files:[file]}))throw Error('Formato no disponible');
+        await navigator.share({title:r.request?'Propuesta de honorarios':'Constancia de honorarios',files:[file]});
+        if(!report)return;
+      }else receipt.save(r,id,item.issued);
       saved.unshift(item);saved.length=Math.min(15,saved.length);
       expanded.archive=false;paint();
       notify('Constancia '+id+' generada.');
-    }catch{notify('No se pudo generar la constancia. Revisá los datos y reintentá.','error')}
+    }catch(error){
+      if(error.name==='AbortError')return;
+      notify(share?'No se pudo compartir. Descargá la constancia para adjuntarla.':'No se pudo generar la constancia. Revisá los datos y reintentá.','error');
+    }
   }
   function reset(){
     rememberRate();
@@ -323,7 +374,7 @@ window.mountCyAFees = function(root,services) {
     const by=group=>report.rows.filter(f=>f.group===group&&f.key!=='mode');
     const bar=ui('div','hc-top');
     const resetBtn=button('Nuevo',()=>{
-      const clean=()=>{drafts.clear();loadRate();mode='estimate';kind='general';expanded={};loadDraft();paint()};
+      const clean=()=>{drafts.clear();loadRate();lastDealKind='';ordinaryKind='general';mode='estimate';kind='general';expanded={};loadDraft();paint()};
       confirmAction('Se borrarán los datos ingresados. Se conservarán el valor de la UMA y las constancias de esta sesión.',clean,'¿Iniciar otro cálculo?','Iniciar');
     },'hc-reset','plus');
     resetBtn.setAttribute('aria-label','Nuevo cálculo');
@@ -340,11 +391,16 @@ window.mountCyAFees = function(root,services) {
     const unit=by('rate').find(f=>f.key==='manualRate');
     const first=main.filter(f=>f.key!=='kind'&&!compactBasics.includes(f));
     if(mode==='pay')fields.append(ui('h2','','Honorarios regulados'));
-    if(mode==='estimate')advanced.push(date);
+    if(mode==='estimate'||mode==='agreement')advanced.push(date);
     else first.unshift(date);
     fields.append(panelOf('main',[...main.filter(f=>f.key==='kind'),unit,...first]));
     if(simple.length)fields.append(panelOf('practice',simple));
     if(by('check').length)fields.append(panelOf('check',by('check')));
+    if(by('offer').length){
+      const offer=panelOf('offer',by('offer'));
+      offer.prepend(ui('h3','','Honorarios solicitados'));
+      fields.append(offer);
+    }
     const settings=ui('div','hc-card hc-settings');
     if(advanced.length||by('scope').length){
       const more=panelOf('extra',[...advanced,...by('scope')]);

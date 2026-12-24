@@ -268,3 +268,53 @@ html[data-theme] #app-container #canvas #calculator-view .hc-field button.quote-
   #calculator-view .hc-limit{padding-block:13px}
   #calculator-view .hc-top{margin-bottom:12px}
 }
+
+/* La propuesta se distingue de la escala y no desplaza la botonera móvil. */
+#calculator-view .hc-short{display:none}
+#calculator-view .hc-group-offer{padding:14px 0 1px;border-top:1px solid var(--line);margin-top:4px}
+#calculator-view .hc-group-offer h3{font:inherit;font-weight:610;color:var(--ink);margin:0 0 10px}
+#calculator-view .hc-group-offer .hc-segment:last-child{margin-bottom:2px}
+#calculator-view .hc-group-offer .hc-input{background:var(--soft);padding-inline:8px}
+#calculator-view .hc-proposed{
+  padding:15px 17px;margin-top:17px;border-radius:18px;
+  background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)
+}
+#calculator-view .hc-proposed .hc-caption{color:var(--sub);font-weight:500}
+#calculator-view .hc-proposed strong{
+  display:block;letter-spacing:-.034em;font-size:clamp(18px,1.56cqw,24px);line-height:1.18;
+  font-weight:635;text-wrap:balance
+}
+#calculator-view .hc-explain{margin:13px 0 4px}
+#calculator-view .hc-proposed~.hc-meter .hc-limit{padding-block:16px}
+#calculator-view .hc-proposed~.hc-meter .hc-amounts strong{font-size:clamp(23px,1.94cqw,29px)}
+#calculator-view .hc-delivery{display:flex;align-items:center;gap:9px}
+#calculator-view .hc-share{
+  flex:none;border-radius:26px;padding:0 15px;min-height:48px;border:1px solid var(--rim);
+  color:var(--ink);font:inherit;font-size:.92em;font-weight:570;background:var(--soft)
+}
+#calculator-view .hc-share:disabled{opacity:.45}
+#calculator-view .hc-deal-link{margin-top:10px;width:100%}
+#calculator-view .hc-result-head{flex-wrap:wrap}
+#calculator-view .hc-result-head h2{overflow-wrap:normal}
+@container desk (max-width:810px){
+  #calculator-view .hc-mode button{padding-inline:4px}
+  #calculator-view .hc-mode{max-width:520px}
+  #calculator-view .hc-proposed{margin-top:13px;padding:13px 14px}
+  #calculator-view .hc-proposed~.hc-meter .hc-limit{padding-block:12px}
+}
+@container desk (max-width:580px){
+  #calculator-view .hc-mode .hc-long{display:none}
+  #calculator-view .hc-mode .hc-short{display:inline}
+  #calculator-view .hc-mode{gap:0;min-width:0;max-width:none}
+  #calculator-view .hc-mode button{padding-inline:3px;white-space:nowrap}
+  #calculator-view .hc-delivery:has(.hc-share){flex-direction:column;gap:6px}
+  #calculator-view .hc-delivery .hc-share{width:100%;min-height:42px}
+  #calculator-view .hc-result-head{gap:6px}
+  #calculator-view .hc-result-head h2{font-size:19px}
+  #calculator-view .hc-grade{padding:5px 8px}
+}
+@container desk (max-width:365px){
+  #calculator-view .hc-mode button{font-size:11.3px;padding-inline:2px}
+  #calculator-view .hc-ask button,#calculator-view .hc-channel button{padding-inline:2px;font-size:11.5px}
+  #calculator-view .hc-proposed strong{font-size:16px}
+}
