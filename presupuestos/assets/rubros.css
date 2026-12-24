@@ -1,0 +1,9 @@
+.trades { border-top: 1px solid var(--edge); padding-block: clamp(38px, 5vw, 72px) clamp(58px, 8vw, 104px) }
+.trades h2 { font-size: clamp(28px, 3.2vw, 42px); line-height: 1.14; letter-spacing: -.048em; font-weight: 665 }
+.trade-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px clamp(24px, 3vw, 48px); margin-top: clamp(26px, 3.5vw, 46px) }
+.trades h3 { margin: 0; font-size: 17px; line-height: 1.4; font-weight: 630; letter-spacing: -.034em; padding-bottom: 15px; border-bottom: 1px solid var(--edge) }
+.trades .related a { gap: 10px; border-color: var(--edge); padding-block: 14px }
+.trades-jump { display: inline-flex }
+@media (max-width: 1000px) { .trade-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+@media (max-width: 720px) { .actions { justify-content: center } }
+@media (max-width: 540px) { .trade-grid { grid-template-columns: minmax(0, 1fr) } }
