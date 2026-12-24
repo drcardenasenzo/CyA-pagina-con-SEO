@@ -4648,7 +4648,7 @@ html.quiet #cya-scenery-palette .cya-swatch{opacity:.46}
   }
   #canvas #home-view .overview>section{padding-block:clamp(20px,2.12cqw,35px)}
   #desktop-dock{
-    --tray-width:clamp(476px,39cqw,610px);--tray-height:58px;
+    --tray-width:clamp(545px,46cqw,646px);--tray-height:58px;
     --tray-face:rgba(250,250,250,.78);--tray-line:#16161621;--tray-edge:#ffffffed;
     --tray-lens:rgba(0,0,0,.078);--tray-shadow:0 5px 15px #1111110e,0 1px 3px #1111110c;
     display:flex;gap:9px;align-items:center;width:max-content;isolation:isolate;
@@ -4665,7 +4665,7 @@ html.quiet #cya-scenery-palette .cya-swatch{opacity:.46}
     -webkit-backdrop-filter:blur(28px) saturate(0);backdrop-filter:blur(28px) saturate(0);
   }
   #desktop-dock #desktop-tabs{
-    display:grid;grid-template-columns:.96fr 1fr .86fr 1.31fr 1fr .97fr;
+    display:grid;grid-template-columns:.88fr 1fr .78fr .96fr 1.29fr 1.24fr .88fr;
     width:var(--tray-width);height:100%;padding:5px;
   }
   #desktop-dock .desktop-lens{
@@ -4702,7 +4702,7 @@ html.quiet #cya-scenery-palette .cya-swatch{opacity:.46}
     #desktop-dock #desktop-tabs button[aria-current]{outline:1px solid currentColor;outline-offset:-1px}
   }
   @container desk (max-width:1140px){
-    #desktop-dock{--tray-width:425px;--tray-height:54px;gap:7px}
+    #desktop-dock{--tray-width:490px;--tray-height:54px;gap:7px}
     #desktop-dock #desktop-tabs button{font-size:10.7px}
     #desktop-dock #desktop-tabs button .ic{width:18px;height:18px}
     #canvas .page-head :is(.head-start,.head-end){gap:8px}
@@ -4710,8 +4710,8 @@ html.quiet #cya-scenery-palette .cya-swatch{opacity:.46}
     html[data-theme] #app-container #canvas .wrap .page-head .period{font-size:13px;padding-inline:12px}
   }
   @container desk (max-width:976px){
-    #desktop-dock{--tray-width:292px;--tray-height:48px;gap:7px}
-    #desktop-dock #desktop-tabs{grid-template-columns:repeat(6,1fr)}
+    #desktop-dock{--tray-width:321px;--tray-height:48px;gap:7px}
+    #desktop-dock #desktop-tabs{grid-template-columns:repeat(7,1fr)}
     #desktop-dock #desktop-tabs button span{display:none}
     #desktop-dock #desktop-tabs button .ic{width:20px;height:20px}
   }
@@ -5040,8 +5040,8 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
 @media screen and (min-width:881px){
   /* Etiquetas en línea cuando el ancho deja espacio para los controles laterales. */
   @container desk (min-width:1250px){
-    #desktop-dock{--tray-width:clamp(563px,44.8cqw,650px);--tray-height:46px}
-    #desktop-dock #desktop-tabs{grid-template-columns:.9fr 1.04fr .84fr 1fr 1.43fr .99fr}
+    #desktop-dock{--tray-width:clamp(676px,52cqw,772px);--tray-height:46px}
+    #desktop-dock #desktop-tabs{grid-template-columns:.9fr 1.04fr .84fr 1fr 1.43fr 1.36fr .99fr}
     #desktop-dock #desktop-tabs button{flex-direction:row;gap:7px;font-size:clamp(12px,.93cqw,13px)}
     #desktop-dock #desktop-tabs button .ic{width:18px;height:18px}
   }
@@ -5050,20 +5050,20 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
   }
   html[data-titlebar]:not([data-tight]) #app-container #canvas .page-head :is(.head-start,.head-end){grid-row:1}
   #window-lane #desktop-dock{
-    --tray-height:44px;--tray-width:min(618px,calc(var(--window-width) - 132px));
+    --tray-height:44px;--tray-width:min(715px,calc(var(--window-width) - 132px));
     /* Centrar respecto de la ventana, reservando al menos 20 px libres por lado
        para arrastrar incluso con los controles nativos a la derecha. */
     --room-x:calc((var(--window-width) - var(--tray-width) - 50px)/2 - 20px);
     position:relative;left:clamp(calc(-1 * var(--room-x)),calc(50vw - var(--window-x) - var(--window-width)/2),var(--room-x));
     flex:none;gap:8px;margin:0
   }
-  #window-lane #desktop-dock #desktop-tabs{grid-template-columns:.9fr 1.04fr .84fr 1fr 1.43fr .99fr;padding:4px}
+  #window-lane #desktop-dock #desktop-tabs{grid-template-columns:.9fr 1.04fr .84fr 1fr 1.43fr 1.36fr .99fr;padding:4px}
   #window-lane #desktop-dock #desktop-tabs button{flex-direction:row;gap:7px;font-size:13px}
   #window-lane #desktop-dock #desktop-tabs button .ic{width:18px;height:18px}
   #window-lane #desktop-dock #desktop-lookup{height:42px;width:42px}
   #window-lane #desktop-dock .desktop-lens{top:4px;bottom:4px}
   #window-lane[data-compact] #desktop-dock{--tray-width:min(330px,calc(var(--window-width) - 96px))}
-  #window-lane[data-compact] #desktop-dock #desktop-tabs{grid-template-columns:repeat(6,1fr)}
+  #window-lane[data-compact] #desktop-dock #desktop-tabs{grid-template-columns:repeat(7,1fr)}
   #window-lane[data-compact] #desktop-dock #desktop-tabs span:not(.desktop-lens){display:none}
   html[data-titlebar][data-tight]{--window-row:var(--window-height)}
 }
@@ -5075,6 +5075,7 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
   html[data-titlebar] #app-container #side{max-height:calc(100dvh - var(--window-row) - 16px)}
 }
 </style>
+  <link rel="stylesheet" href="./calculadora.css?v=hc14">
 </head>
 <body>
   <!-- Lucide Static 1.95.0 · https://lucide.dev
@@ -5147,6 +5148,7 @@ SOFTWARE.
     <g id="i-sun"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></g>
     <g id="i-eye"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /><circle cx="12" cy="12" r="3" /></g>
     <g id="i-eyeOff"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49" /><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /><path d="m2 2 20 20" /></g>
+    <g id="i-fees"><rect x="4.5" y="2" width="15" height="20" rx="3"/><rect x="7.8" y="5.3" width="8.4" height="3.5" rx="1"/><path d="M8 12.2h.1m3.9 0h.1m3.9 0h.1M8 15.4h.1m3.9 0h.1m3.9 0v3.2m-8 0h.1m3.9 0h.1"/></g>
     <g id="i-layout"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></g>
     <g id="i-search"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></g>
     <g id="i-logout"><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></g>
@@ -5340,6 +5342,7 @@ SOFTWARE.
 
         <section id="clients-view" hidden></section>
 
+        <section id="calculator-view" aria-label="Calculadora de honorarios" hidden></section>
         <section id="budgets-view" aria-label="Presupuestos" hidden>
           <div class="v3-quote-tools"><nav class="quote-tabs segmented" aria-label="Pasos del presupuesto">
             <button data-go="budgets">Honorarios</button><button data-go="costs">Costos</button><button data-go="preview">Vista previa</button>
@@ -5472,6 +5475,9 @@ SOFTWARE.
   </dialog>
   <div id="toast-container" aria-live="polite"></div>
   <script src="./cloud.js?v=905cd300d188"></script>
+  <script src="./honorarios.js?v=hc14"></script>
+  <script src="./honorarios-pdf.js?v=hc14"></script>
+  <script src="./calculadora.js?v=hc14"></script>
   <script>
   (() => {
     'use strict';
@@ -5505,6 +5511,9 @@ SOFTWARE.
       budgets: ["Presupuestos","file","budgets",{
         "Presupuesto": [["budgets","edit","Honorarios"],["costs","list","Costos"],["preview","eye","Vista previa"]],
         "Documento": [["download","download","Descargar PDF"]]
+      }],
+      calculator: ["Calculadora","fees","calculator",{
+        "Honorarios": [["calculator","fees","Honorarios · Ley 27.423"]]
       }],
       calendar: ["Calendario","calendar","calendar",{
         "Calendario": [["calendar","calendar","Vista mensual"],["today","clock","Ir a hoy"]]
@@ -5686,6 +5695,38 @@ SOFTWARE.
       const key=moduleFor(page);
       if(key)leaveClient(()=>showView(page,kind,key));
     }
+    let feeCalculator;
+    function openFeeCalculator(){
+      const area=el("calculator-view");
+      if(feeCalculator){feeCalculator.refresh();return}
+      try{
+        feeCalculator=window.mountCyAFees(area,{
+          picker:budgetPicker,notify:showToast,confirmAction:showConfirmModal,icon,
+          getRates:()=>state.rates||{},
+          getCases:()=>Array.from(new Set(state.contacts.flatMap(person=>person.cases.map(row=>
+            [row.number,row.title||row.type,person.name].filter(Boolean).join(" · ")
+          )))),
+          transfer:(amount,description)=>{
+            if(Number(amount)>1e12)return showToast("Este importe supera el límite de Presupuestos.","error");
+            const copy=()=>{
+              el("budget-mode").value="pesos";
+              el("budget-installments").value="1";
+              el("budget-amount").value=amount;
+              if(!el("budget-scope").value.trim())el("budget-scope").value=description;
+              updateBudgetVisibility();
+              el("budget-amount").dispatchEvent(new Event("input",{bubbles:true}));
+              setView("budgets");
+            };
+            if(el("budget-amount").value||el("budget-scope").value.trim()||el("budget-installments").value!=="1"){
+              showConfirmModal("Se usará una cuota fija de $ "+Number(amount).toLocaleString("es-AR")+". Se conservarán el objeto y los gastos del borrador.",copy,"¿Reemplazar el importe de honorarios?","Usar importe");
+            }else copy();
+          }
+        });
+      }catch(error){
+        area.textContent="No se pudo abrir Calculadora. Actualizá el gestor y volvé a intentar.";
+        console.error("Calculadora",error.name);
+      }
+    }
     function showView(page,kind,key,saved){
       if(!saved)visitView(page);
       if(saved?.month)state.month=saved.month;
@@ -5700,7 +5741,7 @@ SOFTWARE.
       setNavigation(page,key,groups);
       el("page-title").textContent=financeTitles[page]||title;
       displayFinance(page);
-      for(const area of ["clients","budgets","links","calendar"])el(area+"-view").hidden=key!==area;
+      for(const area of ["clients","budgets","calculator","links","calendar"])el(area+"-view").hidden=key!==area;
       el("records-search").value=saved?.search||"";
       el("kind").value=kind;syncKind();
       const directory=key==="clients"||key==="till";
@@ -5723,13 +5764,14 @@ SOFTWARE.
         else if(page==="today"||was==="today")selectedDay=localDate();
         renderCalendar();
       }
+      if(key==="calculator")openFeeCalculator();
       if(key==="links")renderSiteLinks();
       if(key==="finance")renderAll();
       el("privacy").hidden=key!=="finance";
       el("privacy").setAttribute("aria-pressed",String(state.masked));
       canvas.scrollTo(0,saved?.top||0);
       if(page!==was&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
-        const order=["finance","clients","till","calendar","budgets","links"];
+        const order=["finance","clients","till","calendar","budgets","calculator","links"];
         const direction=before?Math.sign(order.indexOf(key)-order.indexOf(before)):0;
         const easing=motionCurve("glide");
         for(const p of canvas.querySelectorAll(".wrap > section:not([hidden])")){
@@ -8910,6 +8952,7 @@ SOFTWARE.
     function hideBook(){
       locked=true;state.ready=false;dirtyClient=false;writing=false;storageKey=null;
       viewMemory.clear();openRecord=null;
+      hideBudgetMenu();feeCalculator?.reset();feeCalculator=null;
       stopWatching?.();stopWatching=null;
       el("app-container").classList.add("hidden");
       document.querySelectorAll("dialog[open]").forEach(d=>d.close());
@@ -9152,7 +9195,7 @@ SOFTWARE.
       const integrated=visible&&!compact.matches&&width>=390;
       root.toggleAttribute("data-titlebar",visible);
       root.toggleAttribute("data-tight",visible&&!integrated);
-      lane.toggleAttribute("data-compact",width<715);
+      lane.toggleAttribute("data-compact",width<850);
       if(visible){
         for(const [k,v] of Object.entries({x:left,y:top,width,height:top+bounds.height})){
           root.style.setProperty("--window-"+k,v+"px");
@@ -9381,10 +9424,10 @@ SOFTWARE.
       const defaults={
         home:"saldo ingresos egresos resumen flujo de caja",
         current:"directorio fichas personas causas",collections:"cobros cuotas pagos honorarios",
-        calendar:"agenda citas eventos",budgets:"honorarios cotización",links:"sitio web",
+        calendar:"agenda citas eventos",budgets:"honorarios cotización",calculator:"honorarios ley 27423 27 423 escala alimentos sucesiones UMA regulación arancel",links:"sitio web",
         month:"registros ingresos egresos",past:"inactivos",filed:"archivados",today:"agenda hoy"
       };
-      const quick=["current","collections","calendar","budgets","month","links"];
+      const quick=["current","collections","calendar","budgets","calculator","month","links"];
       for(const [section,[label,glyph,first,groups]] of Object.entries(modules)){
         for(const [page,,caption] of Object.values(groups).flat()){
           if(["pdf","excel","download","install"].includes(page))continue;
@@ -10058,7 +10101,7 @@ SOFTWARE.
 
   // La isla usa las mismas acciones que la barra lateral y respeta los avisos de edición.
   const desktop=get('desktop-dock'), strip=get('desktop-tabs');
-  const desktopEntries=[...entries,['budgets','Presupuestos'],['links','Enlaces']];
+  const desktopEntries=[...entries,['budgets','Presupuestos'],['calculator','Calculadora'],['links','Enlaces']];
   const desktopButtons=desktopEntries.map(([key,label])=>{
     const button=control(get('nav-'+key),label);
     button.dataset.module=key;

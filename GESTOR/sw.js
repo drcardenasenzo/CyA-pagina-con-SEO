@@ -1,12 +1,12 @@
 // Solo la interfaz y los iconos del gestor. No se interceptan otras rutas.
-const cacheName="cya-gestor-shell-v13";
-const files=["index.html","cloud.js?v=905cd300d188","manifest.webmanifest?v=ca13","icon-192.png?v=ca13","icon-512.png?v=ca13","icon-maskable.png?v=ca13","favicon-32.png?v=ca13","favicon-64.png?v=ca13","apple-touch-icon.png?v=ca13","montana-bacf7da47a.png"]
+const cacheName="cya-gestor-shell-v14";
+const files=["index.html","honorarios.js?v=hc14","honorarios-pdf.js?v=hc14","calculadora.js?v=hc14","calculadora.css?v=hc14","cloud.js?v=905cd300d188","manifest.webmanifest?v=ca13","icon-192.png?v=ca13","icon-512.png?v=ca13","icon-maskable.png?v=ca13","favicon-32.png?v=ca13","favicon-64.png?v=ca13","apple-touch-icon.png?v=ca13","montana-bacf7da47a.png"]
   .map(path=>new URL(path,self.registration.scope).href);
 self.addEventListener("install",event=>{
   event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(files)));
 });
 self.addEventListener("activate",event=>{
-  event.waitUntil(Promise.all([self.clients.claim(),...[5,6,7,8,9,10,11,12].map(v=>caches.delete("cya-gestor-shell-v"+v))]));
+  event.waitUntil(Promise.all([self.clients.claim(),...[5,6,7,8,9,10,11,12,13].map(v=>caches.delete("cya-gestor-shell-v"+v))]));
 });
 self.addEventListener("fetch",event=>{
   const request=event.request;
