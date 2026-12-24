@@ -56,8 +56,6 @@
   "N7": "https://www.argentina.gob.ar/normativa/nacional/decreto-157-2018-307203/texto",
   "N8": "https://www.argentina.gob.ar/normativa/nacional/ley-24522-25379/actualizacion",
   "N9": "https://www.argentina.gob.ar/normativa/nacional/ley-26589-166999/actualizacion",
-  "U1": "https://www.csjn.gov.ar/transparencia/uma",
-  "U2": "https://www.csjn.gov.ar/novedades/detalle/15742",
   "J1": "https://www.cij.gov.ar/blog/d/sentencia-SGU-771a8e1d-564d-43b0-b71f-f2717974b1a0.pdf#page=1",
   "J2": "https://www.cij.gov.ar/m/d/sentencia-SGU-fff44e38-ea5a-41a6-9b0d-ebe38e8017d1.pdf#page=3",
   "J3": "https://www.csjn.gov.ar/tribunales-federales-nacionales/d/sentencia-SGU-ca0f9f45-721e-44ea-8748-579c72bab001.pdf#page=2",
@@ -71,11 +69,11 @@
   "J11": "https://www.csjn.gov.ar/tribunales-federales-nacionales/d/sentencia-SGU-58b2b0e6-f0c2-4234-b376-21c5d428c98c.pdf#page=2",
   "J12": "https://new.cpacf.org.ar/public/noticia/6946/nuevas-herramientas-para-la-defensa-de-los-honorarios-profesionales"
 };
-  const rates=[
-    ['2026-09-01',108005,'2622/2026','https://w3.csjn.gov.ar/novedades/detalle/15242'],
-    ['2026-10-01',110381,'3006/2026',sources.U2],
-    ['2026-11-01',112037,'3576/2026','https://www.csjn.gov.ar/novedades/detalle/16222']
-  ];
+  // La UMA la define el profesional. No se deduce de la fecha ni se consulta Caja.
+  function parseRate(raw) {
+    const n=read(raw);
+    return n&&n.n>0n&&n.mul(100).d===1n?n:null;
+  }
   const scaleTable=[[15,22,33],[45,20,26],[90,18,24],[150,17,22],[450,15,20],[750,13,17],[null,12,15]];
   // Piso del párrafo segundo. Aplicación de ambos extremos al excedente según Bobeda.
   function scale(base) {
@@ -121,9 +119,9 @@
   };
 
   // El mismo modelo describe los campos visibles, la cuenta y el contenido del PDF.
-  function calculate(input={},cashRates={},asOf=today()) {
+  function calculate(input={},asOf=today()) {
     const rows=[], steps=[], warnings=[], errors=[], links=new Map(), data=[];
-    let group='main', base=null, low=null, high=null, reference='', reason='', comparison='', title='', subtitle='', criterion=false;
+    let group='main', base=null, low=null, high=null, reason='', comparison='', title='', subtitle='', criterion=false;
     let applyRole=true, allowStage=false, floor=0, scaleFactor=q(1), manual=false, grade=null;
     let rate,scope,origin,kind,instance='first', date;
     const add=(label,value)=>steps.push([label,value]);
@@ -173,26 +171,11 @@
     link('Ley 27.423','N1');
     group='rate';
     date=day('date',isPay?'Fecha de pago':isCheck?'Fecha del auto':'Fecha de cálculo',asOf);
-    const automatic=rates.filter(([from])=>from<=date).at(-1);
-    const inBook=read(cashRates?.[date.slice(0,7)]);
-    const custom=pick('rateMode','Valor UMA',{auto:'Serie CSJN',manual:'Ingresar con fuente'},automatic?'auto':'manual');
-    if(custom==='auto'&&automatic) {
-      const [from,value,resolution,url]=automatic;
-      rate=q(value); reference='SGA '+resolution+' · desde '+dateLabel(from);
-      link('UMA · CSJN',url);
-      if(date.slice(0,7)>from.slice(0,7))warn('Última UMA incorporada. Verificá eventuales ajustes retroactivos.');
-      if(date>asOf||date.slice(0,7)>'2026-12')fail('rateMode','Para esta fecha, ingresá una UMA verificada con su fuente.');
-    } else if(custom==='manual'){
-      rate=number('manualRate','Valor de 1 UMA',{hint:inBook?'Caja · '+short(inBook):'En pesos'});
-      reference=text('rateSource','Fuente de la UMA','Resolución y vigencia',true);
-      link('UMA · CSJN','U1');
-      if(automatic&&rate.cmp(automatic[1]))warn('Valor manual diferente de la serie incorporada. Verificá fecha y resolución.');
-    } else {
-      fail('rateMode','No hay una UMA incorporada para esa fecha. Elegí “Ingresar con fuente”.');
-      link('UMA · CSJN','U1');
-    }
-    if(!rate?.n)rate=q(1); // Los errores de validación impiden publicar o descargar este valor auxiliar.
-    if(inBook?.n&&rate.cmp(inBook))warn('Caja registra '+short(inBook)+' para ese mes. La calculadora usa '+short(rate)+' y conserva el registro original.');
+    const rawRate=field('manualRate','Valor de la UMA','number',{unit:'$',hint:'Ingresá el valor'});
+    const unitValue=parseRate(rawRate);
+    if(!unitValue)fail('manualRate',rawRate.trim()?'Ingresá un valor de UMA mayor que cero, con hasta dos decimales.':'Ingresá el valor de la UMA.');
+    // Construir los campos del formulario sin dividir por cero. Ningún importe sale de este módulo sin una UMA válida.
+    rate=unitValue||q(1);
     if(date<'2017-12-30'){
       if(isPay)fail('date','Verificá la fecha de pago y el régimen temporal.');
       else review('Revisar el régimen arancelario anterior según la fecha de las tareas.');
@@ -200,7 +183,9 @@
     group='main';
     function result(){
       if(reason){low=null;high=null;comparison='';}
-      return {rows,steps,warnings,errors,links:[...links],data,base,low,high,mode,reference,rate,date,kind,reason,title,subtitle,comparison,instance,grade,criterion,manual};
+      if(!unitValue)return {rows,errors,links:[...links],data:[],steps:[],warnings:[],base:null,low:null,high:null,
+        mode,rate:null,date,kind,reason:'',title,subtitle,comparison:'',instance,grade:null,criterion:false,manual:false};
+      return {rows,steps,warnings,errors,links:[...links],data,base,low,high,mode,rate,date,kind,reason,title,subtitle,comparison,instance,grade,criterion,manual};
     }
     if(isPay){
       const total=uq('regulated','Regulación firme');
@@ -632,7 +617,7 @@
       const expression=(pct,v)=>(g.prev?fmt(g.anchor)+' + ':'')+fmt(g.excess,6,true)+' × '+pct+' % = '+exact(v);
       add('Extremo inferior · art. 21',expression(g.lower,low));
       add('Extremo superior · art. 21',expression(g.upper,high));
-      if(g.gap||g.drop){
+      if(unitValue&&(g.gap||g.drop)){
         group='main';
         warn((g.gap?'Base fraccionaria entre grados. ':'')+(g.drop?'El extremo alto queda por debajo del cierre del tramo previo. ':'')+'Confirmá el cálculo sobre el excedente real antes de emitir.');
         if(pick('gradeOK','Revisión de escala',{no:'Pendiente',yes:'Confirmo el criterio indicado'})!=='yes') fail('gradeOK','Confirmá el criterio del art. 21.');
@@ -762,5 +747,5 @@
     if(reason&&base)add('Base sujeta a revisión',money(base));
     return result();
   }
-  return {q,read,fmt,money,short,uma,exact,scale,calculate,today,dateLabel,rates,modes,kinds};
+  return {q,read,fmt,money,short,uma,exact,scale,calculate,today,dateLabel,parseRate,modes,kinds};
 }());

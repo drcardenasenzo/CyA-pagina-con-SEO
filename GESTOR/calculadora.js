@@ -1,10 +1,10 @@
-/* Cálculos privados por sesión. Sólo se recibe una vista de lectura de Caja y las causas. */
+/* Solo se recuerda el importe de la UMA en este navegador. Los cálculos son de sesión. */
 window.mountCyAFees = function(root,services) {
   'use strict';
-  const {picker,notify,confirmAction,transfer,getRates,getCases,icon}=services;
+  const {picker,notify,confirmAction,transfer,icon}=services;
   const api=window.CyAFees, receipt=window.CyAReceipt;
   if(!api||!receipt)throw Error('No se pudo abrir Calculadora. Actualizá el gestor.');
-  const {calculate,money,short,uma,exact,fmt,today,dateLabel,modes,kinds}=api;
+  const {calculate,money,exact,fmt,today,dateLabel,modes,parseRate}=api;
   const ui=(tag,cl='',text='')=>{
     const e=document.createElement(tag);
     if(cl)e.className=cl;
@@ -20,7 +20,10 @@ window.mountCyAFees = function(root,services) {
     b.onclick=action;return b;
   }
   function details(label,name,content,open=false){
-    const d=ui('details','hc-expand'),s=ui('summary','',label);
+    const d=ui('details','hc-expand hc-'+name+'-toggle'),s=ui('summary','',label);
+    const action=ui('span','hc-disclosure');
+    action.setAttribute('aria-hidden','true');
+    s.append(action);
     d.open=expanded[name]??open;
     d.ontoggle=()=>{if(d.isConnected)expanded[name]=d.open};
     d.append(s,content);return d;
@@ -30,9 +33,38 @@ window.mountCyAFees = function(root,services) {
     line.append(ui('span','',key),ui('strong','',value));return line;
   }
   function anchor(label,url){
-    const a=ui('a','',label+' ↗');a.href=url;a.target='_blank';a.rel='noreferrer noopener';return a;
+    const a=ui('a','',label);a.href=url;a.target='_blank';a.rel='noreferrer noopener';return a;
   }
-  let expanded={},saved=[],current={},report,fields,result,rateBox,caseText='',includeCase=false;
+  let expanded={},saved=[],current={},report,fields,result;
+  const rateKey='cya.calculadora.uma';
+  let rateValue='',lastRate='',editingRate=false,storageAlert=false;
+  function loadRate(){
+    try{
+      const value=parseRate(localStorage.getItem(rateKey));
+      if(!storageAlert)lastRate=value?fmt(value,2,true):'';
+    }catch{} // Si el navegador restringe el almacenamiento se conserva el valor en memoria.
+    rateValue=lastRate;
+    editingRate=false;
+  }
+  function rememberRate(){
+    if(!editingRate)return;
+    const v=parseRate(rateValue);
+    if(!v)return;
+    editingRate=false;
+    lastRate=rateValue=fmt(v,2,true);
+    try{
+      localStorage.setItem(rateKey,v.decimal(2));
+      storageAlert=false;
+    }catch{
+      if(!storageAlert)notify('Este navegador solo permite conservar la UMA durante esta sesión.');
+      storageAlert=true;
+    }
+  }
+  // Confirmar también al salir con el campo todavía activo en un celular.
+  const onVisibility=()=>{if(document.hidden)rememberRate()};
+  window.addEventListener('pagehide',rememberRate);
+  document.addEventListener('visibilitychange',onVisibility);
+  loadRate();
   const drafts=new Map();
   let mode='estimate',kind='general';
   const draftKey=()=>mode==='pay'?'pay':mode+'-'+kind;
@@ -41,7 +73,7 @@ window.mountCyAFees = function(root,services) {
     drafts.set(draftKey(),current);
   }
   loadDraft();
-  const values=()=>calculate(current,getRates());
+  const values=()=>calculate({...current,manualRate:rateValue});
   function restoreFocus(id,previousTop){
     const target=[...root.querySelectorAll('[id]')].find(x=>x.id===id);
     if(!target)return;
@@ -53,18 +85,15 @@ window.mountCyAFees = function(root,services) {
     const before=document.getElementById(id)?.getBoundingClientRect().top;
     if(key==='mode'||key==='kind'){
       const previous=current;
-      includeCase=false;
-      if(key==='kind')caseText='';
       if(key==='mode')mode=value;else kind=value;
       if(!drafts.has(draftKey())){
         const carry=key==='mode'&&mode!=='pay'&&previous.mode!=='pay'?{...previous}:
-          {date:previous.date,rateMode:previous.rateMode,manualRate:previous.manualRate,rateSource:previous.rateSource};
+          {date:previous.date};
         drafts.set(draftKey(),{...carry,mode,kind});
       }
       loadDraft();
     }else {
       current[key]=value;
-      if(key==='date'&&current.rateMode!=='manual')delete current.rateMode;
       if(['origin','breakdown'].includes(key))delete current.outcome;
       if(['decision','firstUnit'].includes(key)){
         delete current.firstFee;delete current.firstARS;delete current.firstRate;
@@ -90,14 +119,14 @@ window.mountCyAFees = function(root,services) {
     }
     return box;
   }
-  function choice(row,onChange){
+  function choice(row){
     const box=ui('div','hc-field hc-pick hc-'+row.key);
     const label=ui('label','',row.label);
     const select=ui('select');
     label.htmlFor=select.id='hc-'+row.key;
     for(const [value,text] of Object.entries(row.list))select.add(new Option(text,value,false,value===row.value));
     box.append(label,select);
-    select.addEventListener('change',()=>onChange?onChange(select.value):set(row.key,select.value,select.id+'-trigger'));
+    select.addEventListener('change',()=>set(row.key,select.value,select.id+'-trigger'));
     return box;
   }
   const assetKeys=i=>Object.keys(current).filter(k=>k.startsWith('asset'+i)&&!/\d/.test(k.charAt(('asset'+i).length)));
@@ -122,7 +151,9 @@ window.mountCyAFees = function(root,services) {
       if(row.count>1)title.append(button('Quitar',()=>dropAsset(row.index,row.count),'hc-minor','trash'));
       return title;
     }
-    const line=ui('div','hc-field hc-'+row.type);
+    const isRate=row.key==='manualRate';
+    const line=ui('div','hc-field hc-'+row.type+(isRate?' hc-rate':''));
+    if(row.unit==='UMA')line.classList.add('hc-quantity');
     const label=ui('label','',row.label),entry=ui('input'),wrap=ui('div','hc-input');
     label.htmlFor=entry.id='hc-'+row.key;
     entry.autocomplete='off';entry.maxLength=row.type==='number'?25:145;
@@ -133,12 +164,19 @@ window.mountCyAFees = function(root,services) {
     }else if(row.type==='number'){
       entry.inputMode='decimal';entry.spellcheck=false;
       entry.placeholder=row.hint||(row.optional?'0':'0,00');
-      if(row.unit)wrap.append(ui('span','hc-unit',row.unit));
+      if(row.unit){
+        const unit=ui('span','hc-unit',row.unit);
+        unit.setAttribute('aria-hidden','true');
+        wrap.append(unit);
+      }
       entry.setAttribute('aria-label',row.label+(row.unit&&!row.label.endsWith('en pesos')?' en '+(row.unit==='$'?'pesos':row.unit):''));
     }else entry.placeholder=row.hint;
     wrap.append(entry);line.append(label,wrap);
     entry.oninput=()=>{
-      current[row.key]=entry.value;
+      if(isRate){
+        editingRate=true;rateValue=entry.value;
+        for(const draft of drafts.values())delete draft.gradeOK;
+      }else current[row.key]=entry.value;
       delete current.gradeOK;
       if(row.type==='date')return;
       // Conservar el nodo de entrada y el teclado al cruzar un tramo de la escala.
@@ -159,35 +197,19 @@ window.mountCyAFees = function(root,services) {
         const v=api.read(entry.value);
         if(v&&entry.value.includes('.'))entry.value=fmt(v,6,true).replaceAll('.','');
       });
+      if(isRate){
+        entry.addEventListener('change',rememberRate);
+        entry.addEventListener('keydown',event=>{if(event.key==='Enter')entry.blur()});
+      }
       entry.addEventListener('blur',()=>{
         const v=api.read(entry.value);
         if(v&&entry.value.trim()&&!report.errors.some(e=>e.key===row.key)){
           entry.value=fmt(v,row.unit==='$'?2:6,true);
-          current[row.key]=entry.value;
+          if(isRate)rememberRate();else current[row.key]=entry.value;
         }
       });
     }
     return line;
-  }
-  function casePicker(){
-    const panel=ui('div','hc-case'),cases=getCases();
-    const list={none:'Sin vincular'};
-    const selected=cases.findIndex(c=>c===caseText);
-    cases.forEach((c,i)=>list['case'+i]=c);
-    const select=choice({key:'reference',label:'Causa',list,value:selected<0?'none':'case'+selected},value=>{
-      caseText=value==='none'?'':cases[Number(value.slice(4))]||'';
-      includeCase=false;paint();restoreFocus('hc-reference-trigger');
-    });
-    panel.append(select);
-    if(caseText){
-      const label=ui('label','hc-check'),check=ui('input');
-      check.type='checkbox';check.checked=includeCase;
-      check.onchange=()=>{includeCase=check.checked};
-      label.append(check,document.createTextNode('Incluir esta referencia en el PDF'));
-      panel.append(label);
-    }
-    panel.append(ui('p','hc-note','Solo durante esta sesión. Los datos de la causa se omiten del PDF salvo indicación expresa.'));
-    return panel;
   }
   function panelOf(group,rows){
     const panel=ui('div','hc-fields hc-group-'+group);
@@ -200,11 +222,12 @@ window.mountCyAFees = function(root,services) {
       const row=ui('div','hc-log-row');
       row.append(ui('strong','',item.report.title+' · '+item.id),ui('span','',dateLabel(item.report.date)+'  /  '+modes[item.report.mode]));
       const buttons=ui('div','hc-actions');
-      buttons.append(button('Descargar',()=>receipt.save(item.report,item.id,item.issued,item.reference),'hc-minor','download'),
+      buttons.append(button('Descargar',()=>receipt.save(item.report,item.id,item.issued),'hc-minor','download'),
         button('Usar como copia',()=>{
           current={...item.input};
           mode=current.mode;kind=current.kind;
-          drafts.set(draftKey(),current);caseText=item.caseText;includeCase=false;expanded={};paint();
+          if(!parseRate(rateValue)||parseRate(rateValue).cmp(item.report.rate))delete current.gradeOK;
+          drafts.set(draftKey(),current);expanded={};paint();
         },'hc-minor'));
       row.append(buttons);list.append(row);
     }
@@ -242,7 +265,7 @@ window.mountCyAFees = function(root,services) {
     if(uncertainty)block.append(ui('p','hc-hint',uncertainty));
 
     if(valid&&r.comparison)block.append(ui('p','hc-status',r.comparison));
-    const usefulWarnings=r.warnings.filter(w=>w!==uncertainty&&!w.startsWith('Última UMA')&&!w.startsWith('Caja registra')&&!w.startsWith('Art. 21. El piso'));
+    const usefulWarnings=r.warnings.filter(w=>w!==uncertainty&&!w.startsWith('Art. 21. El piso'));
     if(valid||preview)for(const w of usefulWarnings)block.append(ui('p','hc-note hc-warning',w));
     const proof=ui('div','hc-proof');
     if(valid||preview){
@@ -254,7 +277,7 @@ window.mountCyAFees = function(root,services) {
     const sources=ui('div','hc-links');
     for(const [name,url] of r.links)sources.append(anchor(name,url));
     proof.append(sources);
-    block.append(details('Ver cálculo y fundamento','proof',proof));
+    block.append(details('Detalle del cálculo','proof',proof));
     const download=button(r.reason?'Descargar constancia de revisión':'Descargar constancia',downloadPDF,'hc-primary','download');
     download.id='hc-download';download.disabled=!valid;block.append(download);
     if(valid&&!r.reason&&mode==='estimate'&&(r.low||r.high)){
@@ -267,40 +290,41 @@ window.mountCyAFees = function(root,services) {
       if(actions.children.length>1)block.append(details('Llevar a Presupuestos','transfer',actions));
     }
     if(previous)previous.replaceWith(block);else result.prepend(block);
-    const unverified=r.errors.some(e=>['date','manualRate','rateMode','rateSource'].includes(e.key));
-    rateBox.replaceChildren(pair('1 UMA',unverified?'Pendiente':short(r.rate),'hc-uma'));
-    if(!unverified)rateBox.append(ui('p','hc-note',dateLabel(r.date)+'  ·  '+r.reference));
-    for(const w of r.warnings.filter(w=>/^(Última UMA|Caja registra|Valor manual)/.test(w)))rateBox.append(ui('p','hc-note',w));
     for(const e of root.querySelectorAll('[aria-invalid]'))e.removeAttribute('aria-invalid');
     for(const e of r.errors){
       const input=document.getElementById('hc-'+e.key);
-      if(current[e.key])input?.setAttribute('aria-invalid','true');
+      if(e.key==='manualRate'?rateValue:current[e.key])input?.setAttribute('aria-invalid','true');
       if(input?.closest('details')&&!input.closest('details').open&&e===r.errors[0])input.closest('details').open=true;
     }
   }
   function downloadPDF(){
+    rememberRate();
     const r=values();
     if(r.errors.length){report=r;output();return}
     const id=today().replaceAll('-','').slice(2)+'-'+crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase().padStart(6,'0');
-    const item={id,report:r,input:{...current},issued:today(),reference:includeCase?caseText:'',caseText};
+    const item={id,report:r,input:{...current},issued:today()};
     try{
-      receipt.save(r,id,item.issued,item.reference);
+      receipt.save(r,id,item.issued);
       saved.unshift(item);saved.length=Math.min(15,saved.length);
       expanded.archive=false;paint();
       notify('Constancia '+id+' generada.');
     }catch{notify('No se pudo generar la constancia. Revisá los datos y reintentá.','error')}
   }
   function reset(){
-    drafts.clear();expanded={};saved=[];mode='estimate';kind='general';caseText='';includeCase=false;
-    root.replaceChildren();report=null;fields=result=rateBox=null;loadDraft();
+    rememberRate();
+    window.removeEventListener('pagehide',rememberRate);
+    document.removeEventListener('visibilitychange',onVisibility);
+    drafts.clear();expanded={};saved=[];mode='estimate';kind='general';
+    root.replaceChildren();report=null;fields=result=null;
   }
   function paint(){
+    rememberRate();
     report=values();
     const by=group=>report.rows.filter(f=>f.group===group&&f.key!=='mode');
     const bar=ui('div','hc-top');
     const resetBtn=button('Nuevo',()=>{
-      const clean=()=>{drafts.clear();caseText='';includeCase=false;mode='estimate';kind='general';expanded={};loadDraft();paint()};
-      confirmAction('Se restablecerán los borradores de la calculadora. Se conservarán las constancias de esta sesión.',clean,'¿Iniciar otro cálculo?','Iniciar');
+      const clean=()=>{drafts.clear();loadRate();mode='estimate';kind='general';expanded={};loadDraft();paint()};
+      confirmAction('Se borrarán los datos ingresados. Se conservarán el valor de la UMA y las constancias de esta sesión.',clean,'¿Iniciar otro cálculo?','Iniciar');
     },'hc-reset','plus');
     resetBtn.setAttribute('aria-label','Nuevo cálculo');
     bar.append(segment(report.rows[0]),resetBtn);
@@ -312,36 +336,41 @@ window.mountCyAFees = function(root,services) {
     if(current.components==='parts')compactBasics.length=0;
     for(const f of practice)if(f.key==='outcome'&&f.value!=='complete')common.add(f.key);
     const simple=practice.filter(f=>common.has(f.key)),advanced=[...compactBasics,...practice.filter(f=>!common.has(f.key))];
+    const date=by('rate').find(f=>f.key==='date');
+    const unit=by('rate').find(f=>f.key==='manualRate');
+    const first=main.filter(f=>f.key!=='kind'&&!compactBasics.includes(f));
     if(mode==='pay')fields.append(ui('h2','','Honorarios regulados'));
-    fields.append(panelOf('main',main.filter(f=>!compactBasics.includes(f))));
+    if(mode==='estimate')advanced.push(date);
+    else first.unshift(date);
+    fields.append(panelOf('main',[...main.filter(f=>f.key==='kind'),unit,...first]));
     if(simple.length)fields.append(panelOf('practice',simple));
     if(by('check').length)fields.append(panelOf('check',by('check')));
-    const rate=panelOf('rate',by('rate'));
-    rateBox=ui('div','hc-rate-box');
     const settings=ui('div','hc-card hc-settings');
-    const rateDetails=details(mode==='pay'?'Fecha de pago y UMA':mode==='check'?'Fecha del auto y UMA':'Fecha y valor de la UMA','rate',rate,
-      mode!=='estimate'||report.errors.some(e=>e.key==='manualRate'));
-    if(report.errors.some(e=>by('rate').some(f=>f.key===e.key)))rateDetails.open=true;
-    rateBox.addEventListener('click',()=>{rateDetails.open=!rateDetails.open});
-    fields.append(rateBox,rateDetails);
     if(advanced.length||by('scope').length){
       const more=panelOf('extra',[...advanced,...by('scope')]);
-      const other=details('Encuadre y participación','more',more);
+      const other=details('Más opciones','more',more);
       if(report.errors.some(e=>[...advanced,...by('scope')].some(f=>f.key===e.key)))other.open=true;
       settings.append(other);
     }
-    settings.append(details('Vincular una causa','case',casePicker()));
     result=ui('aside','hc-side');
     if(saved.length){
       const archiveCard=ui('div','hc-archive hc-card');
       archiveCard.append(details('Constancias de esta sesión ('+saved.length+')','archive',archive()));
       result.append(archiveCard);
     }
-    const left=ui('div','hc-left');left.append(fields,settings);layout.append(left,result);
+    const left=ui('div','hc-left');
+    left.append(fields);
+    if(settings.childElementCount)left.append(settings);
+    layout.append(left,result);
     root.replaceChildren(bar,layout);
     root.querySelectorAll('select').forEach(picker);
     output();
   }
   paint();
-  return {reset,refresh:paint};
+  return {reset,refresh(){
+    const previous=rateValue;
+    rememberRate();loadRate();
+    if(previous!==rateValue)for(const draft of drafts.values())delete draft.gradeOK;
+    paint();
+  }};
 };

@@ -5,7 +5,7 @@
 })(function(api) {
   'use strict';
   if(!api)return;
-  const {money,short,uma,exact,fmt,dateLabel,modes,kinds}=api;
+  const {money,short,uma,exact,dateLabel,modes}=api;
   const cp='€?‚ƒ„…†‡ˆ‰Š‹Œ?Ž??‘’“”•–—˜™š›œ?žŸ';
   // Las fuentes base de PDF usan WinAnsi. Las cadenas se escriben siempre en hexadecimal.
   function hex(value){
@@ -19,11 +19,10 @@
       '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
       '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
     const ref=obj=>{objs.push(obj);return (objs.length-1)+' 0 R'};
-    const kids=pages.map(({ops,links})=>{
+    const kids=pages.map(({ops})=>{
       const stream=ops.join('\n')+'\n';
       const body=ref('<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream');
-      const ann=links.map(([x,y,w,url])=>ref('<< /Type /Annot /Subtype /Link /Rect ['+[x,842-y-3,x+w,842-y+11].join(' ')+'] /Border [0 0 0] /A << /S /URI /URI <'+hex(url)+'> >> >>'));
-      return ref('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /R 3 0 R /B 4 0 R >> >> /Contents '+body+' /Annots ['+ann.join(' ')+'] >>');
+      return ref('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /R 3 0 R /B 4 0 R >> >> /Contents '+body+' >>');
     });
     objs[2]='<< /Type /Pages /Count '+kids.length+' /Kids ['+kids.join(' ')+'] >>';
     let out='%PDF-1.4\n',index='0000000000 65535 f \n';
@@ -36,12 +35,15 @@
   }
   function summary(r){
     if(r.reason)return [[r.base?'Base sujeta a revisión':'Revisión profesional',r.base?money(r.base):'Sin cuantificar',''],['Honorarios','Pendientes','']];
-    if(r.mode==='pay')return [['Saldo en UMA',exact(r.low),''],['Capital al pago',money(r.low.mul(r.rate)),'']];
+    if(r.mode==='pay'){
+      if(!r.rate||!r.low)return [['Saldo en UMA','—',''],['Capital al pago','—','']];
+      return [['Saldo en UMA',exact(r.low),''],['Capital al pago',money(r.low.mul(r.rate)),'']];
+    }
     const pair=(v,label,absent)=>[label,v?uma(v):absent,v?money(v.mul(r.rate)):''];
     return [pair(r.low,r.manual?'Inferior simulado':'Mínimo estimado','Sin mínimo expreso'),
       pair(r.high,r.manual?'Superior simulado':'Máximo estimado',r.high?'':r.warnings.some(x=>x.includes('ambos extremos'))?'Revisar escala':'Sin máximo expreso')];
   }
-  function create(r,id,issued,caseLabel=''){
+  function create(r,id,issued){
     if(r.errors.length)throw Error('Revisá los datos antes de descargar.');
     const ctx=typeof document==='undefined'?null:document.createElement('canvas').getContext('2d');
     const width=(s,n,b=false)=>{
@@ -76,7 +78,7 @@
       draw([.085,'g',x+r,a,'m',z-r,a,'l',z-k,a,z,a-k,z,a-r,'c',z,b+r,'l',z,b+k,z-k,b,z-r,b,'c',x+r,b,'l',x+k,b,x,b+k,x,b+r,'c',x,a-r,'l',x,a-k,x+k,a,x+r,a,'c f'].join(' '));
     }
     function start(){
-      page={ops:[],links:[]};pages.push(page);
+      page={ops:[]};pages.push(page);
       box(40,28,36,36,8);label(44,51,'CyA',14,true,1,28);
       label(87,43,'Cárdenas y Asociados',13,true);label(87,59,'Dr. Cárdenas Enzo Javier',9.8,false,.36);
       label(555,43,'LEY 27.423   /   '+modes[r.mode].toUpperCase(),9,true,.34,248,true);
@@ -91,13 +93,13 @@
         summary(r).forEach(([caption,value,ars],i)=>{
           const x=58+257*i;
           label(x,178,caption,10.8,false,.87,218);
-          label(x,210,value,23.5,true,1,219);
-          label(x,237,ars,16.6,false,.97,219);
+          label(x,ars?210:222,value,23.5,true,1,219);
+          if(ars)label(x,237,ars,16.6,false,.97,219);
         });
         y=279;
       }else{label(40,107,'Constancia de cálculo de honorarios  /  '+r.title,15,true);y=128;}
     }
-    const space=n=>{if(y+n>756)start()};
+    const space=n=>{if(y+n>798)start()};
     function heading(t){space(58);label(40,y+13,t,14,true);y+=25}
     function row(key,val,math=false){
       const left=wrap(key,math?187:129,10.25,!math),right=wrap(val,math?308:355,10.25,math);
@@ -116,8 +118,7 @@
     start();
     heading('Datos utilizados');
     box(40,y,515,23,4);label(46,y+15,'Concepto',9,true,1);label(188,y+15,'Detalle',9,true,1);y+=23;
-    if(caseLabel)row('Referencia',caseLabel);
-    row(r.mode==='pay'?'Fecha de pago':'Fecha de cálculo',dateLabel(r.date)+'   ·   1 UMA = '+short(r.rate)+'   ·   '+r.reference);
+    row(r.mode==='pay'?'Fecha de pago':r.mode==='check'?'Fecha del auto':'Fecha de cálculo',dateLabel(r.date)+'   ·   1 UMA = '+short(r.rate));
     r.data.forEach(([k,v])=>row(k,v));
     const origin=r.rows.find(f=>f.key==='outcome');
     if(origin&&origin.value!=='complete')row('Finalización',origin.list[origin.value]);
@@ -129,27 +130,17 @@
     y+=12;
     if(r.comparison&&r.mode==='pay')paragraph(r.comparison,true);
     if(r.reason)paragraph(r.reason,true);
-    for(const note of r.warnings)if(note!==r.reason)paragraph(note);
+    for(const note of r.warnings)if(note!==r.reason&&!note.startsWith('Art. 21. El piso'))paragraph(note);
     if(r.mode!=='pay')paragraph('Estimación del estudio sujeta a la labor acreditada (arts. 15 y 16). No constituye una regulación judicial, un convenio ni un recibo. Importes sin IVA, aportes, gastos, costas ni intereses por mora.');
     else paragraph('Equivalencia conforme al art. 51. Los conceptos adicionales se informan por separado. Esta constancia no acredita el pago.');
-    pages.forEach((p,i)=>{
-      page=p;rule(767);
-      label(40,786,'FUENTES',8.5,true,.32);
-      let x=102;
-      for(const [name,url] of r.links){
-        if(!url.startsWith('https://'))continue;
-        const w=width(name,8.3,true);
-        if(x+w>555)break;
-        label(x,786,name,8.3,true);rule(789,x,x+w,.35);
-        page.links.push([x,786,w,url]);x+=w+16;
-      }
-      label(40,810,'CyA   /   Justicia nacional y federal   /   Cálculo orientativo',9,false,.36);
-      label(555,810,(i+1)+'   /   '+pages.length,9,true,.36,50,true);
+    if(pages.length>1)pages.forEach((p,i)=>{
+      page=p;
+      label(555,816,(i+1)+' / '+pages.length,9,false,.4,50,true);
     });
     return file(pages);
   }
-  function save(r,id,issued,caseLabel){
-    const bytes=create(r,id,issued,caseLabel);
+  function save(r,id,issued){
+    const bytes=create(r,id,issued);
     const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
     const a=document.createElement('a');
     a.href=url;a.download='Constancia-CyA-'+id+'.pdf';
