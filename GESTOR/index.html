@@ -5076,6 +5076,13 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
 }
 </style>
   <link rel="stylesheet" href="./calculadora.css?v=hc16">
+  <style>
+    /* Ocultar el paisaje únicamente mientras está abierta la Turnera. */
+    html[data-theme] #app-container main#canvas[data-page=turnera]{background-image:none}
+    #canvas[data-page=turnera] .mountain,body:has(#app-container:not(.hidden) #canvas[data-page=turnera]) #wallpaper{display:none}
+    #turnera-view{min-width:0}
+    body:has(#canvas[data-page=turnera]) #desktop-tabs:not(.tracking):not(:focus-within) .desktop-lens{visibility:hidden}
+  </style>
 </head>
 <body>
   <!-- Lucide Static 1.95.0 · https://lucide.dev
@@ -5153,6 +5160,7 @@ SOFTWARE.
     <g id="i-search"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></g>
     <g id="i-logout"><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></g>
     <g id="i-calendar"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></g>
+    <g id="i-turnera"><path d="M8 2v4m8-4v4M3 9h17M9 21H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h11a3 3 0 0 1 3 3v2"/><circle cx="16.5" cy="16.5" r="5.5"/><path d="M16.5 13.6v3l1.8 1.2"/></g>
     <g id="i-plus"><path d="M5 12h14" /><path d="M12 5v14" /></g>
     <g id="i-wallet"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></g>
     <g id="i-card"><rect width="20" height="14" x="2" y="5" rx="2" /><line x1="2" x2="22" y1="10" y2="10" /><path d="M6 14h2" /></g>
@@ -5343,6 +5351,7 @@ SOFTWARE.
         <section id="clients-view" hidden></section>
 
         <section id="calculator-view" aria-label="Calculadora de honorarios" hidden></section>
+        <section id="turnera-view" aria-label="Turnera" hidden></section>
         <section id="budgets-view" aria-label="Presupuestos" hidden>
           <div class="v3-quote-tools"><nav class="quote-tabs segmented" aria-label="Pasos del presupuesto">
             <button data-go="budgets">Honorarios</button><button data-go="costs">Costos</button><button data-go="preview">Vista previa</button>
@@ -5478,6 +5487,8 @@ SOFTWARE.
   <script src="./honorarios.js?v=hc16"></script>
   <script src="./honorarios-pdf.js?v=hc16"></script>
   <script src="./calculadora.js?v=hc16"></script>
+  <script src="./turnera-modelo.js?v=tu17"></script>
+  <script src="./turnera.js?v=tu17"></script>
   <script>
   (() => {
     'use strict';
@@ -5517,6 +5528,9 @@ SOFTWARE.
       }],
       calendar: ["Calendario","calendar","calendar",{
         "Calendario": [["calendar","calendar","Vista mensual"],["today","clock","Ir a hoy"]]
+      }],
+      turnera: ["Turnera","turnera","turnera",{
+        "Turnera": [["turnera","turnera","Disponibilidad y honorarios de consultas"]]
       }],
       links: ["Enlaces","link","links",{
         "Sitio del estudio": [["links","link","Todos los enlaces"]]
@@ -5653,6 +5667,7 @@ SOFTWARE.
       for(const index of viewMemory.keys())if(index>=viewIndex)viewMemory.delete(index);
     }
     function closeTopLayer(){
+      if(state.view==="turnera"&&turnera?.closeTop())return true;
       const dialog=document.querySelector("dialog[open]");
       if(dialog){
         if(dialog.requestClose)dialog.requestClose();
@@ -5695,7 +5710,52 @@ SOFTWARE.
       const key=moduleFor(page);
       if(key)leaveClient(()=>showView(page,kind,key));
     }
-    let feeCalculator;
+    let feeCalculator,turnera;
+    async function turneraAgenda(month){
+      if(!state.ready||locked||calendars.length<2)throw Error("Agenda no disponible");
+      const lists=await Promise.all(calendars.map(async c=>{
+        const events=[];
+        let page;
+        do{
+          const data=await requestCalendar(c,{op:"list",from:month+"-01T00:00:00-03:00",to:addMonths(month,1)+"-01T00:00:00-03:00",page});
+          if(locked||state.view!=="turnera")throw Error("Vista cerrada");
+          for(const {id,iCalUID,summary,status,transparency,attendees,start,end} of data.items||[]){
+            if(attendees?.some(x=>x.self&&x.responseStatus==="declined"))continue;
+            events.push({id,iCalUID,summary,status,transparency,start,end,origin:c.name});
+          }
+          page=data.nextPageToken;
+        }while(page);
+        return events;
+      }));
+      const local=state.events.filter(e=>e.date?.slice(0,7)===month).map(e=>{
+        const at=e.date+"T"+e.time+":00-03:00";
+        return {id:e.id,summary:e.title,origin:"Gestor",
+          start:e.time?{dateTime:at}:{date:e.date},
+          end:e.time?{dateTime:new Date(Date.parse(at)+3600000).toISOString()}:{date:new Date(Date.parse(e.date)+86400000).toISOString().slice(0,10)}};
+      });
+      return [...local,...lists.flat()];
+    }
+    function openTurnera(){
+      const host=el("turnera-view");
+      try{
+        turnera??=window.mountCyATurnera(host,{
+          load:()=>state.turnera,
+          async save(settings){
+            if(locked||!state.ready||writing||stale)return false;
+            let done=false;
+            await commitBook({...book(),turnera:settings},()=>{done=true});
+            return done;
+          },
+          agenda:turneraAgenda,
+          showDay(day){setView("calendar");calendarDay(day,true)},
+          scrollTop:()=>canvas.scrollTo(0,0)
+        });
+        turnera.show();
+      }catch(error){
+        (host.shadowRoot||host).textContent="No se pudo abrir Turnera. Actualizá el gestor y volvé a intentar.";
+        console.error("Turnera",error);
+      }
+    }
     function openFeeCalculator(){
       const area=el("calculator-view");
       if(feeCalculator){feeCalculator.refresh();return}
@@ -5737,7 +5797,8 @@ SOFTWARE.
       setNavigation(page,key,groups);
       el("page-title").textContent=financeTitles[page]||title;
       displayFinance(page);
-      for(const area of ["clients","budgets","calculator","links","calendar"])el(area+"-view").hidden=key!==area;
+      if(was==="turnera"&&key!=="turnera")turnera?.hide();
+      for(const area of ["clients","budgets","calculator","links","calendar","turnera"])el(area+"-view").hidden=key!==area;
       el("records-search").value=saved?.search||"";
       el("kind").value=kind;syncKind();
       const directory=key==="clients"||key==="till";
@@ -5761,13 +5822,14 @@ SOFTWARE.
         renderCalendar();
       }
       if(key==="calculator")openFeeCalculator();
+      if(key==="turnera")openTurnera();
       if(key==="links")renderSiteLinks();
       if(key==="finance")renderAll();
       el("privacy").hidden=key!=="finance";
       el("privacy").setAttribute("aria-pressed",String(state.masked));
       canvas.scrollTo(0,saved?.top||0);
       if(page!==was&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
-        const order=["finance","clients","till","calendar","budgets","calculator","links"];
+        const order=["finance","clients","till","calendar","turnera","budgets","calculator","links"];
         const direction=before?Math.sign(order.indexOf(key)-order.indexOf(before)):0;
         const easing=motionCurve("glide");
         for(const p of canvas.querySelectorAll(".wrap > section:not([hidden])")){
@@ -6883,7 +6945,7 @@ SOFTWARE.
     const isMonth=m=>/^(19|20|21)\d{2}-(0[1-9]|1[0-2])$/.test(m);
     const monthField='type="month" min="1900-01" max="2199-12" pattern="(19|20|21)[0-9]{2}-(0[1-9]|1[0-2])" placeholder="AAAA-MM"';
     const emptyCash=()=>({agreements:[],entries:[],expenses:[]});
-    const book=()=>({version:1,incomeReset:true,contacts:state.contacts,rates:state.rates,cash:state.cash,events:state.events});
+    const book=()=>({version:1,incomeReset:true,contacts:state.contacts,rates:state.rates,cash:state.cash,events:state.events,turnera:state.turnera});
     const cashViews={collections:"Control mensual","cash-plans":"Planes y acuerdos","cash-referrals":"Referidos","cash-incomes":"Ingresos puntuales","cash-expenses":"Egresos"};
     const bytes64=bytes=>{
       let result="";
@@ -6930,6 +6992,7 @@ SOFTWARE.
       state.rates=value.rates;
       state.cash=value.cash||emptyCash();
       state.events=value.events||[];
+      state.turnera=value.turnera;
     }
     const idSides=["front","back"];
     const dniNumber=p=>String(p.dni||"").replace(/[.\s-]/g,"");
@@ -8949,6 +9012,7 @@ SOFTWARE.
       locked=true;state.ready=false;dirtyClient=false;writing=false;storageKey=null;
       viewMemory.clear();openRecord=null;
       hideBudgetMenu();feeCalculator?.reset();feeCalculator=null;
+      turnera?.reset();turnera=null;state.turnera=undefined;
       stopWatching?.();stopWatching=null;
       el("app-container").classList.add("hidden");
       document.querySelectorAll("dialog[open]").forEach(d=>d.close());
@@ -9065,13 +9129,14 @@ SOFTWARE.
       if(data.cipher===savedBook)return;
       if(locked)return;
       if(writing){setTimeout(()=>receive(data,accept),200);return}
-      const editing=()=>dirtyClient||document.querySelector("dialog[open]")||!el("back-client").hidden;
+      const editing=()=>dirtyClient||turnera?.editing()||document.querySelector("dialog[open]")||!el("back-client").hidden;
       try{
         const newer=await unpackBook(data.cipher);
         if(editing()||writing)throw Error();
         if(!accept())return;savedBook=data.cipher;applyBook(newer);
         if(Object.hasOwn(financeTitles,state.view))renderAll();
         else if(["calendar","today"].includes(state.view))renderCalendar();
+        else if(state.view==="turnera")turnera?.update();
         else if(!el("clients-view").hidden){updateCounters();clientsHome()}
       }catch{stale=true;showToast("Cambió el registro en otro dispositivo. Recargá antes de continuar.","error")}
     }
@@ -9419,6 +9484,7 @@ SOFTWARE.
       }
       const defaults={
         home:"saldo ingresos egresos resumen flujo de caja",
+        turnera:"turnos consultas disponibilidad reservas horarios asesorías mercado pago",
         current:"directorio fichas personas causas",collections:"cobros cuotas pagos honorarios",
         calendar:"agenda citas eventos",budgets:"honorarios cotización",calculator:"honorarios ley 27423 27 423 escala alimentos sucesiones UMA regulación arancel acuerdos mediación extrajudicial homologación pretensión",links:"sitio web",
         month:"registros ingresos egresos",past:"inactivos",filed:"archivados",today:"agenda hoy"

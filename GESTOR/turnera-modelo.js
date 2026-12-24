@@ -1,0 +1,130 @@
+'use strict';
+/* Turnera privada. Las fechas son civiles en Buenos Aires y los montos se expresan en centavos. */
+const CyATurneraModelo=(()=>{
+ const amounts=[{label:'Al instante',bps:629},{label:'10 días',bps:439},{label:'18 días',bps:339},{label:'35 días',bps:149}];
+ const areas=[
+   ['Derecho de Familia','Alimentos','Divorcio','Régimen de comunicación','Cuidado personal','Filiación','Violencia familiar','Autorización para viajar','Unión convivencial','Compensación económica'],
+   ['Sucesiones y patrimonio','Sucesiones','Donaciones','Cuestiones patrimoniales','Concursos y quiebras'],
+   ['Otras consultas','Derecho del Consumidor','Derecho de la Salud','Derecho laboral · empleadores','Derecho laboral · trabajadores','Accidentes laborales','Accidentes de tránsito','Derecho penal','Derecho previsional','Ejecuciones fiscales de ARCA']
+ ];
+ const names=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+ const months=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+ const pad=n=>String(n).padStart(2,'0');
+ const asDate=s=>new Date(s+'T12:00:00Z');
+ const asKey=d=>d.toISOString().slice(0,10);
+ const plus=(s,n)=>asKey(new Date(+asDate(s)+86400000*n));
+ const week=s=>(asDate(s).getUTCDay()+6)%7;
+ const shift=(s,n)=>{let d=asDate(s.slice(0,7)+'-01');d.setUTCMonth(d.getUTCMonth()+n);return asKey(d).slice(0,7)};
+ const fullMonth=s=>months[Number(s.slice(5,7))-1]+' '+s.slice(0,4);
+ const longDay=s=>names[week(s)]+' '+Number(s.slice(8,10))+' de '+months[Number(s.slice(5,7))-1].toLowerCase();
+ const monthDays=ym=>Array.from({length:asDate(plus(shift(ym,1)+'-01',-1)).getUTCDate()},(_,i)=>ym+'-'+pad(i+1));
+ const time=n=>pad(Math.floor(n/60))+':'+pad(n%60);
+ const minutes=t=>Number(t.slice(0,2))*60+Number(t.slice(3,5));
+ const money=c=>'$'+(c/100).toLocaleString('es-AR',{minimumFractionDigits:c%100?2:0, maximumFractionDigits:2});
+ const price=(net,bps,iva)=>{
+   if(!Number.isSafeInteger(net)||net<=0||![bps,iva].every(v=>Number.isSafeInteger(v)&&v>=0&&v<=5000))throw Error('Importe o porcentaje fuera de rango.');
+   // La comisión se descuenta del total cobrado. Redondeo por componente.
+   const breakdown=total=>{
+     const fee=Math.round(total*bps/10000);
+     const vat=Math.round(fee*iva/10000);
+     return {net:total-fee-vat,fee,vat,total,cost:fee+vat,bps,iva};
+   };
+   let total=Math.round(net/(1-bps/10000*(1+iva/10000)));
+   while(breakdown(total).net<net)total++;
+   while(total>1 && breakdown(total-1).net>=net)total--;
+   return breakdown(total);
+ };
+ const zone='America/Argentina/Buenos_Aires';
+ const argentina=new Intl.DateTimeFormat('sv-SE',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+ const now=()=>argentina.format(new Date());
+ const defaults=(today=now().slice(0,10))=>({
+   live:true,from:today.slice(0,7)+'-01',until:plus(shift(today,13)+'-01',-1),buffer:120,step:30,term:0,bps:629,iva:2100,
+   disabled:[],formats:[
+    {key:'call',title:'Llamada',via:'Por teléfono',icon:'phone',duration:30,net:3000000,active:true},
+    {key:'video',title:'Videollamada',via:'Google Meet',icon:'video',duration:30,net:5000000,active:true},
+    {key:'office',title:'Presencial',via:'En el estudio',icon:'building',duration:50,net:8000000,active:true}
+   ],
+   rules:names.map((_,i)=>i<5?[[600,780],[900,i===4?1020:1080]]:[]),
+   closed:[{a:'2027-01-01',b:'2027-01-31'}],custom:{},
+   busy:[], overrides:{}, loaded:''
+ });
+ // Mantener separados los ajustes permanentes, los eventos de Google y las pruebas del cliente.
+ const preferences=state=>{
+   const {live,buffer,step,term,bps,iva,disabled,formats,rules,closed,custom,overrides}=state;
+   return structuredClone({live,buffer,step,term,bps,iva,disabled,formats,rules,closed,custom,overrides});
+ };
+ function restore(saved,today){
+   const state=defaults(today);
+   if(!saved)return state;
+   for(const key of Object.keys(preferences(state))){
+     if(Object.hasOwn(saved,key))state[key]=structuredClone(saved[key]);
+   }
+   if(![10,15,20,30,45,60].includes(state.step))state.step=30;
+   return state;
+ }
+ const fee=(state,fmt)=>price(fmt.net,state.bps,state.iva);
+ function makeBooking(state,person,fmt,day,start,id){
+   return {id,person:{...person},format:{...fmt},day,start,end:start+fmt.duration,face:fmt.key==='office',payment:fee(state,fmt)};
+ }
+ // Dividir eventos de varios días por medianoches locales. El fin es exclusivo.
+ function agendaRows(month,items){
+   const rows=new Map();
+   const startMonth=month+'-01',endMonth=shift(month,1)+'-01';
+   for(const e of items){
+     if(e.status==='cancelled'||e.transparency==='transparent'||e.attendees?.some(a=>a.self&&a.responseStatus==='declined'))continue;
+     const all=!!e.start?.date, when=dt=>dt?.date||argentina.format(new Date(dt.dateTime));
+     if(!e.start||!e.end)continue;
+     const a=when(e.start),b=when(e.end),from=a.slice(0,10),until=b.slice(0,10);
+     const start=all?0:minutes(a.slice(11,16)),end=all?0:minutes(b.slice(11,16));
+     const title=e.summary||'Ocupado';
+     const face=!all&&/\bpresencial(?:es)?\b/i.test(title)&&!/\b(?:no presencial|virtual|remot[ao]|videollamada)\b/i.test(title);
+     const id=[e.iCalUID||e.id||title,a].join('|');
+     for(let d=from<startMonth?startMonth:from;d<endMonth&&(d<until||d===until&&end>0);d=plus(d,1)){
+       const key=id+'|'+d;
+       if(!rows.has(key))rows.set(key,{id,day:d,title,all,face,origin:e.origin,start:d===from?start:0,end:d===until?end:1440});
+     }
+   }
+   return [...rows.values()];
+ }
+ function intervals(state,day){
+   if(day<state.from||day>state.until||state.closed.some(x=>x.a<=day&&day<=x.b))return [];
+   return state.custom[day]??state.rules[week(day)];
+ }
+ // Se aplica el margen una sola vez entre dos compromisos, si alguno requiere traslado.
+ function slots(state,day,fmt){
+   if(!fmt||!state.live||!fmt.active||day.slice(0,7)!==state.loaded)return [];
+   const today=now();
+   if(day<today.slice(0,10))return [];
+   const ranges=intervals(state,day);
+   if(!ranges.length)return [];
+   const events=state.busy.filter(x=>x.day===day);
+   const result=[];
+   for(const [a,b] of ranges){
+     for(let t=a;t+fmt.duration<=b;t+=state.step){
+       if(day===today.slice(0,10)&&t<=minutes(today.slice(11,16)))continue;
+       if(events.every(e=>{
+         const gap=(fmt.key==='office'||e.face)?state.buffer:0;
+         return t>=e.end+gap||t+fmt.duration+gap<=e.start;
+       }))result.push(t);
+     }
+   }
+   return result;
+ }
+ function first(state,fmt,ym=state.loaded){
+   if(!ym||ym!==state.loaded)return null;
+   let d=ym?ym+'-01':state.from;
+   const last=ym?plus(shift(ym,1)+'-01',-1):state.until;
+   const choices=fmt?[fmt]:state.formats.filter(f=>f.active);
+   for(;d<=last;d=plus(d,1)){
+     const t=Math.min(...choices.map(f=>slots(state,d,f)[0]??Infinity));
+     if(Number.isFinite(t))return {day:d,t};
+   }
+   return null;
+ }
+ function invitation(b){
+   return {title:'Consulta · '+b.person.name,where:b.format.key==='video'?'Google Meet':b.format.key==='office'?'Estudio jurídico':'Llamada al '+b.person.phone,
+     day:b.day,start:b.start,end:b.end,guest:b.person.email};
+ }
+ return {amounts,areas,names,months,pad,plus,week,shift,fullMonth,longDay,monthDays,time,minutes,money,price,fee,now,restore,preferences,agendaRows,defaults,makeBooking,intervals,slots,first,invitation};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=CyATurneraModelo;
