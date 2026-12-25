@@ -4421,6 +4421,12 @@ html[data-theme] #app-container #side #account button.plain:hover{background:var
 #canvas #calendar-view #agenda-list .agenda-item strong{grid-column:auto;color:var(--sub)}
 #canvas #calendar-view #agenda-list .agenda-item small{white-space:pre-line;overflow-wrap:anywhere}
 #canvas #calendar-view #agenda-list .agenda-item b{overflow-wrap:anywhere}
+#agenda-list .meet-actions{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin-top:8px}
+#agenda-list .agenda-meet{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;line-height:1.2;padding:8px 13px;background:var(--ink);color:var(--paper,#fff);border-radius:20px;text-decoration:none;font-size:13px;font-weight:600}
+#agenda-list .agenda-meet svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+#agenda-list .agenda-meet:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+html[data-theme=dark] #agenda-list .agenda-meet{color:#18181a}
+@media(max-width:700px){#agenda-list .agenda-meet{min-height:44px}}
 html[data-theme] #agenda-dialog #agenda-form #event-name{background:none;box-shadow:none;color:var(--ink);border:0;border-radius:0;padding:4px 0 9px}
 #agenda-dialog #agenda-form #destination{display:flex;width:100%;margin:0 0 7px}
 #agenda-dialog #agenda-form #destination button{flex:1;min-height:34px}
@@ -5487,8 +5493,8 @@ SOFTWARE.
   <script src="./honorarios.js?v=hc16"></script>
   <script src="./honorarios-pdf.js?v=hc16"></script>
   <script src="./calculadora.js?v=hc16"></script>
-  <script src="./turnera-modelo.js?v=tu20"></script>
-  <script src="./turnera.js?v=tu20"></script>
+  <script src="./turnera-modelo.js?v=tu21"></script>
+  <script src="./turnera.js?v=tu21"></script>
   <script>
   (() => {
     'use strict';
@@ -5720,6 +5726,7 @@ SOFTWARE.
           const data=await requestCalendar(c,{op:"list",from:month+"-01T00:00:00-03:00",to:addMonths(month,1)+"-01T00:00:00-03:00",page});
           if(locked||state.view!=="turnera")throw Error("Vista cerrada");
           for(const {id,iCalUID,summary,status,transparency,attendees,start,end} of data.items||[]){
+            if(c.index===0&&/^c1b[0-9a-f]{32}$/.test(id))continue;
             if(attendees?.some(x=>x.self&&x.responseStatus==="declined"))continue;
             events.push({id,iCalUID,summary,status,transparency,start,end,origin:c.name});
           }
@@ -6369,6 +6376,22 @@ SOFTWARE.
     }
 
     let selectedDay=localDate(),dayChosen=false;
+    function calendarMeet(event){
+      const video=event?.conferenceData?.entryPoints?.find(e=>e.entryPointType==="video")?.uri;
+      for(const value of [event?.hangoutLink,video,event?.location,event?.description]){
+        if(typeof value!=="string")continue;
+        const match=value.match(/(?:^|[\s"'(>])(https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3})(?=$|[\s?&#"'.,<)])/i);
+        if(match)return match[1];
+      }
+      return "";
+    }
+    function calendarMeetButton(url){
+      const link=create("a","agenda-meet");
+      link.href=url;link.target="_blank";link.rel="noopener noreferrer";
+      link.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="13" height="14" rx="3"/><path d="m15.5 10 6-3.5v11l-6-3.5Z"/></svg>';
+      link.append(document.createTextNode("Unirse a Meet"));
+      return link;
+    }
     function calendarDay(day,focus=false){
       dayChosen=focus;
       selectedDay=day;
@@ -6422,13 +6445,16 @@ SOFTWARE.
         const row=create("div","agenda-item"),info=create("div");
         info.append(create("b","",entry.title));
         if(entry.google)info.append(create("small","",entry.calendar.name));
-        const turnKey=entry.calendar?.index===1&&/^c1a[0-9a-f]{32}$/.test(entry.google?.id||"")?entry.google.id.slice(3):"";
+        const turnKey=entry.turnKey,meet=calendarMeet(entry.google);
+        const quick=create("div","meet-actions");
+        if(meet)quick.append(calendarMeetButton(meet));
         if(turnKey){
           const end=entry.google.end?.dateTime?.slice(11,16);
           info.append(create("small","",(end?"Hasta "+end+" · ":"")+"Turnera · "+turnKey.slice(0,8).toUpperCase()));
           const see=button("Ver turno","turnera",()=>viewPaidTurn(turnKey),"text-action");
-          info.append(see);
+          quick.append(see);
         }else if(entry.notes)info.append(create("small","",entry.notes));
+        if(quick.childElementCount)info.append(quick);
         if(entry.google){
           row.append(create("strong","",entry.time||"Todo el día"),info);
           if(entry.canEdit&&!turnKey){
@@ -9248,7 +9274,8 @@ SOFTWARE.
             let day=start.slice(0,10)<key+"-01"?key+"-01":start.slice(0,10);
             while(day.startsWith(key)&&(day<until||day===start.slice(0,10)||day===until&&end.slice(11,16)>"00:00")){
               const canEdit=(g.eventType||"default")==="default"&&g.organizer?.self&&!g.attendees?.some(a=>!a.self)&&!g.attendeesOmitted&&!g.recurringEventId;
-              rows.push({id:(g.iCalUID||g.id)+start+day,date:day,title:g.summary||"Sin título",notes:g.description||"",
+              const turnKey=(c.index===1?/^c1a[0-9a-f]{32}$/:/^c1b[0-9a-f]{32}$/).test(g.id)?g.id.slice(3):"";
+              rows.push({id:turnKey?"turnera-"+turnKey:(g.iCalUID||g.id)+start+day,turnKey,date:day,title:g.summary||"Sin título",notes:g.description||"",
                 time:day===start.slice(0,10)?start.slice(11,16):"",calendar:c,google:g,link:g.htmlLink,canEdit});
               day=new Date(Date.parse(day+"T12:00:00Z")+86400000).toISOString().slice(0,10);
             }

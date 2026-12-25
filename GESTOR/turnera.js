@@ -2,7 +2,7 @@
 window.mountCyATurnera=function(host,services){
 
 const light=host.shadowRoot||host.attachShadow({mode:'open'});
-light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu20"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
+light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu21"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
 const M=CyATurneraModelo, $=s=>light.querySelector(s), $$=s=>[...light.querySelectorAll(s)];
 const root=$('#turnera-root'), abort=new AbortController();
 const syncTheme=()=>root.dataset.theme=document.documentElement.dataset.theme;
@@ -257,6 +257,7 @@ function bookingDetail(b){
  const p=b.customer,l=b.ledger;
  const actions=[];
  if(b.state==='paid'||b.moving||b.state==='creating')actions.push(actButton('retry',b.moving?'Reintentar cambio':'Reintentar invitación','primary'));
+ else if(b.state==='confirmed'&&b.issues?.some(x=>x.includes('calendario personal')))actions.push(actButton('retry','Sincronizar agenda personal','primary'));
  if(!b.blocked&&b.canMove)actions.push(actButton('select','Elegir otro horario sin cargo',b.state==='review'?'primary':'soft'));
  if(p&&!b.blocked&&!b.moving&&(b.state==='review'||b.state==='confirmed'&&!b.past))actions.push(actButton('confirmMail',b.state==='review'?'Enviar opciones al cliente':'Reenviar los datos del turno'));
  if(b.pid&&(!l||b.blocked||b.issues?.length))actions.push(actButton('recheck','Verificar cobro en Mercado Pago'));
@@ -303,8 +304,8 @@ async function operation(k){
  working=true;
  try{
   if(k==='texts'){
-   const {texts}=await serviceTask('texts');
-   if(sheet.open)modal('Correos al cliente','<p class="info">Google Calendar envía la invitación. El estudio envía los recordatorios y los códigos por correo.</p>'+texts.map(m=>'<section class="service"><h3>'+esc(m.subject)+'</h3><p class="story">'+esc(m.body)+'</p></section>').join(''));
+   const {texts,calendarReminders}=await serviceTask('texts');
+   if(sheet.open)modal('Correos al cliente','<p class="info">Google Calendar envía la invitación. El estudio envía los recordatorios y los códigos por correo.</p>'+(calendarReminders?'<p class="info">Sus avisos de Calendar · 1 día, 1 hora y 10 minutos antes en ambas cuentas. El cliente controla sus propios avisos.</p>':'')+texts.map(m=>'<section class="service"><h3>'+esc(m.subject)+'</h3><p class="story">'+esc(m.body)+'</p></section>').join(''));
    return;
   }
   if(!b)return;
