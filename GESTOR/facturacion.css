@@ -127,3 +127,87 @@ html[data-theme] #app-container #canvas #billing-view .fa-search input[type=sear
 html[data-theme] #app-container #canvas #billing-view select[data-fact=month]{
   border-radius:99px;border:1px solid var(--line);box-shadow:none;background-color:var(--surface)
 }
+
+/* Datos bancarios y reglas de visibilidad de Facturación. */
+#billing-view [data-fact=refresh] button,#billing-view .fa-manage,#billing-view .fa-close{
+  height:40px;min-height:40px;border-radius:14px;padding:0 14px;background:var(--soft);color:var(--ink)
+}
+#billing-view [data-fact=refresh] button,#billing-view .fa-close{
+  width:40px;display:inline-grid;place-items:center;padding:0
+}
+#billing-view [data-fact=refresh] button span{display:none}
+#billing-view [data-fact=refresh] .ic{height:20px;width:20px}
+#billing-view .fa-row{grid-template-columns:minmax(0,1fr) 136px auto 176px;gap:8px clamp(14px,2.3cqw,30px)}
+#billing-view .fa-document{display:grid;gap:3px;color:var(--sub);font-size:.93em;letter-spacing:-.014em;font-variant-numeric:tabular-nums}
+#billing-view .fa-document small,#billing-view .fa-no-doc{font-weight:460;font-size:.88em;color:var(--muted)}
+#billing-view .fa-caption{flex-wrap:wrap;gap:4px 10px}
+#billing-view .fa-caption .fa-bank{overflow-wrap:anywhere}
+#billing-view .fa-caption :is(.fa-link,.fa-exclude){padding:0 0 0 10px;border:0;border-radius:0;border-inline-start:1px solid var(--line);font-size:inherit;font-weight:500;min-height:0}
+#billing-view .fa-caption .fa-exclude:hover{text-decoration:underline}
+html[data-theme] body #canvas #billing-view dialog.fa-rules{
+  width:min(490px,calc(100vw - 30px));max-height:calc(100dvh - 44px);margin:auto;border-radius:25px;padding:0;
+  box-shadow:0 18px 90px #0003,0 0 0 1px var(--line);border:0;background:var(--surface);color:var(--ink);
+  overflow:auto;overscroll-behavior:contain;font:inherit;
+}
+#billing-view .fa-rules::backdrop{background:#0004;backdrop-filter:blur(7px)}
+#billing-view .fa-rule-sheet{padding:23px;display:grid;gap:14px;min-width:0}
+#billing-view .fa-rule-sheet>*{min-width:0}
+#billing-view .fa-rules header,#billing-view .fa-rule-line{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#billing-view .fa-close{flex:none;min-height:32px;height:32px;width:32px;border-radius:50%}
+#billing-view .fa-rules h2{font-size:1.34em;letter-spacing:-.04em;font-weight:620}
+#billing-view .fa-rules :is(label,h3){font-size:.96em;letter-spacing:-.015em;font-weight:570}
+#billing-view .fa-rules p{font-size:.92em;color:var(--sub);line-height:1.45}
+#billing-view .fa-rules form{display:grid;gap:10px;min-width:0;margin:0;padding:4px 0 0}
+html[data-theme] #app-container #canvas #billing-view .fa-rules :is(select,input){
+  border-radius:13px;background-color:var(--soft);border:1px solid var(--line);padding:10px 11px;box-shadow:none;
+  color:var(--ink);width:100%;max-width:100%;font-size:.94em;text-overflow:ellipsis;min-height:44px
+}
+#billing-view .fa-rules select{appearance:auto}
+#billing-view .fa-rules .fa-rule-note{font-size:.86em;color:var(--muted)}
+#billing-view .fa-rules .fa-rule-result:empty{display:none}
+#billing-view .fa-rules .fa-main{min-height:43px;width:100%;margin-top:2px}
+#billing-view .fa-rules .fa-main span{display:inline}
+#billing-view .fa-rule-list{border-top:1px solid var(--line);padding-top:15px}
+#billing-view .fa-rule-line{padding:12px 0 2px;overflow-wrap:anywhere}
+#billing-view .fa-rule-line+.fa-rule-line{border-top:1px solid var(--line);margin-top:10px}
+#billing-view .fa-rule-line strong{font-weight:550;font-size:.96em}
+#billing-view .fa-rule-line small{display:block;color:var(--muted);margin-top:3px}
+#billing-view .fa-rule-line button{flex:none;min-height:34px;font-size:.89em}
+@media(hover:hover){
+  #billing-view :is(.fa-manage,.fa-close):hover,#billing-view [data-fact=refresh] button:hover{background:var(--pressed)}
+}
+@container(max-width:865px){
+  #billing-view .fa-row{grid-template-columns:minmax(0,1fr) 122px auto 145px;gap:8px 13px}
+  #billing-view .fa-actions .fa-button{padding:0 10px;font-size:.89em}
+}
+@container(max-width:735px){
+  #billing-view .fa-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"from price" "doc actions";align-items:center;gap:11px}
+  #billing-view .fa-from{grid-area:from}
+  #billing-view .fa-amount{grid-area:price;justify-self:end;align-self:start}
+  #billing-view .fa-document{grid-area:doc;display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}
+  #billing-view .fa-actions{grid-area:actions;justify-self:end}
+  #billing-view .fa-document small{font-size:.85em}
+  #billing-view .fa-manage span{display:none}
+  #billing-view .fa-manage{width:40px;padding:0}
+}
+@container(max-width:525px){
+  #billing-view .fa-source{gap:8px}
+  #billing-view .fa-from{display:contents}
+  #billing-view .fa-from>strong{grid-area:from}
+  #billing-view .fa-row{grid-template-areas:"from price" "doc doc" "meta meta" "actions actions";gap:6px 8px;align-items:baseline}
+  #billing-view .fa-document{font-size:.89em}
+  #billing-view .fa-document:has(.fa-no-doc){display:none}
+  #billing-view .fa-caption{grid-area:meta;gap:6px 9px;margin-top:2px;font-size:.86em}
+  #billing-view .fa-actions{justify-self:start;margin-top:4px}
+  #billing-view .fa-actions .fa-button{padding:0 14px}
+  #billing-view .fa-rule-sheet{padding:19px}
+  #billing-view .fa-rules h2{font-size:1.24em}
+  html[data-theme] #app-container #canvas #billing-view .fa-rules :is(input,select){font-size:16px}
+}
+@container(max-width:335px){
+  #billing-view .fa-brand{display:none}
+}
+@container(max-width:525px){
+  #billing-view .fa-caption .fa-exclude{margin-left:auto;border:0;padding:1px 0}
+  #billing-view .fa-caption .fa-bank{max-width:95px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+}

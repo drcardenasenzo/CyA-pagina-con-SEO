@@ -21,7 +21,56 @@
   const fold=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim();
   const capital=s=>s.slice(0,1).toUpperCase()+s.slice(1);
   const dateLabel=day=>capital(new Date(day+'T12:00:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
-  const stamp=t=>new Date(t).toLocaleString('es-AR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  const stamp=t=>new Date(t).toLocaleString('es-AR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'America/Argentina/Buenos_Aires'});
+  function currentMonth(){
+    const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit'}).formatToParts(new Date());
+    return parts.find(p=>p.type==='year').value+'-'+parts.find(p=>p.type==='month').value;
+  }
+  const nameKey=s=>fold(s).replace(/[^\p{L}\d]+/gu,' ').trim();
+  const digits=s=>s.replace(/\D/g,'');
+  const formatDoc=n=>n.length===11?n.slice(0,2)+'-'+n.slice(2,10)+'-'+n.slice(-1):n.replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  function sourceData(input){
+    if(!input||typeof input!=='object'||Array.isArray(input))throw Error('format');
+    const s={};
+    if(typeof input.bank==='string' && input.bank.length<=80 && !/\d{6}/.test(input.bank))s.bank=input.bank.trim();
+    if(typeof input.doc==='string' && ['CUIT','CUIL','DNI','CUIT/CUIL','CUIL/CUIT'].includes(input.docType) &&
+      (input.docType==='DNI'?/^\d{7,8}$/.test(input.doc):/^\d{11}$/.test(input.doc))){
+      s.docType=input.docType;s.doc=input.doc;
+    }
+    if(typeof input.ref==='string' && /^[\da-f]{64}$/.test(input.ref) && typeof input.tail==='string' &&
+       /^\d{4}$/.test(input.tail) && ['CBU','CVU'].includes(input.kind)){
+      s.ref=input.ref;s.kind=input.kind;s.tail=input.tail;
+    }
+    return s;
+  }
+  // Las reglas coinciden por una sola cuenta, un documento o el nombre completo.
+  // Una entidad bancaria nunca se convierte por sí sola en una regla.
+  const ruleId=r=>r.kind+':'+r.key;
+  function ruleFor(row){
+    const s=row.source||{};
+    if(s.ref)return {kind:'account',key:s.ref,label:[s.bank,s.kind+' •••• '+s.tail].filter(Boolean).join(' · '),sender:row.name};
+    if(s.doc)return {kind:'doc',key:s.doc,label:s.docType+' '+formatDoc(s.doc),sender:row.name};
+    return {kind:'name',key:nameKey(row.name),label:row.name};
+  }
+  function excluded(row,rules){
+    return rules.has('name:'+nameKey(row.name)) || (row.source?.ref && rules.has('account:'+row.source.ref)) ||
+      (row.source?.doc && rules.has('doc:'+row.source.doc));
+  }
+  async function manualRule(value){
+    const text=value.trim().replace(/\s+/g,' ');
+    if(/^[\d.\s-]+$/.test(text)){
+      const n=digits(text);
+      if(n.length===22){
+        const bytes=new TextEncoder().encode('CyA/origen/v1/'+n);
+        const hash=await crypto.subtle.digest('SHA-256',bytes);
+        return {kind:'account',key:Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join(''),label:'CBU/CVU •••• '+n.slice(-4)};
+      }
+      if([7,8,11].includes(n.length))return {kind:'doc',key:n,label:(n.length===11?'CUIT/CUIL ':'DNI ')+formatDoc(n)};
+      return null;
+    }
+    if(!/\p{L}{2}/u.test(text)||/\d{6}/.test(text)||text.length>155)return null;
+    return {kind:'name',key:nameKey(text),label:text};
+  }
   function validate(row) {
     if(!row || typeof row.id!=='string' || !/^[a-z0-9_-]{10,110}$/i.test(row.id) ||
       typeof row.name!=='string'|| row.name.length>155 || row.name.trim().length<2 ||
@@ -29,32 +78,49 @@
       new Date(row.date).toISOString().slice(0,10)!==row.date || !/^([01]\d|2[0-3]):[0-5]\d$/.test(row.time) ||
       !Number.isSafeInteger(row.cents) || row.cents<=0 || !['ARS','USD'].includes(row.currency))throw Error('format');
     const {id,name,date,time,currency,cents}=row;
-    return {id,name:name.trim(),date,time,currency,cents};
+    const entry={id,name:name.trim(),date,time,currency,cents};
+    if(row.source)entry.source=sourceData(row.source);
+    return entry;
   }
   function reconcile(book,result) {
     if(!Array.isArray(result?.entries) || result.entries.length>1000 ||
       !Number.isSafeInteger(result.omitted) || result.omitted<0)throw Error('format');
     const existing=book?.entries||[], known=new Map(existing.map(r=>[r.id,r]));
+    let enriched=0,added=0;
     for(const input of result.entries) {
       const row=validate(input), previous=known.get(row.id);
       if(previous) {
         if(previous.cents!==row.cents || previous.currency!==row.currency || previous.date!==row.date ||
           fold(previous.name)!==fold(row.name)) throw Error('changed');
+        if(previous.own||(row.source&&!previous.source)){
+          const merged={...previous};
+          if(row.source)merged.source=row.source;
+          delete merged.own;
+          known.set(row.id,merged);
+          enriched++;
+        }
         continue;
       }
       known.set(row.id,{...row,status:'pending'});
+      added++;
     }
-    const added=known.size-existing.length;
-    if(!added)return {added};
-    return {added,value:{entries:[...known.values()],updated:Date.now()}};
+    for(const id of result.ownIds||[]){
+      const row=known.get(id);
+      if(row&&!row.own){known.set(id,{...row,own:true});enriched++}
+    }
+    if(!added&&!enriched)return {added,enriched};
+    const value={...book,entries:[...known.values()],updated:Date.now()};
+    const rules=new Set((value.exclusions||[]).map(ruleId));
+    const visible=value.entries.slice(existing.length).filter(r=>!r.own&&!excluded(r,rules)).length;
+    return {added:visible,enriched,value};
   }
-  function read() {
+  function read(known) {
     return new Promise(resolve=>{
       const runtime=window.chrome?.runtime;
       if(typeof runtime?.sendMessage!=='function')return resolve({error:'missing'});
-      const timeout=setTimeout(()=>resolve({error:'interrupted'}),90000);
+      const timeout=setTimeout(()=>resolve({error:'interrupted'}),235000);
       try{
-        runtime.sendMessage(extension,{type:'cya.billing.read.v1'},response=>{
+        runtime.sendMessage(extension,{type:'cya.billing.read.v1',details:1,known},response=>{
           clearTimeout(timeout);
           const error=runtime.lastError;
           resolve(error?{error:/receiving end|not exist|not establish/i.test(error.message)?'missing':'interrupted'}:response||{error:'format'});
@@ -64,8 +130,12 @@
   }
   function mount(host,api){
     const {create,icon}=api;
-    let epoch=0,reading=false,saving=false,problem='',checked=0,omitted=0,tab='pending',month='',query='',page=1,waitTimer;
-    const rows=()=>api.read()?.entries||[];
+    let epoch=0,reading=false,saving=false,problem='',checked=0,omitted=0,tab='pending',month=currentMonth(),query='',page=1,waitTimer,sourceIssue='';
+    const rows=()=>(api.read()?.entries||[]).filter(r=>!r.own);
+    const visible=()=>{
+      const rules=new Set((api.read()?.exclusions||[]).map(ruleId));
+      return rows().filter(r=>!excluded(r,rules));
+    };
     const money=(cents,currency)=>api.masked()?'••••••':(currency==='USD'?'US$ ':'$ ')+number.format(cents/100);
     const get=part=>host.querySelector('[data-fact="'+part+'"]');
     function link(text,url){
@@ -81,11 +151,112 @@
       b.onclick=handler;
       return b;
     }
+    function accounts(preferred){
+      if(saving||api.masked()||!api.ready())return;
+      const token=epoch;
+      const dialog=create('dialog','fa-rules');
+      dialog.setAttribute('aria-labelledby','fa-rules-title');
+      dialog.innerHTML='<div class="fa-rule-sheet"><header><h2 id="fa-rules-title">Cuentas excluidas</h2>'+
+        '<button type="button" aria-label="Cerrar" class="fa-close">'+icon('close')+'</button></header>'+
+        '<p>Las exclusiones ocultan ingresos anteriores y futuros en todas las listas y los descuentan de los totales.</p>'+
+        '<form><label for="fa-account">Agregar exclusión</label><select id="fa-account" required></select>'+
+        '<input id="fa-direct" autocomplete="off" maxlength="155" aria-label="Nombre exacto, documento o cuenta" placeholder="Nombre exacto, documento, CBU o CVU" hidden>'+
+        '<p class="fa-rule-note"></p><button class="fa-button fa-main" type="submit">Guardar exclusión</button></form>'+
+        '<p class="fa-rule-result" role="status"></p><div class="fa-rule-list"></div></div>';
+      host.append(dialog);
+      const q=s=>dialog.querySelector(s),select=q('select'),field=q('input'),form=q('form'),message=q('[role=status]');
+      const list=q('.fa-rule-list'),add=form.querySelector('button');
+      const all=()=>api.read()?.exclusions||[];
+      let choices=[],pending=false;
+      const current=()=>dialog.open&&token===epoch&&api.ready()&&!api.masked();
+      function choice(){
+        return select.value.startsWith('r')?choices[Number(select.value.slice(1))]:null;
+      }
+      function info(){
+        const direct=select.value==='direct',item=choice();
+        field.hidden=!direct;field.required=direct;
+        if(!direct)field.value='';
+        add.disabled=pending||(!item&&!direct);
+        const count=item?rows().filter(r=>excluded(r,new Set([ruleId(item)]))).length:0;
+        const scope=item?.kind==='account'?'Solo esta cuenta. Otros clientes del mismo banco seguirán visibles.':
+          item?.kind==='doc'?'Sin CBU/CVU visible. Se ocultarán todas las cuentas con este documento.':
+          item?'Sin cuenta ni documento visible. Se ocultará este nombre exacto, incluidos los homónimos.':
+          direct?'Use los 22 dígitos de una cuenta, el documento completo o el nombre tal como figura en el ingreso.':
+          'Seleccione un origen de cualquier mes o ingréselo a mano.';
+        q('.fa-rule-note').textContent=scope+(item?' '+count+(count===1?' ingreso coincide.':' ingresos coinciden.'):'');
+      }
+      function render(preselect){
+        const rules=all(), ids=new Set(rules.map(ruleId)), map=new Map();
+        for(const row of rows()){
+          const rule=ruleFor(row),id=ruleId(rule);
+          if(!ids.has(id)&&!excluded(row,ids)&&rule.key&&!map.has(id))map.set(id,rule);
+        }
+        choices=[...map.values()].sort((a,b)=>a.label.localeCompare(b.label,'es'));
+        select.replaceChildren(new Option('Seleccionar cuenta…',''),new Option('Ingresar a mano…','direct'));
+        for(const [index,rule] of choices.entries()){
+          const title=rule.sender?rule.label+' · '+rule.sender:rule.label+' · Nombre exacto';
+          select.add(new Option(title,'r'+index));
+        }
+        const index=preselect?choices.findIndex(c=>ruleId(c)===preselect):-1;
+        select.value=index>=0?'r'+index:choices.length?'':'direct';
+        field.value='';
+        info();
+        list.replaceChildren(create('h3','',rules.length?'Exclusiones guardadas · '+rules.length:'Sin exclusiones guardadas'));
+        for(const rule of rules){
+          const line=create('div','fa-rule-line'),text=create('div');
+          text.append(create('strong','',rule.label),create('small','',rule.sender||({name:'Nombre exacto',doc:'Todas las cuentas del titular',account:'Cuenta de origen'})[rule.kind]));
+          const undo=action('Quitar','',()=>saveRules(rules.filter(r=>ruleId(r)!==ruleId(rule)),false),'fa-return');
+          undo.setAttribute('aria-label','Quitar exclusión de '+rule.label);
+          line.append(text,undo);list.append(line);
+        }
+      }
+      async function saveRules(rules,adding){
+        if(!current()||pending||saving)return;
+        const book=api.read()||{entries:[]};
+        pending=saving=true;
+        dialog.querySelectorAll('button,input,select').forEach(el=>el.disabled=true);
+        message.textContent='Guardando…';
+        try{
+          if(!await api.save({...book,exclusions:rules}))throw Error();
+          if(current()){
+            render();
+            message.textContent=adding?'Exclusión guardada.':'Exclusión quitada. Se actualizaron las listas.';
+          }
+        }catch{if(current())message.textContent=help.save}
+        finally{
+          if(token===epoch){
+            saving=pending=false;
+            if(current()){dialog.querySelectorAll('button,input,select').forEach(el=>el.disabled=false);info()}
+            update();
+          }
+        }
+      }
+      form.onsubmit=async e=>{
+        e.preventDefault();
+        if(pending||saving)return;
+        const text=field.value, original=select.value;
+        let rule=choice();
+        if(original==='direct'){
+          try{rule=await manualRule(text)}catch{message.textContent='No se pudo comprobar el número de cuenta.';return}
+        }
+        if(!current()||text!==field.value||original!==select.value)return;
+        if(!rule?.key){message.textContent='Revise el nombre o la cantidad de dígitos.';return}
+        if(all().some(other=>ruleId(other)===ruleId(rule))){message.textContent='Esta exclusión ya está guardada.';return}
+        await saveRules([...all(),rule],true);
+      };
+      select.onchange=()=>{message.textContent='';info()};
+      field.oninput=()=>{message.textContent=''};
+      q('.fa-close').onclick=()=>dialog.close();
+      dialog.oncancel=e=>{if(pending)e.preventDefault()};
+      dialog.onclose=()=>{field.value='';dialog.remove()};
+      render(preferred?ruleId(ruleFor(preferred)):null);
+      dialog.showModal();
+    }
     function init(){
       if(host.firstElementChild)return;
       host.innerHTML='<div class="fa-source"><div class="fa-brand">'+icon('receipt')+'</div>'+
         '<div class="fa-context"><h2>Mercado Pago</h2><p data-fact="state" role="status"></p></div>'+
-        '<div data-fact="refresh"></div></div><div data-fact="notice" role="status" hidden></div>'+
+        '<div data-fact="accounts"></div><div data-fact="refresh"></div></div><div data-fact="notice" role="status" hidden></div>'+
         '<div class="fa-controls"><div data-fact="filters" role="group" aria-label="Estado"></div>'+
         '<div class="fa-tools"><label class="fa-search">'+icon('search')+'<input data-fact="q" type="search" placeholder="Buscar" autocomplete="off" aria-label="Buscar remitente"></label>'+
         '<select data-fact="month" aria-label="Período"></select></div></div>'+
@@ -93,7 +264,11 @@
         '<div class="fa-bottom"><p>Solo transferencias aprobadas de terceros. La selección no emite facturas ni modifica Caja.</p></div>';
       const refresh=action('Actualizar','refresh',()=>sync(true),'fa-main');
       refresh.setAttribute('aria-label','Actualizar transferencias');
+      refresh.title='Actualizar transferencias';
       get('refresh').append(refresh);
+      const manage=action('Cuentas excluidas','bank',()=>accounts(),'fa-manage');
+      manage.title='Cuentas excluidas';manage.setAttribute('aria-label',manage.title);
+      get('accounts').append(manage);
       for(const [key,title] of Object.entries(filters)){
         const b=action(title,'',()=>{tab=key;page=1;update()});
         b.dataset.status=key;
@@ -107,22 +282,25 @@
       const saved=api.read()?.updated;
       host.dataset.sync=reading?'reading':problem?'issue':checked?'done':'idle';
       const state=get('state');
-      state.textContent=reading?'Leyendo Actividad…':checked?'Última lectura · '+stamp(checked):
-        saved?'Último ingreso incorporado · '+stamp(saved):'Transferencias recibidas · Último mes';
+      state.textContent=reading?'Leyendo Actividad y datos de origen…':checked?'Última lectura · '+stamp(checked):
+        saved?'Última actualización · '+stamp(saved):'Transferencias recibidas · Último mes';
       const refresh=get('refresh').firstElementChild;
       refresh.disabled=reading||saving;
+      get('accounts').firstElementChild.disabled=api.masked()||saving;
       const notice=get('notice');
       notice.replaceChildren();
-      notice.hidden=!problem&&!omitted;
+      notice.hidden=!problem&&!omitted&&!sourceIssue;
       if(problem) {
         notice.append(create('span','',help[problem]||help.format));
         if(['profile','session','format','changed'].includes(problem))notice.append(link('Abrir Mercado Pago',activity));
         if(problem==='missing'||problem==='setup'){
           const guide=create('details');
           guide.append(create('summary','','Cómo conectar'),create('p','',
-            'En Chrome, descomprima Facturacion.zip y abra chrome://extensions. Active el modo de desarrollador y elija Cargar extensión sin empaquetar. Seleccione la carpeta Facturacion, abra la extensión e ingrese el titular. Inicie sesión en Mercado Pago y actualice aquí.'));
+            'En chrome://extensions active el modo de desarrollador, elija Cargar extensión sin empaquetar y seleccione «Extensión Facturación» dentro del proyecto. Guarde el titular, inicie sesión en Mercado Pago y actualice aquí.'));
           notice.append(guide);
         }
+      }else if(sourceIssue){
+        notice.append(create('span','',sourceIssue));
       }else if(omitted){
         notice.append(create('span','',omitted===1?'Un movimiento no se pudo identificar y quedó fuera del panel.':omitted+' movimientos no se pudieron identificar y quedaron fuera del panel.'),link('Revisar Actividad',activity));
       }
@@ -133,7 +311,21 @@
       sender.append(create('strong','',name));
       const caption=create('div','fa-caption');
       caption.append(create('time','',row.time+' h'));
-      if(!api.masked())caption.append(link('Ver detalle',activity+'/detail/'+row.id));
+      const source=row.source, documentCell=create('div','fa-document');
+      if(!api.masked()){
+        if(source?.bank)caption.append(create('span','fa-bank',source.bank));
+        caption.append(link('Ver detalle',activity+'/detail/'+row.id));
+        const exclude=action('Excluir cuenta','',()=>accounts(row),'fa-exclude');
+        exclude.disabled=saving;
+        exclude.setAttribute('aria-label','Excluir cuenta de '+name);
+        caption.append(exclude);
+        if(source?.doc){
+          documentCell.append(create('small','',source.docType),create('span','',formatDoc(source.doc)));
+        }else{
+          documentCell.append(create('span','fa-no-doc',reading&&!source?'Leyendo…':'Sin dato'));
+          documentCell.title='Documento de origen no disponible';
+        }
+      }else documentCell.textContent='••••••';
       sender.append(caption);
       const buttons=create('div','fa-actions');
       const add=(status,label,glyph,cl)=>{
@@ -149,12 +341,14 @@
       const amount=create('span','fa-amount');
       if(api.masked())amount.textContent='••••••';
       else amount.append(create('span','',row.currency==='USD'?'US$ ':'$ '),create('span','',number.format(row.cents/100)));
-      line.append(sender,amount,buttons);
+      line.append(sender,documentCell,amount,buttons);
       return line;
     }
     function renderList(){
-      const all=rows(), search=fold(query);
-      const matches=all.filter(r=>(!month||r.date.startsWith(month))&&(!search||fold(r.name).includes(search)));
+      const all=visible(), search=fold(query), documentQuery=/^[.0-9\s-]+$/.test(search)?digits(search):'';
+      const matches=all.filter(r=>(!month||r.date.startsWith(month))&&
+        (!search||fold(r.name+' '+(r.source?.bank||'')).includes(search)||
+          (documentQuery&&r.source?.doc?.includes(documentQuery))));
       for(const b of get('filters').children){
         b.setAttribute('aria-pressed',String(b.dataset.status===tab));
         b.disabled=saving;
@@ -174,14 +368,16 @@
       if(!n) {
         const empty=create('div','fa-empty');
         empty.innerHTML=icon(search||month?'search':tab==='ignored'?'archive':tab==='selected'||!checked?'receipt':'check');
-        const texts=search||month?['Sin resultados','Pruebe con otro remitente o período.']:
+        const texts=search?['Sin resultados','Pruebe con otro remitente o período.']:
+          reading?['Consultando transferencias','Se mostrarán al completar la lectura.']:
+          month&&all.some(r=>r.status===tab)?['Sin movimientos este mes','Puede consultar los ingresos de otros meses.']:
           tab==='ignored'?['Sin omisiones','Puede recuperar los movimientos que omita.']:
           tab==='selected'?['Sin transferencias elegidas','Use Elegir en Pendientes para preparar la selección.']:
-          reading?['Consultando transferencias','Se mostrarán al completar la lectura.']:
           !all.length&&!checked?['Sin transferencias guardadas','Una vez conectada, la extensión lee Actividad al abrir el gestor.']:
           ['Sin transferencias pendientes','Los nuevos ingresos de terceros aparecerán aquí.'];
         empty.append(create('strong','',texts[0]),create('p','',texts[1]));
-        if(search||month)empty.append(action('Limpiar filtros','',()=>{query=month=get('q').value='';page=1;update()},'fa-choose'));
+        if(search)empty.append(action('Limpiar búsqueda','',()=>{query=get('q').value='';page=1;update()},'fa-choose'));
+        else if(month&&all.some(r=>r.status===tab))empty.append(action('Ver todos los meses','',()=>{month='';page=1;update()},'fa-choose'));
         list.append(empty);return;
       }
       const width=api.masked()?0:selected.reduce((w,r)=>Math.max(w,number.format(r.cents/100).length),0);
@@ -199,10 +395,10 @@
     function update(){
       if(host.hidden || !api.ready())return;
       init();
-      const periods=[...new Set(rows().map(r=>r.date.slice(0,7)))].sort().reverse();
-      if(!periods.includes(month))month='';
+      const periods=[...new Set([currentMonth(),...rows().map(r=>r.date.slice(0,7))])].sort().reverse();
+      if(month&&!periods.includes(month))month=currentMonth();
       const select=get('month');
-      select.replaceChildren(new Option('Todos los meses',''),...periods.map(m=>new Option(api.monthName(m),m)));
+      select.replaceChildren(new Option('Todos los meses',''),...periods.map(m=>new Option(api.monthName(m,host.clientWidth>=530).replace(' de ',' '),m)));
       select.value=month;
       if(api.masked())get('q').value=query='';
       get('q').disabled=api.masked();
@@ -233,7 +429,7 @@
         return;
       }
       try{
-        const {value,added}=reconcile(api.read(),result);
+        const {value,added,enriched}=reconcile(api.read(),result);
         if(value){
           saving=true;update();
           const saved=await api.save(value);
@@ -242,8 +438,10 @@
           if(!saved)return end(token,'save',manual);
         }
         checked=Date.now();omitted=result.omitted;
+        sourceIssue=result.details!==1?'Para leer documentos y cuentas, recargue Facturación en chrome://extensions y vuelva a actualizar.':
+          result.missing?'Quedan datos de origen por verificar. Al actualizar se volverán a consultar los detalles pendientes.':'';
         end(token,'',false);
-        if(manual)api.toast(added?added===1?'Se incorporó una transferencia.':'Se incorporaron '+added+' transferencias.':'Sin transferencias nuevas.');
+        if(manual)api.toast(added?added===1?'Se incorporó una transferencia.':'Se incorporaron '+added+' transferencias.':enriched?'Datos de origen actualizados.':'Sin transferencias nuevas.');
       }catch(e){
         if(token!==epoch)return;
         saving=false;
@@ -253,12 +451,13 @@
     async function sync(manual=false){
       if(!api.ready()||reading||saving)return;
       const token=epoch;
-      problem='';omitted=0;reading=true;update();
-      await apply(await read(),token,manual);
+      problem=sourceIssue='';omitted=0;reading=true;update();
+      const known=rows().filter(r=>r.source).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,2000).map(r=>r.id);
+      await apply(await read(known),token,manual);
     }
     function reset(){
       epoch++;clearTimeout(waitTimer);
-      reading=saving=false;checked=omitted=0;tab='pending';month=query=problem='';page=1;
+      reading=saving=false;checked=omitted=0;tab='pending';month=currentMonth();sourceIssue=query=problem='';page=1;
       host.replaceChildren();
     }
     return {show:update,update,start:()=>sync(),reset};
