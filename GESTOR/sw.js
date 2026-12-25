@@ -1,7 +1,7 @@
 // Solo la interfaz y los iconos del gestor. No se interceptan otras rutas.
-const cacheName="cya-gestor-shell-v22";
+const cacheName="cya-gestor-shell-v23";
 const files=["index.html","honorarios.js?v=hc16","honorarios-pdf.js?v=hc16","calculadora.js?v=hc16","calculadora.css?v=hc16","cloud.js?v=905cd300d188","manifest.webmanifest?v=ca13","icon-192.png?v=ca13","icon-512.png?v=ca13","icon-maskable.png?v=ca13","favicon-32.png?v=ca13","favicon-64.png?v=ca13","apple-touch-icon.png?v=ca13","montana-bacf7da47a.png"]
-  .concat(["turnera.js?v=tu22","turnera-modelo.js?v=tu22","turnera.css?v=tu22"])
+  .concat(["turnera.js?v=tu23","turnera-modelo.js?v=tu23","turnera.css?v=tu23"])
   .map(path=>new URL(path,self.registration.scope).href);
 self.addEventListener("install",event=>{
   event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(files)));

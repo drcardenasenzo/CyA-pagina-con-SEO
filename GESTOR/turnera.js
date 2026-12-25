@@ -2,7 +2,7 @@
 window.mountCyATurnera=function(host,services){
 
 const light=host.shadowRoot||host.attachShadow({mode:'open'});
-light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu22"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
+light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu23"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
 const M=CyATurneraModelo, $=s=>light.querySelector(s), $$=s=>[...light.querySelectorAll(s)];
 const root=$('#turnera-root'), abort=new AbortController();
 const syncTheme=()=>root.dataset.theme=document.documentElement.dataset.theme;
@@ -187,7 +187,7 @@ function attendance(i){
 const publicURL='https://turnos.cardenasyasociados.com.ar/';
 let connection=null,linking=false;
 const statusLabel=()=>!connection?'Conexiones':connection.error||connection.monitor?.issues?.length?'Revisar conexión':connection.ready?'Reservas activas':!connection.live?'Reservas en pausa':'Conectar servicios';
-const instantAR=ms=>new Date(ms).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',dateStyle:'short',timeStyle:'short'});
+const instantAR=ms=>new Date(ms).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',dateStyle:'short',timeStyle:'short',hourCycle:'h23'});
 function connectionLabel(){
  const b=$('[data-act="connections"]');
  if(b){b.textContent=statusLabel();b.classList.toggle('active',!!connection?.ready)}
@@ -230,7 +230,7 @@ function connections(){
  <section class="service"><h3>Control automático</h3>
  <p class="info">${watch?.ok?'Controles al día':watch?.issues?.length?'Hay problemas que requieren atención':'Verificación pendiente'}${watch?.last?' · '+esc(instantAR(watch.last))+' h':''}</p>
  ${(watch?.issues||[]).map(issue=>'<p class="error">'+esc(issue)+'</p>').join('')}
- <p class="info">Se revisan los cobros, ambas agendas y el correo. Solo se avisa por fallas persistentes.</p>
+ <p class="info">Cada 10 minutos se revisan las reservas y los cobros pendientes. Una vez al día se comprueban Mercado Pago, ambas agendas y el correo. El estudio recibe un email solo si hay un problema.</p>
  ${button('checkServices','Consultar estado','soft wide spaced')}</section>
  <section class="service"><a href="${publicURL}terminos" target="_blank" rel="noopener noreferrer">Ver términos y condiciones</a></section>
  <p id="connect-error" class="error" role="alert"></p>${button('refresh','Actualizar estado','text wide')}`);
