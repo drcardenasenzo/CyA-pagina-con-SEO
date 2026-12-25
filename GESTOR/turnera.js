@@ -2,7 +2,7 @@
 window.mountCyATurnera=function(host,services){
 
 const light=host.shadowRoot||host.attachShadow({mode:'open'});
-light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu21"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
+light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu22"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
 const M=CyATurneraModelo, $=s=>light.querySelector(s), $$=s=>[...light.querySelectorAll(s)];
 const root=$('#turnera-root'), abort=new AbortController();
 const syncTheme=()=>root.dataset.theme=document.documentElement.dataset.theme;
@@ -186,7 +186,8 @@ function attendance(i){
 }
 const publicURL='https://turnos.cardenasyasociados.com.ar/';
 let connection=null,linking=false;
-const statusLabel=()=>!connection?'Conexiones':connection.error?'Revisar conexión':connection.ready?'Reservas activas':!connection.live?'Reservas en pausa':'Conectar servicios';
+const statusLabel=()=>!connection?'Conexiones':connection.error||connection.monitor?.issues?.length?'Revisar conexión':connection.ready?'Reservas activas':!connection.live?'Reservas en pausa':'Conectar servicios';
+const instantAR=ms=>new Date(ms).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',dateStyle:'short',timeStyle:'short'});
 function connectionLabel(){
  const b=$('[data-act="connections"]');
  if(b){b.textContent=statusLabel();b.classList.toggle('active',!!connection?.ready)}
@@ -216,7 +217,7 @@ async function connect(action='sync',body={}){
  }finally{linking=false}
 }
 function connections(){
- const g=connection?.google,mp=connection?.mp;
+ const g=connection?.google,mp=connection?.mp,watch=connection?.monitor;
  modal('Conexiones',`<p class="info">${connection?.ready?'Los clientes pueden reservar y pagar en línea.':connection?.error?'No se pudo completar la última sincronización.':'La reserva se habilita al conectar ambas agendas y la cuenta de cobro y ofrecer horarios.'}</p>
  <section class="service"><h3>Google Calendar y Meet</h3>
  <p class="info">${g?'Agendas personal y del estudio conectadas.':'Se consultarán los horarios ocupados de las dos agendas. El estudio enviará la invitación al aprobarse el pago, con Meet si es videollamada.'}</p>
@@ -226,6 +227,12 @@ function connections(){
  <section class="service"><h3>Correos automáticos</h3>
  <p class="info">${connection?.reminders?'Envío activo · 24 horas y 1 hora antes.':'No se ha podido verificar el envío de recordatorios.'}</p>
  ${actButton('texts','Ver textos de los correos')}</section>
+ <section class="service"><h3>Control automático</h3>
+ <p class="info">${watch?.ok?'Controles al día':watch?.issues?.length?'Hay problemas que requieren atención':'Verificación pendiente'}${watch?.last?' · '+esc(instantAR(watch.last))+' h':''}</p>
+ ${(watch?.issues||[]).map(issue=>'<p class="error">'+esc(issue)+'</p>').join('')}
+ <p class="info">Se revisan los cobros, ambas agendas y el correo. Solo se avisa por fallas persistentes.</p>
+ ${button('checkServices','Consultar estado','soft wide spaced')}</section>
+ <section class="service"><a href="${publicURL}terminos" target="_blank" rel="noopener noreferrer">Ver términos y condiciones</a></section>
  <p id="connect-error" class="error" role="alert"></p>${button('refresh','Actualizar estado','text wide')}`);
 }
 function mpSettings(){
@@ -271,6 +278,7 @@ function bookingDetail(b){
  (l?row('Descuentos de Mercado Pago',money(l.gross-l.net))+row('Ingreso en Caja',money(l.net)):'')+
  (b.pid?'<small class="ref-pay">Mercado Pago · '+esc(l?.payment||b.pid)+'</small>':'')+
  (b.deadline?row('Fecha original',asDMY(b.original))+row('Última fecha disponible',asDMY(b.deadline)):'')+'</section>'+
+ (b.terms?'<section class="service"><a href="'+publicURL+'terminos/'+encodeURIComponent(b.terms.version)+'" target="_blank" rel="noopener noreferrer">Términos aceptados</a><p class="info">'+esc(instantAR(b.terms.accepted))+' h · Argentina</p></section>':'')+
  actions.join('')+button('close','Cerrar','text wide spaced'));
 }
 function leadSheet(){
@@ -477,6 +485,14 @@ function actions(act,k,btn){
  case 'client':window.open(publicURL,'_blank','noopener,noreferrer');return;
  case 'link':copyLink();return;
  case 'connections':connections();return;
+ case 'checkServices':{
+   btn.disabled=true;btn.textContent='Consultando…';
+   services.online('monitor',{}).then(monitor=>{
+     if(abort.signal.aborted)return;
+     connection={...connection,monitor};connectionLabel();
+     if(btn.isConnected&&sheet.open)connections();
+   }).catch(()=>{if(btn.isConnected){btn.disabled=false;btn.textContent='Reintentar';toast('No se pudo consultar el estado.')}});return;
+ }
  case 'googleLink':connect('link');return;
  case 'mpSettings':mpSettings();return;
  case 'mpConnect':{
