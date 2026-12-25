@@ -2,14 +2,14 @@
 window.mountCyATurnera=function(host,services){
 
 const light=host.shadowRoot||host.attachShadow({mode:'open'});
-light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu17"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
+light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu18"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
 const M=CyATurneraModelo, $=s=>light.querySelector(s), $$=s=>[...light.querySelectorAll(s)];
 const root=$('#turnera-root'), abort=new AbortController();
 const syncTheme=()=>root.dataset.theme=document.documentElement.dataset.theme;
 const observer=new MutationObserver(syncTheme);
 observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});syncTheme();
 
-const {money,time,minutes,pad,fee,longDay,shift,fullMonth,week,monthDays,first,slots,intervals,makeBooking}=M;
+const {money,time,minutes,fee,longDay,shift,fullMonth,week,monthDays,slots,intervals}=M;
 const app=$('#app'), sheet=$('#sheet');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icons={
@@ -40,29 +40,17 @@ const icons={
  sliders:'<path d="M4 7h5m5 0h6M4 17h8m5 0h3"/><circle cx="11.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/>'
 };
 const icon=(id,size=19)=>`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${icons[id]}</svg>`;
-function landmark(region){
-  const path=region==='CABA'?
-  '<path d="M2 42h52M19 42v-3h18v3M22 39v-3h12v3M24 36l1.8-28 2.2-6 2.2 6L32 36M25.8 8h4.4M28 8v28M4 42V27h7v3h6v6m22 1V26h4V15h7v10h3v17M8 32h.2M8 36h.2M47 20h.2M47 24h.2M12 27V17h6v7m-3-7v-4M44 32h5m-5 4h5"/>':
-  '<path d="M2 42h52M4 42V23h48v19M2 23l11-5h8m14 0h8l11 5M20 23v-3l8-4 8 4v3M23 18v-6h10v6m-12-6h14M23 12c0-5 2-6 5-9 3 3 5 4 5 9M28 3V1M4 33h48M9 42v-4a2.5 2.5 0 0 1 5 0v4m3 0v-4a2.5 2.5 0 0 1 5 0v4m3 0v-4a3 3 0 0 1 6 0v4m3 0v-4a2.5 2.5 0 0 1 5 0v4m3 0v-4a2.5 2.5 0 0 1 5 0v4M10 27v3m7-3v3m7-3v3m8-3v3m7-3v3m7-3v3"/>';
-  return `<svg aria-hidden="true" viewBox="0 0 56 46" width="52" height="44" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round">${path}</svg>`;
-}
 const selected=v=>v?' selected':'', disabled=v=>v?' disabled':'';
 const button=(act,label,classes='text',attr='')=>`<button type="button" class="${classes}" data-act="${act}" ${attr}>${label}</button>`;
 const tool=(act,symbol,label,attrs='')=>button(act,icon(symbol),'tool',`aria-label="${label}" title="${label}" ${attrs}`);
-const radio=active=>`<span class="radio${active?' on':''}" aria-hidden="true"></span>`;
 const pct=bps=>(bps/100).toLocaleString('es-AR',{maximumFractionDigits:2})+' %';
 const topicList=M.areas.flatMap(group=>group.slice(1));
-const dayText=(day,start,duration)=>`${longDay(day)} · ${time(start)} a ${time(start+duration)} h`;
 const textinput=(key,label,attrs='')=>`<label class="field"><span>${label}</span><input id="${key}" ${attrs}></label>`;
 const row=(left,right,more='')=>`<div class="row ${more}"><span>${left}</span><strong>${right}</strong></div>`;
-const emptyPerson=()=>({region:'',town:'',area:'',name:'',phone:'',email:'',summary:''});
-const blank=()=>({step:0,p:emptyPerson(),key:'',day:'',ym:day.slice(0,7),t:null,hold:null,confirmed:null,method:'app',pay:'',error:''});
 
-let state=M.restore(services.load()),day=M.now().slice(0,10),form=blank(),view='gestor',page='agenda';
-let seq=0,toastTimer,pricing=null,scheduleEdit=null,chosenAreas=[],saving=false;
-let monthKey='',requested=0,refreshed=0,loading=false,failure=false,raw=[],preferred='call';
+let state=M.restore(services.load()),day=M.now().slice(0,10),page='agenda',toastTimer,pricing=null,scheduleEdit=null,chosenAreas=[],saving=false;
+let monthKey='',requested=0,refreshed=0,loading=false,failure=false,raw=[],preferred='call',alerts=[];
 let committed=JSON.stringify(M.preferences(state));
-const format=()=>state.formats.find(f=>f.key===form.key);
 function updateBusy(){
  state.busy=raw.map(e=>({...e,face:state.overrides[e.id]??e.face}));
 }
@@ -71,22 +59,24 @@ function statusText(){
  if(loading&&!state.loaded)return '<p class="sync" role="status">Consultando las agendas…</p>';
  return '';
 }
-function visibleMonth(){
- if(view==='client')return form.ym;
- return day.slice(0,7);
-}
+
 async function refreshMonth(force=false){
- if(host.hidden||abort.signal.aborted||document.hidden||view==='gestor'&&page!=='agenda')return;
- const month=visibleMonth();
+ if(host.hidden||abort.signal.aborted||document.hidden||page!=='agenda')return;
+ const month=day.slice(0,7);
  if(month===monthKey&&(loading||!force&&Date.now()-refreshed<60000))return;
  const token=++requested;
- if(month!==monthKey||failure){state.loaded='';state.busy=[];raw=[]}
+ if(month!==monthKey||failure){state.loaded='';state.busy=[];raw=[];alerts=[]}
  loading=true;failure=false;monthKey=month;
- if(!state.loaded&&(view==='gestor'||form.step===2))draw();
+ if(!state.loaded)draw();
  try{
-   const rows=await services.agenda(month);
+   const [rows,web]=await Promise.all([services.agenda(month),services.online('bookings',{month})]);
    if(token!==requested||abort.signal.aborted)return;
-   raw=M.agendaRows(month,rows);
+   const ids=new Set(web.rows.map(b=>'c1a'+b.id));
+   const status={confirmed:'Confirmado',pending:'Pago en revisión',hold:'En espera de pago',paid:'Pago aprobado',creating:'Enviando invitación',review:'Revisar turno'};
+   raw=M.agendaRows(month,rows.filter(r=>!ids.has(r.id)));
+   for(const b of web.rows)raw.push({id:b.id,day:b.day,start:b.start,end:b.end,face:b.kind==='office',origin:'Turnera · '+status[b.state],
+     title:b.format+(b.customer?' · '+b.customer.name:''),reservation:b});
+   alerts=web.alerts;
    state.loaded=month;updateBusy();
  }catch{
    if(token!==requested||abort.signal.aborted)return;
@@ -94,15 +84,7 @@ async function refreshMonth(force=false){
  }finally{
    if(token===requested&&!abort.signal.aborted){
      loading=false;refreshed=Date.now();
-     if(!host.hidden&&visibleMonth()===month){
-       if(view==='gestor'&&page==='agenda')draw();
-       if(view==='client'&&form.step===2){
-         if(!form.day||!slots(state,form.day,format()).length){
-           form.day=first(state,format(),form.ym)?.day||'';form.t=null;
-         }else if(!slots(state,form.day,format()).includes(form.t))form.t=null;
-         draw();
-       }
-     }
+     if(!host.hidden&&page==='agenda'&&day.startsWith(month))draw();
    }
  }
 }
@@ -110,7 +92,7 @@ function restore(){
  const fresh=M.restore(services.load());
  if(JSON.stringify(M.preferences(fresh))!==committed){
    pricing=null;state=fresh;committed=JSON.stringify(M.preferences(fresh));monthKey='';
-   dismiss();view='gestor';form=blank();
+   dismiss();
  }
 }
 async function persist(){
@@ -120,15 +102,13 @@ async function persist(){
  let saved=false;
  try{saved=await services.save(settings)}catch{}finally{saving=false;host.inert=false}
  if(abort.signal.aborted)return;
- if(saved){committed=after;toast('Configuración guardada.')}
+ if(saved){committed=after;toast('Configuración guardada.');await connect()}
  else{
    const loaded=state.loaded;
    state=M.restore(JSON.parse(committed));state.loaded=loaded;updateBusy();pricing=null;
    draw();toast('No se guardaron los cambios. Revise la conexión o vuelva a abrir el gestor.');
  }
 }
-const enabledTopic=a=>topicList.includes(a)&&!state.disabled.includes(a);
-const titles=['Consulta','Modalidad','Fecha y hora','Datos personales','Pago'];
 function toast(msg){
  const el=$('#notice');(sheet.open?sheet:root).append(el);el.textContent=msg;el.hidden=false;
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,2900);
@@ -140,235 +120,29 @@ function modal(title,content,kind=''){
  if(!sheet.open)sheet.showModal();
  sheet.scrollTop=0;$('#sheet-title').focus({preventScroll:true});
 }
-sheet.addEventListener('close',()=>{if(!abort.signal.aborted)root.append($('#notice'))});
-function dismiss(){if(sheet.open)sheet.close()}
+sheet.addEventListener('close',()=>{if(!abort.signal.aborted){root.append($('#notice'));if(!sheet.open)sheet.replaceChildren()}});
+function dismiss(){if(sheet.open){sheet.close();root.append($('#notice'))}}
+
 function draw(top=false){
- $('#notice').hidden=true;
- root.dataset.view=view;
- app.innerHTML=view==='client'?client():gestor();
- if(view==='gestor'&&page==='fees')recalc();
- if(top){services.scrollTop();app.querySelector('h1,h2')?.focus({preventScroll:true})}
- tick();
-}
-function next(n){
- form.step=n;form.error='';
- draw(true);
-}
-function fail(text,selector){
- const el=$('#err');
- if(el){el.textContent=text;el.hidden=false;el.scrollIntoView({block:'nearest'})}
- else toast(text);
- $(selector)?.setAttribute('aria-invalid','true');
- $(selector)?.focus({preventScroll:true});
-}
-function miniDate(d){
- return `<div class="tear"><span>${M.months[Number(d.slice(5,7))-1].slice(0,3)}</span><b>${Number(d.slice(-2))}</b></div>`;
-}
-function progress(n){
- return `<div class="progress"><div><b>${titles[n]}</b><span>Paso ${n+1} de 5</span></div><div class="tracks" role="progressbar" aria-label="Reserva" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${n+1}">${titles.map((_,i)=>`<i class="${n>=i?'filled':''}"></i>`).join('')}</div></div>`;
-}
-function bottom(label,action='continue',cls=''){
- return `<div class="action-zone"><p id="err" class="error" role="alert" hidden></p><div class="actions">${form.step>0&&form.pay!=='pending'?button('back','Volver','back'):''}${button(action,label,'primary grow '+cls)}</div></div>`;
-}
-function client(){
- const n=form.step;
- const off=(!state.live||!topicList.some(enabledTopic))&&!form.confirmed&&!form.hold;
- const fields=off?`<div class="centered">${icon('calendar',34)}<h2>Reservas en pausa</h2><p>Por el momento no hay turnos habilitados para reservar en línea.</p></div>`:[topicScreen,formatsScreen,datesScreen,dataScreen,orderScreen,success][n]();
- return `<div class="book"><div class="preview-head">${button('gestor','Volver a Turnera','soft')}<small>Vista previa · Sin cobros reales</small></div><div class="paper stage-${n}"><section class="wizard">${n<5&&!off?progress(n):''}<div class="step">${fields}</div></section></div>
- <div class="under">${button('faq',icon('question',18)+'Preguntas frecuentes')}${!off&&n<4?button('sample',icon('ticket',18)+'Ver ticket de ejemplo'):button('restart','Nueva consulta','text',disabled(form.pay==='pending'))}</div>
- </div>`;
-}
-function topicScreen(){
- const p=form.p;
- return `<h2>¿Dónde vive?</h2>
- <div class="locations" role="group" aria-label="Lugar de residencia">${[['CABA','Capital Federal'],['PBA','Provincia de Buenos Aires']].map(([id,name])=>button('zone',radio(p.region===id)+landmark(id)+`<span>${name}</span>`,'location',`data-key="${id}" aria-pressed="${id===p.region}"`)).join('')}</div>
- ${p.region==='PBA'?textinput('town','Localidad',`placeholder="Escriba su localidad" autocomplete="off" value="${esc(p.town)}"`):''}
- <label class="field" for="area"><span>Tema de la consulta</span></label>
- ${button('topic',`<span>${esc(p.area)||'Seleccione un tema'}</span>${icon('down')}`,'selectlike'+(!p.area?' muted':''),'id="area" aria-haspopup="dialog"')}
- ${bottom('Continuar')}`;
-}
-function topicSheet(){
- modal('Tema de la consulta',`<label class="search">${icon('search')}<input id="find" type="search" placeholder="Buscar un tema" aria-label="Buscar un tema" autocomplete="off"></label><div class="picklist">${M.areas.map(([group,...areas])=>`<section><h3>${group}</h3>${areas.filter(enabledTopic).map(a=>button('pick',a+radio(form.p.area===a),'topic',`data-key="${topicList.indexOf(a)}" aria-pressed="${form.p.area===a}"`)).join('')}</section>`).join('')}<p id="miss" hidden>Sin coincidencias. Pruebe con otra palabra.</p></div>`,'topic-sheet');
- filterTopics('');
-}
-function filterTopics(text){
- const same=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
- let found=0;
- $$('.picklist section').forEach(g=>{
-   const buttons=[...g.querySelectorAll('button')];
-   buttons.forEach(b=>{b.hidden=!same(g.querySelector('h3').textContent+' '+b.textContent).includes(same(text.trim()));found+=!b.hidden});
-   g.hidden=buttons.every(b=>b.hidden);
- });
- $('#miss').hidden=!!found;
-}
-function formatsScreen(){
- return `<h2>Elija la modalidad</h2><p class="intro">Los precios ya incluyen la comisión de Mercado Pago.</p>
- <div class="modes">${state.formats.filter(f=>f.active).map(f=>{
-  const on=f.key===form.key;
-  return button('format',`${icon(f.icon,23)}<span><b>${f.title}</b><small>${f.duration} min<span class="via"> · ${f.via}</span></small></span><strong>${money(fee(state,f).total)}</strong>${radio(on)}`,'mode',`data-key="${f.key}" aria-pressed="${on}"`);
- }).join('')}</div>${bottom('Elegir día y hora')}`;
+ $('#notice').hidden=true;root.dataset.view='gestor';
+ app.innerHTML=gestor();
+ if(page==='fees')recalc();
+ if(top)services.scrollTop();
 }
 function monthNav(ym,kind,min=state.from.slice(0,7),max=state.until.slice(0,7)){
  return `<div class="month-nav"><h3>${fullMonth(ym)}</h3><div>${tool('prev','prev','Mes anterior',`data-key="${kind}"${disabled(ym<=min)}`)}${tool('next','next','Mes siguiente',`data-key="${kind}"${disabled(ym>=max)}`)}</div></div>`;
 }
-function picker(ym,picked,fmt,kind){
- const days=monthDays(ym),offset=week(days[0]);
- const ok=days.map(d=>!!slots(state,d,fmt).length);
- return `<div class="picker">${monthNav(ym,kind)}<div class="cal-grid">${M.names.map(n=>`<b>${n.slice(0,2)}</b>`).join('')}${'<span></span>'.repeat(offset)}${days.map((d,i)=>button('pickday',String(i+1),'calday',`data-key="${d}" data-kind="${kind}" aria-label="${longDay(d)}" aria-pressed="${d===picked}"${disabled(!ok[i])}`)).join('')}</div>
- ${!state.loaded?statusText():!ok.some(Boolean)?'<p class="muted">No hay horarios disponibles este mes.</p>':''}</div>`;
-}
-function times(day,t,f,kind){
- if(!day)return '';
- const free=slots(state,day,f);
- return `<div class="times"><h3>${longDay(day)}</h3>
- <div class="timeslots">${free.map(v=>button('hour',time(v),'slot',`data-key="${v}" data-kind="${kind}" aria-label="${time(v)} a ${time(v+f.duration)}" aria-pressed="${v===t}"`)).join('')||'<p class="muted">Sin turnos disponibles.</p>'}</div>
- <p class="localtime">${icon('clock',15)}${t!=null?`${time(t)} a ${time(t+f.duration)} h`:`${f.duration} minutos`} · Hora argentina</p></div>`;
-}
-function datesScreen(){
- const f=format();
- return `${picker(form.ym,form.day,f,'client')}${times(form.day,form.t,f,'client')}${bottom('Continuar')}`;
-}
-function dataScreen(){
- const p=form.p;
- return `<h2>Sus datos</h2><p class="intro recap">${dayText(form.day,form.t,format().duration)}</p>
- ${textinput('name','Nombre y apellido',`placeholder="Nombre completo" autocomplete="off" value="${esc(p.name)}"`)}
- <div class="pair">${textinput('phone','WhatsApp',`type="tel" autocomplete="off" placeholder="11 1234 5678" value="${esc(p.phone)}"`)}
- ${textinput('email','Correo electrónico',`type="email" autocomplete="off" placeholder="nombre@correo.com" value="${esc(p.email)}"`)}</div>
- <label class="field"><span>Cuéntenos sobre su consulta</span><textarea id="summary" rows="4" placeholder="¿Qué ocurrió y en qué podemos ayudarle?" maxlength="5000">${esc(p.summary)}</textarea></label>
- <div class="subfield"><small>Use datos ficticios en esta prueba.</small><small id="counter">${p.summary.length.toLocaleString('es-AR')} / 5.000</small></div>
- ${bottom('Revisar y pagar')}`;
-}
-
 function costRows(p,admin=false){
  return `<div class="bill">${row(admin?'Neto deseado':'Honorarios',money(p.net))}
  ${row('Comisión de Mercado Pago<small>IVA incluido</small>',money(p.cost))}
  ${row(admin?'Precio final':'Total a pagar',money(p.total),'total')}</div>`;
 }
-function ticket(b){
- return `<article class="ticket">
- <div class="ticket-face"><div class="ticket-heading">${icon(b.format.icon,22)}<strong>${b.format.title}</strong></div>
- <p>Asesoría jurídica · ${esc(b.person.area)}</p>
- <div class="ticket-date">${longDay(b.day)} de ${b.day.slice(0,4)}<br>${time(b.start)} a ${time(b.end)} h${b.format.key==='video'?' · Google Meet':''}</div></div>
- <div class="perforation"></div>${costRows(b.payment)}</article>`;
-}
-function orderScreen(){
- const h=form.hold;
- if(!h)return `<div class="centered">${icon('clock',35)}<h2>El plazo terminó</h2><p>El horario se liberó. Puede elegir otro turno sin volver a completar sus datos.</p>${button('retryTime','Volver a los horarios','primary')}</div>`;
- if(form.pay==='pending')return `<div class="centered"><div class="status-symbol">${icon('clock',32)}</div><h2>Pago en revisión</h2><p>Su horario sigue reservado mientras Mercado Pago procesa el pago. Evite volver a pagar.</p>${ticket(h.b)}${button('approve','Simular aprobación','primary')}${button('decline','Simular rechazo')}</div>`;
- return `<div class="count">${icon('clock',18)}<span>Tiempo para pagar</span><b data-clock>10:00</b></div>${ticket(h.b)}
- ${form.pay==='declined'?'<p role="alert" class="error">El pago de prueba fue rechazado. Puede volver a intentarlo.</p>':''}
- ${bottom('Pagar con Mercado Pago','pay','checkout')}`;
-}
-function mockCheckout(){
- const b=form.hold.b;
- modal('Mercado Pago',`<div class="sandbox"><small>Simulación de Checkout Pro</small><strong>${money(b.payment.total)}</strong><p>Cárdenas y Asociados</p></div>
- <div class="modes">${[['app','mobile','App de Mercado Pago','Dinero en cuenta o tarjeta guardada'],['card','card','Tarjeta de crédito o débito','Como invitado, en un pago']].map(([key,i,name,caption])=>button('method',icon(i,22)+`<span><b>${name}</b><small>${caption}</small></span>`+radio(form.method===key),'mode',`data-key="${key}" aria-pressed="${form.method===key}"`)).join('')}</div>
- <p class="info">Esta vista solo simula el pago. No solicita datos de tarjeta ni abre una cuenta real.</p>
- ${button('approve','Simular pago aprobado','primary checkout wide')}
- <div class="sim-actions">${button('pending','Pago pendiente')}${button('decline','Pago rechazado')}</div>
- <div class="localtime">${icon('clock',15)} Tiempo restante <span data-clock></span></div>`,'pay-sheet');
- tick();
-}
-function success(){
- const b=form.confirmed;
- const extra=b.format.key==='video'?'La invitación por correo incluirá el enlace de Google Meet.':b.format.key==='office'?'La invitación por correo incluirá la dirección del estudio.':'El estudio se comunicará al número de WhatsApp indicado.';
- return `<div class="centered done"><div class="status-symbol">${icon('tick',32)}</div><h2>Pago aprobado</h2>
- <p>Su turno quedó reservado. No necesita enviar un comprobante por WhatsApp.</p>
- <div class="small-card">${row('Turno de prueba','CyA-'+b.id)}${row(b.format.title,money(b.payment.total))}<div class="stamp">${longDay(b.day)}<br>${time(b.start)} a ${time(b.end)} h</div></div>
- <p>${extra}</p>
- ${button('invite',icon('calendar')+'Ver invitación de ejemplo','primary wide')}
- <small>Simulación completada. No se envió ningún correo.</small></div>`;
-}
-function invitation(b){
- const event=M.invitation(b);
- modal('Google Calendar',`<p class="info">Vista previa del evento en el calendario del estudio.</p>
- <div class="invite-head">${miniDate(b.day)}<div><h3>${esc(event.title)}</h3><p>${dayText(b.day,b.start,b.format.duration)}</p></div></div>
- <div class="invite-lines"><div>${icon('calendar')}Estudio</div><div>${icon(b.format.icon)}${esc(event.where)}</div><div>${icon('mail')}${esc(event.guest)}</div></div>
- <p class="info">${b.format.key==='video'?'Se generará un enlace individual de Meet al conectar Google Calendar. ':''}El relato de la consulta queda en el gestor.</p>${button('close','Listo','primary wide')}`);
-}
-function faq(){
- const faq=[
-  ['¿Cuándo queda reservado el turno?','Cuando Mercado Pago aprueba el pago. No hace falta enviar un comprobante ni esperar una respuesta por WhatsApp.'],
-  ['¿Cuánto tiempo tengo para pagar?','Al llegar al resumen, el horario se guarda durante diez minutos. Si vence el plazo sin iniciar el pago, puede volver a elegir un horario. Si el pago figura en revisión, espere el resultado antes de intentarlo de nuevo.'],
-  ['¿Qué incluye el precio?','El total que se muestra al elegir una modalidad incluye los honorarios y la comisión estimada de Mercado Pago con IVA. El monto es el mismo con saldo o tarjeta en un pago.'],
-  ['¿Necesito una cuenta de Mercado Pago?','Puede pagar desde su cuenta o utilizar una tarjeta como invitado, según las opciones que habilite Mercado Pago.'],
-  ['¿Cómo accedo a la videollamada?','Recibirá la invitación de Google Meet en el correo que indique al reservar. Revise también la carpeta de correo no deseado.'],
-  ['¿Cómo cambio el día o la hora?','Comuníquese con el estudio por WhatsApp e indique su nombre y el número de turno.']
- ];
- modal('Preguntas frecuentes',faq.map(([title,a])=>`<details><summary>${title}${icon('down',17)}</summary><p>${a}</p></details>`).join(''));
-}
-function ensureDate(init=false){
- const f=format();
- if(!f)return;
- if(init||!form.day||!slots(state,form.day,f).length){
-   const choice=first(state,f,form.ym);
-   form.day=choice?.day||'';form.ym=form.day.slice(0,7)||form.ym;form.t=null;
- }else if(!slots(state,form.day,f).includes(form.t))form.t=null;
-}
-function hold(){
- const f=format();
- if(!enabledTopic(form.p.area)||!f?.active||!state.live)return next(0);
- if(!slots(state,form.day,f).includes(form.t)){
-   ensureDate();next(2);refreshMonth();toast('Ese horario ya no está disponible. Elija otro.');return;
- }
- form.hold={end:Date.now()+600000,b:makeBooking(state,form.p,f,form.day,form.t,++seq)};
- form.pay='';next(4);
-}
-function tick(){
- const h=form.hold;
- if(!h||form.pay==='pending')return;
- const secs=Math.max(0,Math.ceil((h.end-Date.now())/1000));
- $$('[data-clock]').forEach(clock=>clock.textContent=pad(Math.floor(secs/60))+':'+pad(secs%60));
- if(!secs){
-   form.hold=null;form.t=null;form.pay='';
-   if(view==='client'){dismiss();draw()}
-   else if(page==='agenda'&&!sheet.open)draw();
- }
-}
-function approve(){
- tick();if(!form.hold)return;
- const b=form.hold.b;
- dismiss();
- if(!slots(state,b.day,b.format).includes(b.start)){form.hold=null;form.t=null;ensureDate();next(2);toast('El horario ya no está disponible.');return}
- form.confirmed=b;form.hold=null;form.pay='approved';next(5);
-}
-function advance(){
- const p=form.p;
- if(form.step===0){
-   if(!p.region)return fail('Seleccione Capital Federal o Provincia de Buenos Aires.','.location');
-   if(p.region==='PBA'&&!p.town.trim())return fail('Indique su localidad.','#town');
-   if(!enabledTopic(p.area))return fail('Seleccione el tema de la consulta.','#area');
-   next(1);
- }else if(form.step===1){
-   if(!format()?.active)return fail('Seleccione una modalidad con turnos disponibles.','.mode:not(:disabled)');
-   ensureDate();next(2);refreshMonth();
- }else if(form.step===2){
-   if(form.t===null)return fail('Seleccione un horario.','.slot');
-   next(3);
- }else if(form.step===3){
-   if(!p.name.trim())return fail('Indique su nombre y apellido.','#name');
-   if(!/^[+\d\s().-]+$/.test(p.phone)||!/^\d{8,15}$/.test(p.phone.replace(/\D/g,'')))return fail('Revise el número de WhatsApp.','#phone');
-   if(!p.email.trim()||!$('#email').checkValidity()||!/\S+@\S+\.\S+/.test(p.email))return fail('Revise su correo electrónico.','#email');
-   if(!p.summary.trim())return fail('Cuéntenos el motivo de la consulta.','#summary');
-   hold();
- }
-}
-function sample(f=state.formats.find(f=>f.key==='video')){
- if(!state.loaded)return toast(failure?'No se pudieron leer las agendas.':'Consultando horarios. Vuelva a probar en unos segundos.');
- if(!f?.active||!first(state,f))f=state.formats.find(x=>x.active&&first(state,x));
- const area=topicList.find(enabledTopic);
- if(!f||!area)return toast('No hay turnos habilitados para mostrar.');
- if(form.hold&&form.pay==='pending')return toast('Termine la simulación de pago pendiente.');
- const date=first(state,f);
- form={...blank(),key:f.key,day:date.day,ym:date.day.slice(0,7),t:date.t,p:{name:'Valentina Costa',region:'CABA',area,phone:'11 0000 0000',email:'valentina@example.com',town:'',summary:'Necesito asesoramiento sobre los pasos a seguir.'}};
- view='client';hold();
-}
-
 function gestor(){
  const tabs=[['agenda','Calendario'],['hours','Disponibilidad'],['fees','Honorarios']];
  const tabsHTML=tabs.map(([id,label])=>button('page',label,'',`data-key="${id}" aria-pressed="${page===id}"`)).join('');
  return `<div class="desk"><div class="desk-head"><div class="seg desk-tabs">${tabsHTML}</div>
- <div class="desk-actions">${button('client',icon('person',18)+'Vista del cliente','soft')}${tool('link','link','Enlace para clientes')}</div></div>
+ <div class="desk-actions">${button('connections',statusLabel(),'online-status'+(connection?.ready?' active':''))}${button('client',icon('person',18)+'Vista del cliente','soft')}${tool('link','link','Copiar enlace para clientes')}</div></div>
+  ${alerts.length?'<div class="attention">'+alerts.map(a=>'<p>'+esc(a.reason)+' · '+esc(a.booking.slice(0,8).toUpperCase())+'</p>').join('')+'</div>':''}
  <section class="workspace">${page==='agenda'?agenda():page==='hours'?availability():charges()}</section></div>`;
 }
 function diary(d){return state.busy.filter(x=>x.day===d).sort((a,b)=>a.start-b.start)}
@@ -405,13 +179,75 @@ function eventRow(x){
 function attendance(i){
  const x=state.busy[i];
  if(!x)return;
+ if(x.reservation)return bookingDetail(x);
  modal('Compromiso',`<h3 class="person">${esc(x.title)}</h3><p class="info">${esc(x.origin)} · ${time(x.start)} a ${time(x.end)} h</p>
  <p class="info">El margen para traslados se aplica solo en la turnera. El evento original se conserva.</p>
  ${button('face',x.face?'Quitar margen presencial':'Marcar como presencial','primary wide',`data-key="${esc(x.id)}" data-face="${!x.face}"`)}`);
 }
-function share(){
- modal('Enlace para clientes',`<p class="info">La página de reservas está en preparación. El enlace se podrá compartir cuando esté habilitado el cobro.</p>
- ${button('client','Ver página del cliente','primary wide')}`);
+const publicURL='https://turnos.cardenasyasociados.com.ar/';
+let connection=null,linking=false;
+const statusLabel=()=>!connection?'Conexiones':connection.error?'Revisar conexión':connection.ready?'Reservas activas':!connection.live?'Reservas en pausa':'Conectar servicios';
+function connectionLabel(){
+ const b=$('[data-act="connections"]');
+ if(b){b.textContent=statusLabel();b.classList.toggle('active',!!connection?.ready)}
+}
+async function connect(action='sync',body={}){
+ if(abort.signal.aborted)return;
+ if(linking){if(action==='sync')setTimeout(()=>connect(),1000);else toast('Espere a que termine la sincronización.');return}
+ linking=true;
+ const btn=$('#apply-connection');
+ if(btn){btn.disabled=true;btn.textContent='Conectando…'}
+ try{
+   const result=await services.online(action,body);
+   if(abort.signal.aborted)return;
+   connection=result;connectionLabel();
+   if(action==='link'||action==='mercadopago'){
+     if(sheet.open)connections();
+     toast(action==='link'?'Google Calendar y Meet conectados.':'Cuenta de Mercado Pago conectada.');
+     refreshMonth(true);
+   }
+ }catch(e){
+   if(abort.signal.aborted)return;
+   connection={...connection,error:true};connectionLabel();
+   if(btn){btn.disabled=false;btn.textContent='Reintentar'}
+   const error=$('#connect-error');
+   if(error)error.textContent=e.message;
+   else toast('No se pudo actualizar la página pública. Revise las conexiones.');
+ }finally{linking=false}
+}
+function connections(){
+ const g=connection?.google,mp=connection?.mp;
+ modal('Conexiones',`<p class="info">${connection?.ready?'Los clientes pueden reservar y pagar en línea.':connection?.error?'No se pudo completar la última sincronización.':'La reserva se habilita al conectar ambas agendas y la cuenta de cobro y ofrecer horarios.'}</p>
+ <section class="service"><h3>Google Calendar y Meet</h3>
+ <p class="info">${g?'Agendas personal y del estudio conectadas.':'Se consultarán los horarios ocupados de las dos agendas. El estudio enviará la invitación al aprobarse el pago, con Meet si es videollamada.'}</p>
+ ${button('googleLink',g?'Volver a conectar':'Conectar Google','soft wide spaced','id="apply-connection"')}</section>
+ <section class="service"><h3>Mercado Pago</h3><p class="info">${mp?'Cuenta de cobro conectada.':'Conecte Checkout Pro para recibir pagos.'}</p>
+ ${button('mpSettings',mp?'Actualizar credenciales':'Conectar Mercado Pago','soft wide spaced')}</section>
+ <p id="connect-error" class="error" role="alert"></p>${button('refresh','Actualizar estado','text wide')}`);
+}
+function mpSettings(){
+ modal('Mercado Pago',`<p class="info">Ingrese la credencial de producción de Checkout Pro. Se guarda cifrada en el servidor del estudio.</p>
+ <p class="info"><a href="https://www.mercadopago.com.ar/developers/panel/app" target="_blank" rel="noopener noreferrer">Abrir integraciones de Mercado Pago</a></p>
+ ${textinput('mpAccess','Access Token','type="password" autocomplete="new-password" spellcheck="false" maxlength="260"')}
+ ${textinput('mpHook','Firma secreta de Webhooks, si la configuró','type="password" autocomplete="new-password" spellcheck="false" maxlength="260"')}
+ <p class="info">URL de notificaciones</p><code class="callback">${publicURL}api/mp</code>
+ <p id="connect-error" class="error" role="alert"></p>
+ ${button('mpConnect','Validar y conectar','primary wide spaced','id="apply-connection"')}`);
+}
+async function copyLink(){
+ try{await navigator.clipboard.writeText(publicURL);toast('Enlace copiado.')}
+ catch{modal('Enlace para clientes',textinput('public-url','Página de turnos',`readonly value="${publicURL}"`));$('#public-url').select()}
+}
+function bookingDetail(x){
+ const b=x?.reservation;if(!b)return;
+ const p=b.customer;
+ const when=longDay(b.day)+' · '+time(b.start)+' a '+time(b.end)+' h';
+ modal('Turno '+esc(b.id.slice(0,8).toUpperCase()),`<h3>${esc(p?.name||'Horario en espera')}</h3>
+ <p class="info">${esc(when)}</p><p class="info">${esc(x.title)} · ${money(b.cents)}</p>
+ ${p?`<div class="small-card">${row('WhatsApp',esc(p.phone))}${row('Correo',esc(p.email))}${row('Residencia',esc(p.region==='CABA'?'Capital Federal':p.town+' · PBA'))}${row('Tema',esc(p.area))}${row('Pago',esc(b.pid||'En revisión'))}</div><p class="story">${esc(p.summary)}</p>`:''}
+ ${b.issue?`<p class="error">${esc(b.issue)}</p>`:''}
+ ${b.meet?`<a href="${esc(b.meet)}" rel="noreferrer noopener" target="_blank">Abrir Google Meet</a>`:''}
+ ${button('close','Cerrar','soft wide spaced')}`);
 }
 const duration=m=>!m?'Sin margen':m%60?m+' min':m/60+' h';
 const spans=rs=>rs.length?rs.map(r=>'<i>'+r.map(time).join(' – ')+'</i>').join(' '):'Sin atención';
@@ -423,7 +259,7 @@ function availability(){
  ${button('rules',icon('sliders',17)+'Intervalos y traslados','soft wide')}
  </div><div class="column">
  <div class="card"><header><h2>Ofrecer horarios</h2>${button('live','<i></i>','switch',`role="switch" aria-label="Recibir turnos" aria-checked="${state.live}"`)}</header>
- <p class="info">${state.live?'Los horarios libres se muestran en la vista previa.':'La vista previa muestra las reservas en pausa.'}</p>
+ <p class="info">${state.live?'Al conectar los servicios, se ofrecen los horarios libres de ambas agendas.':'Las reservas en línea están en pausa.'}</p>
  ${row('Inicio de turnos','Cada '+duration(state.step))}
  ${row('Antes y después de presenciales',duration(state.buffer))}</div>
  <div class="card"><header><h2>Fechas sin atención</h2>${tool('block','plus','Bloquear fechas')}</header>
@@ -492,7 +328,7 @@ function draft(){
 function charges(){
  if(!pricing)pricing=draft();
  return `<div class="desk-grid settings charges">
- <div class="card"><header><h2>Honorarios por consulta</h2></header><p class="info">Indique cuánto desea recibir después de la comisión y su IVA.${form.hold?' El turno en curso conserva su precio.':''}</p>
+ <div class="card"><header><h2>Honorarios por consulta</h2></header><p class="info">Indique cuánto desea recibir después de la comisión y su IVA.</p>
  ${pricing.formats.map((f,i)=>`<section class="service"><header><h3>${icon(f.icon,19)}${f.title}</h3>${button('onFormat','<i></i>','switch',`role="switch" aria-label="Ofrecer ${f.title}" aria-checked="${f.active}" data-key="${i}"`)}</header>
  <div class="charge-fields"><label class="field"><span>Neto deseado</span><span class="compound"><i>$</i><input aria-label="Neto deseado para ${f.title}" inputmode="decimal" id="net-${i}" value="${money(f.net).slice(1)}"></span></label>
  <label class="field"><span>Duración</span><span class="compound"><input aria-label="Duración de ${f.title}" inputmode="numeric" id="length-${i}" value="${f.duration}"><i>min</i></span></label></div>
@@ -502,7 +338,7 @@ function charges(){
  <label class="field"><span>Plazo de acreditación</span><select id="term">${M.amounts.map((x,i)=>`<option value="${i}"${selected(pricing.term===i)}>${x.label} · ${pct(x.bps)} + IVA</option>`).join('')}<option value="4"${selected(pricing.term===4)}>Tarifa personalizada</option></select></label>
  <div class="pair ratepair">${textinput('rate','Comisión (%)',`inputmode="decimal" value="${String(pricing.bps/100).replace('.',',')}"`)}${textinput('vat','IVA (%)',`inputmode="decimal" value="${String(pricing.iva/100).replace('.',',')}"`)}</div>
  <p class="info">Tarifas de referencia. La tasa real depende de la cuenta, el domicilio y el plazo. El cálculo no incluye retenciones ni financiación.</p></div>
- <div class="card receipt-preview"><h2>Vista del ticket</h2><label class="field"><span>Modalidad</span><select id="demoFormat">${pricing.formats.map((f,i)=>`<option value="${i}"${selected(i===1)}>${f.title}</option>`).join('')}</select></label>
+ <div class="card receipt-preview"><h2>Detalle del cobro</h2><label class="field"><span>Modalidad</span><select id="demoFormat">${pricing.formats.map((f,i)=>`<option value="${i}"${selected(i===1)}>${f.title}</option>`).join('')}</select></label>
  <div id="simBill"></div><p class="info">Mismo precio final con tarjeta en un pago o dinero en cuenta.</p></div>${button('saveFees','Guardar cambios','primary wide save-bottom')}</div>
  </div>`;
 }
@@ -539,52 +375,27 @@ function areaSheet(){
  modal('Temas de consulta',`<p class="info">Deje activos solo los temas que desea recibir.</p><div class="picklist">${M.areas.map(([name,...list])=>`<section><h3>${name}</h3>${list.map(a=>`<label class="topic">${a}<input type="checkbox" value="${topicList.indexOf(a)}" ${chosenAreas.includes(a)?'':'checked'}></label>`).join('')}</section>`).join('')}</div>${button('saveAreas','Guardar temas','primary wide spaced')}`);
 }
 
-function switchPage(key){
- dismiss();form=blank();view=key;
- if(view==='client'){
-   const today=M.now().slice(0,10);
-   let start=day>today?day:today;
-   while(start<state.until&&!intervals(state,start).length)start=M.plus(start,1);
-   form.ym=start.slice(0,7);form.day=start;
- }
- draw(true);refreshMonth();
-}
-function changeMonth(dir,kind){
- if(kind==='agenda')day=shift(day,dir)+'-01';
- else{form.ym=shift(form.ym,dir);form.day='';form.t=null}
- draw();refreshMonth();
-}
+
 function actions(act,k,btn){
  switch(act){
  case 'sync':refreshMonth(true);return;
- case 'gestor':case 'client':switchPage(act);return;
+ case 'client':window.open(publicURL,'_blank','noopener,noreferrer');return;
+ case 'link':copyLink();return;
+ case 'connections':connections();return;
+ case 'googleLink':connect('link');return;
+ case 'mpSettings':mpSettings();return;
+ case 'mpConnect':{
+   const token=$('#mpAccess').value,webhook=$('#mpHook').value;
+   $('#mpAccess').value='';$('#mpHook').value='';connect('mercadopago',{token,webhook});return;
+ }
+ case 'refresh':dismiss();connect();refreshMonth(true);return;
  case 'close':dismiss();return;
- case 'faq':faq();return;
- case 'restart':if(form.pay!=='pending')switchPage('client');return;
- case 'sample':sample();return;
- case 'back':if(form.step===4){form.hold=null;form.pay=''}next(Math.max(0,form.step-1));return;
- case 'zone':form.p.region=k;if(k==='CABA')form.p.town='';draw();return;
- case 'topic':topicSheet();return;
- case 'pick':form.p.area=topicList[Number(k)];dismiss();draw();return;
- case 'format':if(k!==form.key){form.key=k;form.t=null}draw();return;
- case 'continue':advance();return;
- case 'prev':case 'next':changeMonth(act==='next'?1:-1,k);return;
- case 'pickday':
-   form.day=k;form.t=null;draw();return;
- case 'hour':form.t=Number(k);draw();return;
- case 'pay':tick();if(form.hold)mockCheckout();return;
- case 'method':form.method=k;mockCheckout();return;
- case 'approve':approve();return;
- case 'pending':case 'decline':
-   if(!form.hold)return;
-   dismiss();form.pay=act==='pending'?'pending':'declined';draw(true);return;
- case 'retryTime':ensureDate();next(2);return;
- case 'invite':invitation(form.confirmed);return;
+ case 'prev':case 'next':day=shift(day,act==='next'?1:-1)+'-01';draw();refreshMonth();return;
  case 'page':page=k;draw(true);refreshMonth();return;
  case 'day':day=k;draw();return;
  case 'event':attendance(Number(k));return;
  case 'face':state.overrides[k]=btn.dataset.face==='true';dismiss();updateBusy();draw();return;
- case 'link':share();return;
+
  case 'calendar':services.showDay(day);return;
  case 'checkFormat':preferred=k;draw();return;
  case 'live':state.live=!state.live;draw();return;
@@ -625,21 +436,12 @@ light.addEventListener('click',event=>{
 sheet.addEventListener('click',e=>{if(e.target===sheet){const b=sheet.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dismiss()}});
 light.addEventListener('input',e=>{
  const el=e.target,id=el.id;
- if(view==='client'&&['town','name','phone','email','summary'].includes(id)){
-   form.p[id]=el.value;el.removeAttribute('aria-invalid');
-   if($('#err'))$('#err').hidden=true;
-   if(id==='summary')$('#counter').textContent=el.value.length.toLocaleString('es-AR')+' / 5.000';
- }
- if(id==='find')filterTopics(el.value);
  if(el.dataset.idx!==undefined)scheduleEdit.ranges[+el.dataset.idx][+el.dataset.pos]=el.value?minutes(el.value):NaN;
  if(id==='from'&&$('#until')&&el.value>$('#until').value)$('#until').value=el.value;
  if(id==='term'&&Number(el.value)<4)$('#rate').value=String(M.amounts[Number(el.value)].bps/100).replace('.',',');
  if(id==='rate')$('#term').value=4;
  if(/^net-/.test(id))$('#demoFormat').value=id.slice(4);
  if(el.closest('.charges'))recalc();
-});
-light.addEventListener('keydown',e=>{
- if(e.key==='Enter'&&!sheet.open&&e.target.matches('.wizard input')&&view==='client'&&!e.isComposing){e.preventDefault();advance()}
 });
 light.addEventListener('focusout',e=>{
  const input=e.target;
@@ -648,27 +450,25 @@ light.addEventListener('focusout',e=>{
  if(cents>0)input.value=money(cents).slice(1);
 });
 
-const timer=setInterval(()=>{if(!host.hidden)tick()},1000);
 const refreshTimer=setInterval(()=>refreshMonth(),60000);
 const auto=()=>refreshMonth(true);
 for(const [target,name] of [[window,'online'],[window,'focus'],[document,'visibilitychange']]){
  target.addEventListener(name,auto,{signal:abort.signal});
 }
 return {
- show(){restore();draw();refreshMonth(true)},
+ show(){restore();draw();connect();refreshMonth(true)},
  hide(){
-   dismiss();view='gestor';form=blank();clearTimeout(toastTimer);root.append($('#notice'));
+   dismiss();clearTimeout(toastTimer);root.append($('#notice'));
    app.replaceChildren();sheet.replaceChildren();
    requested++;monthKey='';loading=false;state.loaded='';state.busy=[];raw=[];
  },
- update(){restore();if(!host.hidden){draw();refreshMonth(true)}},
- editing(){return sheet.open||saving||view==='gestor'&&page==='fees'&&light.activeElement?.matches('input,select')},
+ update(){restore();if(!host.hidden){draw();connect();refreshMonth(true)}},
+ editing(){return sheet.open||saving||page==='fees'&&light.activeElement?.matches('input,select')},
  closeTop(){
    if(sheet.open){dismiss();return true}
-   if(view==='client'){if(form.step>=1&&form.step<=4&&form.pay!=='pending'){actions('back')}else switchPage('gestor');return true}
    return false;
  },
- reset(){this.hide();observer.disconnect();abort.abort();clearInterval(timer);clearInterval(refreshTimer);light.replaceChildren()}
+ reset(){this.hide();observer.disconnect();abort.abort();clearInterval(refreshTimer);light.replaceChildren()}
 };
 
 };

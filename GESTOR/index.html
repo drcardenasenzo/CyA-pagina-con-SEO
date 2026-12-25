@@ -5487,8 +5487,8 @@ SOFTWARE.
   <script src="./honorarios.js?v=hc16"></script>
   <script src="./honorarios-pdf.js?v=hc16"></script>
   <script src="./calculadora.js?v=hc16"></script>
-  <script src="./turnera-modelo.js?v=tu17"></script>
-  <script src="./turnera.js?v=tu17"></script>
+  <script src="./turnera-modelo.js?v=tu18"></script>
+  <script src="./turnera.js?v=tu18"></script>
   <script>
   (() => {
     'use strict';
@@ -5735,6 +5735,34 @@ SOFTWARE.
       });
       return [...local,...lists.flat()];
     }
+    // Compartir solo las franjas del calendario local. Los títulos y notas quedan en el gestor.
+    async function turneraOnline(op,body={}){
+      if(!state.ready||locked||stale)throw Error("Vuelva a abrir el gestor.");
+      const url="https://turnos.cardenasyasociados.com.ar/privado/"+op;
+      if(op==="sync"||op==="link"){
+        const settings=CyATurneraModelo.preferences(CyATurneraModelo.restore(state.turnera));
+        const marks={};
+        for(const [id,face] of Object.entries(settings.overrides)){
+          const bytes=new TextEncoder().encode(id);
+          marks[bytes64(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)))]=face;
+        }
+        settings.overrides=marks;
+        const local=state.events.map(e=>{
+          const start=e.time?CyATurneraModelo.minutes(e.time):0;
+          const id=e.id+"|"+e.date+(e.time?" "+e.time:"");
+          const face=state.turnera?.overrides?.[id]??(/\bpresencial(es)?\b/i.test(e.title)&&!/no presencial|virtual|remot[ao]|videollamada/i.test(e.title));
+          return {day:e.date,start,end:e.time?start+60:1440,face};
+        });
+        body={local,settings};
+      }
+      const r=await fetch(url,{method:"POST",credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",redirect:"error",
+        headers:{"Content-Type":"application/json","Authorization":"Bearer "+await Cloud.token()},
+        body:JSON.stringify(body),signal:AbortSignal.timeout(56000)});
+      const result=await r.json();
+      if(locked)throw Error("Gestor bloqueado.");
+      if(!r.ok)throw Error(result.error||"No se pudo actualizar la turnera.");
+      return result;
+    }
     function openTurnera(){
       const host=el("turnera-view");
       try{
@@ -5746,7 +5774,7 @@ SOFTWARE.
             await commitBook({...book(),turnera:settings},()=>{done=true});
             return done;
           },
-          agenda:turneraAgenda,
+          agenda:turneraAgenda,online:turneraOnline,
           showDay(day){setView("calendar");calendarDay(day,true)},
           scrollTop:()=>canvas.scrollTo(0,0)
         });
@@ -7068,7 +7096,9 @@ SOFTWARE.
         }
         await unpackBook(next);await Cloud.write(next,undefined,media);
         savedBook=next;
+        const syncLocal=state.events!==value.events&&JSON.stringify(state.events)!==JSON.stringify(value.events);
         applyBook(value);
+        if(syncLocal)turneraOnline("sync").catch(()=>showToast("Actualice la disponibilidad desde Turnera.","error"));
       }catch(error){
         if(error.message==="DNI_CHANGED")return showToast("Quitá las imágenes del DNI antes de cambiar su número.","error");
         showToast("No se guardó. Revisá tu conexión y recargá si hubo cambios en otro dispositivo.","error");

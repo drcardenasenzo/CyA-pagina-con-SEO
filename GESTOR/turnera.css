@@ -405,3 +405,17 @@ dialog[open]{animation:arrive .25s var(--curve)}dialog::backdrop{background:#101
  .modes .mode{gap:6px}
 }
 @media (min-width:700px){dialog{inset:0;margin:auto;max-width:486px;border-radius:26px}}
+.desk-actions{flex-wrap:wrap}
+.online-status{font-size:.85rem;min-height:39px;padding:0 9px;color:var(--sub);gap:7px}
+.online-status::before{content:"";height:7px;width:7px;border-radius:50%;background:var(--subtle)}
+.online-status.active::before{background:#299960}
+.attention{padding:14px 19px;border-radius:16px;color:var(--warning);background:var(--surface);font-size:.9rem;margin:0 0 12px}
+#sheet a{color:var(--ink);text-underline-offset:3px}
+.callback{user-select:all;display:block;margin-top:7px;color:var(--sub);font-size:.83rem;overflow-wrap:anywhere}
+.story{white-space:pre-wrap;overflow-wrap:anywhere;padding-block:18px}
+#sheet .small-card .row strong{overflow-wrap:anywhere;text-align:right}
+@container turnera (max-width:475px){
+ .desk-actions{gap:5px}
+ .desk-actions .soft,.online-status{font-size:.81rem;padding:0 7px;gap:5px}
+ .desk-actions .soft svg{display:none}
+}
