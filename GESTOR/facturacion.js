@@ -7,7 +7,7 @@
   const help={
     missing:'Para actualizar, active o recargue Facturación en chrome://extensions. Puede consultar los ingresos guardados desde cualquier dispositivo.',
     upgrade:'Recargue Facturación en chrome://extensions y vuelva a pulsar Actualizar en el gestor.',
-    setup:'Ingrese el nombre y apellido del titular en la extensión Facturación y pulse Activar.',
+    setup:'Ingrese el nombre y apellido del titular en la extensión Facturación y pulse Guardar y activar.',
     paused:'La lectura está en pausa. Puede reactivarla en la extensión Facturación.',
     profile:'No se pudo verificar el perfil de Mercado Pago. Revise la cuenta abierta y el titular configurado.',
     session:'Inicie sesión en Mercado Pago en este Chrome y vuelva a actualizar.',
@@ -165,7 +165,7 @@
       if(typeof runtime?.sendMessage!=='function')return resolve({error:'missing'});
       const timeout=setTimeout(()=>resolve({error:'interrupted'}),235000);
       try{
-        runtime.sendMessage(extension,{type:'cya.billing.read.v2',...plan},response=>{
+        runtime.sendMessage(extension,{type:'cya.billing.read.v2',trigger:'refresh',...plan},response=>{
           clearTimeout(timeout);
           const error=runtime.lastError;
           resolve(error?{error:/receiving end|not exist|not establish/i.test(error.message)?'missing':/port closed|channel closed/i.test(error.message)?'upgrade':'interrupted'}:response||{error:'upgrade'});
@@ -307,7 +307,7 @@
         '<select data-fact="month" aria-label="Período"></select></div></div>'+
         '<div class="fa-paper"><div data-fact="summary"></div><div data-fact="list"></div></div>'+
         '<div class="fa-bottom"><p>Solo transferencias aprobadas de terceros. La selección no emite facturas ni modifica Caja.</p></div>';
-      const refresh=action('Actualizar','refresh',()=>sync(true),'fa-main');
+      const refresh=action('Actualizar','refresh',onRefresh,'fa-main');
       refresh.setAttribute('aria-label','Actualizar transferencias');
       refresh.title='Actualizar transferencias';
       get('refresh').append(refresh);
@@ -418,7 +418,7 @@
           month&&all.some(r=>r.status===tab)?['Sin movimientos este mes','Puede consultar los ingresos de otros meses.']:
           tab==='ignored'?['Sin omisiones','Puede recuperar los movimientos que omita.']:
           tab==='selected'?['Sin transferencias elegidas','Use Elegir en Pendientes para preparar la selección.']:
-          !all.length&&!checked?['Sin transferencias guardadas','Una vez conectada, la extensión lee Actividad al abrir el gestor.']:
+          !all.length&&!checked?['Sin transferencias guardadas','Pulse Actualizar para consultar los ingresos de Mercado Pago.']:
           ['Sin transferencias pendientes','Los nuevos ingresos de terceros aparecerán aquí.'];
         empty.append(create('strong','',texts[0]),create('p','',texts[1]));
         if(search)empty.append(action('Limpiar búsqueda','',()=>{query=get('q').value='';page=1;update()},'fa-choose'));
@@ -460,17 +460,17 @@
       }catch{if(token===epoch)api.toast(help.save,'error')}
       finally{if(token===epoch){saving=false;update()}}
     }
-    function end(token,error,manual){
+    function end(token,error){
       if(token!==epoch || !api.ready())return;
       reading=false;problem=error;update();
-      if(error && (manual||['session','save','profile','format'].includes(error)))api.toast(help[error]||help.format,'error');
+      if(error)api.toast(help[error]||help.format,'error');
     }
-    async function apply(result,token,manual,requested){
+    async function apply(result,token,requested){
       if(token!==epoch || !api.ready())return;
-      if(result.error)return end(token,Object.hasOwn(help,result.error)?result.error:'format',manual);
+      if(result.error)return end(token,Object.hasOwn(help,result.error)?result.error:'format');
       if(api.busy()||saving){
         problem='wait';update();
-        waitTimer=setTimeout(()=>apply(result,token,manual,requested),1000);
+        waitTimer=setTimeout(()=>apply(result,token,requested),1000);
         return;
       }
       try{
@@ -480,31 +480,34 @@
           const saved=await api.save(value);
           if(token!==epoch)return;
           saving=false;
-          if(!saved)return end(token,'save',manual);
+          if(!saved)return end(token,'save');
         }
         checked=Date.now();omitted=result.omitted;
         sourceIssue=planFor(api.read()).pending.length?'Quedan datos de origen por verificar. La próxima lectura retomará los comprobantes pendientes.':'';
-        end(token,'',false);
-        if(manual)api.toast(added?added===1?'Se incorporó una transferencia.':'Se incorporaron '+added+' transferencias.':enriched?'Datos de origen actualizados.':'Sin transferencias nuevas.');
+        end(token,'');
+        api.toast(added?added===1?'Se incorporó una transferencia.':'Se incorporaron '+added+' transferencias.':enriched?'Datos de origen actualizados.':'Sin transferencias nuevas.');
       }catch(e){
         if(token!==epoch)return;
         saving=false;
-        end(token,['format','changed'].includes(e.message)?e.message:'save',manual);
+        end(token,['format','changed'].includes(e.message)?e.message:'save');
       }
     }
-    async function sync(manual=false){
+    async function onRefresh(event){
+      // Solo el botón visible puede iniciar una lectura con un clic o el teclado.
+      if(!event?.isTrusted || host.hidden || !host.contains(event.currentTarget))return;
       if(!api.ready()||reading||saving)return;
       const token=epoch;
       problem=sourceIssue='';omitted=0;reading=true;update();
       const plan=planFor(api.read());
-      await apply(await read(plan),token,manual,new Set(plan.pending.map(r=>r.id)));
+      await apply(await read(plan),token,new Set(plan.pending.map(r=>r.id)));
     }
     function reset(){
       epoch++;clearTimeout(waitTimer);
       reading=saving=false;checked=omitted=0;tab='pending';month=currentMonth();sourceIssue=query=problem='';page=1;
       host.replaceChildren();
     }
-    return {show:update,update,start:()=>sync(),reset};
+    // El HTML anterior llama a start al iniciar sesión. Solo repintar los datos guardados.
+    return {show:update,update,start:update,reset};
   }
   window.CyAFacturacion={mount};
 })();

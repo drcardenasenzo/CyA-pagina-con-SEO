@@ -5683,7 +5683,7 @@ SOFTWARE.
   <script src="./vendor/purify-3.5.2.min.js"></script>
   <script src="./correo-modelo.js?v=co4"></script>
   <script src="./correo.js?v=co4"></script>
-  <script src="./facturacion.js?v=fa3"></script>
+  <script src="./facturacion.js?v=fa4"></script>
   <script src="./notificaciones.js?v=nt3correo"></script>
   <script src="./inicio.js?v=in3"></script>
   <script>
@@ -9837,7 +9837,6 @@ SOFTWARE.
       refreshTurnCash(true);
       startViews();
       stopWatching=Cloud.watch(receive,accessFailed);
-      billing?.start();
       const target=queuedButton;queuedButton=undefined;
       if(target)requestAnimationFrame(()=>{if(!locked&&state.ready&&!target.hidden)target.click()});
     }
