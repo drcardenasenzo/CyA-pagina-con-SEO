@@ -1,6 +1,7 @@
 import {initializeApp} from "firebase/app";
 import {initializeAuth,indexedDBLocalPersistence,browserLocalPersistence,inMemoryPersistence,onAuthStateChanged,browserPopupRedirectResolver,GoogleAuthProvider,signInWithPopup,signOut} from "firebase/auth";
 import {getFirestore,doc,getDocFromServer,runTransaction,onSnapshot} from "firebase/firestore";
+import {connectPreferences} from "./preferencias.js";
 const config={
       apiKey: "AIzaSyBvXXACPC7r_Ix-taS_P_ZJBxhyZAzrg-A",
       authDomain: "gestor-cya.firebaseapp.com",
@@ -81,4 +82,10 @@ export function watch(update,fail){
    if(!data)return fail();
    if(data.revision>revision)update(data,()=>{if(data.revision<=revision)return false;revision=data.revision;return true});
  },fail);
+}
+
+export function preferences(uid,key,apply,status){
+ const current=()=>auth.currentUser?.uid===uid;
+ if(!uid||!current())throw Error("session changed");
+ return connectPreferences(db,uid,key,current,apply,status);
 }

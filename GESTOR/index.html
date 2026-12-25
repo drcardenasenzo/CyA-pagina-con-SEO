@@ -4552,7 +4552,7 @@ html[data-theme] body #app-container #side #account #portrait-choices #portrait-
   color:var(--sub);font-size:12px;width:auto;padding-inline:8px;flex:none;border-radius:12px
 }
 html[data-theme] body #app-container #side #account.portrait-open>:not(#portrait-panel,#portrait-status){display:none!important}
-#portrait-status{display:block;padding:7px 10px 9px;color:var(--sub);font-size:12px;line-height:1.4}
+#portrait-status,#preferences-status:not([hidden]){display:block;padding:7px 10px 9px;color:var(--sub);font-size:12px;line-height:1.4}
 #account #portrait-panel{display:flex;flex-direction:column;align-items:center;min-width:0;padding:6px 2px 0}
 #portrait-panel h2{font:580 15px/1.24 var(--sans);color:var(--ink);letter-spacing:-.02em;text-align:center;padding-bottom:14px}
 #portrait-frame{
@@ -5255,10 +5255,11 @@ SOFTWARE.
         <h2 id="portrait-label">Foto de perfil</h2>
         <canvas id="portrait-frame" width="320" height="320" tabindex="0" aria-label="Encuadrar la foto con las teclas de dirección" aria-describedby="portrait-help"></canvas>
         <input type="range" id="portrait-zoom" min="100" max="300" value="100" step="1" aria-label="Ampliación de la foto">
-        <p id="portrait-help">Arrastrá para encuadrar. La foto se guarda solo en este navegador.</p>
+        <p id="portrait-help">Arrastrá para encuadrar. Ambas cuentas del estudio comparten esta foto.</p>
         <div class="portrait-footer"><button id="portrait-discard" type="button">Cancelar</button><button type="button" id="portrait-accept">Listo</button></div>
       </section>
       <span id="portrait-status" role="status" aria-live="polite" hidden></span>
+      <span id="preferences-status" role="status" aria-live="polite" hidden></span>
       <button id="scenery" class="plain" role="switch" aria-checked="true">Fondo de pantalla<i></i></button>
       <div id="cya-scenery-palette" role="group" aria-label="Elegir fondo de pantalla"></div>
       <button type="button" class="plain" id="install-gestor"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"/></svg><span>Instalar gestor</span></button><button class="plain" id="manual-lock"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-lock"/></svg>Bloquear ahora</button><button class="plain" data-logout><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-logout"/></svg><span id="profile-exit">Cerrar sesión</span></button></div>
@@ -5520,7 +5521,7 @@ SOFTWARE.
     <form method="dialog" class="tools"><button class="secondary" value="cancel">Cancelar</button><button class="primary" value="yes">Eliminar</button></form>
   </dialog>
   <div id="toast-container" aria-live="polite"></div>
-  <script src="./cloud.js?v=905cd300d188"></script>
+  <script src="./cloud.js?v=f8d4ac8a342a"></script>
   <script src="./honorarios.js?v=hc16"></script>
   <script src="./honorarios-pdf.js?v=hc16"></script>
   <script src="./calculadora.js?v=hc16"></script>
@@ -7219,7 +7220,7 @@ SOFTWARE.
     }
     let clientQuery="",clientScroll=0,billFilter="all",billText="",dirtyClient=false;
     window.addEventListener("beforeunload",event=>{
-      if(writing||dirtyClient){event.preventDefault();event.returnValue=""}
+      if(writing||dirtyClient||preferences?.saving){event.preventDefault();event.returnValue=""}
     });
     function leaveClient(action){
       if(writing)return;
@@ -9168,7 +9169,33 @@ SOFTWARE.
       }
     });
     let encryptedDirectory,accounts,activeEmail,cloudCipher,locked=false,stale=false;
-    let sessionUid,stopWatching,signingOut=false;
+    let sessionUid,stopWatching,signingOut=false,preferences,preferenceTimer;
+    function preferenceStatus(status){
+      if(locked)return;
+      clearTimeout(preferenceTimer);
+      const label=el("preferences-status");
+      label.hidden=true;
+      if(status==="saving"){
+        preferenceTimer=setTimeout(()=>{
+          label.textContent="Sincronización pendiente. Mantenga el gestor abierto.";
+          label.hidden=false;
+        },1800);
+      }else if(status==="error"){
+        label.textContent="No se sincronizaron las preferencias. Revise la conexión y vuelva a abrir el gestor.";
+        label.hidden=false;
+        showToast(label.textContent,"error");
+      }
+    }
+    function applyPreference(name,value){
+      if(locked)return;
+      if(name==="portrait")portrait.render(value);
+      if(name==="appearance")applyTheme(value==="dark");
+      if(name==="scenery"){
+        document.documentElement.classList.toggle("quiet",value==="off");
+        el("scenery").setAttribute("aria-checked",String(value==="on"));
+      }
+      if(name==="landscape")el("cya-scenery-palette").dispatchEvent(new CustomEvent("cya:landscape",{detail:value}));
+    }
     const loginError=msg=>{el("login-error").textContent=msg;el("login-error").classList.toggle("hidden",!msg)};
     function accessPanel(title,message,mode){
       el("access-title").textContent=title;
@@ -9188,6 +9215,10 @@ SOFTWARE.
       hideBudgetMenu();feeCalculator?.reset();feeCalculator=null;
       turnCash=[];turnCashLast=0;turnCashFailed=false;turnera?.reset();turnera=null;state.turnera=undefined;
       stopWatching?.();stopWatching=null;
+      preferences?.close();preferences=null;clearTimeout(preferenceTimer);
+      if(!el("app-container").classList.contains("hidden")){
+        portrait.stop();portrait.render("");
+      }
       el("app-container").classList.add("hidden");
       document.querySelectorAll("dialog[open]").forEach(d=>d.close());
       el("login-password").value="";
@@ -9199,9 +9230,14 @@ SOFTWARE.
     async function logout(){
       if(signingOut)return;
       signingOut=true;
+      // Ocultar los datos enseguida y dar tiempo al último cambio antes de salir de Google.
+      const finishing=preferences;
+      preferences=null;
       hideBook();
       accessPanel("Gestor del estudio","Cerrando sesión…");
       try{
+        if(finishing?.saving)await Promise.race([finishing.flush(),new Promise(resolve=>setTimeout(resolve,2500))]);
+        finishing?.close();
         // Esperar a que Firebase elimine la sesión guardada antes de recargar.
         await Cloud.logout();
         location.reload();
@@ -9293,7 +9329,8 @@ SOFTWARE.
       el("login-screen").classList.add("hidden");
       el("app-container").classList.remove("hidden");
       el("account-name").textContent=activeEmail;
-      portrait.restore();
+      try{preferences=Cloud.preferences(sessionUid,storageKey,applyPreference,preferenceStatus)}
+      catch{preferenceStatus("error")}
       state.ready=true;
       setupCalendars();
       notices?.start(sessionUid);
@@ -9545,13 +9582,14 @@ SOFTWARE.
     }
     applyTheme(document.documentElement.dataset.theme==="dark");
     click("theme-switch",()=>{
-      const dark=document.documentElement.dataset.theme!=="dark";
-      applyTheme(dark);
-      try{localStorage.setItem("cya.appearance",dark?"dark":"light")}
-      catch{showToast("El cambio de tema solo se conservará durante esta sesión.")}
+      preferences?.change({appearance:document.documentElement.dataset.theme==="dark"?"light":"dark"});
     });
-    window.addEventListener("storage",e=>{
-      if(e.key==="cya.appearance"||e.key===null)applyTheme(e.newValue!=="light");
+    click("scenery",()=>{
+      preferences?.change({scenery:document.documentElement.classList.contains("quiet")?"on":"off"});
+    });
+    click("cya-scenery-palette",e=>{
+      const button=e.target.closest("button[data-landscape]");
+      if(button)preferences?.change({landscape:button.dataset.landscape,scenery:"on"});
     });
     toggleEye("privacy",false,"importes");
     click("reveal",()=>{
@@ -9880,12 +9918,11 @@ SOFTWARE.
     click("install-gestor",()=>{profile(false);navigate("install")});
     click("scrim",()=>drawer(false));
     document.querySelectorAll("#manual-lock,[data-logout]").forEach(b=>b.onclick=()=>leaveClient(logout));
-    // La preferencia de cuenta conserva únicamente la miniatura elegida en este equipo.
+    // Solo se sincroniza el recorte JPEG. La imagen de origen queda en el dispositivo.
     const portrait = (()=>{
       const id=key=>el("portrait-"+key), box=el("account"), initials=el("profile").querySelector(".initials");
       const field=id("file"),pick=id("pick"),remove=id("remove"),panel=id("panel"),frame=id("frame"),zoom=id("zoom"),status=id("status");
       const adjust=id("adjust");
-      let storeKey="";
       let source=null, previewURL="", seq=0,drag=null, x=0,y=0, ratio=1;
       function note(text){
         status.textContent=text;status.hidden=!text;
@@ -9903,22 +9940,8 @@ SOFTWARE.
         pick.querySelector("span").textContent=data?"Cambiar foto":"Elegir foto de perfil";
         pick.setAttribute("aria-label",data?"Cambiar foto de perfil":"Elegir foto de perfil");
       }
-      function restore(){
-        storeKey="cya.portrait."+sessionUid;
-        render("");
-        try{
-          const cached=localStorage.getItem(storeKey);
-          if(cached&&/^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(cached)&&cached.length<520000)render(cached);
-        }catch{}
-      }
       function store(data){
-        render(data);
-        try{
-          if(data)localStorage.setItem(storeKey,data);else localStorage.removeItem(storeKey);
-          note("");
-        }catch{
-          note("El navegador solo permite este cambio durante la sesión.");
-        }
+        preferences?.change({portrait:data});
       }
       function stop(focus=false){
         seq++;drag=null;
@@ -10010,7 +10033,7 @@ SOFTWARE.
         if(!panel.hidden)stop(true);
         else{profile(false);el("profile").focus({preventScroll:true})}
       },true);
-      return {stop,restore};
+      return {stop,render};
     })();
     function profile(show){
       if(!show&&!el("account").classList.contains("hidden"))portrait.stop();
@@ -10642,7 +10665,7 @@ SOFTWARE.
   }).observe(preview,{attributes:true,attributeFilter:['hidden']});
 })();
 
-/* Fondos originales del gestor. La selección se conserva en el navegador. */
+/* Fondos originales del gestor. Solo se sincroniza la selección. */
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -10743,14 +10766,7 @@ SOFTWARE.
     ['orbita','Órbita',glass()],['ciudad','Ciudad',twilight()],['dunas','Dunas',dune()]
   ];
   const storage = 'cya.landscape';
-  const switchKey = 'cya.scenery';
-  const syncToggle = () => toggle.setAttribute('aria-checked',String(!root.classList.contains('quiet')));
-  syncToggle();
-  toggle.addEventListener('click',()=>{
-    const off=root.classList.toggle('quiet');
-    syncToggle();
-    try{localStorage.setItem(switchKey,off?'off':'on')}catch{}
-  });
+  toggle.setAttribute('aria-checked',String(!root.classList.contains('quiet')));
   let saved;
   try { saved = localStorage.getItem(storage); } catch {}
   for(const [key, label, url] of collection){
@@ -10759,11 +10775,6 @@ SOFTWARE.
     sample.className='cya-swatch'; sample.setAttribute('aria-hidden','true');
     if(url)sample.style.backgroundImage=url;
     b.append(sample,document.createTextNode(label));
-    b.addEventListener('click',()=>{
-      if(root.classList.contains('quiet'))toggle.click();
-      if(root.dataset.landscape!==key) choose(key,true);
-      try{localStorage.setItem(storage,key)}catch{}
-    });
     chooser.append(b);
   }
   function choose(key,animate){
@@ -10779,11 +10790,8 @@ SOFTWARE.
     }
   }
   choose(saved,false);
-  window.addEventListener('storage',e=>{
-    if(e.key===storage||e.key===null)choose(e.newValue,false);
-    if(e.key===switchKey||e.key===null){
-      root.classList.toggle('quiet',e.newValue==='off');syncToggle();
-    }
+  chooser.addEventListener('cya:landscape',e=>{
+    if(e.detail!==root.dataset.landscape)choose(e.detail,true);
   });
 
   // La cúspide se mueve unos pocos puntos bajo el vidrio fijo. Solo mientras haya interacción.
