@@ -69,6 +69,13 @@ html[data-theme] #app-container main#canvas #correo-view :is(.co-row input,.co-r
 #correo-view .co-select .ic{position:absolute;right:2px;height:15px;width:15px;pointer-events:none;color:var(--muted)}
 #correo-view .co-select select{width:100%;appearance:none;-webkit-appearance:none;padding:9px 23px 9px 0;text-overflow:ellipsis;cursor:pointer;color:var(--ink)}
 #correo-view .co-select select:disabled{cursor:default;color:var(--ink);opacity:1}
+#correo-view .co-select:has(.quote-choice)>.ic{display:none}
+#correo-view .co-select .quote-choice{width:100%;min-width:0;margin:0;min-height:38px;font-size:.96em;text-align:left}
+#correo-view .co-select .quote-choice span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#correo-view .co-select .quote-choice:disabled{cursor:default}
+#correo-view .co-select .quote-choice:disabled i{visibility:hidden}
+#correo-view .co-message .co-select .quote-choice{font-size:.86em;min-height:34px}
+#correo-view #co-example .quote-choice{font-size:.92em}
 #correo-view .co-select option{background:var(--surface);color:var(--ink)}
 #correo-view .co-message .co-tools{padding:13px 0 6px}
 #correo-view .co-message .co-inline{gap:4px;flex:none}

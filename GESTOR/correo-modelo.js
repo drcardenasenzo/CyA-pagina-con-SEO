@@ -83,7 +83,7 @@
   const vars=['nombre','periodo','importe','cuota','vencimiento','dia','datos_pago'];
   function fields(r,month,config){
     return {nombre:r.name,periodo:period(month),importe:r.amount||'',cuota:r.detail||'',dia:String(config.deadline),
-      vencimiento:new Date(dueDate(month,config.deadline)+'T12:00:00Z').toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}),datos_pago:config.bank};
+      vencimiento:new Date(dueDate(month,config.deadline)+'T12:00:00Z').toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}),datos_pago:(config.bank||"").trim()};
   }
   function replace(text,data,html=false){
     const result=String(text).replace(/\{\{\s*([^{}]*?)\s*\}\}/g,(_,key)=>{
@@ -183,6 +183,15 @@
     const holder=document.createElement('div');holder.append(fragment);
     return holder.innerHTML;
   }
+  function transferDetails(value){
+    // El contenido proviene de Configuración. Conservar saltos sin interpretar HTML.
+    const details=value.split(/\r?\n/).map(line=>esc(line)).join('<br>');
+    return text(table(
+      row(text('Datos para transferir',font(15,'22px',navy,true))+
+        text(details,font(15,'23px',ink)+';padding-top:6px'+safeWrap),
+        `padding:16px 5%;border-left:3px solid ${gold};background-color:${ivory}`),
+      'table-layout:fixed'),'padding-top:20px');
+  }
   function render(t,r,month,config){
     const data=fields(r,month,config);
     const subject=replace(t.subject.trim(),data),title=replace(t.title.trim(),data),message=replace(t.body.trim(),data);
@@ -207,6 +216,12 @@
         body+=`<div style="margin-top:20px;padding:15px 18px;background-color:#fcfaf6;border-left:3px solid #cda65b;color:#071b3d">${amountLine}${dateLine}</div>`;
       }
       plain+='\n\n'+label+' · '+r.amount+'\n'+date;
+      // Respetar la ubicación elegida en las plantillas editadas y las copias.
+      const paymentVar=/\{\{\s*datos_pago\s*\}\}/;
+      if(data.datos_pago){
+        if(!paymentVar.test(embedded))body+=transferDetails(data.datos_pago);
+        if(!paymentVar.test(t.body)&&!paymentVar.test(t.title))plain+='\n\nDatos para transferir\n'+data.datos_pago;
+      }
     }
     if(layout.split('{{membrete}}').length>2)throw Error('El diseño admite un único membrete.');
     const art=layout.includes('{{membrete}}')?artByType[designOf(t)]:null;

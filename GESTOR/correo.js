@@ -36,7 +36,7 @@
     const devices=phone=>`<div class="co-tabs co-devices" role="group" aria-label="Tamaño de la vista previa">${sym('desktop','Computadora','desktop',`aria-pressed="${!phone}"`)}${sym('mobile','Celular','mobile',`aria-pressed="${phone}"`)}</div>`;
     const previewFrame=phone=>`<div class="co-frame" data-phone="${phone}"><iframe title="Vista previa del correo" sandbox="" referrerpolicy="no-referrer"></iframe></div>`;
     let cfg={...M.defaults},log=[],ready=new Set(),disconnected=false;
-    const exampleConfig=()=>({...M.defaults,deadline:cfg.deadline,bank:'ejemplo.estudio.cya'});
+    const exampleConfig=()=>({...M.defaults,deadline:cfg.deadline,bank:'Alias de muestra · NO TRANSFERIR\nTitular de ejemplo · Cárdenas y Asociados'});
     let view='redactar',draft,editor=null,compact=false,sample=0,seq=0,sending=false,connecting=false,token='',expires=0;
     let month=refMonth(),phase=stepFor(month,cfg),checked=new Set(),lastSearch='',selectedId='',processing=false;
     let modal,queued,edited=false,focusField='body',filesReading=false;
@@ -106,6 +106,11 @@
       else if(view==='ajustes')settings();
       else history();
     }
+    function menu(field){
+      if(!api.picker)return;
+      api.picker(field);
+      field.nextElementSibling.disabled=field.disabled;
+    }
     function chooseTemplate(id){
       const t=find(id);
       if(t.stage&&t.stage!==draft.template.stage){openPending(refMonth(),t.stage,id);return}
@@ -159,6 +164,7 @@
         recipients();files();
         $('#co-template').disabled=reminder&&list.length===1||!!draft.binding;
         $('#co-template').onchange=ev=>chooseTemplate(ev.target.value);
+        menu($('#co-template'));
         $('#co-files').onchange=async ev=>addFiles([...ev.target.files]);
       }
       for(const id of ['name','subject','title','body']){
@@ -170,8 +176,9 @@
         const field=$('#co-'+focusField),key=ev.target.value;
         if(!key)return;
         field.setRangeText('{{'+key+'}}',field.selectionStart,field.selectionEnd,'end');
-        field.dispatchEvent(new Event('input'));ev.target.value='';field.focus();
+        field.dispatchEvent(new Event('input'));ev.target.value='';queueMicrotask(()=>field.focus());
       };
+      menu($('#co-token'));
       examples();preview();
     }
     function changed(){
@@ -186,7 +193,10 @@
       const list=editor?[]:personal();
       $('#co-example').innerHTML=list.length>1?drop('sample','Ver correo de',list.map((r,i)=>option(String(i),r.name+' · '+(r.amount||r.email),String(sample))).join('')):
         hint(list.length?list[0].email:'Ejemplo con datos ficticios');
-      if(list.length>1)$('#co-sample').onchange=ev=>{sample=+ev.target.value;preview()};
+      if(list.length>1){
+        $('#co-sample').onchange=ev=>{sample=+ev.target.value;preview()};
+        menu($('#co-sample'));
+      }
     }
     function showPreview(frame,result){
       // Mantener las reglas de diseño adaptable del mensaje en todas las vistas previas.
@@ -455,8 +465,8 @@
         ${btn(connected()?'disconnect':'connect',connected()?'Desconectar':'Conectar Gmail',connected()?'check':'mail','co-small')}</div>
         <label>Remitente<input type="text" id="co-from" readonly value="${e(M.office)}"></label>
         ${hint('El nombre visible es '+M.name+'. Las respuestas se dirigen a '+M.contact+'.')}
-        <label>Datos de pago opcionales<textarea id="co-bank" maxlength="500" rows="2" placeholder="Alias o instrucciones de transferencia">${e(cfg.bank)}</textarea></label>
-        ${hint('Se incluyen únicamente donde se inserte {{datos_pago}}.')}
+        <label>Datos para transferir (opcional)<textarea id="co-bank" maxlength="500" rows="2" placeholder="Alias, titular y banco. Puede usar una línea por dato.">${e(cfg.bank)}</textarea></label>
+        ${hint('Se agregan automáticamente a Próximo vencimiento y Pago pendiente. En otras plantillas, usá Insertar dato y elegí Datos de pago.')}
         <div class="co-header co-rule"><div><h2>Avisos internos</h2>${hint('En la campana del gestor, solo si hay cuotas pendientes.')}</div>
           <label class="co-switch"><input type="checkbox" role="switch" id="co-alerts" aria-label="Activar avisos internos" ${cfg.alerts?'checked':''}><span></span></label>
         </div>

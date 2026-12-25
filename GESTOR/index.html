@@ -5193,7 +5193,7 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
     #turnera-view{min-width:0}
     body:has(#canvas:is([data-page=turnera],[data-page=notifications],[data-page=billing],[data-page=correo])) #desktop-tabs:not(.tracking):not(:focus-within) .desktop-lens{visibility:hidden}
   </style>
-  <link rel="stylesheet" href="./correo.css?v=co3">
+  <link rel="stylesheet" href="./correo.css?v=co4">
   <link rel="stylesheet" href="./facturacion.css?v=fa2">
   <link rel="stylesheet" href="./notificaciones.css?v=nt1">
 </head>
@@ -5681,8 +5681,8 @@ SOFTWARE.
   <script src="./turnera-modelo.js?v=tu23"></script>
   <script src="./turnera.js?v=tu24"></script>
   <script src="./vendor/purify-3.5.2.min.js"></script>
-  <script src="./correo-modelo.js?v=co3"></script>
-  <script src="./correo.js?v=co3"></script>
+  <script src="./correo-modelo.js?v=co4"></script>
+  <script src="./correo.js?v=co4"></script>
   <script src="./facturacion.js?v=fa3"></script>
   <script src="./notificaciones.js?v=nt3correo"></script>
   <script src="./inicio.js?v=in3"></script>
@@ -9380,6 +9380,7 @@ SOFTWARE.
       return rows;
     }
     const correo=window.CyACorreo.mount(el("correo-view"),{
+      picker:budgetPicker,
       icon,toast:showToast,confirm:showConfirmModal,top:()=>canvas.scrollTo(0,0),
       contacts:()=>state.contacts,account:()=>accounts?.[1]||"",
       balances:m=>CyACorreoModelo.balances(state.contacts,m,{dueIn,dueValue,cashTotals,planPeriod}),
