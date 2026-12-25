@@ -22,7 +22,7 @@ async function open(key,tag,cipher){
   return decoder.decode(plain);
 }
 
-export function connectWorkspace(db,key,current,apply,fail){
+export function connectWorkspace(db,key,current,apply,fail,bookVersion){
   const versions=new Map(),pending=new Map(),stops=[];
   let closed=false;
   const active=()=>!closed&&current();
@@ -40,7 +40,8 @@ export function connectWorkspace(db,key,current,apply,fail){
     versions.set(name,revision);
     apply(name,value);
   }
-  for(const name of Object.keys(limits)){
+  const maxBytes=bookVersion?{...limits,correo:900000,enviosCorreo:900000}:limits;
+  for(const name of Object.keys(maxBytes)){
     const error=()=>{if(active())fail(name)};
     stops.push(onSnapshot(ref(name),{includeMetadataChanges:true},snap=>{
       if(!active()||snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
@@ -69,7 +70,7 @@ export function connectWorkspace(db,key,current,apply,fail){
         const patch=edit(data,previous);
         if(!patch)return {revision:previous,value:data};
         const revision=previous+1;
-        const cipher=await seal(key,name+"/"+revision,JSON.stringify(patch.value),limits[name]);
+        const cipher=await seal(key,name+"/"+revision,JSON.stringify(patch.value),maxBytes[name]);
         if(patch.write)await patch.write(tx);
         check();
         tx.set(ref(name),{revision,cipher});
@@ -95,6 +96,43 @@ export function connectWorkspace(db,key,current,apply,fail){
     return task;
   }
   return {
+    get mailVersion(){return bookVersion?.()},
+    saveMail(config,base){
+      return change("correo",list=>{
+        if((list[0]?.v??0)!==base)throw Error("conflict");
+        return {value:[{...config,v:base+1}]};
+      });
+    },
+    // El bloqueo de cada aviso y la comprobación de Caja son una sola operación.
+    // La petición a Gmail siempre ocurre fuera de la transacción, que puede repetirse.
+    reserveMail(entry,expectedBook,expectedSettings){
+      return change("enviosCorreo",list=>{
+        if(list.some(x=>x.id===entry.id||x.key===entry.key&&x.status!=="failed"&&
+            (x.reminder||x.status!=="sent"||entry.at-x.at<300000)))throw Error("duplicate");
+        const value=[{...entry,status:"pending"},...list];
+        // Conservar hasta 500 envíos, sin adjuntos. No liberar intentos sin resolver.
+        while(value.length>500||encoder.encode(JSON.stringify(value)).length>880000){
+          const i=value.findLastIndex(x=>["sent","failed"].includes(x.status));
+          if(i<1)throw Error("size");
+          value.splice(i,1);
+        }
+        return {value,write:async tx=>{
+          const latest=(await tx.get(ref("registro"))).data();
+          if(!latest||latest.revision!==expectedBook||bookVersion()!==expectedBook)throw Error("stale");
+          const config=(await tx.get(ref("correo"))).data();
+          if((config?.revision??0)!==expectedSettings)throw Error("stale");
+        }};
+      });
+    },
+    finishMail(id,status,gmailId="",reason="",manual=false){
+      return change("enviosCorreo",list=>{
+        const found=list.find(x=>x.id===id);
+        if(!found||!["pending","unknown"].includes(found.status)||
+          !["sent","failed","unknown"].includes(status))throw Error("conflict");
+        if(manual&&found.status==="pending"&&Date.now()-found.at<120000)throw Error("sending");
+        return {value:list.map(x=>x.id===id?{...x,status,gmailId,reason,manual}:x)};
+      });
+    },
     setRate(value,importing=false){
       if(!/^\d{1,15}\.\d{2}$/.test(value)||!(Number(value)>0))return Promise.reject(Error("invalid UMA"));
       return change("umaManual",old=>old===value||importing&&old?null:{value});

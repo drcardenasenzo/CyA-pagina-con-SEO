@@ -5108,8 +5108,9 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
     html[data-theme] #app-container main#canvas[data-page=turnera]{background-image:none}
     #canvas[data-page=turnera] .mountain,body:has(#app-container:not(.hidden) #canvas[data-page=turnera]) #wallpaper{display:none}
     #turnera-view{min-width:0}
-    body:has(#canvas:is([data-page=turnera],[data-page=notifications],[data-page=billing])) #desktop-tabs:not(.tracking):not(:focus-within) .desktop-lens{visibility:hidden}
+    body:has(#canvas:is([data-page=turnera],[data-page=notifications],[data-page=billing],[data-page=correo])) #desktop-tabs:not(.tracking):not(:focus-within) .desktop-lens{visibility:hidden}
   </style>
+  <link rel="stylesheet" href="./correo.css?v=co1">
   <link rel="stylesheet" href="./facturacion.css?v=fa1">
   <link rel="stylesheet" href="./notificaciones.css?v=nt1">
 </head>
@@ -5388,6 +5389,7 @@ SOFTWARE.
         <section id="clients-view" hidden></section>
 
         <section id="calculator-view" aria-label="Calculadora de honorarios" hidden></section>
+        <section id="correo-view" aria-label="Correo" hidden></section>
         <section id="billing-view" aria-label="Facturación" hidden></section>
         <section id="turnera-view" aria-label="Turnera" hidden></section>
         <section id="notifications-view" aria-label="Notificaciones" hidden>
@@ -5460,6 +5462,7 @@ SOFTWARE.
           <div id="preview" hidden>
             <div class="actions"><span class="v3-proof-caption">Vista del documento</span>
               <button type="submit" form="budget-form" class="primary"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"/></svg>Descargar PDF</button>
+              <button type="submit" form="budget-form" class="secondary" id="budget-mail"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-mail"/></svg>Preparar correo</button>
             </div>
             <article class="budget-preview" aria-live="polite">
               <div class="budget-preview-head">
@@ -5551,15 +5554,18 @@ SOFTWARE.
     <form method="dialog" class="tools"><button class="secondary" value="cancel">Cancelar</button><button class="primary" value="yes">Eliminar</button></form>
   </dialog>
   <div id="toast-container" aria-live="polite"></div>
-  <script src="./cloud.js?v=a776f0fd99bcr1"></script>
+  <script src="./cloud.js?v=co1"></script>
   <script src="./honorarios.js?v=hc16"></script>
   <script src="./honorarios-pdf.js?v=hc17r1"></script>
   <script src="./calculadora.js?v=hc17r1"></script>
   <script src="./borradores.js?v=br1r1"></script>
   <script src="./turnera-modelo.js?v=tu23"></script>
   <script src="./turnera.js?v=tu24"></script>
+  <script src="./vendor/purify-3.5.2.min.js"></script>
+  <script src="./correo-modelo.js?v=co1"></script>
+  <script src="./correo.js?v=co1"></script>
   <script src="./facturacion.js?v=fa1"></script>
-  <script src="./notificaciones.js?v=nt2r1"></script>
+  <script src="./notificaciones.js?v=nt3correo"></script>
   <script>
   (() => {
     'use strict';
@@ -5589,6 +5595,9 @@ SOFTWARE.
       till:["Caja","wallet","collections",{
         "Caja":[["collections","calendar","Control mensual"],["cash-plans","list","Planes y acuerdos"],
           ["cash-referrals","list","Referidos"],["cash-incomes","plus","Ingresos puntuales"],["cash-expenses","minus","Egresos"]]
+      }],
+      correo: ["Correo","mail","correo",{
+        "Correo": [["correo","mail","Mensajes, plantillas y recordatorios"]]
       }],
       billing: ["Facturación","receipt","billing",{
         "Facturación": [["billing","receipt","Transferencias recibidas"]]
@@ -5722,7 +5731,7 @@ SOFTWARE.
       return route;
     }
     function startViews(){
-      const route=readView(history.state)||{index:0,page:location.hash==="#facturacion"?"billing":"home"};
+      const route=readView(history.state)||{index:0,page:location.hash==="#facturacion"?"billing":location.hash==="#correo"?"correo":"home"};
       viewIndex=route.index;
       history.scrollRestoration="manual";
       history.replaceState({cyaView:route},"");
@@ -5937,7 +5946,7 @@ SOFTWARE.
       el("page-title").textContent=financeTitles[page]||title;
       displayFinance(page);
       if(was==="turnera"&&key!=="turnera")turnera?.hide();
-      for(const area of ["clients","budgets","calculator","links","calendar","turnera","billing","notifications"])el(area+"-view").hidden=key!==area;
+      for(const area of ["clients","budgets","calculator","links","calendar","turnera","correo","billing","notifications"])el(area+"-view").hidden=key!==area;
       el("records-search").value=saved?.search||"";
       el("kind").value=kind;syncKind();
       const directory=key==="clients"||key==="till";
@@ -5965,6 +5974,7 @@ SOFTWARE.
       if(key==="calculator")openFeeCalculator();
       if(key==="turnera")openTurnera();
       if(key==="billing")billing?.show();
+      if(key==="correo")correo.show();
       if(key==="notifications")notices?.show(saved?.filter);
       if(key==="links")renderSiteLinks();
       if(key==="finance")renderAll();
@@ -5972,7 +5982,7 @@ SOFTWARE.
       el("privacy").setAttribute("aria-pressed",String(state.masked));
       if(!targetDay)canvas.scrollTo(0,saved?.top||0);
       if(page!==was&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
-        const order=["finance","clients","till","billing","calendar","turnera","notifications","budgets","calculator","links"];
+        const order=["finance","clients","till","correo","billing","calendar","turnera","notifications","budgets","calculator","links"];
         const direction=before?Math.sign(order.indexOf(key)-order.indexOf(before)):0;
         const easing=motionCurve("glide");
         for(const p of canvas.querySelectorAll(".wrap > section:not([hidden])")){
@@ -6827,7 +6837,7 @@ SOFTWARE.
       }
     }
 
-    function createBudgetPdf(data) {
+    function createBudgetPdf(data,asFile=false) {
       if (!window.jspdf?.jsPDF) throw new Error("La herramienta PDF no terminó de cargar. Reintentá en unos segundos.");
       const { jsPDF } = window.jspdf;
       const pdf = new jsPDF({ unit: "mm", format: "a4", compress: true });
@@ -6924,6 +6934,7 @@ SOFTWARE.
       pdf.setProperties({ title: "Presupuesto de honorarios profesionales", author: "Cárdenas y Asociados", subject: "Presupuesto de honorarios" });
       const filenameDate = `${issued.getFullYear()}-${String(issued.getMonth() + 1).padStart(2, "0")}-${String(issued.getDate()).padStart(2, "0")}`;
       const filenameTime = `${String(issued.getHours()).padStart(2, "0")}-${String(issued.getMinutes()).padStart(2, "0")}`;
+      if(asFile)return new File([pdf.output("arraybuffer")],`Presupuesto_${filenameDate}_${filenameTime}.pdf`,{type:"application/pdf"});
       pdf.save(`Presupuesto_${filenameDate}_${filenameTime}.pdf`);
     }
 
@@ -7172,6 +7183,7 @@ SOFTWARE.
       state.turnera=value.turnera;
       state.billing=value.billing;
       billing?.update();
+      correo?.refresh();
       notices?.update();
     }
     const idSides=["front","back"];
@@ -7271,7 +7283,7 @@ SOFTWARE.
       feeCalculator?.rememberRate();
       commitBudgetRate();
       if(budgetDrafts?.unsaved)budgetDrafts.flush();
-      if(writing||dirtyClient||preferences?.saving||budgetDrafts?.pending||workspace?.saving||editingBudgetRate){event.preventDefault();event.returnValue=""}
+      if(writing||dirtyClient||correo?.unsaved||preferences?.saving||budgetDrafts?.pending||workspace?.saving||editingBudgetRate){event.preventDefault();event.returnValue=""}
     });
     function leaveClient(action){
       if(writing)return;
@@ -7934,6 +7946,8 @@ SOFTWARE.
       });
       area().querySelectorAll("[data-dni]").forEach(btn=>btn.onclick=()=>showDni(c,+btn.dataset.dni));
       el("new-plan").onclick=()=>leaveClient(()=>editPlan(c));
+      const mailLine=area().querySelector('[data-line="email"] .tools');
+      if(mailLine&&!c.archived)mailLine.prepend(button("Redactar correo","mail",()=>leaveClient(()=>correo.openComposer({person:c})),"icon"));
       area().querySelectorAll("[data-copy],[data-note-copy]").forEach(b=>b.onclick=async()=>{
         const source=b.hasAttribute("data-party")?c.parties[b.dataset.party]:c;
         try{await navigator.clipboard.writeText(b.hasAttribute("data-note-copy")?c.notes[b.dataset.noteCopy].text:showValue(b.dataset.copy,source[b.dataset.copy]));showToast("Dato copiado.")}
@@ -8807,6 +8821,17 @@ SOFTWARE.
       pdf.setFont("times","normal").setFontSize(11).text("T° 153 F° 712 C.P.A.C.F.",147.5,264,{align:"center"});
       return pdf;
     }
+    function composePlanMail(row,kind,pdf){
+      if(!row.c||row.c.archived||stale)return showToast("Verificá la ficha y el plan de pago.","error");
+      const {c,p}=row,stamp=plan=>JSON.stringify([plan,planLedger(plan).rows]),signature=stamp(p),label=kind==="carta"?"Carta de pago":"Estado de cuenta";
+      const file=new File([pdf.output("arraybuffer")],label+" - "+localDate()+".pdf",{type:"application/pdf"});
+      const guard=()=>{
+        const client=state.contacts.find(x=>x.id===c.id);
+        const plan=client?.plans.find(x=>x.id===p.id);
+        return !!client&&!client.archived&&!!plan&&stamp(plan)===signature&&(kind!=="carta"||planLedger(plan).complete);
+      };
+      correo.openComposer({id:kind,person:c,file,guard});
+    }
     function reviewLetter(row){
       const {title,p,c}=row,{rows,complete}=planLedger(p);
       if(!complete)return;
@@ -8814,15 +8839,16 @@ SOFTWARE.
       const concept=p.concept==="Honorarios"?"honorarios profesionales":p.concept||"honorarios profesionales";
       const subject=(p.kind==="subscription"?"Abono mensual":"Plan de pago")+" de "+(concept==="Costas"?"costas":concept)+" correspondiente al período "+planSpan(p);
       clientScreen("Carta de pago",`<form class="panel sheet letter-form" id="letter-form">
-        <h2>Revisar antes de descargar</h2>
+        <h2>Revisar carta de pago</h2>
         <div class="form-columns">${inputLine(["payer","Nombre de quien pagó"],title,true)}
         ${inputLine(["dni","DNI (opcional)"],c?.dni||"")}
         <label class="wide">Obligación cancelada · convenio o expediente<textarea name="subject" rows="3" required>${htmlText(subject)}</textarea></label></div>
         <article class="letter-preview"><h3>CARTA DE PAGO</h3><div id="letter-copy"></div>
           <p>Dr. Cárdenas Enzo Javier<br>T° 153 F° 712 C.P.A.C.F.</p></article>
-        <p class="hint">Estos datos se usan solo para esta carta. El PDF se descarga sin firma.</p>
+        <p class="hint">Estos datos se usan solo para esta carta. El PDF se genera sin firma.</p>
         <div class="save-line"><button type="button" class="secondary" id="letter-cancel">Volver</button>
-        <button class="primary">${icon("download")}Descargar PDF</button></div></form>`,"",true);
+        <button class="primary">${icon("download")}Descargar PDF</button>
+        ${c&&!c.archived?'<button type="submit" class="secondary" id="letter-mail">'+icon("mail")+'Preparar correo</button>':""}</div></form>`,"",true);
       const form=el("letter-form");
       function copy(){
         const {payer,dni,subject}=form.elements;
@@ -8841,9 +8867,16 @@ SOFTWARE.
       form.onsubmit=e=>{
         e.preventDefault();
         if(!form.elements.payer.value.trim()||!form.elements.subject.value.trim())return showToast("Completá el nombre y la obligación.","error");
+        const email=e.submitter?.id==="letter-mail";
+        if(email&&!CyACorreoModelo.valid(CyACorreoModelo.normalize(c.email)))return showToast("Completá el correo en la ficha del cliente.","error");
         const paragraphs=copy();
         loadExport("pdf",()=>{
           if(stale)return showToast("Recargá el gestor para verificar los pagos actualizados.","error");
+          if(email){
+            dirtyClient=false;
+            composePlanMail(row,"carta",paymentLetterPdf(paragraphs));
+            return;
+          }
           paymentLetterPdf(paragraphs).save("Carta de pago - "+title.replace(/[^\p{L}\d -]/gu,"").slice(0,65)+" - "+localDate()+".pdf");
           dirtyClient=false;
         });
@@ -8883,6 +8916,12 @@ SOFTWARE.
       letter.id="payment-letter";
       letter.disabled=!complete;
       el("plan-documents").append(statementButton(title,p),letter);
+      if(c&&!c.archived){
+        const sendStatement=button("Preparar estado por correo","mail",()=>loadExport("pdf",()=>{
+          composePlanMail(row,"estado",planStatement(title,p));
+        }),"secondary");
+        sendStatement.id="statement-mail";letter.before(sendStatement);
+      }
       function change(remove){
         const next={...p,archived:!p.archived};
         const done=()=>{
@@ -9107,6 +9146,9 @@ SOFTWARE.
         '<div id="bill-list"></div></article>'
       ].join(""),cashPeriodTools());
       bindCashPeriod(collectionsPage);
+      const reminders=button("Preparar avisos","mail",()=>correo.openPending(state.month),"secondary");
+      reminders.id="cash-mail";
+      el("bill-filter").after(reminders);
       el("bill-search").value=billText;
       el("bill-search").oninput=e=>{billText=e.target.value;renderBills()};
       el("bill-filter").querySelectorAll("button").forEach(b=>b.onclick=()=>{billFilter=b.dataset.filter;renderBills()});
@@ -9181,7 +9223,11 @@ SOFTWARE.
       }
       try{
         const data=readBudgetData();
-        loadExport("pdf",()=>{createBudgetPdf(data);showToast("Presupuesto PDF descargado.")});
+        const email=event.submitter?.id==="budget-mail";
+        loadExport("pdf",()=>{
+          if(email)return correo.openComposer({id:"presupuesto",file:createBudgetPdf(data,true)});
+          createBudgetPdf(data);showToast("Presupuesto PDF descargado.");
+        });
       }catch(error){showToast(error.message,"error")}
     }
 
@@ -9199,6 +9245,19 @@ SOFTWARE.
       }while(page);
       return rows;
     }
+    const correo=window.CyACorreo.mount(el("correo-view"),{
+      icon,toast:showToast,confirm:showConfirmModal,top:()=>canvas.scrollTo(0,0),
+      contacts:()=>state.contacts,account:()=>accounts?.[1]||"",
+      balances:m=>CyACorreoModelo.balances(state.contacts,m,{dueIn,dueValue,cashTotals,planPeriod}),
+      ready:()=>state.ready&&!locked,fresh:()=>!writing&&!stale&&!storageError,
+      work:()=>workspace,authorize:()=>Cloud.authorizeMail(accounts[1]),
+      open:()=>setView("correo"),
+      cash(m){state.month=m;setView("collections")},
+      person(id){
+        const contact=state.contacts.find(c=>c.id===id);
+        if(contact){setView("current");showContact(contact)}
+      }
+    });
     const billing=window.CyAFacturacion?.mount(el("billing-view"),{
       create,icon,toast:showToast,monthName,
       read:()=>state.billing,masked:()=>state.masked,
@@ -9213,6 +9272,7 @@ SOFTWARE.
     });
     const notices=window.CyANotificaciones?.mount({
       el,create,icon,toast:showToast,
+      mail:day=>correo.notification(day),
       local:()=>state.events||[],calendars:()=>calendars,agenda:noticeAgenda,
       online:body=>turneraOnline("action",body),
       prepare(){hideBudgetMenu();periodMenu(false);dismissClientActions();profile(false)},
@@ -9221,7 +9281,9 @@ SOFTWARE.
         leaveClient(()=>{
           if(!item)return showView("notifications","all","notifications");
           mark();
-          if(item.source==="agenda"){
+          if(item.source==="correo"){
+            correo.openPending(item.month,item.stage);
+          }else if(item.source==="agenda"){
             showView("calendar","all","calendar",undefined,item.day);
           }else{
             if(state.view!=="turnera")setView("turnera");
@@ -9271,6 +9333,9 @@ SOFTWARE.
     }
     function applyWorkspace(name,value){
       if(locked||!workspace)return;
+      if(name==="correo"||name==="enviosCorreo"){
+        correo.sync(name,value);notices?.update();return;
+      }
       if(name==="umaManual"){
         if(!value){
           // Importar una única vez, sólo si el estudio aún no tiene una UMA.
@@ -9292,6 +9357,7 @@ SOFTWARE.
     }
     function workspaceError(name){
       if(locked)return;
+      if(name==="correo"||name==="enviosCorreo"){correo.failed(name);return}
       if(name==="borradores")budgetDrafts?.unavailable();
       const messages={umaManual:"la UMA",avisos:"las lecturas",lectores:"las lecturas anteriores",constancias:"el historial",borradores:"los borradores"};
       showToast("No se pudo sincronizar "+(messages[name]||"el estudio")+". Revisá la conexión.","error");
@@ -9338,6 +9404,7 @@ SOFTWARE.
     function hideBook(){
       locked=true;state.ready=false;dirtyClient=false;writing=false;storageKey=null;
       notices?.reset();
+      correo?.reset();
       billing?.reset();state.billing=undefined;
       budgetDrafts?.close();budgetDrafts=null;
       workspace?.close();workspace=null;receiptHistory=[];manualRate="";editingBudgetRate=false;
@@ -9359,6 +9426,9 @@ SOFTWARE.
     }
     async function logout(discard=false){
       if(signingOut)return;
+      if(correo?.sending)return showToast("Esperá a que termine el envío de correos.","error");
+      if(discard!==true&&correo?.unsaved)return showConfirmModal("Se cerrará el correo en edición y se quitarán los adjuntos de esta sesión.",
+        ()=>{correo.reset();logout(false)},"¿Cerrar el correo y salir?","Continuar");
       signingOut=true;
       feeCalculator?.rememberRate();commitBudgetRate();
       if(discard!==true&&budgetDrafts?.unsaved){
@@ -9488,7 +9558,7 @@ SOFTWARE.
       if(data.cipher===savedBook)return;
       if(locked)return;
       if(writing){setTimeout(()=>receive(data,accept),200);return}
-      const editing=()=>dirtyClient||turnera?.editing()||document.querySelector("dialog[open]")||!el("back-client").hidden;
+      const editing=()=>dirtyClient||turnera?.editing()||document.querySelector("dialog[open]:not(.co-dialog)")||!el("back-client").hidden;
       try{
         const newer=await unpackBook(data.cipher);
         if(editing()||writing)throw Error();
@@ -9846,6 +9916,7 @@ SOFTWARE.
       }
       const defaults={
         home:"saldo ingresos egresos resumen flujo de caja",
+        correo:"email mail gmail mensaje enviar plantillas pendientes recordatorios pago vencimientos cartas",
         billing:"transferencias recibidas mercado pago facturar cobros bancos billeteras",
         turnera:"turnos consultas disponibilidad reservas horarios asesorías mercado pago",
         notifications:"avisos alertas campana audiencias mediaciones vencimientos sin leer",

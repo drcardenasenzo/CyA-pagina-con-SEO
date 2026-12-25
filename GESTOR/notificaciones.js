@@ -216,7 +216,12 @@
     async function update(){
       if(!user||!lastTurns&&!turnError)return;
       const seq=++version;
-      const next=collect(M.now(),api.local(),google.flat(),feed);
+      const clock=M.now(),next=collect(clock,api.local(),google.flat(),feed);
+      const notice=api.mail?.(clock.slice(0,10));
+      if(notice){
+        const i=next.findIndex(x=>x.group!==0);
+        next.splice(i<0?next.length:i,0,notice);
+      }
       await Promise.all(next.map(async item=>{
         const [token,...legacy]=await Promise.all(['CyA/estudio/v2',...readers].map(id=>receipt(id,item.key)));
         item.token=token;item.legacy=legacy;

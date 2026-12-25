@@ -94,5 +94,25 @@ export function preferences(uid,key,apply,status){
 export function workspace(uid,key,apply,fail){
  const current=()=>auth.currentUser?.uid===uid;
  if(!uid||!current())throw Error("session changed");
- return connectWorkspace(db,key,current,apply,fail);
+ return connectWorkspace(db,key,current,apply,fail,()=>revision);
+}
+
+// Se autoriza el envío por separado. El usuario de la sesión principal no cambia.
+let mailAuth;
+export async function authorizeMail(expected){
+ const uid=auth.currentUser?.uid;
+ if(!uid||!expected)throw Error("account");
+ mailAuth??=initializeAuth(initializeApp(config,"correo"),{
+   persistence:inMemoryPersistence,popupRedirectResolver:browserPopupRedirectResolver
+ });
+ const provider=new GoogleAuthProvider();
+ provider.addScope("https://www.googleapis.com/auth/gmail.send");
+ provider.setCustomParameters({login_hint:expected});
+ const result=await signInWithPopup(mailAuth,provider);
+ try{
+   const access=GoogleAuthProvider.credentialFromResult(result)?.accessToken;
+   if(!access||!result.user.emailVerified||result.user.email?.toLowerCase()!==expected.toLowerCase()
+     ||auth.currentUser?.uid!==uid)throw Error("account");
+   return access;
+ }finally{await signOut(mailAuth)}
 }
