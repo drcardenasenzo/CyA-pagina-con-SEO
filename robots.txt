@@ -4,3 +4,4 @@ Allow: /
 
 Sitemap: https://www.cardenasyasociados.com.ar/sitemap.xml
 Sitemap: https://www.cardenasyasociados.com.ar/tramites/sitemap.xml
+Sitemap: https://www.cardenasyasociados.com.ar/historias/sitemap.xml
