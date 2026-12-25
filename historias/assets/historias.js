@@ -1,0 +1,839 @@
+(() => {
+  'use strict';
+  const $ = (query, root = document) => root.querySelector(query);
+  const $$ = (query, root = document) => [...root.querySelectorAll(query)];
+  const fragment = selector => $(selector).content.firstElementChild.cloneNode(true);
+  const icon = (name, solid = false) =>
+    `<svg class="icon${solid ? ' solid' : ''}" aria-hidden="true"><use href="#${name}"/></svg>`;
+  const pad = n => String(n).padStart(3, '0');
+  const plain = text => text.replace(/<[^>]+>/g,'');
+  const normalize = str => str.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  const base = '/historias/';
+  const pathFor = (story,read = false) => story ? base + story.slug + '/' + (read ? '#articulo' : '') : base;
+  const stories = window.HISTORIAS;
+  let original = document.querySelector('[data-start]');
+  const firstReader = document.querySelector('#reader article');
+  const documents = new Map(), pending = new Map();
+  if (original) documents.set(+original.dataset.start, firstReader.innerHTML);
+  const rootTitle = 'Historias · Cárdenas y Asociados';
+  const homeDescription = 'Videos y artículos sobre derecho argentino. Explore las historias de Cárdenas y Asociados por tema o personaje.';
+  function updateMeta(story) {
+    const title = story ? plain(story.title) + ' · Historias · Cárdenas y Asociados' : rootTitle;
+    const description = story ? story.description : homeDescription;
+    const url = 'https://www.cardenasyasociados.com.ar' + pathFor(story);
+    document.title = title;
+    $('link[rel=canonical]').href = url;
+    $('meta[name=description]').content = description;
+    $('meta[property="og:url"]').content = url;
+    $('meta[property="og:type"]').content = story ? 'article' : 'website';
+    $('meta[property="og:title"]').content = title;
+    $('meta[property="og:description"]').content = description;
+    $('meta[property="og:image"]').content = 'https://www.cardenasyasociados.com.ar' + (story || stories[0]).image;
+    if ($('script[data-page]')?.dataset.page !== String(story?.id || 0)) $('script[data-page]')?.remove();
+  }
+  function loadText(story) {
+    if (documents.has(story.id)) return Promise.resolve(documents.get(story.id));
+    const name = story.file;
+    if (!pending.has(name)) pending.set(name,
+      fetch(name).then(response => {
+        if (!response.ok) throw Error('Artículo no disponible');
+        return response.json();
+      }).then(group => {
+        for (const [key, html] of Object.entries(group)) documents.set(+key, html);
+      }).finally(() => pending.delete(name)));
+    return pending.get(name).then(() => documents.get(story.id));
+  }
+  const bySlug = new Map(stories.map(s => [s.slug,s]));
+  const searchIndex = new Map(stories.map(s => [s, normalize(
+    `Historias-${pad(s.id)} ${s.voice || ''} ${s.category} ${plain(s.title)} ${s.deck} ${s.keywords}`
+  )]));
+  const home = $('#home'), feed = $('.feed'), gallery = $('#gallery'), reader = $('#reader');
+  const consult = $('#consult'), share = $('#share'), form = $('#consult form');
+  const player = $('#player'), film = $('video'), tap = $('.surface'), indicator = $('.big-play');
+  const desktop = matchMedia('(min-width: 820px), (orientation: landscape)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const storageKey = 'cya.historias.guardadas.v1';
+  const state = new Map();
+  let saved = new Set(), active = null, index = -1, list = stories, sections = [];
+  let onlySaved = false, topic = '', limit = 12, matches = [], lastGrid = '', gridY = 0;
+  let noticeTimer, frame, sourceVersion = 0, playAttempt = 0, position = 0;
+  try {
+    saved = new Set(JSON.parse(localStorage.getItem(storageKey) || '[]').filter(s => bySlug.has(s)));
+  } catch { /* El almacenamiento puede no estar disponible en una vista privada. */ }
+
+  function message(text) {
+    clearTimeout(noticeTimer);
+    const el = $('#notice');
+    ($('.prompt[open]') || (reader.open && !desktop.matches ? reader : document.body)).append(el);
+    el.textContent = text;
+    noticeTimer = setTimeout(() => { el.textContent = ''; }, 2450);
+  }
+
+  function markSaved() {
+    $('.saved-count').hidden = !saved.size;
+    $('.saved-count').textContent = saved.size;
+    $$('.save').forEach(btn => {
+      const s = bySlug.get(btn.dataset.slug);
+      const selected = saved.has(s.slug);
+      btn.setAttribute('aria-pressed',selected);
+      const title = selected ? 'Quitar de guardadas' : 'Guardar historia';
+      btn.setAttribute('aria-label',btn.closest('.card') ? title + ' · ' + plain(s.title) : title);
+      if ($('span',btn)) $('span',btn).textContent = selected ? 'Guardada' : 'Guardar';
+    });
+  }
+
+  function toggleSaved(slug) {
+    const was = saved.has(slug);
+    if (was) saved.delete(slug);
+    else saved.add(slug);
+    let persistent = true;
+    try { localStorage.setItem(storageKey, JSON.stringify([...saved])); }
+    catch { persistent = false; }
+    markSaved();
+    if (onlySaved && !home.hidden) showCards();
+    message(was ? 'Se quitó de guardadas' : persistent ? 'Historia guardada en este dispositivo' : 'Guardada para esta visita');
+  }
+
+  // La portada conserva la búsqueda y la posición al volver de un episodio.
+  const topics = ['Alimentos','Divorcio','Crianza','Comunicación','Violencia','Sucesiones','Laboral',
+    'Filiación','Patrimonio','Viajes','Consumo','Salud','Privacidad','ARCA']
+    .filter(name => stories.some(s => s.category === name));
+  const subjects = $('.subjects'), query = $('#query');
+  subjects.innerHTML = ['', ...topics.slice(0,7)].map(name =>
+    `<button data-topic="${name}">${name || 'Todas'}</button>`).join('');
+  const topicsToggle = $('#more-topics'), menu = $('#topic-list');
+  // En una pantalla angosta también se ofrecen las opciones que quedaron fuera de la fila.
+  const options = ['',...topics];
+  menu.innerHTML = options.map(name => `<button role="menuitemradio" tabindex="-1" data-choice="${name}">
+    <span>${name || 'Todos los temas'}</span>${icon('Check')}</button>`).join('');
+  function closeTopics(restore = false) {
+    if (menu.hidden) return;
+    menu.hidden = true;
+    topicsToggle.setAttribute('aria-expanded','false');
+    if (restore) topicsToggle.focus({preventScroll:true});
+  }
+  function placeTopics() {
+    if (menu.hidden) return;
+    const r = topicsToggle.getBoundingClientRect();
+    const below = innerHeight - r.bottom - 18;
+    const above = r.top - 18;
+    const upwards = below < 215 && above > below;
+    Object.assign(menu.style, {
+      left: Math.min(innerWidth - menu.offsetWidth - 14, Math.max(14, r.right - menu.offsetWidth)) + 'px',
+      top: upwards ? 'auto' : r.bottom + 7 + 'px',
+      bottom: upwards ? innerHeight - r.top + 7 + 'px' : 'auto',
+      maxHeight: Math.max(105,upwards ? above : below) + 'px'
+    });
+  }
+  function openTopics() {
+    const overflow = subjects.scrollWidth > subjects.clientWidth + 1;
+    $$('[data-choice]',menu).forEach(btn => {
+      btn.hidden = !overflow && topics.slice(0,7).includes(btn.dataset.choice);
+    });
+    menu.hidden = false;
+    topicsToggle.setAttribute('aria-expanded','true');
+    placeTopics();
+    const selected = $('[aria-checked=true]:not([hidden])',menu) || $('button',menu);
+    selected.focus({preventScroll:true});
+    menu.scrollTop = Math.max(0, selected.offsetTop - menu.clientHeight / 2);
+  }
+  topicsToggle.onclick = () => menu.hidden ? openTopics() : closeTopics(true);
+  topicsToggle.onkeydown = e => {
+    if (['ArrowDown','ArrowUp'].includes(e.key)) {e.preventDefault();openTopics();}
+  };
+  menu.onclick = e => {
+    const choice = e.target.closest('[data-choice]');
+    if (choice) {closeTopics(true);filter(choice.dataset.choice);}
+  };
+  menu.onkeydown = e => {
+    if (e.key === 'Escape') { e.preventDefault(); closeTopics(true); return; }
+    if (e.key === 'Tab') { closeTopics(true); return; }
+    const buttons = $$('button:not([hidden])',menu), n = buttons.indexOf(document.activeElement);
+    const indices = {ArrowUp:n-1, ArrowDown:n+1, Home:0, End:buttons.length-1};
+    if (Object.hasOwn(indices,e.key)) {
+      e.preventDefault();
+      buttons[(indices[e.key]+buttons.length)%buttons.length].focus();
+    }
+  };
+  function dismissMenu(e) {
+    if (!menu.contains(e.target) && !topicsToggle.contains(e.target)) closeTopics();
+  }
+  document.addEventListener('pointerdown',dismissMenu);
+  document.addEventListener('focusin',dismissMenu);
+  home.addEventListener('scroll',()=>closeTopics(),{passive:true});
+  window.addEventListener('resize',placeTopics);
+  function filter(name) {
+    topic = name;
+    limit = 12;
+    home.scrollTop = 0;
+    showCards();
+  }
+  subjects.addEventListener('click', event => {
+    const btn = event.target.closest('button');
+    if (btn) filter(btn.dataset.topic);
+  });
+  query.oninput = () => filter(topic);
+
+  function showCards() {
+    const terms = normalize(query.value).split(/\s+/);
+    matches = stories.filter(s => (!onlySaved || saved.has(s.slug)) &&
+      (!topic || topic === s.category) && terms.every(t => searchIndex.get(s).includes(t)));
+    $$('[data-topic]').forEach(btn => btn.setAttribute('aria-pressed',topic === btn.dataset.topic));
+    const chosenTab = $('[data-topic][aria-pressed=true]',subjects);
+    if (chosenTab) {
+      const offset = chosenTab.getBoundingClientRect().left - subjects.getBoundingClientRect().left;
+      if (offset < 0 || offset + chosenTab.offsetWidth > subjects.clientWidth - 18)
+        subjects.scrollLeft += offset - (subjects.clientWidth - chosenTab.offsetWidth) / 2;
+    }
+    const extra = topicsToggle;
+    if (extra) {
+      const chosen = topics.slice(7).includes(topic);
+      $('span',extra).textContent = chosen ? topic : 'Más temas';
+      $$('[data-choice]',menu).forEach(b => b.setAttribute('aria-checked', b.dataset.choice === topic));
+      extra.classList.toggle('chosen',chosen);
+    }
+    $('#total').textContent = matches.length + (matches.length === 1 ? ' historia' : ' historias');
+    const directory = $('.directory');
+    if (directory) directory.hidden = onlySaved || !!topic || !!query.value.trim();
+    const nothingSaved = onlySaved && !saved.size;
+    $('.empty').hidden = !!matches.length;
+    $('.empty h2').textContent = nothingSaved ? 'Sus historias guardadas' : 'Sin resultados';
+    $('.empty p').textContent = nothingSaved
+      ? 'Use el marcador de una historia para volver a encontrarla en este dispositivo.'
+      : 'Pruebe con otro nombre o tema.';
+    $('#more').hidden = matches.length <= limit;
+    const ids = matches.slice(0,limit).map(s => s.id).join(',');
+    if (gallery.dataset.initial === ids && !lastGrid) {lastGrid = ids; delete gallery.dataset.initial;}
+    if (ids !== lastGrid) {
+      lastGrid = ids;
+      gallery.innerHTML = matches.slice(0,limit).map(s => `
+        <div class="card">
+          <a href="${pathFor(s)}" data-route>
+            <div class="still"><img alt="" loading="lazy" decoding="async" width="450" height="385" srcset="${s.small} 270w, ${s.cover} 450w" sizes="(max-width:649px) 45vw, (min-width:1300px) 370px, 29vw" src="${s.cover}"><i>${icon('Play',true)}</i></div>
+            <span class="category">${s.category}</span>
+            <h2>${plain(s.title)}</h2>
+          </a>
+          <div class="cover-end"><button class="save" data-slug="${s.slug}">${icon('Bookmark')}</button></div>
+        </div>`).join('');
+    }
+    markSaved();
+  }
+  $('#more').onclick = () => {
+    const next = limit;
+    limit += 12;
+    showCards();
+    $$('a',gallery)[next]?.focus({preventScroll:true});
+  };
+
+  function showHome(mode,reset) {
+    if (active) release();
+    clearAhead();
+    feed.replaceChildren();
+    sections = [];
+    active = null;
+    index = -1;
+    position = 0;
+    feed.hidden = true;
+    home.hidden = false;
+    $('#position').textContent = '';
+    updateMeta(null);
+    if (mode) document.title = 'Guardadas · Historias';
+    if ($('#home-title').tagName !== 'H1') {
+      const title = document.createElement('h1');
+      title.id = 'home-title';
+      $('#home-title').replaceWith(title);
+    }
+    $('#home-title').innerHTML = mode ? 'Historias <em>guardadas</em>' : 'Todas las <em>historias</em>';
+    if (mode !== onlySaved || reset) {
+      query.value = '';
+      topic = '';
+      limit = 12;
+      gridY = 0;
+      subjects.scrollLeft = 0;
+    }
+    onlySaved = mode;
+    $('.bar [data-open="' + (mode ? 'saved' : 'all') + '"]').setAttribute('aria-current','page');
+    showCards();
+    home.scrollTop = gridY;
+    home.focus({preventScroll:true});
+  }
+
+  // Solo se monta el episodio actual y los afiches contiguos. El resto son puntos de anclaje.
+  function setList(sequence) {
+    if (sequence.length === sections.length && sequence.every((s,n) => s === list[n])) return;
+    list = [...sequence];
+    const initial = original ? list.findIndex(s => s.id === +original.dataset.start) : -1;
+    sections = list.map(s => {
+      if (original && s.id === +original.dataset.start) return original;
+      const section = document.createElement('section');
+      section.className = 'story';
+      section.setAttribute('aria-labelledby','story-' + s.id);
+      section.inert = true;
+      return section;
+    });
+    // Al abrir una URL compartida, mantener en su sitio el video que ya empezó a cargar.
+    if (initial >= 0) {
+      feed.prepend(...sections.slice(0,initial));
+      feed.append(...sections.slice(initial+1));
+    } else feed.replaceChildren(...sections);
+    original = null;
+  }
+
+  function toolsFor(s) {
+    const group = fragment('#utilities');
+    $('.save',group).dataset.slug = s.slug;
+    return group;
+  }
+  function mount(n) {
+    const el = sections[n], s = list[n];
+    if (!el || $('.pager',el)) return;
+    const stage = el.firstElementChild || fragment('#stage'), copy = $('.copy',stage);
+    const categoryIcon = {Divorcio:'llave',Patrimonio:'llave',Sucesiones:'llave',
+      Alimentos:'calendario',Laboral:'calendario',Viajes:'calendario',ARCA:'calendario'};
+    $('.cinema',stage).style.setProperty('--poster',`url("${new URL(s.image,document.baseURI).href}")`);
+    $('.topic use',copy).setAttribute('href','#' + (categoryIcon[s.category] || 'dialogo'));
+    $('.category',copy).textContent = s.category;
+    $('.time',copy).textContent = s.minutes + ' min de lectura';
+    const title = $('.story-title',copy);
+    title.id = 'story-' + s.id;
+    title.innerHTML = s.title;
+    const emph = $('em',title);
+    if (emph && emph.textContent.length > 11) emph.classList.add('multi');
+    copy.classList.toggle('long',title.textContent.length > 51);
+    $('.deck',copy).textContent = s.deck;
+    $('.read',copy).href = pathFor(s,true);
+    $('.read',copy).dataset.route = '';
+    const pager = fragment('#pager');
+    $('.ordinal',pager).innerHTML = `<b>${n+1}</b><i>/</i>${list.length}`;
+    $('.prev',pager).disabled = n === 0;
+    $('.next',pager).disabled = n === list.length-1;
+    if (list.length === 1) pager.hidden = true;
+    copy.append(toolsFor(s),pager);
+    if (!stage.parentNode) el.append(stage);
+  }
+
+  // Un único recurso por adelantado. No se compite con el arranque de la historia actual.
+  let ahead, aheadTimer, currentObject, textTimer;
+  function clearAhead() {
+    clearTimeout(aheadTimer);
+    if (ahead) {
+      ahead.controller.abort();
+      if (ahead.url) URL.revokeObjectURL(ahead.url);
+      ahead = null;
+    }
+  }
+  function mayPrefetch() {
+    const network = navigator.connection;
+    return !network?.saveData && !/2g|3g/.test(network?.effectiveType || '') &&
+      !(network?.downlink > 0 && network.downlink < 2) && document.visibilityState === 'visible';
+  }
+  function scheduleNext() {
+    clearTimeout(aheadTimer);
+    const current = active;
+    const next = list[index+1];
+    if (!next || ahead || !mayPrefetch() || state.get(next)?.ended) return;
+    aheadTimer = setTimeout(async function warm() {
+      if (active !== current || ahead || !canPlay() || film.paused || !mayPrefetch()) return;
+      const buffered = film.buffered;
+      if (!buffered.length || buffered.end(buffered.length-1) < Math.min(film.duration - .15,film.currentTime + 3)) {
+        aheadTimer = setTimeout(warm,950);
+        return;
+      }
+      const slot = {target:next,controller:new AbortController()};
+      ahead = slot;
+      try {
+        const response = await fetch(next.video,{priority:'low',signal:slot.controller.signal});
+        if (!response.ok || !response.headers.get('content-type')?.startsWith('video/')) throw Error('Sin video');
+        const blob = await response.blob();
+        if (ahead === slot) slot.url = URL.createObjectURL(blob);
+      } catch { if (ahead === slot) clearAhead(); }
+    },1500);
+  }
+  function takeSource(s) {
+    const url = ahead?.target === s && ahead.url;
+    if (url) { currentObject = url; ahead = null; }
+    clearAhead();
+    return url || s.video;
+  }
+  function releaseObject() {
+    if (currentObject) URL.revokeObjectURL(currentObject);
+    currentObject = null;
+  }
+  navigator.connection?.addEventListener?.('change',()=>{ if (!mayPrefetch()) clearAhead(); });
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden) clearAhead(); });
+
+  function canPlay() {
+    return active && !document.hidden && !consult.open && !share.open && (!reader.open || desktop.matches);
+  }
+  const playback = () => state.get(active);
+  function progress() {
+    cancelAnimationFrame(frame);
+    const fraction = film.duration ? film.currentTime / film.duration : 0;
+    $('.progress i').style.transform = `scaleX(${playback()?.ended ? 1 : fraction})`;
+    if (!film.paused && !film.ended && active) frame = requestAnimationFrame(progress);
+  }
+  function surface(action, text = '') {
+    tap.setAttribute('aria-label',action);
+    indicator.hidden = action === 'Pausar' || action === 'Cargando';
+    $('use',indicator).setAttribute('href',action === 'Volver a reproducir' ? '#RotateCcw' : '#Play');
+    $('span',indicator).textContent = text;
+  }
+  function ended() {
+    if (!active || !film.ended) return;
+    playback().ended = true;
+    playback().time = film.duration;
+    surface('Volver a reproducir','Volver a reproducir');
+    progress();
+  }
+  film.addEventListener('ended',ended);
+  film.addEventListener('playing',() => {
+    if (!canPlay() || playback().paused || playback().ended) return film.pause();
+    surface('Pausar');
+    progress();
+    scheduleNext();
+  });
+  film.addEventListener('pause',() => {
+    if (!active || !film.paused || playback().ended) return;
+    progress();
+    if (film.ended) ended();
+    else if (canPlay() && !film.error) surface('Reanudar');
+  });
+  film.addEventListener('error',() => {
+    if (!active || !film.error) return;
+    if (currentObject) {
+      film.src = active.video;
+      releaseObject();
+      sync();
+    } else surface('Reintentar','Reintentar video');
+  });
+  function suspend() {
+    ++playAttempt;
+    film.pause();
+    cancelAnimationFrame(frame);
+  }
+  function sync() {
+    if (!canPlay()) return suspend();
+    if (playback().ended) return surface('Volver a reproducir','Volver a reproducir');
+    if (playback().paused) return surface('Reanudar');
+    if (!film.paused) return;
+    const attempt = ++playAttempt;
+    // Si se exige interacción, esperar el toque. Nunca iniciar a volumen cero.
+    film.muted = false;
+    surface('Cargando');
+    film.play().catch(err => {
+      if (attempt !== playAttempt || !canPlay()) return;
+      if (err.name === 'NotAllowedError') surface('Reproducir con sonido','Tocar para reproducir');
+      else surface('Reintentar','Reintentar video');
+    });
+  }
+  function toggleFilm() {
+    if (!canPlay()) return;
+    const current = playback();
+    if (film.ended || current.ended) {
+      current.ended = false;
+      current.time = 0;
+      film.currentTime = 0;
+    } else if (!film.paused) {
+      current.paused = true;
+      suspend();
+      return surface('Reanudar');
+    }
+    current.paused = false;
+    if (film.error) film.load();
+    sync();
+  }
+  tap.onclick = toggleFilm;
+  document.addEventListener('visibilitychange',sync);
+  window.addEventListener('pagehide',suspend);
+  window.addEventListener('pageshow',sync);
+
+  function release() {
+    const previous = playback();
+    ++sourceVersion;
+    if (film.readyState && !previous.ended) previous.time = film.currentTime;
+    suspend();
+    clearTimeout(textTimer);
+    film.onloadedmetadata = null;
+    film.removeAttribute('src');
+    film.load();
+    releaseObject();
+    player.hidden = true;
+    document.body.append(player);
+  }
+  function select(n,read) {
+    if (!list[n]) return;
+    if (active) release();
+    active = list[n];
+    index = n;
+    sections.forEach((el,j) => {
+      el.inert = j !== n;
+      el.setAttribute('aria-hidden',j !== n);
+      if (Math.abs(n-j) > 1 && el.childElementCount) el.replaceChildren();
+    });
+    [n,n-1,n+1].forEach(j => {
+      mount(j);
+      if (!sections[j]) return;
+      const heading = $('.story-title',sections[j]), tag = n===j ? 'H1' : 'H2';
+      if (heading.tagName !== tag) {
+        const updated = document.createElement(tag);
+        updated.className = heading.className;
+        updated.id = heading.id;
+        updated.innerHTML = heading.innerHTML;
+        heading.replaceWith(updated);
+      }
+    });
+    const cinema = $('.cinema',sections[n]);
+    if (player.parentNode !== cinema) cinema.append(player);
+    player.hidden = false;
+    if (film.getAttribute('poster') !== active.image) film.poster = active.image;
+    film.setAttribute('aria-label',plain(active.title) + ' Video subtitulado.');
+    if (!state.has(active)) state.set(active,{paused:false,ended:false,time:0});
+    const local = playback(), version = sourceVersion;
+    film.onloadedmetadata = () => {
+      if (version !== sourceVersion) return;
+      if (local.time > 0) film.currentTime = Math.min(local.time,film.duration - .05);
+      progress();
+    };
+    const source = takeSource(active);
+    if (film.getAttribute('src') !== source) film.src = source;
+    $('.progress i').style.transform = `scaleX(${local.ended ? 1 : 0})`;
+    surface('Cargando');
+    updateMeta(active);
+    const story = active;
+    const existing = documents.get(story.id);
+    if (firstReader.dataset.article !== String(story.id)) {
+      firstReader.innerHTML = existing || '';
+      firstReader.dataset.article = String(story.id);
+    }
+    if (!existing) textTimer = setTimeout(() => {
+      loadText(story).then(html => {
+        if (story === active && !reader.open) firstReader.innerHTML = html;
+      }).catch(()=>{});
+    },240);
+    $('#position').textContent = `Historia ${n+1} de ${list.length}. ${plain(active.title)}`;
+    if (!read) sync();
+    markSaved();
+  }
+
+  // El lector ocupa la segunda columna en escritorio y es una hoja modal en celular.
+  function openReader() {
+    if (reader.open) return;
+    const section = sections[index];
+    $('.reader-tools').replaceChildren(toolsFor(active));
+    $('#article-head').replaceChildren($('.copy .meta',section).cloneNode(true));
+    $('#article-title').textContent = plain(active.title);
+    const story = active;
+    const html = documents.get(story.id);
+    if (!html) {
+      firstReader.innerHTML = '<p role="status">Cargando artículo…</p>';
+      loadText(story).then(content => {
+        if (story === active) firstReader.innerHTML = content;
+      }).catch(() => {
+        if (story === active) firstReader.innerHTML = `<p>No se pudo cargar el texto. <a class="fallback-link" href="${pathFor(story,true)}">Volver a abrir el artículo</a></p>`;
+      });
+    } else if (!firstReader.querySelector('p.answer')) firstReader.innerHTML = html;
+    placeReader();
+    $('.pages').scrollTop = 0;
+    markSaved();
+  }
+
+  function placeReader() {
+    const stage = $('.stage',sections[index]);
+    const scroll = $('.pages').scrollTop;
+    if (reader.open) reader.close();
+    resetPull();
+    $('.copy',stage).hidden = desktop.matches;
+    if (desktop.matches) {
+      stage.append(reader);
+      reader.show();
+    } else {
+      document.body.append(reader);
+      reader.showModal();
+    }
+    $('.pages').scrollTop = scroll;
+    sync();
+  }
+  function hideReader() {
+    if (!reader.open) return;
+    resetPull();
+    reader.close();
+    document.body.append(reader);
+    const copy = $('.copy', sections[index]);
+    copy.hidden = false;
+    if (desktop.matches) {
+      copy.classList.add('returning');
+      copy.onanimationend = () => copy.classList.remove('returning');
+    }
+    $('.read',copy).focus({preventScroll:true});
+  }
+
+  function align() {
+    if (!active || !feed.clientHeight) return;
+    position = sections[index].offsetTop;
+    feed.scrollTop = position;
+  }
+  desktop.addEventListener('change',() => {
+    if (reader.open && !$('.prompt[open]')) placeReader();
+    align();
+  });
+  new ResizeObserver(align).observe(feed);
+
+  // El gesto solo toma el control al bajar desde el inicio del texto o desde la cabecera.
+  let pull = null, returning = 0;
+  const scrollBox = $('.pages',reader);
+  const grip = $('.dialog-top',reader);
+  function resetPull() {
+    pull = null;
+    clearTimeout(returning);
+    reader.classList.remove('pulling','settle');
+    reader.style.removeProperty('--pull');
+    reader.style.removeProperty('--dimness');
+  }
+  function startPull(event,x,y,handle) {
+    if (desktop.matches || !reader.open || $('.prompt[open]') || event.target.closest('button,a,input') ||
+        (!handle && scrollBox.scrollTop > 1) || window.getSelection()?.type === 'Range') return;
+    resetPull();
+    pull = {x,y,t:performance.now(),dy:0,handle};
+  }
+  function movePull(x,y,event) {
+    if (!pull) return;
+    const dy=y-pull.y, dx=x-pull.x;
+    if (!pull.dy && Math.max(Math.abs(dx),Math.abs(dy)) < 6) return;
+    if (!pull.dy && (dy<=0 || Math.abs(dx) > dy || (!pull.handle && scrollBox.scrollTop > 1))) return resetPull();
+    if (event.cancelable) event.preventDefault();
+    pull.dy=Math.max(0,dy);
+    reader.classList.add('pulling');
+    reader.style.setProperty('--pull',Math.round(pull.dy*.89)+'px');
+    reader.style.setProperty('--dimness',Math.max(.12,.64-pull.dy/innerHeight));
+  }
+  function finishPull(cancelled) {
+    if (!pull || !pull.dy) return resetPull();
+    const close = !cancelled && (pull.dy>Math.min(124,reader.clientHeight*.17) ||
+      (pull.dy>52 && pull.dy/(performance.now()-pull.t)>.48));
+    pull = null;
+    reader.classList.replace('pulling','settle');
+    reader.style.setProperty('--pull',close ? '105%' : '0px');
+    reader.style.setProperty('--dimness',close ? 0 : .64);
+    returning = setTimeout(() => {
+      resetPull();
+      if (close && reader.open) closeReader();
+    },reduced.matches ? 0 : 185);
+  }
+  scrollBox.addEventListener('touchstart',e => {
+    if (e.touches.length !== 1) return resetPull();
+    const p=e.touches[0];
+    startPull(e,p.clientX,p.clientY,false);
+  },{passive:true});
+  scrollBox.addEventListener('touchmove',e => {
+    if (e.touches.length !== 1) return resetPull();
+    const p=e.touches[0];
+    movePull(p.clientX,p.clientY,e);
+  },{passive:false});
+  scrollBox.addEventListener('touchend',()=>finishPull(false),{passive:true});
+  scrollBox.addEventListener('touchcancel',()=>finishPull(true),{passive:true});
+  grip.addEventListener('pointerdown',e=>{
+    if (e.button!==0 || !e.isPrimary) return;
+    startPull(e,e.clientX,e.clientY,true);
+    if (pull) grip.setPointerCapture(e.pointerId);
+  });
+  grip.addEventListener('pointermove',e=>{ if (pull?.handle) movePull(e.clientX,e.clientY,e); });
+  grip.addEventListener('pointerup',()=>{ if (pull?.handle) finishPull(false); });
+  grip.addEventListener('pointercancel',()=>{ if (pull?.handle) finishPull(true); });
+
+  function route(reset = false) {
+    closeTopics();
+    let slug = location.pathname.slice(base.length).split('/')[0];
+    const [legacy, previous] = location.hash.slice(1).split('/');
+    if (!slug && bySlug.has(legacy)) {
+      slug = legacy;
+      history.replaceState(null,'',pathFor(bySlug.get(slug),previous==='articulo'));
+    }
+    const target = bySlug.get(slug);
+    const reading = location.hash === '#articulo' && !!target;
+    $$('nav [aria-current]').forEach(btn => btn.removeAttribute('aria-current'));
+    $$('.prompt[open]').forEach(d => d.close());
+    if (reader.open && (!reading || target !== active)) hideReader();
+    if (!target) return showHome(legacy === 'guardadas',reset);
+    if (!home.hidden) {
+      gridY = home.scrollTop;
+      home.hidden = true;
+      setList(matches.includes(target) ? matches : stories);
+    } else if (!list.includes(target) || !sections.length) {
+      if (active) { release(); active = null; }
+      setList(stories);
+    }
+    feed.hidden = false;
+    if (target !== active) {
+      select(list.indexOf(target),reading);
+      feed.focus({preventScroll:true});
+    }
+    align();
+    if (reading) openReader();
+    else sync();
+  }
+
+  // Una entrada por selección, sin añadir al historial cada movimiento vertical.
+  function navigate(url,reset = false) {
+    const dest = new URL(url,location.href);
+    if (location.href !== dest.href) {
+      const fromStory = active && dest.pathname + dest.hash === pathFor(active,true);
+      history.pushState({reader:!!fromStory},'',dest);
+    }
+    route(reset);
+  }
+  function closeReader() {
+    if (!reader.open) return;
+    if (history.state?.reader) history.back();
+    else {
+      history.replaceState(null,'',pathFor(active));
+      route();
+    }
+  }
+  reader.addEventListener('cancel',event => {event.preventDefault();closeReader();});
+  window.addEventListener('popstate',()=>route());
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+  feed.addEventListener('scroll',() => {
+    if (!active || reader.open || !feed.clientHeight) return;
+    const top = feed.scrollTop;
+    if (Math.abs(top - position) < .5) return;
+    const next = Math.min(list.length-1,Math.max(0,Math.round(top/feed.clientHeight)));
+    if (index !== next) {
+      select(next,false);
+      position = sections[index].offsetTop;
+      history.replaceState(null,'',pathFor(active));
+    }
+  },{passive:true});
+  function go(n) {
+    if (!sections[n]) return;
+    feed.scrollTo({top:sections[n].offsetTop,behavior:reduced.matches || Math.abs(index-n)>1 ? 'instant' : 'smooth'});
+  }
+
+  function popup(dialog) {
+    suspend();
+    dialog.showModal();
+  }
+  for (const dialog of $$('dialog')) {
+    dialog.addEventListener('click',event => {
+      if (event.target !== dialog) return;
+      const b = dialog.getBoundingClientRect();
+      if (event.clientX < b.left || event.clientX > b.right || event.clientY < b.top || event.clientY > b.bottom)
+        dialog === reader ? closeReader() : dialog.close();
+    });
+    if (dialog !== reader) dialog.addEventListener('close',() => {
+      if (reader.open && reader.matches(':modal') === desktop.matches) placeReader();
+      sync();
+    });
+  }
+  function updateConsult() {
+    const region = form.elements.region.value;
+    const allowed = !!region && form.elements.accept.checked;
+    const button = $('button[type=submit]',form);
+    button.disabled = !allowed;
+    if (!allowed || !active) {
+      delete button.dataset.target;
+      return;
+    }
+    const body = `¡Hola! *HISTORIAS-${pad(active.id)}*\n\nSoy de ${region}. Quisiera coordinar una asesoría jurídica arancelada.\n\nVengo de la historia «${plain(active.title)}».`;
+    button.dataset.target = 'https://wa.me/5491131166233?text=' + encodeURIComponent(body);
+  }
+  form.oninput = updateConsult;
+  form.onsubmit = event => {
+    event.preventDefault();
+    updateConsult();
+    const to = $('button[type=submit]',form).dataset.target;
+    if (to && form.checkValidity()) window.open(to,'_blank','noopener,noreferrer');
+  };
+
+  // En una vista privada se puede compartir el MP4. El enlace público usa la ruta actual.
+  const preview = !['www.cardenasyasociados.com.ar','cardenasyasociados.com.ar'].includes(location.hostname);
+  let preparedFile;
+  async function shareStory() {
+    const s = active;
+    const title = plain(s.title);
+    const url = new URL(pathFor(s,reader.open), location.href).href;
+    if (!preview && navigator.share) {
+      try { await navigator.share({title,url}); return; }
+      catch (err) { if (err.name === 'AbortError') return; }
+    }
+    preparedFile = null;
+    $('#share-title').textContent = reader.open ? 'Compartir artículo' : 'Compartir historia';
+    $('#link').value = url;
+    $('#link').hidden = true;
+    $('#copy').hidden = !/^https?:$/.test(location.protocol);
+    $('#copy span').textContent = preview ? 'Copiar enlace local' : 'Copiar enlace';
+    $('#download').href = s.video;
+    $('#download').download = 'Historias-' + pad(s.id) + '.mp4';
+    $('#share-info').textContent = !preview ? title : $('#copy').hidden
+      ? 'Puede compartir el video como archivo. El enlace al artículo estará disponible cuando se publique la sección.'
+      : 'Puede compartir el video como archivo. El enlace local solo funciona en este equipo.';
+    $('#native').hidden = true;
+    popup(share);
+    if (navigator.canShare && navigator.share) {
+      try {
+        const blob = await (await fetch(s.video)).blob();
+        if (active !== s || !share.open) return;
+        const file = new File([blob],$('#download').download,{type:'video/mp4'});
+        if (navigator.canShare({files:[file]})) {
+          preparedFile = file;
+          $('#native').hidden = false;
+        }
+      } catch { /* Se mantiene disponible la descarga directa en navegadores sin Web Share. */ }
+    }
+  }
+  $('#native').onclick = async () => {
+    try { await navigator.share({files:[preparedFile],title:plain(active.title)}); }
+    catch (err) { if (err.name !== 'AbortError') message('Puede descargar el video y compartirlo como archivo.'); }
+  };
+  $('#copy').onclick = async () => {
+    const input = $('#link');
+    try {
+      await navigator.clipboard.writeText(input.value);
+    } catch {
+      input.hidden = false;
+      input.select();
+      if (!document.execCommand('copy')) return message('Seleccione y copie el enlace.');
+    }
+    message(preview ? 'Enlace local copiado' : 'Enlace copiado');
+  };
+
+  document.addEventListener('click',event => {
+    const control = event.target.closest('a,button');
+    if (!control || event.defaultPrevented || event.button !== 0) return;
+    if (control.matches('a[data-route],.brand')) {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      navigate(control.href,control.matches('.brand'));
+    } else if (control.dataset.open) {
+      navigate(control.dataset.open === 'all' ? base : base+'#guardadas',true);
+    } else if (control.matches('.save')) toggleSaved(control.dataset.slug);
+    else if (control.matches('.share')) shareStory();
+    else if (control.matches('.wa')) {
+      form.reset();
+      updateConsult();
+      popup(consult);
+    } else if (control.matches('.close')) {
+      const dialog = control.closest('dialog');
+      dialog === reader ? closeReader() : dialog.close();
+    } else if (control.matches('.prev')) go(index-1);
+    else if (control.matches('.next')) go(index+1);
+  });
+  document.addEventListener('keydown',event => {
+    if (!active || $('.prompt[open]') || event.metaKey || event.altKey || event.ctrlKey) return;
+    if (reader.open) {
+      if (event.key === 'Escape' && desktop.matches) { event.preventDefault(); closeReader(); }
+      return;
+    }
+    if (event.key === ' ' && !event.target.closest('button,a')) {
+      event.preventDefault();
+      toggleFilm();
+    }
+    const keys = {ArrowDown:index+1,PageDown:index+1,ArrowUp:index-1,PageUp:index-1,Home:0,End:list.length-1};
+    if (Object.hasOwn(keys,event.key)) {
+      event.preventDefault();
+      go(keys[event.key]);
+    }
+  });
+  film.controls = false;
+  route();
+})();
