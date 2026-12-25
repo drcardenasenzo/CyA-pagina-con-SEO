@@ -170,9 +170,10 @@ details p{padding:0 0 20px;color:var(--sub);line-height:1.55}
 .setting b{font-weight:530}.setting svg{color:var(--muted)}
 .setting span{font-size:.9rem;letter-spacing:-.012em;font-weight:430;margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
 .exception small{display:block;margin-top:3px}.exception b{font-weight:550}
-.switch{width:47px;border-radius:17px;min-height:28px;background:var(--rim);display:flex;align-items:center;justify-content:flex-start;padding:3px;flex-shrink:0}
-.switch i{display:block;width:22px;height:22px;background:var(--surface);box-shadow:0 1px 4px #0002;border-radius:50%;transition:translate .26s var(--curve)}
-.switch[aria-checked=true]{background:var(--ink)}.switch[aria-checked=true] i{translate:19px 0}
+.switch{position:relative;width:47px;border-radius:20px;height:28px;min-height:28px;background:var(--toggle-off);display:flex;align-items:center;justify-content:flex-start;padding:3px;flex-shrink:0;transition:background-color .2s}
+.switch::after{content:"";position:absolute;inset:-8px 0}
+.switch i{display:block;width:22px;height:22px;background:var(--on-ink);box-shadow:0 1px 4px #0002;border-radius:50%;transition:transform .2s var(--toggle-curve)}
+.switch[aria-checked=true]{background:var(--ink)}.switch[aria-checked=true] i{transform:translateX(19px)}
 .settings .row{font-size:.91rem}.settings .info+.row{margin-top:13px}
 .settings .soft,.settings .primary{font-size:.94rem;min-height:44px}
 .service{margin-top:20px;border-top:1px solid var(--line);padding-top:18px}

@@ -110,9 +110,12 @@
     return [...new Set([name,place?.provincia?.nombre].filter(Boolean))].join(', ');
   }
   const cloud='M6.5 17a4.5 4.5 0 0 1-.3-9 6 6 0 0 1 11.5.8A4.1 4.1 0 0 1 18 17Z';
+  const lowCloud='M9 21a3.6 3.6 0 0 1-.3-7.2 5 5 0 0 1 9.8-.4 3.8 3.8 0 0 1 .2 7.6Z';
   const symbols={
     sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5',
     moon:'M20.9 13.2A9 9 0 0 1 10.8 3.1a9 9 0 1 0 10.1 10.1Z',
+    sunCloud:'M4 11a5 5 0 0 1 9-4M8 1v1M2 4l1 1m11-2-1 1M2 9h1'+lowCloud,
+    moonCloud:'M5 14A7 7 0 0 1 9 2a6 6 0 0 0 4 7'+lowCloud,
     cloud,rain:cloud+' M8 20l-1 2m6-2-1 2m6-2-1 2',
     storm:cloud+' M13 11l-3 5h4l-3 6',fog:'M4 7h16M2 12h16M6 17h16'
   };
@@ -124,7 +127,7 @@
       code.includes('rain')?['rain',code.includes('light')?'Lluvia débil':'Lluvia']:
       /sleet|snow/.test(code)?['rain','Precipitación invernal']:
       code==='fog'?['fog','Niebla']:code==='cloudy'?['cloud','Nublado']:
-      code.startsWith('partlycloudy')?['cloud','Parcialmente nublado']:
+      code.startsWith('partlycloudy')?[code.endsWith('_night')?'moonCloud':'sunCloud','Parcialmente nublado']:
       [code.endsWith('_night')?'moon':'sun',code.startsWith('fair')?'Algo nublado':'Despejado'];
     return {icon,sky,temp:Math.round(row.temp)+'°'};
   }

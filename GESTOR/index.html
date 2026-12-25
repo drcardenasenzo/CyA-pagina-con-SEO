@@ -857,9 +857,11 @@
     .note-row .tools{gap:0}
     .note-row .icon{color:var(--muted)}
     .note-row .ic,.inline-edit .ic{width:17px;height:17px}
-    .inline-edit .save-line .erase-field,.inline-edit .clean-part{color:var(--neg);padding:0;flex:0 0 36px}
-    .inline-edit .save-line .erase-field{margin-right:auto}
-    .inline-edit .erase-field:hover,.inline-edit .clean-part:hover{background:#eeeeee}
+    .inline-edit .save-line .erase-field,.inline-edit .clean-part{padding:0;flex:0 0 36px}
+    .inline-edit .clean-part{color:var(--sub)}
+    .inline-edit .clean-part:is(:hover,:focus-visible){background:var(--pressed);color:var(--ink)}
+    .inline-edit .save-line .erase-field{margin-right:auto;color:var(--neg)}
+    .inline-edit .erase-field:hover{background:#eeeeee}
     .editable-part{display:flex;align-items:center;gap:6px}
     .editable-part label{flex:1}
     .editable-part .clean-part{margin-top:23px}
@@ -1107,7 +1109,7 @@
     [data-theme="dark"] :is(.ledger-line small,.pending-label){color:var(--light)}
     [data-theme="dark"] .ledger-line small{background:var(--selected)}
     [data-theme="dark"] :is(.ledger-line small.done,.sign.positive){background:#393939;color:var(--pos)}
-    [data-theme="dark"] :is(.sign.negative,.form-alert,.inline-edit .erase-field:hover,.inline-edit .clean-part:hover){background:#343434;color:var(--neg)}
+    [data-theme="dark"] :is(.sign.negative,.form-alert,.inline-edit .erase-field:hover){background:#343434;color:var(--neg)}
     [data-theme="dark"] .plan-options .plan-remove{color:var(--neg)}
     [data-theme="dark"] #days .agenda-day:is(:hover,[aria-pressed=true]){background:#363636;border-color:#8d8d8d}
     [data-theme="dark"] #days [aria-current]{background:var(--gold);color:#161616}
@@ -1205,7 +1207,7 @@ html[data-theme]{
   --line:#00000019;--soft:#0000000c;--rim:#00000029;--faint:#00000005;--focus:#777;
   --dim:#747474;--switch:#fffffff7;--pressed:#00000010;--glass:#ffffff70;
   --border:#ffffffaa;--glint:#ffffffba;--sidebar:#f3f3f3b8;--floating:#f6f6f6eb;--profile:#ececec;
-  --veil:#fafafab8;--scrubber:#555;--wall:#d7d7d7;--halo:#ffffff48;--on-ink:#fff;
+  --veil:#fafafab8;--scrubber:#555;--wall:#d7d7d7;--halo:#ffffff48;--on-ink:#fff;--toggle-off:#c5c5c8;--toggle-curve:cubic-bezier(.19,.76,.2,1);
   color-scheme:light;
 }
 html[data-theme="dark"]{
@@ -1213,7 +1215,7 @@ html[data-theme="dark"]{
   --line:#ffffff19;--soft:#ffffff0e;--rim:#ffffff25;--faint:#ffffff05;--focus:#b8b8b8;
   --dim:#949494;--switch:#ffffff26;--pressed:#ffffff22;--glass:#22222247;
   --border:#ffffff26;--glint:#ffffff3d;--sidebar:#26262699;--floating:#292929ed;--profile:#444;
-  --veil:#171717b0;--scrubber:#c6c6c6;--wall:#262626;--halo:#ffffff13;--on-ink:#161616;
+  --veil:#171717b0;--scrubber:#c6c6c6;--wall:#262626;--halo:#ffffff13;--on-ink:#161616;--toggle-off:#545456;
   color-scheme:dark
 }
 html[data-theme]{
@@ -1273,10 +1275,6 @@ html[data-theme] #side #profile{font-size:13px;font-weight:560;min-height:57px;l
 #side #account{position:absolute;top:auto;bottom:calc(100% + 5px);left:12px;width:245px;min-width:0;z-index:50;padding:12px}
 #account p{font-size:12.5px;color:var(--muted);padding:0 12px 12px}
 #side #account button{color:var(--ink);font-size:13px;min-height:38px}
-#scenery i{width:28px;height:17px;background:var(--rim);border-radius:10px;margin-left:auto;padding:2px;flex:none}
-#scenery i:after{content:"";display:block;width:13px;height:13px;border-radius:50%;background:var(--ink);transition:transform .25s}
-#scenery[aria-checked=true] i{background:var(--ink)}
-#scenery[aria-checked=true] i:after{transform:translateX(11px);background:var(--base)}
 @media(min-width:881px){html[data-theme] #app-container.fold #side{margin-left:calc(0px - var(--side));visibility:hidden}}
 html[data-theme] main#canvas{background:var(--base);overflow:auto;flex:1;isolation:isolate;position:relative;margin:0;
   padding:0;height:100%;min-height:0;scroll-padding-top:calc(var(--top) + 12px);overscroll-behavior:contain;scrollbar-width:none;container:desk / inline-size}
@@ -2240,6 +2238,7 @@ html[data-theme] body #app-container #side #account button{align-items:center;bo
     color:var(--ink);box-shadow:none;background:none;text-decoration:underline;text-decoration-color:var(--muted);
   }
   #canvas #site-links-list .site .icon{color:var(--sub)}
+  #canvas #site-links-list .site .icon:has(use[href="#i-copy-done"]){opacity:1;color:var(--ink)}
   #canvas #site-links-list .site .icon:hover{background:var(--pressed)}
 }
 
@@ -2407,9 +2406,6 @@ html[data-theme=dark] {
   html[data-theme] body #app-container #side #account button{margin:0;border-radius:13px}
   html[data-theme] body #app-container #side #account button:hover{background:var(--soft)}
   html[data-theme] body #app-container #side #account #scenery{margin-top:4px}
-  #side #scenery i{width:31px;height:19px;border-radius:14px}
-  #side #scenery i:after{width:15px;height:15px;box-shadow:0 1px 2px #0002;transition:transform .28s var(--curve)}
-  #side #scenery[aria-checked=true] i:after{transform:translateX(12px)}
 }
 @media(min-width:881px) and (max-height:670px){
   #side .sidebar-scroll{padding-top:clamp(10px,calc(100dvh - 566px),20px)}
@@ -3213,8 +3209,8 @@ html[data-theme] body #app-container #canvas :is(.segmented [aria-pressed=true],
 }
 html[data-theme] body #app-container #canvas :is(.segmented button,.choice-set label span,#options button){font-weight:510;letter-spacing:-.016em}
 html[data-theme] body #app-container #canvas :is(.segmented button[aria-pressed=true],.choice-set input:checked+span,#options button[aria-current]){font-weight:605}
-html[data-theme] #canvas .icon:has(use:is([href="#i-edit"],[href="#i-trash"],[href="#i-copy"])){color:var(--sub);border-radius:50%;background:none}
-html[data-theme] #canvas .icon:has(use:is([href="#i-edit"],[href="#i-trash"],[href="#i-copy"])) .ic{width:17px;height:17px;stroke-width:1.76}
+html[data-theme] #canvas .icon:has(use:is([href="#i-edit"],[href="#i-trash"],[href="#i-copy"],[href="#i-copy-done"],[href="#i-clear"])){color:var(--sub);border-radius:50%;background:none}
+html[data-theme] #canvas .icon:has(use:is([href="#i-edit"],[href="#i-trash"],[href="#i-copy"],[href="#i-copy-done"],[href="#i-clear"])) .ic{width:17px;height:17px;stroke-width:1.76}
 html[data-theme] #canvas :is(.cash-record,.site,.agenda-item) .icon:is(:hover,:focus-visible){color:var(--ink);background:var(--lq-glass);box-shadow:var(--lq-bead)}
 html[data-theme] #canvas :is(.site,.cash-record,.agenda-item) button.icon:active{background:var(--pressed)}
 html[data-theme] #canvas :is(.plan-actions,.agenda-item,.cash-record,.site) button.icon:has(use[href="#i-trash"]):is(:hover,:focus-visible,:active){color:#cf3a32;background:color-mix(in srgb,#cf3a32 7%,var(--base))}
@@ -4157,7 +4153,7 @@ html[data-theme] body #app-container #canvas #home-view #study-phrase{
   font:500 13px/1.3 var(--sans);border-radius:0
 }
 html[data-theme] body #device-settings[open]{
-  width:min(408px,calc(100vw - 28px));max-height:calc(100dvh - 36px);overflow:auto;
+  width:min(452px,calc(100vw - 28px));max-height:calc(100dvh - 36px);overflow:auto;overscroll-behavior:contain;
   border-radius:25px;background:var(--floating);color:var(--ink);padding:clamp(17px,5vw,24px);
   box-shadow:var(--lq-bead),0 18px 72px #0004
 }
@@ -4166,20 +4162,63 @@ html[data-theme] body #device-settings[open]{
 #device-settings header button{width:34px;height:34px;border:0;border-radius:50%;background:var(--soft);color:var(--ink)}
 #device-settings header svg{width:18px;height:18px}
 #device-settings .device-caption{font:530 13px/1.4 var(--sans);color:var(--sub);margin:0 0 8px}
-#device-settings .device-group{background:var(--soft);border-radius:16px;padding:0 15px}
+#device-settings .device-group{border-block:1px solid var(--line)}
+#device-settings .device-group+.device-caption{margin-top:21px}
+#device-settings :is(.device-row,#settings-photo){
+  display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px;padding:5px 0;
+  font:520 15px/1.3 var(--sans);letter-spacing:-.02em;color:var(--ink);margin:0
+}
+#device-settings #settings-photo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;border-bottom:1px solid var(--line)}
+#device-settings #portrait-choices{display:contents}
+#device-settings #portrait-remove{grid-column:2;grid-row:2;justify-self:end}
+#device-settings #portrait-adjust{grid-column:1;grid-row:2;justify-self:start;text-align:left}
+#device-settings #settings-photo button{display:inline-flex;justify-content:center;align-items:center;gap:7px;border:0;border-radius:14px;min-height:38px;padding:4px 10px;font:520 14px/1.24 var(--sans);letter-spacing:-.02em;color:var(--ink)}
+#device-settings #settings-photo :is(#portrait-pick,#portrait-accept){background:var(--soft)}
+#device-settings #settings-photo :is(#portrait-adjust,#portrait-remove){background:transparent;color:var(--sub);padding-inline:0}
+#device-settings #settings-photo button:hover{background:var(--pressed);color:var(--ink)}
+#device-settings #settings-photo .ic{width:17px;height:17px;flex:none}
+#device-settings :is(#portrait-panel,#portrait-status,#preferences-status){grid-column:1/-1}
+#device-settings #portrait-panel{display:flex;flex-direction:column;align-items:center;min-width:0;padding:10px 0 2px}
+#device-settings #settings-photo:has(#portrait-panel:not([hidden]))>:is(span:first-child,#portrait-choices,#portrait-adjust){display:none}
+#device-settings #portrait-frame{width:min(204px,84%,32dvh)}
+#device-settings #portrait-zoom{width:86%;padding:0 4px;margin:6px 0;appearance:auto;-webkit-appearance:auto;background:none;box-shadow:none;border:none;accent-color:var(--ink);cursor:pointer}
+#device-settings #portrait-help{font-size:13px;line-height:1.4;text-align:center;color:var(--sub);padding-bottom:12px}
+#device-settings #settings-landscape{min-width:0;width:auto;max-width:52%;text-align:right;text-align-last:right;border:none;background:transparent;box-shadow:none;padding:4px 1px 4px 6px;appearance:auto;-webkit-appearance:menulist;font-weight:520}
+#device-settings #settings-landscape:focus-visible{outline:2px solid var(--focus)}
+#device-settings #settings-theme{display:flex}
+#device-settings #settings-theme button{font-size:14px;min-height:32px;padding-inline:13px}
+#device-settings summary{list-style:none;cursor:pointer;min-height:45px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:510}
+#device-settings summary::-webkit-details-marker{display:none}
+#device-settings summary svg{width:16px;height:16px;color:var(--sub)}
+#device-settings details[open] summary svg{transform:rotate(90deg)}
+@media(pointer:coarse){
+  #device-settings #settings-photo button,#device-settings #settings-theme button{min-height:44px}
+}
+@media(max-width:370px){
+  #device-settings #settings-photo button,#device-settings #settings-theme button{font-size:13px;padding-inline:8px}
+  #device-settings :is(.device-row,#settings-photo){font-size:14px}
+}
 #device-settings :is(#weather-toggle,#trust-toggle){
   display:flex;align-items:center;text-align:left;justify-content:space-between;gap:10px;
   padding:15px 0;width:100%;color:inherit;box-shadow:none;border:none;background:none;
   font:550 15px/1.3 var(--sans);letter-spacing:-.02em;white-space:normal
 }
-:is(#weather-toggle,#trust-toggle) i{display:block;width:41px;height:25px;padding:3px;flex:none;border-radius:20px;background:color-mix(in srgb,var(--ink) 29%,transparent);transition:background .2s}
-:is(#weather-toggle,#trust-toggle) i::after{content:"";display:block;width:19px;height:19px;background:var(--base);border-radius:50%;box-shadow:0 1px 3px #0003;transition:transform .2s var(--curve)}
-:is(#weather-toggle,#trust-toggle)[aria-checked=true] i{background:var(--ink)}
-:is(#weather-toggle,#trust-toggle)[aria-checked=true] i::after{transform:translateX(16px)}
+/* Interruptores de preferencias y permisos. Toda la fila sirve como superficie táctil. */
+#scenery i{margin-left:auto}
+:is(#scenery,#weather-toggle,#trust-toggle) i{
+  display:block;box-sizing:border-box;width:47px;height:28px;padding:3px;flex:none;border-radius:20px;
+  background:var(--toggle-off);transition:background-color .2s
+}
+:is(#scenery,#weather-toggle,#trust-toggle) i::after{
+  content:"";display:block;width:22px;height:22px;background:var(--on-ink);border-radius:50%;
+  box-shadow:0 1px 4px #0002;transition:transform .2s var(--toggle-curve)
+}
+:is(#scenery,#weather-toggle,#trust-toggle)[aria-checked=true] i{background:var(--ink)}
+:is(#scenery,#weather-toggle,#trust-toggle)[aria-checked=true] i::after{transform:translateX(19px)}
 #device-settings :is(#weather-status,#weather-help,#trust-status,#trust-help){font:430 13px/1.45 var(--sans);color:var(--sub);text-align:left}
 #device-settings :is(#weather-status,#trust-status){margin:-7px 0 0;padding:0 0 13px;overflow-wrap:anywhere}
-#device-settings :is(#weather-help,#trust-help){margin:12px 2px 0}
-#device-settings #trust-help{margin-bottom:22px}
+#device-settings :is(#weather-help,#trust-help){margin:0;padding:0 0 14px}
+#device-settings #trust-help{border-bottom:1px solid var(--line)}
 #device-settings #trust-toggle:disabled{opacity:.6}
 #app-container.starting:not(.snapshot) #home-view :is(.overview,#cya-briefing),
 #app-container.starting #study-weather{visibility:hidden}
@@ -4204,7 +4243,7 @@ html[data-theme] body #device-settings[open]{
   border-radius:0;color:var(--ink);width:100%;min-height:45px
 }
 #device-settings #weather-retry svg{width:16px;height:16px}
-@media(prefers-reduced-motion:reduce){:is(#weather-toggle,#trust-toggle) i,:is(#weather-toggle,#trust-toggle) i::after{transition:none}}
+@media(prefers-reduced-motion:reduce){:is(#scenery,#weather-toggle,#trust-toggle) i,:is(#scenery,#weather-toggle,#trust-toggle) i::after{transition:none}}
 #canvas #home-view #cya-brief-focus{font-variant-numeric:tabular-nums}
 #study-phrase #study-words{display:block;overflow-wrap:anywhere}
 #study-phrase #study-compact{display:none}
@@ -4839,7 +4878,7 @@ html.quiet #cya-scenery-palette .cya-swatch{opacity:.46}
 }
 #side #account{overscroll-behavior:contain;scrollbar-width:thin}
 html[data-theme] #app-container #side #account :is(#manual-lock,#install-gestor){border-top:1px solid var(--line);border-radius:0}
-html[data-theme] body #app-container #side #account #scenery{gap:5px;min-height:42px}
+html[data-theme] body #app-container #side #account #scenery{gap:5px;min-height:44px}
 html[data-theme] body #app-container #side #account #scenery i{flex:none}
 html[data-theme] body #app-container #side #account #portrait-adjust{
   display:flex;align-items:center;gap:9px;color:var(--sub);font-size:13px;min-height:36px;
@@ -5193,9 +5232,9 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
     #turnera-view{min-width:0}
     body:has(#canvas:is([data-page=turnera],[data-page=notifications],[data-page=billing],[data-page=correo])) #desktop-tabs:not(.tracking):not(:focus-within) .desktop-lens{visibility:hidden}
   </style>
-  <link rel="stylesheet" href="./correo.css?v=co4">
+  <link rel="stylesheet" href="./correo.css?v=co5">
   <link rel="stylesheet" href="./facturacion.css?v=fa2">
-  <link rel="stylesheet" href="./notificaciones.css?v=nt1">
+  <link rel="stylesheet" href="./notificaciones.css?v=nt3">
 </head>
 <body>
   <!-- Lucide Static 1.95.0 · https://lucide.dev
@@ -5280,6 +5319,11 @@ SOFTWARE.
     <g id="i-read-all"><path d="m2 12 4 4 8-9m-4 7 3 3 9-10"/></g>
     <g id="i-refresh"><path d="M20 10a8 8 0 1 0-.6 6M20 4v6h-6"/></g>
     <g id="i-settings"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></g>
+    <g id="i-clear"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></g>
+    <g id="i-undo"><path d="m8 4-5 5 5 5M3 9h11a6 6 0 0 1 0 12h-3"/></g>
+    <g id="i-review"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8l5 5v2M14 3v5h5"/><circle cx="14.5" cy="15.5" r="4.5"/><path d="m18 19 3 3"/></g>
+    <g id="i-user-plus"><circle cx="9" cy="7.2" r="4"/><path d="M2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1M19 7v6m-3-3h6"/></g>
+    <g id="i-copy-done"><rect x="7" y="7" width="14" height="14" rx="3"/><path d="M3 14V6a3 3 0 0 1 3-3h8m-3.5 11 2.5 2.5 4.5-5"/></g>
     <g id="i-plus"><path d="M5 12h14" /><path d="M12 5v14" /></g>
     <g id="i-wallet"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></g>
     <g id="i-card"><rect width="20" height="14" x="2" y="5" rx="2" /><line x1="2" x2="22" y1="10" y2="10" /><path d="M6 14h2" /></g>
@@ -5583,7 +5627,7 @@ SOFTWARE.
         <section id="calendar-view" hidden><div id="connections"></div>
           <div id="calendar-tabs" class="segmented"><button data-go="calendar">Vista mensual</button><button data-go="today">Hoy</button></div>
           <div class="panel calendar">
-            <header><h2 id="cal-month"></h2><div class="tools"><button id="cal-prev" class="icon" aria-label="Mes anterior">‹</button><button id="cal-next" class="icon" aria-label="Mes siguiente">›</button></div></header>
+            <header><h2 id="cal-month"></h2><div class="tools"><button id="cal-prev" class="icon" aria-label="Mes anterior"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-5.5 6.5 5.5 6.5" stroke-width="1.6"/></svg></button><button id="cal-next" class="icon" aria-label="Mes siguiente"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 5.5 6.5-5.5 6.5" stroke-width="1.6"/></svg></button></div></header>
             <div id="days"></div>
           </div>
           <article class="panel" id="agenda-panel">
@@ -5608,23 +5652,40 @@ SOFTWARE.
       <h2 id="device-title">Configuración</h2>
       <button type="button" class="icon" data-dismiss aria-label="Cerrar configuración"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
     </header>
-    <p class="device-caption">Acceso rápido</p>
+    <p class="device-caption" id="settings-shared">Compartido entre cuentas</p>
+    <div class="device-group" role="group" aria-labelledby="settings-shared">
+      <div id="settings-photo"><span>Foto de perfil</span></div>
+      <label class="device-row" for="settings-landscape">Fondo de pantalla
+        <select id="settings-landscape"><option value="off">Sin fondo</option></select>
+      </label>
+    </div>
+    <p class="device-caption">Apariencia</p>
+    <div class="device-group">
+      <div class="device-row">
+        <span id="settings-theme-name">Tema</span>
+        <div id="settings-theme" class="segmented" role="group" aria-labelledby="settings-theme-name">
+          <button type="button" data-mode="light">Claro</button>
+          <button type="button" data-mode="dark">Oscuro</button>
+        </div>
+      </div>
+    </div>
+    <p class="device-caption">Este dispositivo</p>
     <div class="device-group">
       <button type="button" id="trust-toggle" role="switch" aria-checked="false" aria-describedby="trust-status trust-help">
         <span>Dispositivo de confianza</span><i aria-hidden="true"></i>
       </button>
       <p id="trust-status" role="status">Desactivado</p>
-    </div>
-    <p id="trust-help">Al reconocer su cuenta, este navegador muestra el último resumen con los importes visibles mientras se actualiza. La copia cifrada se borra al desactivar esta opción o cerrar sesión. Úselo solo en un equipo personal.</p>
-    <p class="device-caption">Permisos de este dispositivo</p>
-    <div class="device-group">
+      <p id="trust-help">Al reconocer su cuenta, este navegador muestra el último resumen con los importes visibles mientras se actualiza. La copia cifrada se borra al desactivar esta opción o cerrar sesión. Úselo solo en un equipo personal.</p>
       <button type="button" id="weather-toggle" role="switch" aria-checked="false" aria-describedby="weather-status weather-help">
         <span>Ubicación para el clima</span><i aria-hidden="true"></i>
       </button>
       <p id="weather-status" role="status" aria-live="polite">Desactivada</p>
       <button type="button" id="weather-retry" hidden><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-refresh"/></svg>Actualizar ubicación</button>
+      <details id="settings-location-info">
+        <summary>Uso de la ubicación<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></summary>
+        <p id="weather-help">El gestor actualiza su ubicación al abrir Inicio y cada 15 minutos mientras esté visible. Envía coordenadas aproximadas a MET Norway para el clima y a Georef para identificar la zona en Argentina. Este permiso se configura en cada dispositivo.</p>
+      </details>
     </div>
-    <p id="weather-help">El gestor actualiza su ubicación al abrir Inicio y cada 15 minutos mientras esté visible. Envía coordenadas aproximadas a MET Norway para el clima y a Georef para identificar la zona en Argentina. Este permiso se configura en cada dispositivo.</p>
   </dialog>
   <dialog id="finder" aria-label="Buscar en el gestor">
     <div class="finder-input">
@@ -5679,13 +5740,13 @@ SOFTWARE.
   <script src="./calculadora.js?v=hc17r1"></script>
   <script src="./borradores.js?v=br1r1"></script>
   <script src="./turnera-modelo.js?v=tu23"></script>
-  <script src="./turnera.js?v=tu24"></script>
+  <script src="./turnera.js?v=tu26"></script>
   <script src="./vendor/purify-3.5.2.min.js"></script>
   <script src="./correo-modelo.js?v=co4"></script>
   <script src="./correo.js?v=co5"></script>
   <script src="./facturacion.js?v=fa4"></script>
   <script src="./notificaciones.js?v=nt3correo"></script>
-  <script src="./inicio.js?v=in3"></script>
+  <script src="./inicio.js?v=in4"></script>
   <script>
   (() => {
     'use strict';
@@ -6781,7 +6842,12 @@ SOFTWARE.
         anchor.target="_blank";
         anchor.rel="noopener noreferrer";
         const copy=button("Copiar enlace de "+label,"copy",null,"icon");
+        const glyph=copy.querySelector("use");
+        let restoreCopy,sequence=0;
         copy.addEventListener("click", async () => {
+          const request=++sequence;
+          clearTimeout(restoreCopy);
+          glyph.setAttribute("href","#i-copy");
           try {
             if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(url);
             else {
@@ -6795,8 +6861,13 @@ SOFTWARE.
               temporary.remove();
               if (!copied) throw new Error("clipboard unavailable");
             }
+            if (request!==sequence || !copy.isConnected) return;
+            glyph.setAttribute("href","#i-copy-done");
+            restoreCopy=setTimeout(()=>glyph.setAttribute("href","#i-copy"),1500);
             showToast("Enlace copiado.", "success");
-          } catch { showToast("No se pudo copiar. Mantené presionado el enlace para compartirlo.", "error"); }
+          } catch {
+            if(request===sequence)showToast("No se pudo copiar. Mantené presionado el enlace para compartirlo.", "error");
+          }
         });
         card.append(anchor, copy);
         list.append(card);
@@ -7475,7 +7546,7 @@ SOFTWARE.
           </header>
           <div class="client-row table-label" aria-hidden="true"><span>Nombre</span><span>Teléfono</span><span>Asunto</span><span>Identificación</span></div>
           <div id="directory"></div>
-        </article>`,state.view==="filed"?"":`<button type="button" class="icon" id="new-client" title="${addLabel}" aria-label="${addLabel}">${icon("plus")}</button>`);
+        </article>`,state.view==="filed"?"":`<button type="button" class="icon" id="new-client" title="${addLabel}" aria-label="${addLabel}">${icon("user-plus")}</button>`);
       if(el("new-client"))el("new-client").onclick=()=>{clientScroll=canvas.scrollTop;editClient()};
       el("client-search").oninput=e=>{clientQuery=e.target.value;renderContacts()};
       renderContacts();
@@ -8118,7 +8189,7 @@ SOFTWARE.
           for(const [k,caption] of fields){
             if(!values[k]||k==="fullName")continue;
             const input=form.elements.namedItem(k);
-            const clearOne=button("Limpiar "+caption,"trash",()=>{
+            const clearOne=button("Limpiar "+caption,"clear",()=>{
               input.value="";dirtyClient=true;input.focus();clearOne.remove();
             },"icon");
             clearOne.classList.add("clean-part");
@@ -9046,7 +9117,7 @@ SOFTWARE.
         list.append(item);
       });
       if(!rows.length)list.append(create("p","hint","El abono todavía no comenzó."));
-      const letter=button("Carta de pago","file",()=>reviewLetter(row),"secondary");
+      const letter=button("Carta de pago","review",()=>reviewLetter(row),"secondary");
       letter.id="payment-letter";
       letter.disabled=!complete;
       el("plan-documents").append(statementButton(title,p),letter);
@@ -9068,7 +9139,7 @@ SOFTWARE.
         else saveCash("agreements",next,done);
       }
       const edit=button("Editar","edit",()=>editPlan(c,p,true),"secondary");
-      const archive=button(p.archived?"Restaurar":"Archivar","archive",()=>{
+      const archive=button(p.archived?"Restaurar":"Archivar",p.archived?"undo":"archive",()=>{
         if(p.archived)return change(false);
         showConfirmModal("Se conservarán los pagos de "+title+". Las cuotas pendientes dejarán de aparecer en el control mensual hasta que restaures el plan.",()=>change(false),"Archivar plan","Archivar");
       },"secondary");
@@ -9081,7 +9152,7 @@ SOFTWARE.
     }
     function statementButton(title,p){
       const label="Descargar estado de cuenta en PDF de "+title;
-      const b=button("Estado de cuenta","file",()=>loadExport("pdf",()=>{
+      const b=button("Estado de cuenta","download",()=>loadExport("pdf",()=>{
         const name=title.replace(/[^\p{L}\d -]/gu,"").trim().slice(0,65);
         planStatement(title,p).save("Estado de cuenta - "+name+" - "+localDate()+".pdf");
       }),"primary statement-button");
@@ -9405,12 +9476,36 @@ SOFTWARE.
         return done;
       }
     });
-    function openDeviceSettings(){
-      if(!state.ready||locked)return;
+    // El editor de foto es el mismo en Mi cuenta y en Configuración.
+    const settingsDialog=el("device-settings");
+    const photoControls=["portrait-choices","portrait-adjust","portrait-file","portrait-panel","portrait-status","preferences-status"].map(el);
+    function syncSettingsBackground(){
+      const root=document.documentElement;
+      el("settings-landscape").value=root.classList.contains("quiet")?"off":root.dataset.landscape;
+    }
+    function openDeviceSettings(event){
+      if(!state.ready||locked||settingsDialog.open)return;
       profile(false);drawer(false);
+      el("settings-photo").append(...photoControls);
+      portrait.label();
+      syncSettingsBackground();
+      el("settings-location-info").open=false;
       trustStatus();
       inicio?.settings();
+      settingsDialog.scrollTop=0;
+      if(["weather-options","study-weather"].includes(event?.currentTarget?.id))el("weather-toggle").focus();
     }
+    settingsDialog.addEventListener("cancel",event=>{
+      if(el("portrait-panel").hidden)return;
+      event.preventDefault();
+      portrait.stop(true);
+    });
+    settingsDialog.addEventListener("close",()=>{
+      if(settingsDialog.open)return;
+      portrait.stop();
+      el("scenery").before(...photoControls);
+      portrait.label();
+    });
     const inicio=window.CyAInicio?.mount({el,agenda:noticeAgenda,openSettings:openDeviceSettings});
     el("open-settings").onclick=openDeviceSettings;
     el("cya-briefing").onclick=()=>{
@@ -9544,6 +9639,7 @@ SOFTWARE.
       if(name==="scenery"){
         document.documentElement.classList.toggle("quiet",value==="off");
         el("scenery").setAttribute("aria-checked",String(value==="on"));
+        syncSettingsBackground();
       }
       if(name==="landscape")el("cya-scenery-palette").dispatchEvent(new CustomEvent("cya:landscape",{detail:value}));
     }
@@ -10081,7 +10177,17 @@ SOFTWARE.
       control.title=dark?"Activar modo claro":"Activar modo oscuro";
       control.setAttribute("aria-pressed",String(dark));
       control.setAttribute("aria-label",control.title);
+      for(const button of el("settings-theme").children)
+        button.setAttribute("aria-pressed",String(button.dataset.mode===document.documentElement.dataset.theme));
     }
+    click("settings-theme",event=>{
+      const mode=event.target.closest("button[data-mode]")?.dataset.mode;
+      if(mode&&mode!==document.documentElement.dataset.theme)preferences?.change({appearance:mode});
+    });
+    on("settings-landscape","change",event=>{
+      const landscape=event.target.value;
+      preferences?.change(landscape==="off"?{scenery:"off"}:{landscape,scenery:"on"});
+    });
     applyTheme(document.documentElement.dataset.theme==="dark");
     click("theme-switch",()=>{
       preferences?.change({appearance:document.documentElement.dataset.theme==="dark"?"light":"dark"});
@@ -10223,7 +10329,7 @@ SOFTWARE.
       add("Ingresos","Movimientos del mes","plus",["cobros"],()=>showView("month","income","finance"));
       add("Egresos","Movimientos del mes","minus",["gastos"],()=>showView("month","expense","finance"));
       add("Exportar registros","Informes","export",["excel pdf descargar"],()=>el("open-export").click(),0,true);
-      add("Configuración","Acceso rápido y ubicación","settings",["permisos GPS ubicación clima temperatura tiempo dispositivo ajustes seguro de confianza sesión acceso rápido navegador"],openDeviceSettings,0,true);
+      add("Configuración","Perfil, fondo, tema y dispositivo","settings",["foto perfil fondo de pantalla apariencia tema claro oscuro permisos GPS ubicación clima temperatura tiempo dispositivo ajustes seguro de confianza sesión acceso rápido navegador"],openDeviceSettings,0,true);
       add("Mi cuenta","Preferencias","clients",["foto perfil fondo de pantalla instalar aplicación"],()=>{
         if(compact.matches)drawer(true);
         else {app.classList.remove("fold");drawer(false)}
@@ -10432,6 +10538,10 @@ SOFTWARE.
       function note(text){
         status.textContent=text;status.hidden=!text;
       }
+      function label(){
+        const inSettings=el("settings-photo").contains(pick);
+        pick.querySelector("span").textContent=adjust.hidden?(inSettings?"Elegir foto":"Elegir foto de perfil"):"Cambiar foto";
+      }
       function render(data){
         initials.replaceChildren();
         if(data){
@@ -10442,7 +10552,7 @@ SOFTWARE.
           initials.append(image);
         }else initials.textContent="EC";
         adjust.hidden=remove.hidden=!data;
-        pick.querySelector("span").textContent=data?"Cambiar foto":"Elegir foto de perfil";
+        label();
         pick.setAttribute("aria-label",data?"Cambiar foto de perfil":"Elegir foto de perfil");
       }
       function store(data){
@@ -10496,6 +10606,7 @@ SOFTWARE.
           if(!bitmap.naturalWidth||!bitmap.naturalHeight||!frame.getContext("2d",{alpha:false}))throw Error();
           source=bitmap;x=y=0;zoom.value="100";crop();
           panel.hidden=false;box.classList.add("portrait-open");box.scrollTop=0;
+          if(settingsDialog.open)settingsDialog.scrollTop=0;
           frame.focus({preventScroll:true});
         }catch{
           if(ticket!==seq)return;
@@ -10538,7 +10649,7 @@ SOFTWARE.
         if(!panel.hidden)stop(true);
         else{profile(false);el("profile").focus({preventScroll:true})}
       },true);
-      return {stop,render};
+      return {stop,render,label};
     })();
     function profile(show){
       if(!show&&!el("account").classList.contains("hidden"))portrait.stop();
@@ -11271,10 +11382,12 @@ SOFTWARE.
     if(url)sample.style.backgroundImage=url;
     b.append(sample,document.createTextNode(label));
     chooser.append(b);
+    $('settings-landscape').add(new Option(label,key));
   }
   function choose(key,animate){
     const item=collection.find(o=>o[0]===key)||collection[0];
     root.dataset.landscape=item[0];
+    $('settings-landscape').value=root.classList.contains('quiet')?'off':item[0];
     for(const node of [wall,scene]){
       if(item[2])node.style.setProperty('--cya-art',item[2]);
       else node.style.removeProperty('--cya-art');

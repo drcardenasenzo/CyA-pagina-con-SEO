@@ -2,7 +2,7 @@
 window.mountCyATurnera=function(host,services){
 
 const light=host.shadowRoot||host.attachShadow({mode:'open'});
-light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu23"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
+light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu24"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
 const M=CyATurneraModelo, $=s=>light.querySelector(s), $$=s=>[...light.querySelectorAll(s)];
 const root=$('#turnera-root'), abort=new AbortController();
 const syncTheme=()=>root.dataset.theme=document.documentElement.dataset.theme;
@@ -13,6 +13,7 @@ const {money,time,minutes,fee,longDay,shift,fullMonth,week,monthDays,slots,inter
 const app=$('#app'), sheet=$('#sheet');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icons={
+ copyDone:'<rect x="7" y="7" width="14" height="14" rx="3"/><path d="M3 14V6a3 3 0 0 1 3-3h8m-3.5 11 2.5 2.5 4.5-5"/>',
  person:'<circle cx="12" cy="7.5" r="4"/><path d="M4.5 21v-2c0-3.5 3.5-5 7.5-5s7.5 1.5 7.5 5v2z"/>',
  panel:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M3 9h6"/>',
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
@@ -20,7 +21,7 @@ const icons={
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6.7V12l3.5 2"/>',
  close:'<path d="m6 6 12 12M18 6 6 18"/>',
  down:'<path d="m6.5 9 5.5 5.5L17.5 9"/>',
- prev:'<path d="m14.5 5-7 7 7 7"/>',next:'<path d="m9.5 5 7 7-7 7"/>',
+ prev:'<path d="m14.5 5.5-5.5 6.5 5.5 6.5" stroke-width="1.6"/>',next:'<path d="m9.5 5.5 5.5 6.5-5.5 6.5" stroke-width="1.6"/>',
  calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h.1m3.9 0h.1m3.9 0h.1M8 17.5h.1m3.9 0h.1"/>',
  tick:'<path d="m5 12.5 4.4 4.4L19 7"/>',
  phone:'<path d="M5.2 3.4 7.6 3a1.5 1.5 0 0 1 1.6 1l1 3.3c.2.6 0 1.2-.5 1.7l-1.6 1.4a14 14 0 0 0 5.6 5.6l1.4-1.6c.5-.6 1-.7 1.7-.5l3.2 1c.8.3 1.1.9 1 1.6l-.4 2.4c-.3 1.7-1.6 2.4-3.6 2C10.2 19.3 4.7 13.8 3.1 7c-.4-1.9.4-3.3 2.1-3.6z"/>',
@@ -246,9 +247,21 @@ function mpSettings(){
  <p id="connect-error" class="error" role="alert"></p>
  ${button('mpConnect','Validar y conectar','primary wide spaced','id="apply-connection"')}`);
 }
-async function copyLink(){
- try{await navigator.clipboard.writeText(publicURL);toast('Enlace copiado.')}
- catch{modal('Enlace para clientes',textinput('public-url','Página de turnos',`readonly value="${publicURL}"`));$('#public-url').select()}
+let linkTimer,linkRequest=0;
+async function copyLink(btn){
+ const request=++linkRequest;
+ clearTimeout(linkTimer);
+ btn.innerHTML=icon('link');
+ try{await navigator.clipboard.writeText(publicURL)}
+ catch{
+   if(request!==linkRequest||!btn.isConnected)return;
+   modal('Enlace para clientes',textinput('public-url','Página de turnos',`readonly value="${publicURL}"`));
+   $('#public-url').select();return;
+ }
+ if(request!==linkRequest||!btn.isConnected)return;
+ btn.innerHTML=icon('copyDone');
+ linkTimer=setTimeout(()=>{btn.innerHTML=icon('link')},1500);
+ toast('Enlace copiado.');
 }
 let activeTurn=null,changing=null,working=false,dialogSeq=0;
 const serviceTask=(action,opts={})=>services.online('action',{action,...opts});
@@ -346,6 +359,7 @@ async function operation(k){
 const duration=m=>!m?'Sin margen':m%60?m+' min':m/60+' h';
 const spans=rs=>rs.length?rs.map(r=>'<i>'+r.map(time).join(' – ')+'</i>').join(' '):'Sin atención';
 const asDMY=d=>d.split('-').reverse().join('/');
+const liveInfo=()=>state.live?'Al conectar los servicios, se ofrecen los horarios libres de ambas agendas.':'Las reservas en línea están en pausa.';
 function availability(){
  return `<div class="desk-grid settings"><div class="card"><header><h2>Semana habitual</h2>${tool('rules','sliders','Configurar intervalos y margen')}</header>
  <p class="info">Seleccione un día para ajustar sus franjas horarias.</p><div class="settings-list">
@@ -353,7 +367,7 @@ function availability(){
  ${button('rules',icon('sliders',17)+'Intervalos y traslados','soft wide')}
  </div><div class="column">
  <div class="card"><header><h2>Ofrecer horarios</h2>${button('live','<i></i>','switch',`role="switch" aria-label="Recibir turnos" aria-checked="${state.live}"`)}</header>
- <p class="info">${state.live?'Al conectar los servicios, se ofrecen los horarios libres de ambas agendas.':'Las reservas en línea están en pausa.'}</p>
+ <p class="info" id="live-info">${liveInfo()}</p>
  ${button('lead','<b>Anticipación mínima</b><span>'+(state.notice?state.notice+' h':'Sin mínimo')+'</span>'+icon('edit',16),'setting lead-setting')}
  ${row('Inicio de turnos','Cada '+duration(state.step))}
  ${row('Antes y después de presenciales',duration(state.buffer))}</div>
@@ -485,7 +499,7 @@ function actions(act,k,btn){
  }
  case 'sync':refreshMonth(true);return;
  case 'client':window.open(publicURL,'_blank','noopener,noreferrer');return;
- case 'link':copyLink();return;
+ case 'link':copyLink(btn);return;
  case 'connections':connections();return;
  case 'checkServices':{
    btn.disabled=true;btn.textContent='Consultando…';
@@ -512,7 +526,11 @@ function actions(act,k,btn){
 
  case 'calendar':services.showDay(day);return;
  case 'checkFormat':preferred=k;draw();return;
- case 'live':state.live=!state.live;draw();return;
+ case 'live':
+   state.live=!state.live;
+   btn.setAttribute('aria-checked',String(state.live));
+   $('#live-info').textContent=liveInfo();
+   return;
  case 'custom':startSchedule(k||day,true);return;
  case 'weekday':startSchedule(Number(k));return;
  case 'addRange':{
@@ -575,6 +593,8 @@ return {
  openConnections:connections,
  show(){restore();draw();connect();refreshMonth(true)},
  hide(){
+   linkRequest++;clearTimeout(linkTimer);
+   const link=$('[data-act="link"]');if(link)link.innerHTML=icon('link');
    dialogSeq++;activeTurn=null;changing=null;dismiss();clearTimeout(toastTimer);root.append($('#notice'));
    app.replaceChildren();sheet.replaceChildren();
    requested++;monthKey='';loading=false;state.loaded='';state.busy=[];raw=[];

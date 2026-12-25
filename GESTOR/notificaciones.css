@@ -8,7 +8,7 @@ html[data-theme] body #app-container #canvas .wrap .page-head #appearance{displa
 }
 #notice-badge{
   position:absolute;right:-1px;top:-3px;min-width:16px;height:16px;padding:0 4px;
-  background:#d72e3e;color:white;font-size:10px;box-shadow:0 0 0 1.4px var(--surface);z-index:1
+  background:var(--ink);color:var(--on-ink);font-size:10px;box-shadow:0 0 0 1.4px var(--surface);z-index:1
 }
 #side #nav-notifications .notice-count{
   margin-inline-start:auto;padding:2px 6px;height:20px;min-width:20px;
@@ -34,10 +34,10 @@ html[data-theme] body #app-container #canvas .wrap .page-head #appearance{displa
 
 /* Los colores del panel se heredan de las superficies claras y oscuras del gestor. */
 :is(#notice-popup,#notifications-view){
-  --nt-blue:#145eae;--nt-dot:#1878e0;--nt-warning:#b23e2d;
+  --nt-blue:#145eae;--nt-warning:#b23e2d;
   --nt-icon:36px;--nt-radius:22px;color:var(--ink);letter-spacing:-.016em
 }
-html[data-theme=dark] :is(#notice-popup,#notifications-view){--nt-blue:#87c1ff;--nt-dot:#69b0ff;--nt-warning:#ff9a88}
+html[data-theme=dark] :is(#notice-popup,#notifications-view){--nt-blue:#87c1ff;--nt-warning:#ff9a88}
 #notice-popup:not(:popover-open){display:none}
 #notice-popup{
   position:fixed;inset:var(--notice-top,72px) var(--notice-right,16px) auto auto;
@@ -89,21 +89,20 @@ html[data-opaque] #notice-popup{background:var(--surface)}
 .notice-info{display:grid;gap:4px;overflow-wrap:anywhere}
 .notice-info strong{font-weight:500;font-size:14.5px;line-height:1.34}
 .notice-detail,.notice-when{font-size:12.5px;font-weight:440;line-height:1.32;color:var(--muted)}
-.notice-when{font-variant-numeric:tabular-nums;white-space:nowrap}
+.notice-when{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--sub)}
 .is-new .notice-info strong{font-weight:630}
-.is-new .notice-icon{color:var(--nt-blue);background:color-mix(in srgb,var(--nt-blue) 10%,transparent)}
+.is-new .notice-icon{color:var(--ink);background:var(--pressed)}
 .is-issue .notice-icon{color:var(--nt-warning);background:color-mix(in srgb,var(--nt-warning) 11%,transparent)}
 .is-issue .notice-when{color:var(--nt-warning);font-weight:580}
 .notice-toggle{width:40px;height:40px;flex:none;border-radius:50%}
-.notice-toggle:before,#notice-popup .is-new .notice-open:after{
-  display:block;content:"";width:9px;height:9px;box-sizing:border-box;border:1.4px solid var(--dim);border-radius:50%
+.notice-toggle:before,#notice-popup .notice-open:after{
+  display:block;content:"";width:9px;height:9px;box-sizing:border-box;border:1.3px solid var(--sub);border-radius:50%
 }
-.is-new .notice-toggle:before,#notice-popup .is-new .notice-open:after{background:var(--nt-dot);border:0}
+.is-new .notice-toggle:before,#notice-popup .is-new .notice-open:after{background:var(--ink);border:0}
 #notice-popup .notice-open{position:relative;grid-template-columns:var(--nt-icon) 1fr;column-gap:11px;row-gap:4px;padding:10px 26px 10px 12px}
 #notice-popup .notice-open:after{position:absolute;right:11px;top:calc(50% - 4px)}
 #notice-popup .notice-icon{grid-row:1 / span 2}
-#notice-popup .notice-when{grid-column:2;font-size:12px;color:var(--nt-blue);font-weight:530}
-#notice-popup .is-issue .notice-when{color:var(--nt-warning)}
+#notice-popup .notice-when{grid-column:2;font-size:12px;font-weight:530}
 #notice-popup .notice-info{gap:3px}
 #notice-popup .notice-info strong{font-size:14px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 #notice-popup .notice-detail{font-size:12px}
@@ -126,8 +125,7 @@ html[data-opaque] #notice-popup{background:var(--surface)}
   #notice-list .notice-group{margin-top:20px;font-size:16px}
   #notifications-view .notice-open{grid-template-columns:var(--nt-icon) 1fr;gap:4px 10px;padding:11px 2px 11px 7px}
   #notifications-view .notice-icon{grid-row:1 / span 2}
-  #notifications-view .notice-when{grid-column:2;font-weight:540;color:var(--sub)}
-  #notifications-view .is-issue .notice-when{color:var(--nt-warning)}
+  #notifications-view .notice-when{grid-column:2;font-weight:540}
   #notifications-view .notice-actions{justify-content:space-between;width:100%;padding-left:3px}
   #notifications-view .notice-actions .notice-all{padding-left:0}
   #notifications-view .notice-row+.notice-row:before{left:calc(var(--nt-icon) + 17px)}
