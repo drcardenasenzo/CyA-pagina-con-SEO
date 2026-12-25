@@ -130,7 +130,7 @@
         <div class="co-paper co-composer">
           <div class="co-header"><h2>${edit?(t.new?'Nueva plantilla':'Editar plantilla'):reminder?'Recordatorio de pago':'Nuevo correo'}</h2>
           ${edit?sym('cancel-edit','Cancelar edición','close'):sym('clear','Descartar mensaje','trash')}</div>
-          ${!edit?`<div class="co-row co-from"><span>De</span><div class="co-sender">${e(cfg.from)}</div>${btn('connect',connected()?'Conectado':'Conectar',connected()?'check':'','co-small')} </div>`:''}
+          ${!edit?`<div class="co-row co-from"><span>De</span><div class="co-sender"><strong>${e(M.name)}</strong><span>${e(cfg.from)}</span></div>${btn('connect',connected()?'Conectado':'Conectar',connected()?'check':'','co-small')} </div>`:''}
           ${pick}
           <label class="co-row"><span>Asunto</span><input id="co-subject" maxlength="190" value="${e(t.subject)}" autocomplete="off" placeholder="Asunto del correo"></label>
           <label class="co-row"><span>Título</span><input id="co-title" maxlength="110" value="${e(t.title)}" autocomplete="off" placeholder="Título en el diseño"></label>
@@ -190,9 +190,11 @@
     }
     function showPreview(frame,result){
       // Mantener las reglas de diseño adaptable del mensaje en todas las vistas previas.
-      const guards=`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><style>html,body{margin:0;width:100%;padding:0}a{pointer-events:none}*{box-sizing:border-box;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}table{max-width:100%}</style>`;
+      const image=result.art?new URL(M.artPath(result.art),document.baseURI):null;
+      const source=image?result.html.replace('src="cid:'+M.artCID(result.art)+'"','src="'+image.href+'"'):result.html;
+      const guards=`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${image?image.href:"'none'"}; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><style>html,body{margin:0;width:100%;padding:0}a{pointer-events:none}*{box-sizing:border-box;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}table{max-width:100%}</style>`;
       const head=/<head(?:\s[^>]*)?>/i;
-      frame.srcdoc=head.test(result.html)?result.html.replace(head,tag=>tag+guards):guards+result.html;
+      frame.srcdoc=head.test(source)?source.replace(head,tag=>tag+guards):guards+source;
     }
     function preview(){
       const t=current(),r=editor?null:personal()[sample],error=$('.co-fault'),frame=$('.co-frame iframe');
@@ -229,7 +231,7 @@
     function close(){if(modal){const d=modal;modal=null;d.close();d.remove()}}
     const cancel=()=>btn('dismiss','Cancelar','','co-quiet');
     function markup(){
-      dialog('Diseño HTML',`<p>El código define el diseño de este correo. Usá <b>{{titulo}}</b> y <b>{{mensaje}}</b> para ubicar el contenido.</p>
+      dialog('Diseño HTML',`<p>El código define el diseño de este correo. Usá <b>{{titulo}}</b> y <b>{{mensaje}}</b> para ubicar el contenido. <b>{{membrete}}</b> inserta el encabezado del estudio.</p>
         <textarea id="co-code" aria-label="Código HTML" spellcheck="false" rows="13" maxlength="38000">${e(current().html||M.layoutFor(current()))}</textarea>
         ${hint('Se admiten tablas, texto, enlaces seguros y estilos en línea. Se filtran scripts, imágenes externas y estilos incompatibles.')}`,
         btn('reset-html','Restaurar diseño','','co-quiet')+btn('apply-html','Aplicar','check','co-primary'),true);
@@ -451,8 +453,8 @@
       $('.co-body').innerHTML=`<form class="co-wrap co-paper co-settings">
         <div class="co-header"><div><h2>Cuenta de envío</h2>${hint(api.account())}</div>
         ${btn(connected()?'disconnect':'connect',connected()?'Desconectar':'Conectar Gmail',connected()?'check':'mail','co-small')}</div>
-        <label>Remitente${drop('from','Remitente',[M.office,api.account()].map(x=>option(x,x,cfg.from)).join(''))}</label>
-        ${hint('Para enviar desde el dominio, la dirección debe estar verificada en Gmail. Las respuestas se dirigen a '+M.office+'.')}
+        <label>Remitente<input type="text" id="co-from" readonly value="${e(M.office)}"></label>
+        ${hint('El nombre visible es '+M.name+'. Las respuestas se dirigen a '+M.contact+'.')}
         <label>Datos de pago opcionales<textarea id="co-bank" maxlength="500" rows="2" placeholder="Alias o instrucciones de transferencia">${e(cfg.bank)}</textarea></label>
         ${hint('Se incluyen únicamente donde se inserte {{datos_pago}}.')}
         <div class="co-header co-rule"><div><h2>Avisos internos</h2>${hint('En la campana del gestor, solo si hay cuotas pendientes.')}</div>
@@ -465,7 +467,7 @@
       $('.co-settings').onsubmit=ev=>{
         ev.preventDefault();
         if(origin!==cfg.v)return tell('Cambió la configuración. Volvé a abrir los ajustes.');
-        const next={...cfg,from:$('#co-from').value,bank:$('#co-bank').value.trim(),alerts:$('#co-alerts').checked};
+        const next={...cfg,from:M.office,bank:$('#co-bank').value.trim(),alerts:$('#co-alerts').checked};
         for(const key of ['deadline','before','after'])next[key]=Number($('#co-'+key).value);
         if(!(next.before<next.deadline&&next.deadline<next.after))return tell('El recordatorio debe ser anterior al vencimiento y el aviso de saldo, posterior.');
         save(next,()=>{if(!edited)fresh();draw()});
@@ -532,7 +534,7 @@
       if(!available()||!api.fresh())throw Error('Actualizá el gestor antes de enviar.');
       const t=draft.template,m=draft.month;
       if(!draft.people.length)throw Error('Elegí al menos un destinatario.');
-      if(![api.account(),M.office].includes(cfg.from))throw Error('Revisá el remitente.');
+      if(cfg.from!==M.office)throw Error('Revisá el remitente.');
       if(draft.binding&&!draft.binding())throw Error('El plan cambió. Volvé a generar el documento desde Caja.');
       if(t.pdf&&!draft.files.length)throw Error('Adjuntá el documento en PDF.');
       if((draft.files.length||draft.binding)&&personal().length!==1)throw Error('Los PDF se envían a un único destinatario por vez.');
@@ -554,7 +556,7 @@
         const entries=recipients.map(row=>({row,message:M.render(draft.template,row,draft.month,cfg)}));
         const n=entries.length;
         queued={entries,book:api.work().mailVersion,version:cfg.v,from:cfg.from};
-        const dialogText=`<div class="co-review-top">${hint('De · '+cfg.from)}
+        const dialogText=`<div class="co-review-top">${hint('De · '+M.name+' <'+cfg.from+'>')}
           <p>${n===1?'Se enviará un correo individual.':'Se enviarán '+n+' mensajes por separado. Cada persona verá únicamente su propio correo.'}</p>
           ${draft.files.length?hint('Adjuntos · '+draft.files.map(f=>f.name).join(', ')):''}
           ${draft.template.id==='carta'&&draft.generated&&draft.files.includes(draft.generated)?hint('La carta generada por Caja es un PDF sin firma.'):''}
@@ -589,10 +591,16 @@
       modal.querySelectorAll('button').forEach(b=>b.disabled=true);
       const progress=$('[data-co=deliver]');
       try{
+        // La imagen es común a la tanda. Obtenerla antes de reservar el primer envío.
+        let image;
+        try{image=await M.inlineArt(entries[0].message)}
+        catch{stopped='No se pudo cargar el membrete del estudio. Revisá la conexión y volvé a intentarlo.';throw Error(stopped)}
+        if(!live())return;
+        checkedRecipients();
         for(const {row:r,message} of entries){
           if(!safe()){stopped='Cambió el registro o la conexión. Revisá los destinatarios restantes.';break}
           progress.textContent='Enviando '+(count+1)+' de '+entries.length;
-          const raw=M.mime(message,r.email,from,files);
+          const raw=M.mime(message,r.email,from,files,image);
           const entry={id:crypto.randomUUID(),key:stage?r.key:await M.fingerprint(r.email,message,files),at:now(),reminder:stage||'',
             email:r.email,name:r.name,subject:message.subject,from,amount:r.amount||'',month:draft.month,attachments:files.map(f=>f.name)};
           if(!safe()){stopped='Se actualizó el registro. Revisá antes de continuar.';break}
@@ -626,7 +634,7 @@
           if(status!=='sent'){stopped=reason;break}
           if(count<entries.length)await new Promise(resolve=>setTimeout(resolve,1100));
         }
-      }catch{stopped='Se interrumpió el envío. Revisá el historial antes de continuar.'}
+      }catch{stopped=stopped||'Se interrumpió el envío. Revisá el historial antes de continuar.'}
       finally{sending=false}
       if(!live())return;
       close();
@@ -691,7 +699,7 @@
       if(['pendientes','historial'].includes(view)||view==='plantillas'&&!editor)draw();
       else if(view==='redactar'){
         if(!edited&&draft.rev!==cfg.v){fresh(draft.template.id);draw();return}
-        if($('.co-sender'))$('.co-sender').textContent=cfg.from;
+        if($('.co-sender span'))$('.co-sender span').textContent=cfg.from;
         examples();preview();
       }
     }
@@ -700,7 +708,7 @@
       show,openComposer,openPending,refresh,
       sync(name,value){
         if(name==='correo'){
-          const first=!ready.has(name);cfg={...M.defaults,...value[0]};
+          const first=!ready.has(name);cfg={...M.defaults,...value[0],from:M.office};
           if(first&&view!=='pendientes')phase=stepFor(month,cfg);
         }else log=value;
         ready.add(name);disconnected=false;refresh();
