@@ -172,11 +172,14 @@
     }catch{return false}
   }
   function save(r,id,issued){
-    const url=URL.createObjectURL(new Blob([create(r,id,issued)],{type:'application/pdf'}));
+    download(create(r,id,issued),id);
+  }
+  function download(raw,id){
+    const url=URL.createObjectURL(new Blob([raw],{type:'application/pdf'}));
     const a=document.createElement('a');
     a.href=url;a.download=filename(id);
     document.body.append(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),60000);
   }
-  return {create,summary,save,attachment,canShare};
+  return {create,summary,save,download,attachment,canShare};
 });

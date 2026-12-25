@@ -1,4 +1,4 @@
-/* Solo se recuerda el importe de la UMA en este navegador. Los cálculos son de sesión. */
+/* Los cálculos en curso son de sesión. La UMA y las constancias emitidas son del estudio. */
 window.mountCyAFees = function(root,services) {
   'use strict';
   const {picker,notify,confirmAction,transfer,icon}=services;
@@ -35,15 +35,11 @@ window.mountCyAFees = function(root,services) {
   function anchor(label,url){
     const a=ui('a','',label);a.href=url;a.target='_blank';a.rel='noreferrer noopener';return a;
   }
-  let expanded={},saved=[],current={},report,fields,result;
-  const rateKey='cya.calculadora.uma';
-  let rateValue='',lastRate='',editingRate=false,storageAlert=false;
+  let expanded={},saved=services.history(),current={},report,fields,result;
+  let rateValue='',editingRate=false;
   function loadRate(){
-    try{
-      const value=parseRate(localStorage.getItem(rateKey));
-      if(!storageAlert)lastRate=value?fmt(value,2,true):'';
-    }catch{} // Si el navegador restringe el almacenamiento se conserva el valor en memoria.
-    rateValue=lastRate;
+    const v=parseRate(services.rate());
+    rateValue=v?fmt(v,2,true):'';
     editingRate=false;
   }
   function rememberRate(){
@@ -51,14 +47,18 @@ window.mountCyAFees = function(root,services) {
     const v=parseRate(rateValue);
     if(!v)return;
     editingRate=false;
-    lastRate=rateValue=fmt(v,2,true);
-    try{
-      localStorage.setItem(rateKey,v.decimal(2));
-      storageAlert=false;
-    }catch{
-      if(!storageAlert)notify('Este navegador solo permite conservar la UMA durante esta sesión.');
-      storageAlert=true;
-    }
+    rateValue=fmt(v,2,true);
+    services.saveRate(v.decimal(2));
+  }
+  function syncRate(){
+    if(editingRate||!report)return;
+    const previous=rateValue;
+    loadRate();
+    if(previous===rateValue)return;
+    for(const draft of drafts.values())delete draft.gradeOK;
+    const entry=root.querySelector('#hc-manualRate');
+    if(entry)entry.value=rateValue;
+    recalculate();
   }
   // Confirmar también al salir con el campo todavía activo en un celular.
   const onVisibility=()=>{if(document.hidden)rememberRate()};
@@ -204,17 +204,7 @@ window.mountCyAFees = function(root,services) {
       }else current[row.key]=entry.value;
       if(!['askARS','askUMA'].includes(row.key))delete current.gradeOK;
       if(row.type==='date')return;
-      // Conservar el nodo de entrada y el teclado al cruzar un tramo de la escala.
-      report=values();
-      const grade=report.rows.find(f=>f.key==='gradeOK');
-      const old=root.querySelector('.hc-gradeOK');
-      if(!grade)old?.remove();
-      else if(!old||old.querySelector('select').value!==grade.value){
-        const node=field(grade);
-        if(old)old.replaceWith(node);else fields.querySelector('.hc-group-main').append(node);
-        picker(node.querySelector('select'));
-      }
-      output();
+      recalculate();
     };
     if(row.type==='number'){
       if(row.value&&api.read(row.value))entry.value=fmt(api.read(row.value),6,true);
@@ -236,6 +226,19 @@ window.mountCyAFees = function(root,services) {
     }
     return line;
   }
+  // Mantener el foco y el teclado al cambiar el tramo o recibir otra UMA.
+  function recalculate(){
+    report=values();
+    const grade=report.rows.find(f=>f.key==='gradeOK');
+    const old=root.querySelector('.hc-gradeOK');
+    if(!grade)old?.remove();
+    else if(!old||old.querySelector('select').value!==grade.value){
+      const node=field(grade);
+      if(old)old.replaceWith(node);else fields.querySelector('.hc-group-main').append(node);
+      picker(node.querySelector('select'));
+    }
+    output();
+  }
   function panelOf(group,rows){
     const panel=ui('div','hc-fields hc-group-'+group);
     for(const row of rows)panel.append(field(row));
@@ -245,18 +248,23 @@ window.mountCyAFees = function(root,services) {
     const list=ui('div','hc-log');
     for(const item of saved){
       const row=ui('div','hc-log-row');
-      row.append(ui('strong','',item.report.title+' · '+item.id),ui('span','',dateLabel(item.report.date)+'  /  '+modes[item.report.mode]));
+      row.append(ui('strong','',item.title+' · '+item.id),ui('span','',dateLabel(item.date)+'  /  '+modes[item.mode]));
       const buttons=ui('div','hc-actions');
-      buttons.append(button('Descargar',()=>receipt.save(item.report,item.id,item.issued),'hc-minor','download'),
+      buttons.append(button('Descargar',async()=>{
+        try{
+          const pdf=await services.pdf(item.id);
+          if(report)receipt.download(pdf,item.id);
+        }catch{if(report)notify('No se pudo descargar la constancia. Revisá la conexión y el historial.','error')}
+      },'hc-minor','download'),
         button('Usar como copia',()=>{
           current={...item.input};
           mode=current.mode;kind=current.kind;
-          if(!parseRate(rateValue)||parseRate(rateValue).cmp(item.report.rate))delete current.gradeOK;
+          if(!parseRate(rateValue)||parseRate(rateValue).cmp(parseRate(item.rate)))delete current.gradeOK;
           drafts.set(draftKey(),current);expanded={};paint();
         },'hc-minor'));
       row.append(buttons);list.append(row);
     }
-    list.append(ui('p','hc-note','Hasta 15 constancias en esta sesión. Al salir se borra la lista. Conservá el PDF descargado.'));
+    list.append(ui('p','hc-note','Se conservan las últimas 15 constancias del estudio. Las copias usan la UMA actual.'));
     return list;
   }
   function output(){
@@ -345,20 +353,26 @@ window.mountCyAFees = function(root,services) {
     const r=values();
     if(r.errors.length){report=r;output();return}
     const id=today().replaceAll('-','').slice(2)+'-'+crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase().padStart(6,'0');
-    const item={id,report:r,input:{...current},issued:today()};
+    const item={id,title:r.title,date:r.date,mode:r.mode,rate:r.rate.decimal(2),input:{...current},issued:today()};
+    let pdf;
     try{
+      pdf=receipt.create(r,id,item.issued);
       if(share){
-        const file=receipt.attachment(r,id,item.issued);
+        const file=new File([pdf],'Constancia-CyA-'+id+'.pdf',{type:'application/pdf'});
         if(!navigator.canShare({files:[file]}))throw Error('Formato no disponible');
         await navigator.share({title:r.request?'Propuesta de honorarios':'Constancia de honorarios',files:[file]});
         if(!report)return;
-      }else receipt.save(r,id,item.issued);
-      saved.unshift(item);saved.length=Math.min(15,saved.length);
-      expanded.archive=false;paint();
-      notify('Constancia '+id+' generada.');
+      }else receipt.download(pdf,id);
     }catch(error){
       if(error.name==='AbortError')return;
       notify(share?'No se pudo compartir. Descargá la constancia para adjuntarla.':'No se pudo generar la constancia. Revisá los datos y reintentá.','error');
+      return;
+    }
+    try{
+      await services.issue(item,pdf);
+      if(report)notify('Constancia '+id+' guardada en el historial.');
+    }catch{
+      if(report)notify('Se generó el PDF, pero no se guardó en el historial. Conservá el archivo.','error');
     }
   }
   function reset(){
@@ -368,6 +382,14 @@ window.mountCyAFees = function(root,services) {
     drafts.clear();expanded={};saved=[];mode='estimate';kind='general';
     root.replaceChildren();report=null;fields=result=null;
   }
+  function syncHistory(list){
+    saved=list;
+    result.querySelector('.hc-archive')?.remove();
+    if(!saved.length)return;
+    const card=ui('div','hc-archive hc-card');
+    card.append(details('Constancias del estudio ('+saved.length+')','archive',archive()));
+    result.append(card);
+  }
   function paint(){
     rememberRate();
     report=values();
@@ -375,7 +397,7 @@ window.mountCyAFees = function(root,services) {
     const bar=ui('div','hc-top');
     const resetBtn=button('Nuevo',()=>{
       const clean=()=>{drafts.clear();loadRate();lastDealKind='';ordinaryKind='general';mode='estimate';kind='general';expanded={};loadDraft();paint()};
-      confirmAction('Se borrarán los datos ingresados. Se conservarán el valor de la UMA y las constancias de esta sesión.',clean,'¿Iniciar otro cálculo?','Iniciar');
+      confirmAction('Se borrarán los datos ingresados. Se conservarán el valor de la UMA y el historial de constancias.',clean,'¿Iniciar otro cálculo?','Iniciar');
     },'hc-reset','plus');
     resetBtn.setAttribute('aria-label','Nuevo cálculo');
     bar.append(segment(report.rows[0]),resetBtn);
@@ -409,11 +431,7 @@ window.mountCyAFees = function(root,services) {
       settings.append(other);
     }
     result=ui('aside','hc-side');
-    if(saved.length){
-      const archiveCard=ui('div','hc-archive hc-card');
-      archiveCard.append(details('Constancias de esta sesión ('+saved.length+')','archive',archive()));
-      result.append(archiveCard);
-    }
+    syncHistory(saved);
     const left=ui('div','hc-left');
     left.append(fields);
     if(settings.childElementCount)left.append(settings);
@@ -423,7 +441,7 @@ window.mountCyAFees = function(root,services) {
     output();
   }
   paint();
-  return {reset,refresh(){
+  return {reset,rememberRate,syncHistory,syncRate,refresh(){
     const previous=rateValue;
     rememberRate();loadRate();
     if(previous!==rateValue)for(const draft of drafts.values())delete draft.gradeOK;

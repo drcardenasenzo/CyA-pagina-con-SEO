@@ -3973,6 +3973,27 @@ html[data-theme] #canvas #clients-view .client-row.table-label span{min-width:0}
 /* Estudio · Honorarios. El inspector y el papel comparten una escala numérica. */
 #canvas #budgets-view{--q-gap:clamp(32px,5.3cqw,77px);--q-sheet:#fff;--q-font:var(--sans)}
 html[data-theme=dark] #canvas #budgets-view{--q-sheet:#e9e9e9;--q-paper:#181818;--q-shade:#535353}
+#canvas #budgets-view .draft-tools{
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;
+  gap:8px;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line)
+}
+#canvas #budgets-view .draft-tools :is(button,select){
+  min-height:38px;border-radius:14px;min-width:0;font:500 13px/1.35 var(--q-font);
+  background:var(--soft);color:var(--ink);box-shadow:none;padding:7px 11px
+}
+#canvas #budgets-view .draft-tools select{
+  appearance:auto;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
+#canvas #budgets-view .draft-tools select:disabled{opacity:1}
+#canvas #budgets-view .draft-tools button{display:inline-flex;gap:5px;align-items:center;justify-content:center}
+#canvas #budgets-view .draft-tools button .ic{width:17px;height:17px}
+#canvas #budgets-view .draft-tools button:disabled{opacity:.35}
+#canvas #budgets-view .draft-tools button:hover:not(:disabled){background:var(--switch)}
+#draft-status{color:var(--sub);font-size:12px;line-height:1.4;padding:0 4px}
+@container (max-width:680px){
+  #canvas #budgets-view .draft-tools{grid-template-columns:minmax(0,1fr) auto auto;gap:5px}
+  #draft-status{grid-column:1/-1}
+}
 #canvas #budgets-view .v3-quote-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:clamp(22px,3cqw,42px)}
 html[data-theme] #app-container #canvas #budgets-view .quote-tabs{margin:0;display:flex;align-items:center;width:fit-content;max-width:100%;flex:none;gap:0;padding:3px;border:0;border-radius:99px}
 html[data-theme] #app-container #canvas #budgets-view .quote-tabs button{min-height:32px;min-width:84px;flex:1 1 auto;white-space:nowrap;padding:6px 17px;letter-spacing:-.02em;font-size:calc(13px * var(--study-type,1));line-height:1.25}
@@ -5386,6 +5407,12 @@ SOFTWARE.
             <button data-go="budgets">Honorarios</button><button data-go="costs">Costos</button><button data-go="preview">Vista previa</button>
           </nav>
           </div>
+          <div class="draft-tools" role="group" aria-label="Borradores del estudio">
+            <select id="draft-list" aria-label="Borradores del estudio" disabled><option>Nuevo presupuesto</option></select>
+            <button id="draft-new" type="button"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plus"/></svg>Nuevo</button>
+            <button id="draft-delete" type="button" aria-label="Eliminar borrador" title="Eliminar borrador" disabled><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-trash"/></svg></button>
+            <span id="draft-status" role="status">Sincronizando…</span>
+          </div>
           <div class="quote-layout">
             <form id="budget-form" class="panel" novalidate>
               <div id="fees" class="quote-page">
@@ -5424,7 +5451,7 @@ SOFTWARE.
               <p><span>Cuotas</span><b id="fee-schedule"></b></p>
               <p><span>Costos</span><b id="cost-total"></b></p>
               <div class="total" role="status" aria-atomic="true"><small id="quote-total-label">Total</small><strong id="quote-total"></strong></div>
-              <div class="bq-proof-foot"><span>Descargá el PDF para conservarlo.</span><button class="bq-expand" type="button" data-go="preview" aria-label="Ampliar vista previa" title="Ampliar vista previa"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 9V4h5M11 16h5v-5M4.5 4.5l4 4m7 7-4-4"/></svg></button></div>
+              <div class="bq-proof-foot"><span>El PDF refleja los valores de hoy.</span><button class="bq-expand" type="button" data-go="preview" aria-label="Ampliar vista previa" title="Ampliar vista previa"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 9V4h5M11 16h5v-5M4.5 4.5l4 4m7 7-4-4"/></svg></button></div>
             </aside>
           </div>
           <div id="preview" hidden>
@@ -5491,7 +5518,7 @@ SOFTWARE.
       <div><strong>Gestor CyA</strong><small id="install-location"></small></div>
     </div>
     <ol id="install-help"></ol>
-    <p class="hint" id="install-hint">La foto y el fondo se guardan en cada navegador.</p>
+    <p class="hint" id="install-hint">La foto y el fondo se sincronizan entre las dos cuentas del estudio.</p>
     <footer><button id="install-dismiss" class="secondary" data-dismiss>Cancelar</button>
       <button class="primary" id="install-now" hidden>Instalar</button></footer>
   </dialog>
@@ -5521,13 +5548,14 @@ SOFTWARE.
     <form method="dialog" class="tools"><button class="secondary" value="cancel">Cancelar</button><button class="primary" value="yes">Eliminar</button></form>
   </dialog>
   <div id="toast-container" aria-live="polite"></div>
-  <script src="./cloud.js?v=f8d4ac8a342a"></script>
+  <script src="./cloud.js?v=a776f0fd99bc"></script>
   <script src="./honorarios.js?v=hc16"></script>
-  <script src="./honorarios-pdf.js?v=hc16"></script>
-  <script src="./calculadora.js?v=hc16"></script>
+  <script src="./honorarios-pdf.js?v=hc17"></script>
+  <script src="./calculadora.js?v=hc17"></script>
+  <script src="./borradores.js?v=br1"></script>
   <script src="./turnera-modelo.js?v=tu23"></script>
   <script src="./turnera.js?v=tu24"></script>
-  <script src="./notificaciones.js?v=nt1"></script>
+  <script src="./notificaciones.js?v=nt2"></script>
   <script>
   (() => {
     'use strict';
@@ -5862,6 +5890,8 @@ SOFTWARE.
       try{
         feeCalculator=window.mountCyAFees(area,{
           picker:budgetPicker,notify:showToast,confirmAction:showConfirmModal,icon,
+          rate:()=>manualRate,saveRate,history:()=>receiptHistory,
+          issue:(item,pdf)=>workspace.issue(item,pdf),pdf:id=>workspace.pdf(id),
           transfer:(amount,description)=>{
             if(Number(amount)>1e12)return showToast("Este importe supera el límite de Presupuestos.","error");
             const copy=()=>{
@@ -6630,7 +6660,7 @@ SOFTWARE.
     let budgetCostIndex = 0;
     let budgetPreviewExpanded = false;
 
-    function addBudgetCost() {
+    function addBudgetCost(initial) {
       const list = el("budget-cost-list");
       if (list.children.length >= 12) { showToast("Podés agregar hasta 12 costos.", "error"); return; }
       budgetCostIndex += 1;
@@ -6641,18 +6671,26 @@ SOFTWARE.
         <div class="pair bq-cost-pair"><div><label for="budget-cost-concept-${id}">Concepto</label><input id="budget-cost-concept-${id}" class="budget-cost-concept budget-input" type="text" maxlength="140" required placeholder="Ej.: Tasa de justicia"></div><div><label for="budget-cost-amount-${id}">Importe en pesos</label><input id="budget-cost-amount-${id}" class="budget-cost-amount budget-input" type="number" min="0.01" step="0.01" inputmode="decimal" required placeholder="Ej.: 50000"></div></div>
         <div class="bq-setting"><label for="budget-cost-when-${id}">Cuándo se paga</label><select id="budget-cost-when-${id}" class="budget-cost-when budget-input"><option value="acceptance">Al aceptar el presupuesto</option><option value="firstinstallment">Con la primera cuota de honorarios</option><option value="date">En una fecha indicada</option></select></div>
         <div class="budget-cost-date-wrap bq-setting hidden"><label for="budget-cost-date-${id}">Fecha de pago</label><input id="budget-cost-date-${id}" class="budget-cost-date budget-input" type="date"></div>`;
-      row.querySelector(".budget-cost-remove").addEventListener("click", () => { row.remove(); renderBudgetPreview(); });
-      row.querySelector(".budget-cost-when").addEventListener("change", () => {
+      row.querySelector(".budget-cost-remove").addEventListener("click", () => { row.remove(); renderBudgetPreview(); budgetDrafts?.changed(); });
+      function costVisibility(){
         const byDate = row.querySelector(".budget-cost-when").value === "date";
         row.querySelector(".budget-cost-date-wrap").classList.toggle("hidden", !byDate);
         row.querySelector(".budget-cost-date").required = byDate;
         row.querySelector(".budget-cost-date").disabled = !byDate;
-        renderBudgetPreview();
-      });
+      }
       list.append(row);
-      budgetPicker(row.querySelector(".budget-cost-when"));
-      renderBudgetPreview();
-      row.querySelector(".budget-cost-concept").focus();
+      if(initial)for(const key of ["concept","amount","when","date"]){
+        row.querySelector(".budget-cost-"+key).value=initial[key]??"";
+      }
+      const when=row.querySelector(".budget-cost-when");
+      budgetPicker(when);
+      when.addEventListener("change",()=>{costVisibility();renderBudgetPreview()});
+      costVisibility();
+      if(!initial){
+        renderBudgetPreview();
+        budgetDrafts?.changed();
+        row.querySelector(".budget-cost-concept").focus();
+      }
     }
 
     function updateBudgetVisibility() {
@@ -7220,7 +7258,10 @@ SOFTWARE.
     }
     let clientQuery="",clientScroll=0,billFilter="all",billText="",dirtyClient=false;
     window.addEventListener("beforeunload",event=>{
-      if(writing||dirtyClient||preferences?.saving){event.preventDefault();event.returnValue=""}
+      feeCalculator?.rememberRate();
+      commitBudgetRate();
+      if(budgetDrafts?.unsaved)budgetDrafts.flush();
+      if(writing||dirtyClient||preferences?.saving||budgetDrafts?.pending||workspace?.saving||editingBudgetRate){event.preventDefault();event.returnValue=""}
     });
     function leaveClient(action){
       if(writing)return;
@@ -9170,6 +9211,70 @@ SOFTWARE.
     });
     let encryptedDirectory,accounts,activeEmail,cloudCipher,locked=false,stale=false;
     let sessionUid,stopWatching,signingOut=false,preferences,preferenceTimer;
+    let workspace,budgetDrafts,receiptHistory=[],manualRate="",editingBudgetRate=false;
+    const legacyRateKey="cya.calculadora.uma";
+    function reflectRate(){
+      feeCalculator?.syncRate();
+      if(!editingBudgetRate&&el("budget-uma-value").value!==manualRate){
+        el("budget-uma-value").value=manualRate;
+        renderBudgetPreview();
+      }
+    }
+    function saveRate(value,importing=false){
+      if(!workspace||locked)return;
+      const work=workspace;
+      manualRate=value;
+      reflectRate();
+      work.setRate(value,importing).catch(()=>{
+        if(work===workspace)showToast("No se pudo sincronizar la UMA. Revisá la conexión y volvé a ingresar el valor.","error");
+      });
+    }
+    function commitBudgetRate(){
+      if(!editingBudgetRate)return;
+      const input=el("budget-uma-value");
+      const rate=CyAFees.parseRate(input.value);
+      if(!rate||!input.validity.valid){
+        if(document.activeElement!==input){
+          editingBudgetRate=false;
+          if(manualRate){
+            input.value=manualRate;
+            renderBudgetPreview();
+            showToast("UMA inválida. Se conserva el valor del estudio.","error");
+          }
+        }
+        return;
+      }
+      editingBudgetRate=false;
+      saveRate(rate.decimal(2));
+    }
+    function applyWorkspace(name,value){
+      if(locked||!workspace)return;
+      if(name==="umaManual"){
+        if(!value){
+          // Importar una única vez, sólo si el estudio aún no tiene una UMA.
+          let previous;
+          try{previous=CyAFees.parseRate(localStorage.getItem(legacyRateKey))}catch{}
+          if(previous&&!manualRate)saveRate(previous.decimal(2),true);
+          return;
+        }
+        manualRate=value;
+        try{localStorage.removeItem(legacyRateKey)}catch{}
+        reflectRate();
+      }else if(name==="avisos")notices?.syncRead(value);
+      else if(name==="lectores")notices?.syncReaders(value);
+      else if(name==="borradores")budgetDrafts?.sync(value);
+      else if(name==="constancias"){
+        receiptHistory=value;
+        feeCalculator?.syncHistory(value);
+      }
+    }
+    function workspaceError(name){
+      if(locked)return;
+      if(name==="borradores")budgetDrafts?.unavailable();
+      const messages={umaManual:"la UMA",avisos:"las lecturas",lectores:"las lecturas anteriores",constancias:"el historial",borradores:"los borradores"};
+      showToast("No se pudo sincronizar "+(messages[name]||"el estudio")+". Revisá la conexión.","error");
+    }
+
     function preferenceStatus(status){
       if(locked)return;
       clearTimeout(preferenceTimer);
@@ -9211,6 +9316,8 @@ SOFTWARE.
     function hideBook(){
       locked=true;state.ready=false;dirtyClient=false;writing=false;storageKey=null;
       notices?.reset();
+      budgetDrafts?.close();budgetDrafts=null;
+      workspace?.close();workspace=null;receiptHistory=[];manualRate="";editingBudgetRate=false;
       viewMemory.clear();openRecord=null;
       hideBudgetMenu();feeCalculator?.reset();feeCalculator=null;
       turnCash=[];turnCashLast=0;turnCashFailed=false;turnera?.reset();turnera=null;state.turnera=undefined;
@@ -9227,17 +9334,28 @@ SOFTWARE.
       hideBook();
       location.reload();
     }
-    async function logout(){
+    async function logout(discard=false){
       if(signingOut)return;
       signingOut=true;
-      // Ocultar los datos enseguida y dar tiempo al último cambio antes de salir de Google.
-      const finishing=preferences;
-      preferences=null;
+      feeCalculator?.rememberRate();commitBudgetRate();
+      if(discard!==true&&budgetDrafts?.unsaved){
+        const done=await Promise.race([budgetDrafts.flush(),new Promise(resolve=>setTimeout(()=>resolve(false),4000))]);
+        if(!done||budgetDrafts?.unsaved){
+          signingOut=false;
+          if(!locked)showConfirmModal("Quedaron cambios del presupuesto sin sincronizar. Si cerrás la sesión ahora, podés perderlos.",
+            ()=>logout(true),"¿Salir sin guardar el borrador?","Salir sin guardar");
+          return;
+        }
+      }
+      // Ocultar los datos y terminar las escrituras antes de cerrar la sesión de Google.
+      const finishing=preferences,work=workspace,drafts=budgetDrafts;
+      preferences=null;workspace=null;budgetDrafts=null;
       hideBook();
       accessPanel("Gestor del estudio","Cerrando sesión…");
       try{
-        if(finishing?.saving)await Promise.race([finishing.flush(),new Promise(resolve=>setTimeout(resolve,2500))]);
-        finishing?.close();
+        const pending=Promise.allSettled([finishing?.flush(),work?.flush()]);
+        await Promise.race([pending,new Promise(resolve=>setTimeout(resolve,5000))]);
+        drafts?.close();work?.close();finishing?.close();
         // Esperar a que Firebase elimine la sesión guardada antes de recargar.
         await Cloud.logout();
         location.reload();
@@ -9333,7 +9451,11 @@ SOFTWARE.
       catch{preferenceStatus("error")}
       state.ready=true;
       setupCalendars();
-      notices?.start(sessionUid);
+      try{
+        workspace=Cloud.workspace(sessionUid,storageKey,applyWorkspace,workspaceError);
+        budgetDrafts=window.mountBudgetDrafts(workspace,{el,addCost:addBudgetCost,refresh:updateBudgetVisibility,notify:showToast,confirmAction:showConfirmModal});
+      }catch{workspaceError()}
+      notices?.start(sessionUid,workspace);
       refreshTurnCash(true);
       startViews();
       stopWatching=Cloud.watch(receive,accessFailed);
@@ -10104,7 +10226,14 @@ SOFTWARE.
     setInterval(refreshToday,60000);
     on("budget-form","input",renderBudgetPreview);
     click("budget-preview-toggle",()=>{budgetPreviewExpanded=!budgetPreviewExpanded;renderBudgetPreview()});
-    click("budget-add-cost",addBudgetCost);
+    click("budget-add-cost",()=>addBudgetCost());
+    on("budget-uma-value","input",()=>{editingBudgetRate=true});
+    on("budget-uma-value","change",commitBudgetRate);
+    on("budget-uma-value","blur",()=>{
+      commitBudgetRate();
+      if(!editingBudgetRate)reflectRate();
+    });
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)commitBudgetRate()});
     on("budget-mode","change",()=>{el("budget-amount").value="";updateBudgetVisibility()});
     on("budget-first-due","change",updateBudgetVisibility);
     on("budget-form","submit",submitQuote);

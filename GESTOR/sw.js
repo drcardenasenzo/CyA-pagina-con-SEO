@@ -1,13 +1,13 @@
 // Solo la interfaz y los iconos del gestor. No se interceptan otras rutas.
-const cacheName="cya-gestor-shell-v25";
-const files=["index.html","honorarios.js?v=hc16","honorarios-pdf.js?v=hc16","calculadora.js?v=hc16","calculadora.css?v=hc16","cloud.js?v=f8d4ac8a342a","manifest.webmanifest?v=ca13","icon-192.png?v=ca13","icon-512.png?v=ca13","icon-maskable.png?v=ca13","favicon-32.png?v=ca13","favicon-64.png?v=ca13","apple-touch-icon.png?v=ca13","montana-bacf7da47a.png"]
-  .concat(["turnera.js?v=tu24","turnera-modelo.js?v=tu23","turnera.css?v=tu23","notificaciones.js?v=nt1","notificaciones.css?v=nt1"])
+const cacheName="cya-gestor-shell-v26";
+const files=["index.html","honorarios.js?v=hc16","honorarios-pdf.js?v=hc17","calculadora.js?v=hc17","borradores.js?v=br1","calculadora.css?v=hc16","cloud.js?v=a776f0fd99bc","manifest.webmanifest?v=ca13","icon-192.png?v=ca13","icon-512.png?v=ca13","icon-maskable.png?v=ca13","favicon-32.png?v=ca13","favicon-64.png?v=ca13","apple-touch-icon.png?v=ca13","montana-bacf7da47a.png"]
+  .concat(["turnera.js?v=tu24","turnera-modelo.js?v=tu23","turnera.css?v=tu23","notificaciones.js?v=nt2","notificaciones.css?v=nt1"])
   .map(path=>new URL(path,self.registration.scope).href);
 self.addEventListener("install",event=>{
   event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(files)));
 });
 self.addEventListener("activate",event=>{
-  event.waitUntil(Promise.all([self.clients.claim(),...[5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24].map(v=>caches.delete("cya-gestor-shell-v"+v))]));
+  event.waitUntil(Promise.all([self.clients.claim(),...[5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25].map(v=>caches.delete("cya-gestor-shell-v"+v))]));
 });
 self.addEventListener("fetch",event=>{
   const request=event.request;

@@ -71,7 +71,7 @@
     return items.sort((a,b)=>a.group-b.group||(a.group===0?a.order-b.order:a.group===3?b.paidAt-a.paidAt:a.order.localeCompare(b.order)));
   }
 
-  // Se sincroniza únicamente una huella por aviso y cuenta. Un cambio de día o de versión genera un aviso nuevo.
+  // Una huella por aviso. Se reconocen también las lecturas previas de ambas cuentas. Un cambio de día o de versión genera un aviso nuevo.
   async function receipt(uid,key){
     const bytes=new TextEncoder().encode(JSON.stringify([uid,key]));
     const digest=await crypto.subtle.digest('SHA-256',bytes);
@@ -87,7 +87,8 @@
     const groups=['Requieren atención','Hoy','Mañana','Próximos turnos'];
     let user='',items=[],read=new Set(),filter='all',feed={turns:[],issues:[]},google=[];
     let lastDay='',lastTurns=0,lastAgenda=0,turnBusy=false,agendaBusy=false,agendaAgain=false,turnAgain=false;
-    let turnError=false,failedCalendars=[],version=0,timer,writing=false,readVersion=0;
+    let turnError=false,failedCalendars=[],version=0,timer,writing=false;
+    let shared,readers=[],states=new Map();
     const nativePopover=typeof popup.showPopover==='function';
     const popupOpen=()=>nativePopover&&popup.matches(':popover-open');
     if(!nativePopover)popup.hidden=true;
@@ -114,9 +115,9 @@
         while(user&&pending.size){
           const readValue=pending.values().next().value;
           const keys=[...pending.keys()].filter(k=>pending.get(k)===readValue).slice(0,1200);
-          const data=await api.online({action:'notification-read',keys,read:readValue});
-          if(!user)return;
-          readVersion++;read=new Set(data.read);
+          const session=shared;
+          await session.mark(keys,readValue);
+          if(!user||session!==shared)return;
           for(const k of keys)if(pending.get(k)===readValue)pending.delete(k);
         }
       }catch{
@@ -125,7 +126,9 @@
       }finally{writing=false;render()}
     }
     const pending=new Map();
-    function unread(entry){return !(pending.get(entry.token)??read.has(entry.token))}
+    function unread(entry){
+      return !(pending.get(entry.token)??states.get(entry.token)??entry.legacy.some(key=>read.has(key)));
+    }
     function row(item,compact){
       const fresh=unread(item);
       const box=create('div','notice-row'+(fresh?' is-new':'')+(item.group===0?' is-issue':''));
@@ -214,7 +217,10 @@
       if(!user||!lastTurns&&!turnError)return;
       const seq=++version;
       const next=collect(M.now(),api.local(),google.flat(),feed);
-      await Promise.all(next.map(async item=>{item.token=await receipt(user,item.key)}));
+      await Promise.all(next.map(async item=>{
+        const [token,...legacy]=await Promise.all(['CyA/estudio/v2',...readers].map(id=>receipt(id,item.key)));
+        item.token=token;item.legacy=legacy;
+      }));
       if(!user||seq!==version)return;
       items=next;render();
     }
@@ -225,14 +231,13 @@
     async function refreshTurns(force=true){
       if(!user||document.hidden)return;
       if(turnBusy){if(force)turnAgain=true;return}
-      const before=readVersion;
       turnBusy=true;activity();
       try{
         const data=await api.online({action:'notifications'});
         if(!user)return;
         if(!Array.isArray(data.turns)||!Array.isArray(data.issues)||!Array.isArray(data.read))throw Error();
         feed=data;
-        if(readVersion===before)read=new Set(data.read);
+        read=new Set(data.read);
         turnError=false;
       }catch{turnError=true}
       finally{
@@ -287,12 +292,14 @@
     window.addEventListener('focus',()=>sync(false,true));
     document.addEventListener('visibilitychange',()=>sync(false,true));
     return {
-      start(uid){user=uid;sync();timer=setInterval(()=>sync(),30000)},
+      start(uid,work){user=uid;shared=work;readers=[uid];sync();timer=setInterval(()=>sync(),30000)},
+      syncReaders(ids){readers=ids;update()},
+      syncRead(entries){states=new Map(entries);render()},
       close,update,refreshAgenda,refreshTurns,
       get filter(){return filter},
       show(savedFilter='all'){filter=savedFilter;render();sync(false,true)},
       reset(){
-        user='';version++;clearInterval(timer);close();pending.clear();read.clear();
+        user='';version++;clearInterval(timer);close();pending.clear();read.clear();states.clear();readers=[];shared=null;
         items=[];google=[];feed={turns:[],issues:[]};list.replaceChildren();latest.replaceChildren();
         badge.hidden=side.hidden=true;
       }
