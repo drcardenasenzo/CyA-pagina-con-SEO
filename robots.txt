@@ -3,3 +3,4 @@ Disallow: /cdn-cgi/l/email-protection
 Allow: /
 
 Sitemap: https://www.cardenasyasociados.com.ar/sitemap.xml
+Sitemap: https://www.cardenasyasociados.com.ar/tramites/sitemap.xml

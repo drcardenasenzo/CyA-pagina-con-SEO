@@ -15,6 +15,7 @@
     document.head.appendChild(script);
   }
   const areas=[
+    ['/tramites/','TRAM'],
     ['/amparos-de-salud/','SALUD'],
     ['/ejecuciones-fiscales-arca/','ARCA'],
     ['/laboral-trabajadores/','TRAB'],
@@ -68,13 +69,15 @@
   let channel = incoming || params.has('gbraid') || params.has('wbraid') ? 'Ads' :
     external && /(^|\.)google\.(com(\.ar)?|es)$/.test(from.hostname) ? 'Google' : '';
   try {
-    const prev = JSON.parse(sessionStorage.getItem(visitKey) || 'null');
+    // Si se llegó desde una guía, identificarla también en la consulta del artículo sugerido.
+    const fromGuide = from && !external && from.pathname.startsWith('/tramites/') && code !== 'TRAM';
+    const prev = JSON.parse(sessionStorage.getItem(fromGuide ? 'cya_entry_TRAM' : visitKey) || 'null');
     const nav = performance.getEntriesByType?.('navigation')?.[0]?.type;
     const continuing = (from && !external) || (!from && ['reload', 'back_forward'].includes(nav));
     if (continuing && !incoming && !channel && prev && now - prev.at < 1800000 &&
         now - prev.at >= 0 && (!prev.entry || /^[A-Z]+-\d{3,5}$/.test(prev.entry)) &&
         ['', 'Ads', 'Google'].includes(prev.channel)) {
-      entry = prev.entry || '';
+      entry = code === 'TRAM' ? ownRef : prev.entry || '';
       channel = prev.channel;
     }
     sessionStorage.setItem(visitKey, JSON.stringify({entry,channel,at:now.getTime()}));
@@ -85,6 +88,12 @@
   const tracking = gclid && time ? (en
     ? ' My automatic enquiry code is: GCLID ' + gclid + '; TIME ' + time + '. [Please do not delete].'
     : ' Mi código automático de consulta es: GCLID ' + gclid + '; TIME ' + time + '. [Por favor, no borrar].') : '';
+  // En Trámites, el enlace sólo existe una vez confirmados el arancel y la zona.
+  // El diálogo compone su borrador y conserva la atribución de la visita.
+  if (code === 'TRAM' && document.querySelector('[data-wa-final]')) {
+    window.cyaTramites = Object.freeze({heading, tracking});
+    return;
+  }
   const body = en
     ? "I'm contacting *Cárdenas & Associates* through your website. I'd like to know your fees and availability for a legal consultation.\n\n_If you receive an automatic reply in Spanish, feel free to write or send a voice message in English. The lawyer will reply in English._"
     : 'Me contacto desde la web de *Cárdenas & Asociados*. Quisiera conocer los honorarios y la disponibilidad para una asesoría jurídica.';
@@ -144,10 +153,10 @@
   async function resolveRefs() {
     clear();
     const request = version;
-    const refs = [...new Set(input.value.toUpperCase().match(/\b(?:FAM|SALUD|ARCA|TRAB|CONC|CONS|PATR|PENAL|PREV|ART|TRANS|EN|LAB)-\d{3,5}\b/g) || [])].slice(0,2);
+    const refs = [...new Set(input.value.toUpperCase().match(/\b(?:FAM|SALUD|ARCA|TRAB|CONC|CONS|PATR|PENAL|PREV|ART|TRANS|EN|LAB|TRAM)-\d{3,5}\b/g) || [])].slice(0,2);
     if (!refs.length) return;
     try {
-      dictionary ||= fetch('/assets/js/article-refs.json?v=20261213').then(response => {
+      dictionary ||= fetch('/assets/js/article-refs.json?v=20261224').then(response => {
         if (!response.ok) throw new Error('refs');
         return response.json();
       });

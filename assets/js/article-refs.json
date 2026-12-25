@@ -4110,5 +4110,637 @@
  "FAM-282": [
   "/articulos/hermano-usa-auto-fallecido-sucesion-venta/",
   "Mi hermano usa el auto de mi padre fallecido y no quiere entregarlo. ¿Qué puedo pedir?"
+ ],
+ "TRAM-001": [
+  "/tramites/como-iniciar-jubilacion-anses/",
+  "Cómo iniciar la jubilación en ANSES"
+ ],
+ "TRAM-002": [
+  "/tramites/como-firmar-acta-mediacion-sigim/",
+  "Cómo firmar un acta de mediación en SIGIM"
+ ],
+ "TRAM-003": [
+  "/tramites/consultar-obra-social-codem-anses/",
+  "Cómo saber qué obra social tiene y descargar el CODEM"
+ ],
+ "TRAM-004": [
+  "/tramites/consultar-aportes-historia-laboral-anses/",
+  "Cómo consultar sus aportes en mi ANSES"
+ ],
+ "TRAM-005": [
+  "/tramites/pedir-partida-nacimiento-matrimonio-defuncion-caba/",
+  "Cómo pedir una partida en CABA"
+ ],
+ "TRAM-006": [
+  "/tramites/autorizacion-viaje-menor-exterior/",
+  "Cómo autorizar el viaje de un menor al exterior"
+ ],
+ "TRAM-007": [
+  "/tramites/pension-fallecimiento-jubilado-anses/",
+  "Cómo pedir la pensión por fallecimiento de un jubilado"
+ ],
+ "TRAM-008": [
+  "/tramites/consultar-central-de-deudores-bcra/",
+  "Cómo consultar la Central de Deudores del BCRA"
+ ],
+ "TRAM-009": [
+  "/tramites/consultar-estado-expediente-anses/",
+  "Cómo consultar un expediente de jubilación o pensión"
+ ],
+ "TRAM-000": [
+  "/tramites/",
+  "Directorio de trámites"
+ ],
+ "TRAM-010": [
+  "/tramites/consultar-multas-caba/",
+  "Cómo consultar multas de tránsito en CABA"
+ ],
+ "TRAM-023": [
+  "/tramites/consulta-causas-pjn-por-expediente/",
+  "Cómo consultar una causa por número de expediente en el PJN"
+ ],
+ "TRAM-021": [
+  "/tramites/certificado-deudores-alimentarios-caba/",
+  "Cómo pedir el certificado de deudores alimentarios en CABA"
+ ],
+ "TRAM-020": [
+  "/tramites/solicitar-partidas-digitales-provincia-buenos-aires/",
+  "Cómo pedir una partida digital en Provincia de Buenos Aires"
+ ],
+ "TRAM-019": [
+  "/tramites/consultar-cual-es-mi-art/",
+  "Cómo saber cuál es su ART con el CUIL"
+ ],
+ "TRAM-011": [
+  "/tramites/consultar-infracciones-provincia-buenos-aires/",
+  "Cómo consultar infracciones de tránsito en Provincia de Buenos Aires"
+ ],
+ "TRAM-024": [
+  "/tramites/turno-certificado-unico-discapacidad-cud/",
+  "Cómo saber dónde pedir turno para el CUD"
+ ],
+ "TRAM-026": [
+  "/tramites/informe-dominio-inmueble-caba/",
+  "Cómo pedir un informe de dominio de un inmueble en CABA"
+ ],
+ "TRAM-014": [
+  "/tramites/denuncia-de-venta-automotor/",
+  "Cómo hacer la denuncia de venta de un auto"
+ ],
+ "TRAM-022": [
+  "/tramites/libre-deuda-alimentaria-provincia-buenos-aires/",
+  "Cómo descargar el libre deuda alimentaria en Provincia de Buenos Aires"
+ ],
+ "TRAM-012": [
+  "/tramites/consultar-deuda-patente-arba/",
+  "Cómo consultar la deuda de patentes en ARBA"
+ ],
+ "TRAM-013": [
+  "/tramites/informe-de-dominio-automotor/",
+  "Cómo pedir un informe de dominio de un auto o una moto"
+ ],
+ "TRAM-017": [
+  "/tramites/descargar-certificacion-negativa-anses/",
+  "Cómo sacar la certificación negativa de ANSES"
+ ],
+ "TRAM-016": [
+  "/tramites/certificado-antecedentes-penales-mi-argentina/",
+  "Cómo sacar el certificado de antecedentes penales con Mi Argentina"
+ ],
+ "TRAM-015": [
+  "/tramites/calcular-costo-transferencia-automotor/",
+  "Cómo calcular el costo de una transferencia automotor"
+ ],
+ "TRAM-018": [
+  "/tramites/descargar-constancia-cuil-anses/",
+  "Cómo descargar la constancia de CUIL con el DNI"
+ ],
+ "TRAM-025": [
+  "/tramites/certificado-domicilio-real-caba/",
+  "Cómo pedir un certificado de domicilio en CABA"
+ ],
+ "TRAM-027": [
+  "/tramites/verificar-factura-electronica-cae-arca/",
+  "Cómo verificar una factura electrónica con el CAE en ARCA"
+ ],
+ "TRAM-028": [
+  "/tramites/canasta-crianza-indec-por-edad/",
+  "Cómo consultar la canasta de crianza del INDEC según la edad de su hijo"
+ ],
+ "TRAM-128": [
+  "/tramites/seguimiento-telegrama-laboral-carta-documento/",
+  "Cómo verificar la entrega de un telegrama laboral o una carta documento"
+ ],
+ "TRAM-038": [
+  "/tramites/asignacion-hijo-despues-separacion-anses/",
+  "Cómo saber si ANSES me paga la asignación por hijo después de separarme"
+ ],
+ "TRAM-058": [
+  "/tramites/divorcio-anotado-partida-matrimonio-caba/",
+  "Cómo saber si el divorcio quedó anotado en la partida de matrimonio de CABA"
+ ],
+ "TRAM-068": [
+  "/tramites/pasaporte-hijo-padres-separados/",
+  "Cómo tramitar el pasaporte de un hijo cuando los padres están separados"
+ ],
+ "TRAM-103": [
+  "/tramites/pension-fallecimiento-trabajador-actividad-anses/",
+  "Cómo pedir la pensión si mi pareja falleció mientras trabajaba"
+ ],
+ "TRAM-148": [
+  "/tramites/cedula-judicial-ubicar-juzgado-caba/",
+  "Me llegó una cédula en CABA, ¿cómo ubico el juzgado que me citó?"
+ ],
+ "TRAM-074": [
+  "/tramites/incorporar-hijo-obra-social-otro-progenitor/",
+  "Cómo incorporar a un hijo a la obra social del otro progenitor"
+ ],
+ "TRAM-139": [
+  "/tramites/categoria-cuidadora-adultos-mayores/",
+  "Cómo consultar la categoría de una cuidadora de adultos mayores"
+ ],
+ "TRAM-078": [
+  "/tramites/segunda-copia-escritura-perdida-caba/",
+  "Cómo pedir otra copia de una escritura perdida en CABA"
+ ],
+ "TRAM-050": [
+  "/tramites/reconocimiento-hijo-caba/",
+  "Cómo reconocer a un hijo ya inscripto en CABA"
+ ],
+ "TRAM-090": [
+  "/tramites/aportes-ips-anses-comparar-periodos/",
+  "Cómo comparar los años de aportes en el IPS y en ANSES"
+ ],
+ "TRAM-129": [
+  "/tramites/citacion-audiencia-seclo-empleador/",
+  "Cómo verificar una citación a una audiencia del SECLO"
+ ],
+ "TRAM-063": [
+  "/tramites/disolucion-union-convivencial-caba/",
+  "Qué pide el Registro Civil para anotar el fin de una unión convivencial en CABA"
+ ],
+ "TRAM-104": [
+  "/tramites/acreditar-convivencia-pension-anses/",
+  "Cómo acreditar la convivencia ante ANSES si falleció mi pareja"
+ ],
+ "TRAM-029": [
+  "/tramites/ipc-acumulado-entre-dos-meses/",
+  "Cómo buscar el IPC acumulado entre dos fechas de un acuerdo de alimentos"
+ ],
+ "TRAM-030": [
+  "/tramites/consultar-ipcba-indice-precios-ciudad/",
+  "Cómo consultar el IPCBA para actualizar una cuota alimentaria"
+ ],
+ "TRAM-031": [
+  "/tramites/salario-minimo-vital-movil-por-mes/",
+  "Cómo buscar el salario mínimo de un mes para revisar la cuota alimentaria"
+ ],
+ "TRAM-032": [
+  "/tramites/constancia-cbu-cuota-alimentaria/",
+  "Cómo descargar la constancia de CBU para recibir la cuota alimentaria"
+ ],
+ "TRAM-033": [
+  "/tramites/comprobantes-transferencias-banco-provincia/",
+  "Cómo recuperar en Banco Provincia los comprobantes de transferencias de alimentos"
+ ],
+ "TRAM-034": [
+  "/tramites/detalle-gastos-escolares-matricula-cuotas/",
+  "Cómo pedir al colegio un detalle de matrícula, cuotas y comedor"
+ ],
+ "TRAM-035": [
+  "/tramites/detalle-copagos-reintegros-obra-social-hijo/",
+  "Cómo pedir a la obra social el detalle de copagos y reintegros de un hijo"
+ ],
+ "TRAM-036": [
+  "/tramites/retencion-alimentos-recibo-sueldo/",
+  "Cómo identificar la retención por alimentos en el recibo de sueldo"
+ ],
+ "TRAM-037": [
+  "/tramites/certificado-alumno-regular-hijo-mayor-edad/",
+  "Cómo pedir un certificado de alumno regular para un hijo mayor de 18 años"
+ ],
+ "TRAM-039": [
+  "/tramites/detalle-pagos-asignaciones-por-hijo/",
+  "Cómo consultar cuánto pagó ANSES por cada hijo y por qué período"
+ ],
+ "TRAM-040": [
+  "/tramites/verificar-vinculo-hijo-mi-anses/",
+  "Cómo verificar si un hijo figura correctamente en mi ANSES"
+ ],
+ "TRAM-041": [
+  "/tramites/actualizar-estado-civil-divorcio-anses/",
+  "Cómo actualizar el estado civil en ANSES después del divorcio"
+ ],
+ "TRAM-042": [
+  "/tramites/asignacion-nieto-a-cargo-abuelos-anses/",
+  "Qué pide ANSES a los abuelos para cobrar la AUH por un nieto a cargo"
+ ],
+ "TRAM-043": [
+  "/tramites/presentar-libreta-auh-celular/",
+  "Cómo presentar la Libreta de la AUH desde el celular"
+ ],
+ "TRAM-044": [
+  "/tramites/certificado-escolar-presentado-anses/",
+  "Cómo comprobar si ANSES recibió el certificado de escolaridad"
+ ],
+ "TRAM-045": [
+  "/tramites/asignacion-nacimiento-adopcion-anses/",
+  "Cómo pedir la asignación familiar por nacimiento o adopción"
+ ],
+ "TRAM-046": [
+  "/tramites/requisitos-asignacion-prenatal-anses/",
+  "Cómo consultar los requisitos para cobrar la asignación prenatal"
+ ],
+ "TRAM-047": [
+  "/tramites/autorizacion-hijo-discapacidad-anses/",
+  "Cómo tramitar la autorización de ANSES para cobrar por hijo con discapacidad"
+ ],
+ "TRAM-048": [
+  "/tramites/inscripcion-nacimiento-caba/",
+  "Cómo inscribir un nacimiento en la Ciudad de Buenos Aires"
+ ],
+ "TRAM-049": [
+  "/tramites/inscripcion-nacimiento-provincia-buenos-aires/",
+  "Cómo inscribir un nacimiento en Provincia de Buenos Aires"
+ ],
+ "TRAM-051": [
+  "/tramites/reconocimiento-hijo-provincia-buenos-aires/",
+  "Cómo solicitar el reconocimiento de un hijo en Provincia de Buenos Aires"
+ ],
+ "TRAM-052": [
+  "/tramites/agregar-apellido-progenitor-partida-caba/",
+  "Cómo solicitar que se agregue el apellido del otro progenitor en CABA"
+ ],
+ "TRAM-053": [
+  "/tramites/anotar-hijos-libreta-familia-provincia/",
+  "Cómo anotar a los hijos en la libreta de familia bonaerense"
+ ],
+ "TRAM-054": [
+  "/tramites/primer-dni-recien-nacido/",
+  "Cómo sacar el primer DNI de un recién nacido"
+ ],
+ "TRAM-055": [
+  "/tramites/actualizar-dni-5-a-8-anos/",
+  "Cómo actualizar el DNI de un hijo entre los 5 y los 8 años"
+ ],
+ "TRAM-056": [
+  "/tramites/actualizar-dni-14-anos-cambio-domicilio/",
+  "Cómo renovar el DNI a los 14 años si cambió el domicilio"
+ ],
+ "TRAM-057": [
+  "/tramites/documentos-hijos-mi-argentina/",
+  "Cómo ver los documentos de los hijos en Mi Argentina"
+ ],
+ "TRAM-059": [
+  "/tramites/verificar-divorcio-partida-matrimonio-provincia/",
+  "Cómo verificar si el divorcio figura en una partida de matrimonio de Provincia"
+ ],
+ "TRAM-060": [
+  "/tramites/certificado-convivencia-caba/",
+  "Cómo pedir un certificado de convivencia en CABA"
+ ],
+ "TRAM-061": [
+  "/tramites/inscribir-union-convivencial-caba/",
+  "Cómo registrar una unión convivencial en CABA"
+ ],
+ "TRAM-062": [
+  "/tramites/inscribir-union-convivencial-provincia/",
+  "Cómo inscribir una unión convivencial en Provincia de Buenos Aires"
+ ],
+ "TRAM-064": [
+  "/tramites/cese-union-convivencial-provincia/",
+  "Qué documentación pide el Registro para anotar el cese de una unión convivencial en Provincia"
+ ],
+ "TRAM-065": [
+  "/tramites/constancia-negativa-matrimonio-provincia/",
+  "Cómo pedir la constancia de soltería en Provincia de Buenos Aires"
+ ],
+ "TRAM-066": [
+  "/tramites/turno-matrimonio-divorciado-caba/",
+  "Cómo reservar turno para casarse en CABA si uno de los dos está divorciado"
+ ],
+ "TRAM-067": [
+  "/tramites/matrimonio-extranjero-provincia/",
+  "Cómo pedir turno para casarse en Provincia si uno de los dos es extranjero"
+ ],
+ "TRAM-069": [
+  "/tramites/viaje-micro-menor-abuelos-argentina/",
+  "Cómo autorizar a un menor a viajar en micro con sus abuelos en Argentina"
+ ],
+ "TRAM-070": [
+  "/tramites/consultar-vacante-escolar-caba/",
+  "Cómo consultar la vacante escolar asignada en CABA"
+ ],
+ "TRAM-071": [
+  "/tramites/pase-escolar-provincia-buenos-aires/",
+  "Cómo pedir un pase escolar en Provincia de Buenos Aires"
+ ],
+ "TRAM-072": [
+  "/tramites/boleto-estudiantil-caba/",
+  "Cómo tramitar el boleto estudiantil en CABA"
+ ],
+ "TRAM-073": [
+  "/tramites/boleto-estudiantil-provincia-buenos-aires/",
+  "Cómo solicitar el boleto estudiantil en Provincia de Buenos Aires"
+ ],
+ "TRAM-075": [
+  "/tramites/renovacion-ioma-hijo-estudiante/",
+  "Cómo renovar en IOMA la afiliación de un hijo que sigue estudiando"
+ ],
+ "TRAM-076": [
+  "/tramites/consultar-vigencia-cud-hijo/",
+  "Cómo consultar la vigencia del CUD de un hijo"
+ ],
+ "TRAM-077": [
+  "/tramites/pase-libre-multimodal-discapacidad-provincia/",
+  "Cómo solicitar el Pase Libre Multimodal para un hijo con discapacidad en Provincia"
+ ],
+ "TRAM-079": [
+  "/tramites/buscar-escritura-antigua-provincia/",
+  "Dónde buscar una escritura antigua otorgada en Provincia de Buenos Aires"
+ ],
+ "TRAM-080": [
+  "/tramites/valuacion-fiscal-inmueble-arba/",
+  "Cómo consultar en ARBA la valuación fiscal de una propiedad"
+ ],
+ "TRAM-081": [
+  "/tramites/boletas-deuda-abl-caba/",
+  "Cómo consultar las boletas y la deuda de ABL de una vivienda familiar"
+ ],
+ "TRAM-082": [
+  "/tramites/informe-dominio-inmueble-propio-provincia/",
+  "Cómo pedir un informe de dominio de un inmueble propio en Provincia"
+ ],
+ "TRAM-083": [
+  "/tramites/informe-titularidad-inmuebles-caba-numero-3/",
+  "Quién puede pedir un informe de titularidad de inmuebles en CABA"
+ ],
+ "TRAM-084": [
+  "/tramites/vehiculos-a-mi-nombre-informe-nominal/",
+  "Cómo consultar qué vehículos figuran a mi nombre en un registro seccional"
+ ],
+ "TRAM-085": [
+  "/tramites/historial-titulares-automotor/",
+  "Cómo pedir el historial de titulares de un auto familiar"
+ ],
+ "TRAM-086": [
+  "/tramites/seguro-vida-familiar-fallecido/",
+  "Cómo averiguar si un familiar fallecido tenía un seguro de vida"
+ ],
+ "TRAM-087": [
+  "/tramites/apostillar-partida-sucesion-exterior/",
+  "Cómo apostillar una partida argentina para una sucesión en el exterior"
+ ],
+ "TRAM-088": [
+  "/tramites/pedir-certificacion-servicios-empleador/",
+  "Cómo pedir una certificación de servicios a un antiguo empleador"
+ ],
+ "TRAM-089": [
+  "/tramites/reconocimiento-servicios-anses-otra-caja/",
+  "Cómo pedir un reconocimiento de servicios en ANSES para presentar en otra caja"
+ ],
+ "TRAM-091": [
+  "/tramites/consultar-hijos-tareas-cuidado-anses/",
+  "Cómo verificar los hijos registrados para el reconocimiento de aportes por tareas de cuidado"
+ ],
+ "TRAM-092": [
+  "/tramites/convenio-jubilatorio-trabajo-exterior/",
+  "Cómo consultar si hay convenio jubilatorio con el país donde trabajó"
+ ],
+ "TRAM-093": [
+  "/tramites/recuperar-clave-seguridad-social-anses/",
+  "Cómo recuperar la Clave de la Seguridad Social sin compartirla con terceros"
+ ],
+ "TRAM-094": [
+  "/tramites/afiliacion-provisoria-pami-jubilacion-tramite/",
+  "Cómo consultar la afiliación provisoria a PAMI durante el trámite jubilatorio"
+ ],
+ "TRAM-095": [
+  "/tramites/requisitos-puam-anses/",
+  "Cómo consultar los requisitos de la PUAM antes de pedir turno"
+ ],
+ "TRAM-096": [
+  "/tramites/documentacion-retiro-invalidez-anses/",
+  "Cómo reunir la documentación para pedir el retiro por invalidez"
+ ],
+ "TRAM-097": [
+  "/tramites/afiliar-pareja-hijo-pami/",
+  "Cómo afiliar a la pareja o a un hijo al grupo familiar de PAMI"
+ ],
+ "TRAM-098": [
+  "/tramites/recibo-jubilacion-anses-descuentos/",
+  "Cómo descargar el recibo de jubilación de ANSES y ubicar los descuentos"
+ ],
+ "TRAM-099": [
+  "/tramites/cartilla-pami-prestadores-localidad/",
+  "Cómo revisar la cartilla de PAMI antes de cambiar de prestador"
+ ],
+ "TRAM-100": [
+  "/tramites/fecha-primer-cobro-jubilacion-anses/",
+  "Cómo consultar cuándo y dónde se cobra la primera jubilación"
+ ],
+ "TRAM-101": [
+  "/tramites/cambiar-banco-cobro-jubilacion-anses/",
+  "Cómo cambiar el banco donde se cobra la jubilación de ANSES"
+ ],
+ "TRAM-102": [
+  "/tramites/designar-apoderado-anses-jubilacion/",
+  "Cómo designar un apoderado para cobrar o hacer trámites en ANSES"
+ ],
+ "TRAM-105": [
+  "/tramites/haberes-devengados-jubilado-fallecido/",
+  "Cómo solicitar los haberes de ANSES que quedaron pendientes al fallecer un jubilado"
+ ],
+ "TRAM-106": [
+  "/tramites/subsidio-contencion-familiar-sepelio-anses/",
+  "Cómo solicitar el subsidio por sepelio de ANSES"
+ ],
+ "TRAM-107": [
+  "/tramites/cambio-obra-social-jubilacion-anses/",
+  "Cómo tramitar el cambio de obra social al jubilarse"
+ ],
+ "TRAM-108": [
+  "/tramites/consultar-expediente-ips-provincia/",
+  "Cómo consultar el estado de un expediente jubilatorio del IPS"
+ ],
+ "TRAM-109": [
+  "/tramites/vista-expediente-digital-mi-ips/",
+  "Cómo pedir vista de un expediente digital del IPS siendo titular"
+ ],
+ "TRAM-110": [
+  "/tramites/certificado-negativo-ips-provincia/",
+  "Cómo descargar el certificado negativo del IPS bonaerense"
+ ],
+ "TRAM-111": [
+  "/tramites/constancia-aportes-ips-bonaerense/",
+  "Cómo pedir una constancia de aportes al IPS bonaerense"
+ ],
+ "TRAM-112": [
+  "/tramites/reconocimiento-servicios-ips-para-anses/",
+  "Cómo pedir al IPS el reconocimiento de servicios para jubilarse por ANSES"
+ ],
+ "TRAM-113": [
+  "/tramites/servicios-docentes-jubilacion-digital-abc/",
+  "Cómo revisar los servicios docentes en ABC antes de jubilarse en Provincia"
+ ],
+ "TRAM-114": [
+  "/tramites/iniciar-jubilacion-ordinaria-empleado-publico-ips/",
+  "Cómo iniciar la jubilación ordinaria de un empleado público bonaerense"
+ ],
+ "TRAM-115": [
+  "/tramites/pension-directa-ips-fallecimiento-agente/",
+  "Cómo pedir una pensión del IPS si falleció un agente en actividad"
+ ],
+ "TRAM-116": [
+  "/tramites/pension-derivada-ips-jubilado-fallecido/",
+  "Cómo tramitar la pensión del IPS si falleció una persona ya jubilada"
+ ],
+ "TRAM-117": [
+  "/tramites/descargar-recibo-haberes-ips/",
+  "Cómo descargar el recibo de haberes de una jubilación del IPS"
+ ],
+ "TRAM-118": [
+  "/tramites/alta-empleador-arca-primera-contratacion/",
+  "Cómo darse de alta como empleador en ARCA al contratar a la primera persona"
+ ],
+ "TRAM-119": [
+  "/tramites/descargar-alta-empleado-arca/",
+  "Cómo descargar la constancia de alta de un empleado"
+ ],
+ "TRAM-120": [
+  "/tramites/categoria-jornada-fecha-ingreso-empleado/",
+  "Cómo verificar la categoría, la jornada y la fecha de ingreso registradas de un empleado"
+ ],
+ "TRAM-121": [
+  "/tramites/domicilio-explotacion-simplificacion-registral/",
+  "Cómo actualizar el domicilio de un establecimiento en Simplificación Registral"
+ ],
+ "TRAM-122": [
+  "/tramites/buscar-convenio-colectivo-escalas-salariales/",
+  "Cómo consultar un convenio colectivo y sus últimos acuerdos salariales"
+ ],
+ "TRAM-123": [
+  "/tramites/recuperar-nomina-formulario-931-arca/",
+  "Cómo recuperar la nómina declarada con el formulario 931 de un mes anterior"
+ ],
+ "TRAM-124": [
+  "/tramites/consultar-libro-sueldos-digital-arca/",
+  "Cómo consultar un período presentado en el Libro de Sueldos Digital de ARCA"
+ ],
+ "TRAM-125": [
+  "/tramites/certificado-articulo-80-arca-empleador/",
+  "Cómo generar el certificado del artículo 80 de un exempleado en ARCA"
+ ],
+ "TRAM-126": [
+  "/tramites/constancia-baja-empleado-arca/",
+  "Cómo verificar una constancia de baja laboral ya registrada en ARCA"
+ ],
+ "TRAM-127": [
+  "/tramites/consultar-repsal-empleador-sanciones/",
+  "Cómo consultar si la empresa figura en el registro de empleadores sancionados"
+ ],
+ "TRAM-130": [
+  "/tramites/notificaciones-arca-domicilio-fiscal-electronico/",
+  "Cómo consultar las notificaciones de ARCA dirigidas a la empresa"
+ ],
+ "TRAM-131": [
+  "/tramites/registro-empleadores-caba-inscripcion/",
+  "Cómo inscribir una empresa en el Registro de Empleadores de CABA"
+ ],
+ "TRAM-132": [
+  "/tramites/rubrica-documentacion-laboral-anterior-caba/",
+  "Cómo consultar una rúbrica laboral de períodos anteriores en CABA"
+ ],
+ "TRAM-133": [
+  "/tramites/domicilio-electronico-ministerio-trabajo-provincia/",
+  "Cómo verificar el domicilio electrónico de la empresa ante el Ministerio de Trabajo bonaerense"
+ ],
+ "TRAM-134": [
+  "/tramites/portal-trabajo-provincia-datos-empresa/",
+  "Cómo acceder al Portal de Trabajo bonaerense y revisar los datos de la empresa"
+ ],
+ "TRAM-135": [
+  "/tramites/poliza-digital-art-empleador/",
+  "Cómo verificar la póliza digital de la ART contratada por la empresa"
+ ],
+ "TRAM-136": [
+  "/tramites/consultar-alicuota-art-cuit/",
+  "Cómo consultar la alícuota de la ART por CUIT del empleador"
+ ],
+ "TRAM-137": [
+  "/tramites/ventanilla-electronica-srt-notificaciones/",
+  "Cómo consultar las comunicaciones de la SRT en la Ventanilla Electrónica"
+ ],
+ "TRAM-138": [
+  "/tramites/alta-personal-casas-particulares-por-hora/",
+  "Cómo registrar en ARCA a una persona que trabaja pocas horas por semana en casa"
+ ],
+ "TRAM-140": [
+  "/tramites/escala-salarial-casas-particulares/",
+  "Cómo buscar la escala salarial de casas particulares según categoría y modalidad"
+ ],
+ "TRAM-141": [
+  "/tramites/modificar-horas-casas-particulares-arca/",
+  "Cómo actualizar en ARCA las horas semanales del personal de casas particulares"
+ ],
+ "TRAM-142": [
+  "/tramites/recibo-sueldo-digital-casas-particulares/",
+  "Cómo generar el recibo de sueldo de una empleada de casas particulares"
+ ],
+ "TRAM-143": [
+  "/tramites/pagar-aportes-casas-particulares-arca/",
+  "Cómo consultar y pagar los aportes de casas particulares por período"
+ ],
+ "TRAM-144": [
+  "/tramites/consultar-art-personal-domestico/",
+  "Cómo saber qué ART tiene el personal de casas particulares"
+ ],
+ "TRAM-145": [
+  "/tramites/licencia-maternidad-casas-particulares-empleador/",
+  "Qué debe completar el empleador para una licencia por maternidad en casas particulares"
+ ],
+ "TRAM-146": [
+  "/tramites/constancia-baja-renuncia-casas-particulares/",
+  "Cómo descargar la constancia de baja de casas particulares después de una renuncia"
+ ],
+ "TRAM-147": [
+  "/tramites/citacion-tribunal-casas-particulares-caba/",
+  "Cómo identificar una citación del Tribunal de Casas Particulares en CABA"
+ ],
+ "TRAM-149": [
+  "/tramites/buscar-juzgado-familia-provincia-buenos-aires/",
+  "Cómo ubicar un Juzgado de Familia bonaerense por localidad y departamento judicial"
+ ],
+ "TRAM-150": [
+  "/tramites/ver-adjuntos-cedula-electronica-scba/",
+  "Cómo ver los adjuntos de una cédula de la Provincia con código verificador"
+ ],
+ "TRAM-151": [
+  "/tramites/verificar-mediador-registro-nacional/",
+  "Cómo comprobar si el mediador que me citó figura en el registro nacional"
+ ],
+ "TRAM-152": [
+  "/tramites/buscar-abogado-matricula-cpacf/",
+  "Cómo buscar a un abogado por nombre o matrícula en el CPACF"
+ ],
+ "TRAM-153": [
+  "/tramites/seguimiento-denuncia-penal-fiscalia-provincia/",
+  "Cómo consultar el estado de una denuncia propia ante el Ministerio Público bonaerense"
+ ],
+ "TRAM-154": [
+  "/tramites/descargar-notificacion-acuse-tad-caba/",
+  "Cómo descargar una notificación y su acuse de recibo en TAD de CABA"
+ ],
+ "TRAM-155": [
+  "/tramites/averiguar-testamento-registrado-caba/",
+  "Cómo consultar en CABA si un familiar fallecido dejó un testamento registrado"
+ ],
+ "TRAM-156": [
+  "/tramites/rectificar-error-nombre-partida-caba/",
+  "Cómo consultar si un error de nombre en una partida de CABA se puede corregir en el Registro Civil"
+ ],
+ "TRAM-157": [
+  "/tramites/rectificar-partida-nacimiento-provincia-buenos-aires/",
+  "Qué documentación reunir para rectificar una partida de nacimiento en Provincia"
  ]
 }
