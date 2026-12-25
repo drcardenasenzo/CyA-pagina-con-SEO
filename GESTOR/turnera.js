@@ -202,7 +202,9 @@ async function connect(action='sync',body={}){
    const result=await services.online(action,body);
    if(abort.signal.aborted)return;
    connection=result;connectionLabel();
+   if(sheet.open&&$('#connect-error')&&$('[data-act="checkServices"]'))connections();
    if(action==='link'||action==='mercadopago'){
+     services.refreshNotices?.();
      if(sheet.open)connections();
      toast(action==='link'?'Google Calendar y Meet conectados.':'Cuenta de Mercado Pago conectada.');
      refreshMonth(true);
@@ -335,7 +337,7 @@ async function operation(k){
   if(k==='move'&&r.turn)day=r.turn.day;
   if(sheet.open&&activeTurn===b)await openBooking(b.id);
   toast(r.pending?'Sincronización pendiente.':k==='notice'?'Correo enviado.':k==='move'?'Turno reprogramado.':k==='recheck'?'Verificación terminada.':'Estado actualizado.');
-  refreshMonth(true);services.refreshCash?.();
+  refreshMonth(true);services.refreshCash?.();services.refreshNotices?.();
  }catch(e){
   if(sheet.open&&b&&k!=='texts')bookingDetail(b);
   toast(e.message||'No se pudo completar la operación.');
@@ -490,6 +492,7 @@ function actions(act,k,btn){
    services.online('monitor',{}).then(monitor=>{
      if(abort.signal.aborted)return;
      connection={...connection,monitor};connectionLabel();
+     services.refreshNotices?.();
      if(btn.isConnected&&sheet.open)connections();
    }).catch(()=>{if(btn.isConnected){btn.disabled=false;btn.textContent='Reintentar';toast('No se pudo consultar el estado.')}});return;
  }
@@ -569,6 +572,7 @@ for(const [target,name] of [[window,'online'],[window,'focus'],[document,'visibi
 }
 return {
  openBooking,
+ openConnections:connections,
  show(){restore();draw();connect();refreshMonth(true)},
  hide(){
    dialogSeq++;activeTurn=null;changing=null;dismiss();clearTimeout(toastTimer);root.append($('#notice'));

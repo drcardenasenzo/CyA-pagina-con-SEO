@@ -5087,8 +5087,9 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
     html[data-theme] #app-container main#canvas[data-page=turnera]{background-image:none}
     #canvas[data-page=turnera] .mountain,body:has(#app-container:not(.hidden) #canvas[data-page=turnera]) #wallpaper{display:none}
     #turnera-view{min-width:0}
-    body:has(#canvas[data-page=turnera]) #desktop-tabs:not(.tracking):not(:focus-within) .desktop-lens{visibility:hidden}
+    body:has(#canvas:is([data-page=turnera],[data-page=notifications])) #desktop-tabs:not(.tracking):not(:focus-within) .desktop-lens{visibility:hidden}
   </style>
+  <link rel="stylesheet" href="./notificaciones.css?v=nt1">
 </head>
 <body>
   <!-- Lucide Static 1.95.0 · https://lucide.dev
@@ -5167,6 +5168,10 @@ SOFTWARE.
     <g id="i-logout"><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></g>
     <g id="i-calendar"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></g>
     <g id="i-turnera"><path d="M8 2v4m8-4v4M3 9h17M9 21H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h11a3 3 0 0 1 3 3v2"/><circle cx="16.5" cy="16.5" r="5.5"/><path d="M16.5 13.6v3l1.8 1.2"/></g>
+    <g id="i-bell"><path d="M5.7 10.3a6.3 6.3 0 0 1 12.6 0c0 3.1.8 4.1 1.8 5.7.6 1 .1 1.9-1.1 1.9H5c-1.2 0-1.7-.9-1.1-1.9 1-1.6 1.8-2.6 1.8-5.7ZM10 20.5a2.6 2.6 0 0 0 4 0M12 2v1.8"/></g>
+    <g id="i-incident"><path d="M10.2 4.3a2.1 2.1 0 0 1 3.6 0l8 13.4a2 2 0 0 1-1.8 3H4a2 2 0 0 1-1.8-3ZM12 9v4.5m0 3.6v.1"/></g>
+    <g id="i-read-all"><path d="m2 12 4 4 8-9m-4 7 3 3 9-10"/></g>
+    <g id="i-refresh"><path d="M20 10a8 8 0 1 0-.6 6M20 4v6h-6"/></g>
     <g id="i-plus"><path d="M5 12h14" /><path d="M12 5v14" /></g>
     <g id="i-wallet"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></g>
     <g id="i-card"><rect width="20" height="14" x="2" y="5" rx="2" /><line x1="2" x2="22" y1="10" y2="10" /><path d="M6 14h2" /></g>
@@ -5280,7 +5285,9 @@ SOFTWARE.
               <div id="period-months"></div><div class="period-links"><button class="link" id="period-current">Mes actual</button><button class="link" id="period-clear">Sin fecha final</button></div>
             </div>
           </div>
-       <div id="appearance">        <button id="privacy" class="icon" aria-label="Ocultar importes" title="Ocultar importes"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-eye"/></svg></button>
+       <div id="appearance">
+        <button type="button" id="notice-bell" class="icon" aria-label="Notificaciones" title="Notificaciones" aria-haspopup="dialog" aria-controls="notice-popup" aria-expanded="false" popovertarget="notice-popup"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bell"/></svg><span id="notice-badge" aria-hidden="true" hidden></span></button>
+        <button id="privacy" class="icon" aria-label="Ocultar importes" title="Ocultar importes"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-eye"/></svg></button>
         <button type="button" id="theme-switch" class="icon" aria-label="Modo oscuro" aria-pressed="false" title="Activar modo oscuro"></button>
        </div>
        </div>
@@ -5358,6 +5365,21 @@ SOFTWARE.
 
         <section id="calculator-view" aria-label="Calculadora de honorarios" hidden></section>
         <section id="turnera-view" aria-label="Turnera" hidden></section>
+        <section id="notifications-view" aria-label="Notificaciones" hidden>
+          <div class="notice-toolbar">
+            <div id="notice-filters" role="group" aria-label="Filtrar notificaciones">
+              <button data-filter="all" aria-pressed="true">Todas</button>
+              <button data-filter="unread" aria-pressed="false">Sin leer</button>
+              <button data-filter="agenda" aria-pressed="false">Agenda</button>
+              <button data-filter="turnera" aria-pressed="false">Turnera</button>
+            </div>
+            <div class="notice-actions">
+              <button class="notice-all" title="Marcar todas como leídas"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-read-all"/></svg>Marcar todas como leídas</button>
+              <button id="notice-refresh" class="notice-tool" aria-label="Actualizar notificaciones" title="Actualizar"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-refresh"/></svg></button>
+            </div>
+          </div>
+          <div id="notice-list"></div>
+        </section>
         <section id="budgets-view" aria-label="Presupuestos" hidden>
           <div class="v3-quote-tools"><nav class="quote-tabs segmented" aria-label="Pasos del presupuesto">
             <button data-go="budgets">Honorarios</button><button data-go="costs">Costos</button><button data-go="preview">Vista previa</button>
@@ -5441,6 +5463,15 @@ SOFTWARE.
       </div>
     </main>
   </div>
+  <div id="notice-popup" popover="auto" role="dialog" aria-labelledby="notice-heading">
+    <div class="notice-toolbar">
+      <h2 id="notice-heading">Notificaciones</h2>
+      <button class="notice-tool notice-all" title="Marcar todas como leídas" aria-label="Marcar todas como leídas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-read-all"/></svg></button>
+      <button class="notice-tool" title="Cerrar" aria-label="Cerrar notificaciones" popovertarget="notice-popup" popovertargetaction="hide"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div id="notice-latest"></div>
+    <button id="notice-more">Ver todas las notificaciones</button>
+  </div>
   <dialog id="finder" aria-label="Buscar en el gestor">
     <div class="finder-input">
       <svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-search"/></svg>
@@ -5494,7 +5525,8 @@ SOFTWARE.
   <script src="./honorarios-pdf.js?v=hc16"></script>
   <script src="./calculadora.js?v=hc16"></script>
   <script src="./turnera-modelo.js?v=tu23"></script>
-  <script src="./turnera.js?v=tu23"></script>
+  <script src="./turnera.js?v=tu24"></script>
+  <script src="./notificaciones.js?v=nt1"></script>
   <script>
   (() => {
     'use strict';
@@ -5537,6 +5569,9 @@ SOFTWARE.
       }],
       turnera: ["Turnera","turnera","turnera",{
         "Turnera": [["turnera","turnera","Disponibilidad y honorarios de consultas"]]
+      }],
+      notifications: ["Notificaciones","bell","notifications",{
+        "Notificaciones": [["notifications","bell","Avisos de agenda y turnera"]]
       }],
       links: ["Enlaces","link","links",{
         "Sitio del estudio": [["links","link","Todos los enlaces"]]
@@ -5661,6 +5696,7 @@ SOFTWARE.
       const saved={top:canvas.scrollTop,kind:state.kind,month:state.month};
       if(state.view==="month")saved.search=el("records-search").value;
       if(state.view==="calendar")Object.assign(saved,{selectedDay,dayChosen});
+      if(state.view==="notifications")saved.filter=notices?.filter;
       if(!el("clients-view").hidden)saved.directory={clientQuery,clientScroll,billText,billFilter,archivedPlans,openRecord};
       viewMemory.set(viewIndex,saved);
       if(viewMemory.size>50)viewMemory.delete(viewMemory.keys().next().value);
@@ -5673,6 +5709,7 @@ SOFTWARE.
       for(const index of viewMemory.keys())if(index>=viewIndex)viewMemory.delete(index);
     }
     function closeTopLayer(){
+      if(notices?.close())return true;
       if(state.view==="turnera"&&turnera?.closeTop())return true;
       const dialog=document.querySelector("dialog[open]");
       if(dialog){
@@ -5808,6 +5845,7 @@ SOFTWARE.
             return done;
           },
           agenda:turneraAgenda,online:turneraOnline,refreshCash:()=>refreshTurnCash(true),
+          refreshNotices:()=>notices?.refreshTurns(),
           showDay(day){setView("calendar");calendarDay(day,true)},
           scrollTop:()=>canvas.scrollTo(0,0)
         });
@@ -5844,7 +5882,8 @@ SOFTWARE.
         console.error("Calculadora",error.name);
       }
     }
-    function showView(page,kind,key,saved){
+    function showView(page,kind,key,saved,targetDay){
+      notices?.close();
       if(!saved)visitView(page);
       if(key==='till'||key==='finance')refreshTurnCash();
       if(saved?.month)state.month=saved.month;
@@ -5860,7 +5899,7 @@ SOFTWARE.
       el("page-title").textContent=financeTitles[page]||title;
       displayFinance(page);
       if(was==="turnera"&&key!=="turnera")turnera?.hide();
-      for(const area of ["clients","budgets","calculator","links","calendar","turnera"])el(area+"-view").hidden=key!==area;
+      for(const area of ["clients","budgets","calculator","links","calendar","turnera","notifications"])el(area+"-view").hidden=key!==area;
       el("records-search").value=saved?.search||"";
       el("kind").value=kind;syncKind();
       const directory=key==="clients"||key==="till";
@@ -5879,19 +5918,22 @@ SOFTWARE.
       }
       if(key==="calendar"){
         dayChosen=!!saved?.dayChosen;
-        if(saved?.selectedDay)selectedDay=saved.selectedDay;
+        if(targetDay)selectedDay=targetDay;
+        else if(saved?.selectedDay)selectedDay=saved.selectedDay;
         else if(page==="today"||was==="today")selectedDay=localDate();
-        renderCalendar();
+        if(targetDay)calendarDay(targetDay,true);
+        else renderCalendar();
       }
       if(key==="calculator")openFeeCalculator();
       if(key==="turnera")openTurnera();
+      if(key==="notifications")notices?.show(saved?.filter);
       if(key==="links")renderSiteLinks();
       if(key==="finance")renderAll();
       el("privacy").hidden=key!=="finance";
       el("privacy").setAttribute("aria-pressed",String(state.masked));
-      canvas.scrollTo(0,saved?.top||0);
+      if(!targetDay)canvas.scrollTo(0,saved?.top||0);
       if(page!==was&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
-        const order=["finance","clients","till","calendar","turnera","budgets","calculator","links"];
+        const order=["finance","clients","till","calendar","turnera","notifications","budgets","calculator","links"];
         const direction=before?Math.sign(order.indexOf(key)-order.indexOf(before)):0;
         const easing=motionCurve("glide");
         for(const p of canvas.querySelectorAll(".wrap > section:not([hidden])")){
@@ -6517,6 +6559,7 @@ SOFTWARE.
         try{
           await requestCalendar(c,query);
           c.last=0;c.events=c.events.filter(x=>x.google.id!==id);
+          notices?.refreshAgenda();
           done();
           if(!c.loading)refreshGoogle(c,selectedDay.slice(0,7),true);
         }catch(err){reportCalendarError(err);refreshGoogle(c,selectedDay.slice(0,7),true)}
@@ -7080,6 +7123,7 @@ SOFTWARE.
       state.cash=value.cash||emptyCash();
       state.events=value.events||[];
       state.turnera=value.turnera;
+      notices?.update();
     }
     const idSides=["front","back"];
     const dniNumber=p=>String(p.dni||"").replace(/[.\s-]/g,"");
@@ -9089,6 +9133,40 @@ SOFTWARE.
       }catch(error){showToast(error.message,"error")}
     }
 
+    // Avisos del estudio. La consulta corta no cambia el mes abierto en Calendario.
+    async function noticeAgenda(c,from,to,force){
+      if(!force&&!c.failed&&c.key===from.slice(0,7)&&c.key===CyATurneraModelo.plus(to,-1).slice(0,7)&&Date.now()-c.last<60000)
+        return c.events.map(e=>e.google);
+      const rows=[];
+      let page;
+      do{
+        const data=await requestCalendar(c,{op:"list",from:from+"T00:00:00-03:00",to:to+"T00:00:00-03:00",page});
+        if(locked||!state.ready)throw Error("Sesión cerrada");
+        rows.push(...data.items||[]);
+        page=data.nextPageToken;
+      }while(page);
+      return rows;
+    }
+    const notices=window.CyANotificaciones?.mount({
+      el,create,icon,toast:showToast,
+      local:()=>state.events||[],calendars:()=>calendars,agenda:noticeAgenda,
+      online:body=>turneraOnline("action",body),
+      prepare(){hideBudgetMenu();periodMenu(false);dismissClientActions();profile(false)},
+      navigate(item,mark){
+        if(locked||!state.ready||writing)return;
+        leaveClient(()=>{
+          if(!item)return showView("notifications","all","notifications");
+          mark();
+          if(item.source==="agenda"){
+            showView("calendar","all","calendar",undefined,item.day);
+          }else{
+            if(state.view!=="turnera")setView("turnera");
+            if(item.booking)turnera?.openBooking(item.booking);
+            else turnera?.openConnections();
+          }
+        });
+      }
+    });
     let encryptedDirectory,accounts,activeEmail,cloudCipher,locked=false,stale=false;
     let sessionUid,stopWatching,signingOut=false;
     const loginError=msg=>{el("login-error").textContent=msg;el("login-error").classList.toggle("hidden",!msg)};
@@ -9105,6 +9183,7 @@ SOFTWARE.
     }
     function hideBook(){
       locked=true;state.ready=false;dirtyClient=false;writing=false;storageKey=null;
+      notices?.reset();
       viewMemory.clear();openRecord=null;
       hideBudgetMenu();feeCalculator?.reset();feeCalculator=null;
       turnCash=[];turnCashLast=0;turnCashFailed=false;turnera?.reset();turnera=null;state.turnera=undefined;
@@ -9217,6 +9296,7 @@ SOFTWARE.
       portrait.restore();
       state.ready=true;
       setupCalendars();
+      notices?.start(sessionUid);
       refreshTurnCash(true);
       startViews();
       stopWatching=Cloud.watch(receive,accessFailed);
@@ -9306,6 +9386,7 @@ SOFTWARE.
       try{
         await requestCalendar(c,{op:"delete",id:entry.google.id,etag:entry.google.etag});
         c.events=c.events.filter(x=>x.google.id!==entry.google.id);
+        notices?.refreshAgenda();
         showToast("Evento eliminado de Google Calendar.");
       }catch(e){reportCalendarError(e)}
       c.last=0;renderCalendar();if(!c.loading)refreshGoogle(c,selectedDay.slice(0,7),true);
@@ -9582,6 +9663,7 @@ SOFTWARE.
       const defaults={
         home:"saldo ingresos egresos resumen flujo de caja",
         turnera:"turnos consultas disponibilidad reservas horarios asesorías mercado pago",
+        notifications:"avisos alertas campana audiencias mediaciones vencimientos sin leer",
         current:"directorio fichas personas causas",collections:"cobros cuotas pagos honorarios",
         calendar:"agenda citas eventos",budgets:"honorarios cotización",calculator:"honorarios ley 27423 27 423 escala alimentos sucesiones UMA regulación arancel acuerdos mediación extrajudicial homologación pretensión",links:"sitio web",
         month:"registros ingresos egresos",past:"inactivos",filed:"archivados",today:"agenda hoy"
@@ -9753,6 +9835,7 @@ SOFTWARE.
     }
     function searchGestor(){
       if(!state.ready||locked||writing||document.querySelector("dialog[open]"))return;
+      notices?.close();
       searchOrigin=document.activeElement;
       hideBudgetMenu();periodMenu(false);dismissClientActions();profile(false);drawer(false);
       app.classList.add("finding");
