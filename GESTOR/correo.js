@@ -439,10 +439,11 @@
       const version=seq;processing=true;
       try{
         await api.work().saveMail(config,config.v);
-        if(version===seq){after();api.toast('Cambios guardados.')}
       }catch(err){
         if(version===seq)tell(err.message==='size'?'Las plantillas ocupan demasiado espacio. Reducí el código HTML.':'No se guardó. Revisá si hubo cambios en otro dispositivo.');
+        return;
       }finally{processing=false}
+      if(version===seq){after();api.toast('Cambios guardados.')}
     }
     function saveTemplate(){
       if(editor.version!==cfg.v)return tell('Las plantillas cambiaron. Volvé a abrir el editor.');
@@ -480,7 +481,10 @@
         const next={...cfg,from:M.office,bank:$('#co-bank').value.trim(),alerts:$('#co-alerts').checked};
         for(const key of ['deadline','before','after'])next[key]=Number($('#co-'+key).value);
         if(!(next.before<next.deadline&&next.deadline<next.after))return tell('El recordatorio debe ser anterior al vencimiento y el aviso de saldo, posterior.');
-        save(next,()=>{if(!edited)fresh();draw()});
+        save(next,()=>{
+          if(!edited)fresh(draft.template.id);
+          openView('redactar');
+        });
       };
     }
     function history(){
