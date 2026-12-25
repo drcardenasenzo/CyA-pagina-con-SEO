@@ -1,7 +1,7 @@
 // Solo la interfaz y los iconos del gestor. No se interceptan otras rutas.
-const cacheName="cya-gestor-shell-v42";
+const cacheName="cya-gestor-shell-v43";
 const files=["index.html","honorarios.js?v=hc16","honorarios-pdf.js?v=hc17r1","calculadora.js?v=hc17r1","borradores.js?v=br1r1","calculadora.css?v=hc16","cloud.js?v=ar1","manifest.webmanifest?v=ca13","icon-192.png?v=ca13","icon-512.png?v=ca13","icon-maskable.png?v=ca13","favicon-32.png?v=ca13","favicon-64.png?v=ca13","apple-touch-icon.png?v=ca13","montana-bacf7da47a.png"]
-  .concat(["turnera.js?v=tu26","turnera-modelo.js?v=tu23","turnera.css?v=tu24","facturacion.js?v=fa4","facturacion.css?v=fa2","notificaciones.js?v=nt3correo","notificaciones.css?v=nt3"])
+  .concat(["turnera.js?v=tu27","turnera-modelo.js?v=tu27","turnera.css?v=tu27","facturacion.js?v=fa4","facturacion.css?v=fa2","notificaciones.js?v=nt3correo","notificaciones.css?v=nt3"])
   .concat(["vendor/purify-3.5.2.min.js","correo-modelo.js?v=co4","correo.js?v=co5","correo.css?v=co5"])
   .concat(["correo/puente-01.png","correo/avenida-01.png","correo/portico-01.png"])
   .concat(["inicio.js?v=in4"])

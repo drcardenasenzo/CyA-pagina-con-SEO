@@ -429,3 +429,36 @@ dialog[open]{animation:arrive .25s var(--curve)}dialog::backdrop{background:#101
 .ref-pay{display:block;overflow-wrap:anywhere;line-height:1.5;margin:8px 0;color:var(--muted)}
 .story{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
 #lead-extra[hidden]{display:none}
+
+/* Tarifas por rama en la sección Honorarios del gestor. */
+.charges .fee-selector{margin-top:17px}
+.charges .fee-selector button{display:flex;gap:10px;min-height:48px;padding:11px 14px;font-weight:510}
+.charges .fee-selector+.info{margin:11px 0 0;line-height:1.42;font-size:.91rem}
+.charges #fee-dirty{white-space:nowrap;font-size:.8rem;color:var(--sub)}
+.charges .fee-members summary{display:inline-flex;gap:6px;padding:12px 0 0;min-height:30px;font-size:.88rem;color:var(--sub)}
+.charges .fee-members p{font-size:.86rem;padding:6px 0 0;color:var(--muted)}
+.charges .service+.service{margin-top:14px}
+.charges .scoped-fields{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:16px;align-items:end}
+.charges .scope-total{min-width:0;text-align:right;align-self:end}
+.charges .scope-total small{display:block;margin-bottom:9px;font-size:.89rem;font-weight:465}
+.charges .scope-total strong{display:flex;align-items:center;justify-content:flex-end;min-height:46px;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.03em;font-weight:590}
+.charges .scoped-fields+.outcome{padding:1px 0 2px}
+.charges .compound:has(input[aria-invalid="true"]){border-color:var(--warning)}
+.charges .scoped-fields input::placeholder{color:var(--muted)}
+.charges #reset-scope{color:var(--accent);margin-top:9px}
+.charges .receipt-preview .field{margin-top:13px}
+.fee-choices .topic{gap:12px;justify-content:space-between;min-height:48px;font-weight:455}
+.fee-choices .topic[aria-pressed="true"]{font-weight:600}
+.fee-choices .topic small{display:block;font-weight:420;margin-top:3px}
+.fee-choices section:first-child .topic{border:0}
+@media(max-width:760px){
+ .charges:has(.scoped-fields) .save-top{display:flex}
+ .charges:has(.scoped-fields) .save-bottom{display:none}
+}
+@container turnera (max-width:394px){
+ .charges .scoped-fields{gap:9px;grid-template-columns:1.1fr 1fr}
+ .charges .scoped-fields .compound{padding:0 8px;gap:3px}
+ .charges .scope-total strong{font-size:.92rem}
+ .charges .scoped-fields input{padding-inline:0}
+ .charges .card>header{flex-wrap:wrap;gap:6px}
+}

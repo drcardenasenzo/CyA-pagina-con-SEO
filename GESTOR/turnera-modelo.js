@@ -42,7 +42,7 @@ const CyATurneraModelo=(()=>{
  const now=()=>argentina.format(new Date());
  const defaults=(today=now().slice(0,10))=>({
    live:true,from:today.slice(0,7)+'-01',until:plus(shift(today,13)+'-01',-1),buffer:120,notice:24,step:30,term:0,bps:amounts[0].bps,iva:2100,
-   disabled:[],formats:[
+   disabled:[],feesByArea:{},formats:[
     {key:'call',title:'Llamada',via:'Por teléfono',icon:'phone',duration:30,net:3000000,active:true},
     {key:'video',title:'Videollamada',via:'Google Meet',icon:'video',duration:30,net:5000000,active:true},
     {key:'office',title:'Presencial',via:'En el estudio',icon:'building',duration:50,net:8000000,active:true}
@@ -53,8 +53,8 @@ const CyATurneraModelo=(()=>{
  });
  // Mantener separados los ajustes permanentes, los eventos de Google y las pruebas del cliente.
  const preferences=state=>{
-   const {live,buffer,notice,step,term,bps,iva,disabled,formats,rules,closed,custom,overrides}=state;
-   return structuredClone({live,buffer,notice,step,term,bps,iva,disabled,formats,rules,closed,custom,overrides});
+   const {live,buffer,notice,step,term,bps,iva,disabled,formats,rules,closed,custom,overrides,feesByArea}=state;
+   return structuredClone({live,buffer,notice,step,term,bps,iva,disabled,formats,rules,closed,custom,overrides,feesByArea});
  };
  function restore(saved,today){
    const state=defaults(today);
@@ -68,9 +68,48 @@ const CyATurneraModelo=(()=>{
    if(![10,15,20,30,45,60].includes(state.step))state.step=30;
    return state;
  }
- const fee=(state,fmt)=>price(fmt.net,state.bps,state.iva);
+ // Cada tema conserva el nombre que se guarda en la consulta. Los grupos
+ // solo agregan un nivel de precios, sin alterar la lista del consultante.
+ const feeGroups=[
+   [...areas[0]],
+   ['Sucesiones y patrimonio','Sucesiones','Donaciones','Cuestiones patrimoniales'],
+   ['Derecho laboral','Derecho laboral · empleadores','Derecho laboral · trabajadores','Accidentes laborales']
+ ];
+ const topics=areas.flatMap(group=>group.slice(1));
+ const parentFor=Object.fromEntries(feeGroups.flatMap(([name,...list])=>list.map(t=>[t,name])));
+ const branches=[...feeGroups.map(g=>g[0]),...topics.filter(t=>!parentFor[t])].sort((a,b)=>a.localeCompare(b,'es'));
+ const feeScopes=[...branches,...Object.keys(parentFor)];
+ function validFees(data){
+   const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+   return record(data)&&Object.entries(data).every(([scope,values])=>
+     feeScopes.includes(scope)&&record(values)&&Object.keys(values).length>0&&
+     Object.entries(values).every(([kind,net])=>['call','video','office'].includes(kind)&&Number.isSafeInteger(net)&&net>0&&net<=1e9));
+ }
+ // Un campo sin valor sigue la tarifa de su rama y, en última instancia,
+ // la general. Nunca se copian al guardar los importes heredados.
+ const feeSource=(state,kind,scope)=>{
+   const rules=state.feesByArea;
+   if(!scope||!rules)return '';
+   if(rules[scope]?.[kind]!=null)return scope;
+   const parent=parentFor[scope];
+   return parent&&rules[parent]?.[kind]!=null?parent:'';
+ };
+ const netFor=(state,fmt,scope)=>{
+   const source=feeSource(state,fmt.key,scope);
+   return source?state.feesByArea[source][fmt.key]:fmt.net;
+ };
+ const fee=(state,fmt,scope)=>price(netFor(state,fmt,scope),state.bps,state.iva);
+ function publicFormat(state,fmt){
+   const payment=fee(state,fmt),totalsByArea={};
+   for(const topic of topics){
+     if(state.disabled.includes(topic)||!feeSource(state,fmt.key,topic))continue;
+     totalsByArea[topic]=fee(state,fmt,topic).total;
+   }
+   return {...fmt,payment,totalsByArea};
+ }
  function makeBooking(state,person,fmt,day,start,id){
-   return {id,person:{...person},format:{...fmt},day,start,end:start+fmt.duration,face:fmt.key==='office',payment:fee(state,fmt)};
+   const payment=fee(state,fmt,person.area);
+   return {id,person:{...person},format:{...fmt,net:payment.net},day,start,end:start+fmt.duration,face:fmt.key==='office',payment};
  }
  // Dividir eventos de varios días por medianoches locales. El fin es exclusivo.
  function agendaRows(month,items){
@@ -132,6 +171,7 @@ const CyATurneraModelo=(()=>{
    return {title:'Consulta · '+b.person.name,where:b.format.key==='video'?'Google Meet':b.format.key==='office'?'Estudio jurídico':'Llamada al '+b.person.phone,
      day:b.day,start:b.start,end:b.end,guest:b.person.email};
  }
- return {amounts,areas,names,months,pad,plus,week,shift,fullMonth,longDay,monthDays,time,minutes,money,price,fee,now,restore,preferences,agendaRows,defaults,makeBooking,intervals,slots,first,invitation};
+ return {amounts,areas,names,months,pad,plus,week,shift,fullMonth,longDay,monthDays,time,minutes,money,price,fee,now,restore,preferences,agendaRows,defaults,makeBooking,intervals,slots,first,invitation,
+   feeGroups,branches,parentFor,feeScopes,validFees,feeSource,netFor,publicFormat};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=CyATurneraModelo;

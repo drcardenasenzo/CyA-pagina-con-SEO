@@ -2,7 +2,7 @@
 window.mountCyATurnera=function(host,services){
 
 const light=host.shadowRoot||host.attachShadow({mode:'open'});
-light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu24"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
+light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu27"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
 const M=CyATurneraModelo, $=s=>light.querySelector(s), $$=s=>[...light.querySelectorAll(s)];
 const root=$('#turnera-root'), abort=new AbortController();
 const syncTheme=()=>root.dataset.theme=document.documentElement.dataset.theme;
@@ -431,23 +431,74 @@ function config(){
  ${button('configSave','Guardar','primary wide')}`);
 }
 
+let feeScope='',demoMode=1;
+const generalLabel='Honorarios generales';
 function draft(){
- return {term:state.term,bps:state.bps,iva:state.iva,formats:state.formats.map(f=>({...f}))};
+ return {term:state.term,bps:state.bps,iva:state.iva,formats:state.formats.map(f=>({...f})),feesByArea:structuredClone(state.feesByArea)};
+}
+function feePicker(){
+ if(!recalc())return toast('Revise los valores marcados antes de cambiar de rama.');
+ const custom=Object.keys(pricing.feesByArea);
+ const block=(label,keys)=>{
+   if(!keys.length)return '';
+   return `<section>${label?'<h3>'+esc(label)+'</h3>':''}${keys.map(scope=>{
+     const chosen=scope===feeScope, index=M.feeScopes.indexOf(scope);
+     const suffix=state.disabled.includes(scope)?'<small>Tema desactivado</small>':'';
+     return button('setScope',`<span>${esc(scope||generalLabel)}${suffix}</span>${chosen?icon('tick',17):''}`,'topic',`data-key="${index}" aria-pressed="${chosen}"`);
+   }).join('')}</section>`;
+ };
+ const remaining=items=>items.filter(s=>!custom.includes(s));
+ modal('Rama o tema',`<label class="search">${icon('search')}<input type="search" id="search-fees" aria-label="Buscar rama o tema" placeholder="Buscar rama o tema" autocomplete="off"></label>
+ <div class="picklist fee-choices">${block('', [''])}${block('Con honorarios propios',custom)}
+ ${block('Ramas del derecho',remaining(M.branches))}
+ ${M.feeGroups.map(([name,...items])=>block(name+' · Temas',remaining(items))).join('')}</div>
+ <p class="info" id="fee-no-results" hidden>No se encontraron coincidencias.</p>`,'fee-picker');
+}
+function filterFees(q){
+ const clean=t=>t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim();
+ const search=clean(q);
+ let count=0;
+ for(const section of $$('.fee-choices section')){
+   const heading=section.querySelector('h3')?.textContent||'';
+   let show=false;
+   for(const item of section.querySelectorAll('button')){
+     item.hidden=!clean(heading+' '+item.textContent).includes(search);
+     if(!item.hidden){show=true;count++}
+   }
+   section.hidden=!show;
+ }
+ $('#fee-no-results').hidden=!!count;
+}
+function feeField(f,i){
+ const general=!feeScope;
+ const current=general?f.net:pricing.feesByArea[feeScope]?.[f.key];
+ const base=M.netFor(pricing,f,M.parentFor[feeScope]);
+ const indicator=general?button('onFormat','<i></i>','switch',`role="switch" aria-label="Ofrecer ${f.title}" aria-checked="${f.active}" data-key="${i}"`):`<small>${f.active?duration(f.duration):'Desactivada'}</small>`;
+ return `<section class="service"><header><h3>${icon(f.icon,19)}${f.title}</h3>${indicator}</header>
+ <div class="charge-fields${general?'':' scoped-fields'}">
+ <label class="field"><span>Neto deseado</span><span class="compound"><i>$</i><input aria-label="Neto deseado para ${f.title}" inputmode="decimal" id="net-${i}" value="${current?money(current).slice(1):''}" ${general?'':'placeholder="'+money(base).slice(1)+'"'}></span></label>
+ ${general?`<label class="field"><span>Duración</span><span class="compound"><input aria-label="Duración de ${f.title}" inputmode="numeric" id="length-${i}" value="${f.duration}"><i>min</i></span></label>`:`<div class="scope-total"><small>Precio final</small><strong id="price-${i}"></strong></div>`}</div>
+ <div class="outcome" id="result-${i}"></div></section>`;
 }
 function charges(){
  if(!pricing)pricing=draft();
+ const parent=M.parentFor[feeScope],members=M.feeGroups.find(g=>g[0]===feeScope);
+ const rule=feeScope?
+  `Complete solo los netos que desee cambiar. Los campos vacíos siguen ${parent?'la tarifa de '+esc(parent):'los honorarios generales'}.`:
+  'Indique cuánto desea recibir después de la comisión y su IVA. Elija una rama o un tema para asignarle otros valores.';
  return `<div class="desk-grid settings charges">
- <div class="card"><header><h2>Honorarios por consulta</h2></header><p class="info">Indique cuánto desea recibir después de la comisión y su IVA.</p>
- ${pricing.formats.map((f,i)=>`<section class="service"><header><h3>${icon(f.icon,19)}${f.title}</h3>${button('onFormat','<i></i>','switch',`role="switch" aria-label="Ofrecer ${f.title}" aria-checked="${f.active}" data-key="${i}"`)}</header>
- <div class="charge-fields"><label class="field"><span>Neto deseado</span><span class="compound"><i>$</i><input aria-label="Neto deseado para ${f.title}" inputmode="decimal" id="net-${i}" value="${money(f.net).slice(1)}"></span></label>
- <label class="field"><span>Duración</span><span class="compound"><input aria-label="Duración de ${f.title}" inputmode="numeric" id="length-${i}" value="${f.duration}"><i>min</i></span></label></div>
- <div class="outcome" id="result-${i}"></div></section>`).join('')}
+ <div class="card"><header><h2>Honorarios por consulta</h2><small id="fee-dirty" hidden>Sin guardar</small></header>
+ <div class="field fee-selector"><span>Rama o tema</span>${button('chooseFee',`<span>${esc(feeScope||generalLabel)}</span>${icon('down',18)}`,'selectlike','aria-haspopup="dialog"')}</div>
+ <p class="info">${rule}</p>
+ ${members?`<details class="fee-members"><summary>Temas incluidos${icon('down',15)}</summary><p>${members.slice(1).map(esc).join(' · ')}</p></details>`:''}
+ ${pricing.formats.map(feeField).join('')}
+ ${feeScope?button('clearScope',parent?'Usar los valores de la rama':'Usar los honorarios generales','text wide','id="reset-scope"'):''}
  <div class="dialog-actions">${button('areas','Temas de consulta','soft')}${button('saveFees','Guardar cambios','primary save-top')}</div></div>
  <div class="column"><div class="card"><h2>Mercado Pago</h2>
  <label class="field"><span>Plazo de acreditación</span><select id="term">${M.amounts.map((x,i)=>`<option value="${i}"${selected(pricing.term===i)}>${x.label} · ${pct(x.bps)} + IVA</option>`).join('')}<option value="4"${selected(pricing.term===4)}>Tarifa personalizada</option></select></label>
  <div class="pair ratepair">${textinput('rate','Comisión (%)',`inputmode="decimal" value="${String(pricing.bps/100).replace('.',',')}"`)}${textinput('vat','IVA (%)',`inputmode="decimal" value="${String(pricing.iva/100).replace('.',',')}"`)}</div>
- <p class="info">Elija el plazo que usa en Mercado Pago. Cambiarlo aquí solo ajusta el precio de la consulta. El cálculo excluye retenciones y financiación.</p></div>
- <div class="card receipt-preview"><h2>Detalle del cobro</h2><label class="field"><span>Modalidad</span><select id="demoFormat">${pricing.formats.map((f,i)=>`<option value="${i}"${selected(i===1)}>${f.title}</option>`).join('')}</select></label>
+ <p class="info">La comisión se aplica a todas las ramas. El cálculo excluye retenciones y financiación. Cambiar el plazo aquí solo ajusta el precio de la consulta.</p></div>
+ <div class="card receipt-preview"><h2>Detalle del cobro</h2><p class="info">${esc(feeScope||generalLabel)}</p><label class="field"><span>Modalidad</span><select id="demoFormat">${pricing.formats.map((f,i)=>`<option value="${i}"${selected(i===demoMode)}>${f.title}</option>`).join('')}</select></label>
  <div id="simBill"></div><p class="info">Mismo precio final con tarjeta en un pago o dinero en cuenta.</p></div>${button('saveFees','Guardar cambios','primary wide save-bottom')}</div>
  </div>`;
 }
@@ -457,27 +508,52 @@ function parseValue(text){
  return /^\d{1,8}([.,]\d{1,2})?$/.test(v)?Math.round(Number(v.replace(',','.'))*100):NaN;
 }
 function recalc(){
- if(!$('#term'))return;
- const temp=draft();
+ if(!$('#term')||!pricing)return false;
+ const temp=structuredClone(pricing);
  temp.bps=parseValue($('#rate').value);temp.iva=parseValue($('#vat').value);temp.term=Number($('#term').value);
- let valid=true;
+ const ratesOK=temp.bps>=0&&temp.bps<=5000&&temp.iva>=0&&temp.iva<=5000;
+ let valid=ratesOK;
+ demoMode=Number($('#demoFormat').value);
+ const special={};
+ if(feeScope)temp.feesByArea[feeScope]=special;
  temp.formats.forEach((f,i)=>{
-   f.net=parseValue($('#net-'+i).value);f.duration=Number($('#length-'+i).value);
-   f.active=$(`[data-act="onFormat"][data-key="${i}"]`).getAttribute('aria-checked')==='true';
-   const ok=f.net>0&&f.net<=1000000000&&Number.isInteger(f.duration)&&f.duration>=5&&f.duration<=300&&temp.bps>=0&&temp.bps<=5000&&temp.iva>=0&&temp.iva<=5000;
-   const p=ok?fee(temp,f):null;
-   $('#result-'+i).innerHTML=ok?row('Precio final',money(p.total)):'<small class="error">Ingrese un importe válido, una duración de 5 a 300 min y tasas del 0 al 50 %.</small>';
-   if(i===Number($('#demoFormat').value))$('#simBill').innerHTML=ok?costRows(p,true):'';
-   if(!ok)valid=false;
+   const field=$('#net-'+i),text=field.value.trim(),net=parseValue(text);
+   const inherit=!!feeScope&&text==='';
+   const amountOK=inherit||net>0&&net<=1e9;
+   if(!feeScope){
+     f.net=net;f.duration=Number($('#length-'+i).value);
+     f.active=$(`[data-act="onFormat"][data-key="${i}"]`).getAttribute('aria-checked')==='true';
+   }else if(!inherit&&amountOK)special[f.key]=net;
+   field.setAttribute('aria-invalid',String(!amountOK));
+   const ok=amountOK&&Number.isInteger(f.duration)&&f.duration>=5&&f.duration<=300&&ratesOK;
+   const p=ok?fee(temp,f,feeScope):null;
+   const source=M.feeSource(temp,f.key,feeScope);
+   const output=$('#result-'+i);
+   if(feeScope)$('#price-'+i).textContent=ok?money(p.total):'—';
+   if(!ok){
+     valid=false;
+     output.innerHTML='<small class="error">'+(!ratesOK?'Ingrese porcentajes de 0 a 50 %.':!amountOK?'Ingrese un neto mayor que cero y de hasta $10.000.000.':'La duración debe ser de 5 a 300 min.')+'</small>';
+   }else if(feeScope){
+     output.innerHTML='<small>'+esc(!inherit?'Importe propio':source?'Usa la tarifa de '+source:'Usa el honorario general')+'</small>';
+   }else output.innerHTML=row('Precio final',money(p.total));
+   if(i===demoMode)$('#simBill').innerHTML=ok?costRows(p,true):'';
  });
+ if(feeScope){
+   if(!Object.keys(special).length)delete temp.feesByArea[feeScope];
+   $('#reset-scope').hidden=!temp.feesByArea[feeScope]&&valid;
+ }
  if(valid)pricing=temp;
+ $('#fee-dirty').hidden=valid&&JSON.stringify(pricing)===JSON.stringify(draft());
  return valid;
 }
 function saveFees(){
  if(!recalc())return toast('Revise los valores marcados.');
  if(!pricing.formats.some(f=>f.active))return toast('Deje al menos una modalidad disponible.');
+ if(!M.validFees(pricing.feesByArea))return toast('Revise los importes de las ramas.');
+ const changed=JSON.stringify(pricing)!==JSON.stringify(draft());
  Object.assign(state,pricing);
- pricing=null;draw();toast('Honorarios actualizados.');
+ pricing=null;draw();
+ if(!changed)toast('Los honorarios ya están guardados.');
 }
 function areaSheet(){
  chosenAreas=[...state.disabled];
@@ -551,6 +627,15 @@ function actions(act,k,btn){
  case 'reopen':state.closed.splice(Number(k),1);draw();toast('Se aplican los horarios habituales.');return;
  case 'onFormat':btn.setAttribute('aria-checked',String(btn.getAttribute('aria-checked')!=='true'));recalc();return;
  case 'saveFees':saveFees();return;
+ case 'chooseFee':feePicker();return;
+ case 'setScope':{
+   feeScope=M.feeScopes[Number(k)]||'';
+   dismiss();draw();$('[data-act="chooseFee"]').focus({preventScroll:true});return;
+ }
+ case 'clearScope':{
+   for(const field of $$('.scoped-fields input'))field.value='';
+   recalc();return;
+ }
  case 'areas':areaSheet();return;
  case 'saveAreas':{
    const off=$$('.picklist input:not(:checked)').map(c=>topicList[Number(c.value)]);
@@ -571,6 +656,7 @@ light.addEventListener('input',e=>{
  if(el.dataset.idx!==undefined)scheduleEdit.ranges[+el.dataset.idx][+el.dataset.pos]=el.value?minutes(el.value):NaN;
  if(id==='from'&&$('#until')&&el.value>$('#until').value)$('#until').value=el.value;
  if(id==='lead')$('#lead-extra').hidden=el.value!=='-1';
+ if(id==='search-fees')filterFees(el.value);
  if(id==='term'&&Number(el.value)<4)$('#rate').value=String(M.amounts[Number(el.value)].bps/100).replace('.',',');
  if(id==='rate')$('#term').value=4;
  if(/^net-/.test(id))$('#demoFormat').value=id.slice(4);
@@ -580,7 +666,7 @@ light.addEventListener('focusout',e=>{
  const input=e.target;
  if(!input.id?.startsWith('net-'))return;
  const cents=parseValue(input.value);
- if(cents>0)input.value=money(cents).slice(1);
+ if(cents>0&&cents<=1e9)input.value=money(cents).slice(1);
 });
 
 const refreshTimer=setInterval(()=>refreshMonth(),60000);
