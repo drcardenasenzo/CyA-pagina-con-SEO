@@ -4148,6 +4148,41 @@ html[data-theme] body #app-container #canvas #home-view #study-phrase{
 #weather-info strong,#weather-info small{display:block}
 #weather-info small{font-size:12px;color:var(--sub);margin-top:5px}
 #weather-info a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+#weather-info #weather-options{
+  display:flex;gap:7px;justify-content:flex-start;width:100%;background:none;color:var(--ink);
+  padding:10px 0 0;margin-top:10px;border:none;border-top:1px solid var(--line);
+  font:500 13px/1.3 var(--sans);border-radius:0
+}
+html[data-theme] body #device-settings[open]{
+  width:min(408px,calc(100vw - 28px));max-height:calc(100dvh - 36px);overflow:auto;
+  border-radius:25px;background:var(--floating);color:var(--ink);padding:clamp(17px,5vw,24px);
+  box-shadow:var(--lq-bead),0 18px 72px #0004
+}
+#device-settings header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 18px}
+#device-settings h2{font:620 21px/1.22 var(--sans);letter-spacing:-.035em}
+#device-settings header button{width:34px;height:34px;border:0;border-radius:50%;background:var(--soft);color:var(--ink)}
+#device-settings header svg{width:18px;height:18px}
+#device-settings .device-caption{font:530 13px/1.4 var(--sans);color:var(--sub);margin:0 0 8px}
+#device-settings .device-group{background:var(--soft);border-radius:16px;padding:0 15px}
+#device-settings #weather-toggle{
+  display:flex;align-items:center;text-align:left;justify-content:space-between;gap:10px;
+  padding:15px 0;width:100%;color:inherit;box-shadow:none;border:none;background:none;
+  font:550 15px/1.3 var(--sans);letter-spacing:-.02em;white-space:normal
+}
+#weather-toggle i{display:block;width:41px;height:25px;padding:3px;flex:none;border-radius:20px;background:color-mix(in srgb,var(--ink) 29%,transparent);transition:background .2s}
+#weather-toggle i::after{content:"";display:block;width:19px;height:19px;background:var(--base);border-radius:50%;box-shadow:0 1px 3px #0003;transition:transform .2s var(--curve)}
+#weather-toggle[aria-checked=true] i{background:var(--ink)}
+#weather-toggle[aria-checked=true] i::after{transform:translateX(16px)}
+#device-settings #weather-status,#device-settings #weather-help{font:430 13px/1.45 var(--sans);color:var(--sub);text-align:left}
+#device-settings #weather-status{margin:-7px 0 0;padding:0 0 13px;overflow-wrap:anywhere}
+#device-settings #weather-help{margin:12px 2px 0}
+#device-settings #weather-retry{
+  display:flex;align-items:center;justify-content:flex-start;gap:8px;margin:0;padding:0;
+  font:520 14px/1.35 var(--sans);background:none;border:0;border-top:1px solid var(--line);
+  border-radius:0;color:var(--ink);width:100%;min-height:45px
+}
+#device-settings #weather-retry svg{width:16px;height:16px}
+@media(prefers-reduced-motion:reduce){#weather-toggle i,#weather-toggle i::after{transition:none}}
 #canvas #home-view #cya-brief-focus{font-variant-numeric:tabular-nums}
 #study-phrase #study-words{display:block;overflow-wrap:anywhere}
 #study-phrase #study-compact{display:none}
@@ -5222,6 +5257,7 @@ SOFTWARE.
     <g id="i-incident"><path d="M10.2 4.3a2.1 2.1 0 0 1 3.6 0l8 13.4a2 2 0 0 1-1.8 3H4a2 2 0 0 1-1.8-3ZM12 9v4.5m0 3.6v.1"/></g>
     <g id="i-read-all"><path d="m2 12 4 4 8-9m-4 7 3 3 9-10"/></g>
     <g id="i-refresh"><path d="M20 10a8 8 0 1 0-.6 6M20 4v6h-6"/></g>
+    <g id="i-settings"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></g>
     <g id="i-plus"><path d="M5 12h14" /><path d="M12 5v14" /></g>
     <g id="i-wallet"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></g>
     <g id="i-card"><rect width="20" height="14" x="2" y="5" rx="2" /><line x1="2" x2="22" y1="10" y2="10" /><path d="M6 14h2" /></g>
@@ -5312,6 +5348,7 @@ SOFTWARE.
       <span id="preferences-status" role="status" aria-live="polite" hidden></span>
       <button id="scenery" class="plain" role="switch" aria-checked="true">Fondo de pantalla<i></i></button>
       <div id="cya-scenery-palette" role="group" aria-label="Elegir fondo de pantalla"></div>
+      <button type="button" class="plain" id="open-settings" aria-haspopup="dialog" aria-controls="device-settings"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-settings"/></svg>Configuración</button>
       <button type="button" class="plain" id="install-gestor"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"/></svg><span>Instalar gestor</span></button><button class="plain" id="manual-lock"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-lock"/></svg>Bloquear ahora</button><button class="plain" data-logout><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-logout"/></svg><span id="profile-exit">Cerrar sesión</span></button></div>
    </div>
  </aside>
@@ -5353,14 +5390,15 @@ SOFTWARE.
           <h2 id="cya-welcome" class="cya-greeting"></h2>
           <p id="study-phrase">
             <span id="study-words"></span><span id="study-compact"></span>
-            <button type="button" id="study-weather" popovertarget="weather-info" hidden>
+            <button type="button" id="study-weather" hidden>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="weather-symbol"/></svg>
               <span id="weather-temp"></span>
             </button>
           </p>
           <div id="weather-info" popover="auto">
-            <strong>Villa de Mayo</strong><span id="weather-description"></span>
+            <strong id="weather-location">Ubicación actual</strong><span id="weather-description"></span>
             <small>Pronóstico de <a href="https://api.met.no/weatherapi/locationforecast/2.0/documentation" target="_blank" rel="noreferrer">MET Norway</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></small>
+            <button id="weather-options" type="button" aria-haspopup="dialog" aria-controls="device-settings"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-settings"/></svg>Configurar ubicación</button>
           </div>
           <button type="button" id="cya-briefing" aria-label="Abrir la agenda de hoy">
             <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.7h18M7.7 3.2v3.6m8.6-3.6v3.6M8 5h-1.7C4.3 5 3 6.35 3 8.4v9.3C3 20 4.1 21 6.3 21h11.4C20 21 21 20 21 17.7V8.4C21 6.2 19.8 5 17.7 5H16M8 5h8"/><circle cx="8.65" cy="13.4" r=".85" fill="currentColor"/><path d="M12.8 13.4h3.15m-3.15 3.5h3.15"/></svg>
@@ -5543,6 +5581,21 @@ SOFTWARE.
     <div id="notice-latest"></div>
     <button id="notice-more">Ver todas las notificaciones</button>
   </div>
+  <dialog id="device-settings" aria-labelledby="device-title">
+    <header>
+      <h2 id="device-title">Configuración</h2>
+      <button type="button" class="icon" data-dismiss aria-label="Cerrar configuración"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+    </header>
+    <p class="device-caption">Permisos de este dispositivo</p>
+    <div class="device-group">
+      <button type="button" id="weather-toggle" role="switch" aria-checked="false" aria-describedby="weather-status weather-help">
+        <span>Ubicación para el clima</span><i aria-hidden="true"></i>
+      </button>
+      <p id="weather-status" role="status" aria-live="polite">Desactivada</p>
+      <button type="button" id="weather-retry" hidden><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-refresh"/></svg>Actualizar ubicación</button>
+    </div>
+    <p id="weather-help">El gestor actualiza su ubicación al abrir Inicio y cada 15 minutos mientras esté visible. Envía coordenadas aproximadas a MET Norway para el clima y a Georef para identificar la zona en Argentina. Este permiso se configura en cada dispositivo.</p>
+  </dialog>
   <dialog id="finder" aria-label="Buscar en el gestor">
     <div class="finder-input">
       <svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-search"/></svg>
@@ -5603,7 +5656,7 @@ SOFTWARE.
   <script src="./correo.js?v=co1"></script>
   <script src="./facturacion.js?v=fa2"></script>
   <script src="./notificaciones.js?v=nt3correo"></script>
-  <script src="./inicio.js?v=in1"></script>
+  <script src="./inicio.js?v=in2"></script>
   <script>
   (() => {
     'use strict';
@@ -9309,7 +9362,13 @@ SOFTWARE.
         return done;
       }
     });
-    const inicio=window.CyAInicio?.mount({el,agenda:noticeAgenda});
+    function openDeviceSettings(){
+      if(!state.ready||locked)return;
+      profile(false);drawer(false);
+      inicio?.settings();
+    }
+    const inicio=window.CyAInicio?.mount({el,agenda:noticeAgenda,openSettings:openDeviceSettings});
+    el("open-settings").onclick=openDeviceSettings;
     el("cya-briefing").onclick=()=>{
       const next=inicio?.next();
       if(!next)return setView("today");
@@ -9614,7 +9673,7 @@ SOFTWARE.
       if(data.cipher===savedBook)return;
       if(locked)return;
       if(writing){setTimeout(()=>receive(data,accept),200);return}
-      const editing=()=>dirtyClient||turnera?.editing()||document.querySelector("dialog[open]:not(.co-dialog)")||!el("back-client").hidden;
+      const editing=()=>dirtyClient||turnera?.editing()||document.querySelector("dialog[open]:not(.co-dialog,#device-settings)")||!el("back-client").hidden;
       try{
         const newer=await unpackBook(data.cipher);
         if(editing()||writing)throw Error();
@@ -9993,6 +10052,7 @@ SOFTWARE.
       add("Ingresos","Movimientos del mes","plus",["cobros"],()=>showView("month","income","finance"));
       add("Egresos","Movimientos del mes","minus",["gastos"],()=>showView("month","expense","finance"));
       add("Exportar registros","Informes","export",["excel pdf descargar"],()=>el("open-export").click(),0,true);
+      add("Configuración","Ubicación para el clima","settings",["permisos GPS ubicación clima temperatura tiempo dispositivo ajustes"],openDeviceSettings,0,true);
       add("Mi cuenta","Preferencias","clients",["foto perfil fondo de pantalla instalar aplicación"],()=>{
         if(compact.matches)drawer(true);
         else {app.classList.remove("fold");drawer(false)}

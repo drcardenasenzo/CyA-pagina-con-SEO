@@ -96,9 +96,19 @@
     return {draw,stop};
   }
 
-  // Villa de Mayo, centro aproximado. Coordenadas fijas, sin solicitar geolocalización.
-  const forecastURL='https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=-34.50&lon=-58.68';
-  const cacheKey='cya.clima.villa-de-mayo.1';
+  const forecastURL='https://api.met.no/weatherapi/locationforecast/2.0/compact?';
+  const zoneURL='https://apis.datos.gob.ar/georef/api/v2.0/ubicacion?';
+  const locationKey='cya.clima.ubicacion.2',cacheKey='cya.clima.pronostico.2';
+  // El punto preciso del dispositivo no sale de esta función.
+  function weatherPoint({latitude,longitude}={}){
+    if(!Number.isFinite(latitude)||Math.abs(latitude)>90||!Number.isFinite(longitude)||Math.abs(longitude)>180)return;
+    return 'lat='+latitude.toFixed(2)+'&lon='+longitude.toFixed(2);
+  }
+  function zoneName(place){
+    if(place?.provincia?.id==='02')return 'CABA';
+    const name=place?.gobierno_local?.nombre||place?.municipio?.nombre||place?.departamento?.nombre;
+    return [...new Set([name,place?.provincia?.nombre].filter(Boolean))].join(', ');
+  }
   const cloud='M6.5 17a4.5 4.5 0 0 1-.3-9 6 6 0 0 1 11.5.8A4.1 4.1 0 0 1 18 17Z';
   const symbols={
     sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5',
@@ -118,9 +128,33 @@
       [code.endsWith('_night')?'moon':'sun',code.startsWith('fair')?'Algo nublado':'Despejado'];
     return {icon,sky,temp:Math.round(row.temp)+'°'};
   }
-  function weather(el){
+  async function forecast(point,signal){
+    const response=await fetch(forecastURL+point,{credentials:'omit',referrerPolicy:'no-referrer',signal});
+    if(!response.ok)throw Error();
+    const series=(await response.json()).properties.timeseries,now=Date.now();
+    const rows=series.map(({time,data})=>({at:Date.parse(time),temp:data.instant.details.air_temperature,code:data.next_1_hours?.summary?.symbol_code}))
+      .filter(r=>r.at+hour>now&&r.at<now+12*hour);
+    if(!weatherAt(rows,now))throw Error();
+    const until=Math.max(now+3*hour+Math.random()*5*minute,Date.parse(response.headers.get('Expires'))||0);
+    return {point,rows,until};
+  }
+  async function zone(point,signal){
+    const params=new URLSearchParams(point),lat=Number(params.get('lat')),lon=Number(params.get('lon'));
+    if(lat< -56||lat> -21||lon< -74||lon> -53)return '';
+    const response=await fetch(zoneURL+point,{credentials:'omit',referrerPolicy:'no-referrer',signal});
+    return response.ok?zoneName((await response.json()).ubicacion):'';
+  }
+  function weather(el,openSettings,isHome){
     const button=el('study-weather'),info=el('weather-info');
-    let cache,loading=false,retry=0;
+    const dialog=el('device-settings'),toggle=el('weather-toggle'),retry=el('weather-retry'),status=el('weather-status');
+    let choice,permission,permissionCheck,cache,request,issue='',nextCheck=0;
+    try{
+      localStorage.removeItem('cya.clima.villa-de-mayo.1');
+      choice=localStorage.getItem(locationKey);
+    }catch{}
+    const enabled=()=>choice==='on';
+    const unavailable='La ubicación no está disponible en este navegador.';
+    const blocked='Permiso bloqueado. Habilite la ubicación en los permisos del sitio y del dispositivo. Luego vuelva a activar el clima.';
     const supportsPopover=typeof info.showPopover==='function';
     if(!supportsPopover)info.hidden=true;
     function close(){if(supportsPopover&&info.matches(':popover-open'))info.hidePopover()}
@@ -134,45 +168,133 @@
     window.addEventListener('resize',position);
     el('canvas').addEventListener('scroll',close,{passive:true});
     function show(){
-      const value=weatherAt(cache?.rows,Date.now());
-      button.hidden=!value;
-      if(!value){close();return}
-      const label=value.sky+' · '+value.temp+'C';
-      if(el('weather-description').textContent===label)return;
-      el('weather-description').textContent=label;
-      button.setAttribute('aria-label','Clima en Villa de Mayo · '+label+' · MET Norway');
+      const value=enabled()&&weatherAt(cache?.rows,Date.now());
+      const label=cache?.label||'Ubicación actual';
+      const description=value?value.sky+' · '+value.temp+'C':'';
+      if(!value)close();
+      button.hidden=choice==='off';
+      el('weather-temp').textContent=value?value.temp:'Clima';
+      el('weather-symbol').setAttribute('d',value?symbols[value.icon]:cloud);
+      el('weather-description').textContent=description;
+      el('weather-location').textContent=label;
+      button.setAttribute('aria-label',value?'Clima · '+label+' · '+description+' · MET Norway':'Clima · Configurar ubicación');
+      if(value&&supportsPopover)button.setAttribute('popovertarget','weather-info');
+      else button.removeAttribute('popovertarget');
       if(!supportsPopover)button.title=button.getAttribute('aria-label');
-      el('weather-temp').textContent=value.temp;
-      el('weather-symbol').setAttribute('d',symbols[value.icon]);
+      toggle.setAttribute('aria-checked',String(enabled()));
+      toggle.disabled=!navigator.geolocation;
+      retry.hidden=!enabled();
+      retry.disabled=!!request;
+      const message=!navigator.geolocation?unavailable:permission?.state==='denied'?blocked:
+        issue||(!enabled()?'Desactivada':value?'Activada · '+label:request?'Actualizando ubicación…':'Activada');
+      if(status.textContent!==message)status.textContent=message;
+      position();
     }
-    async function refresh(){
-      const now=Date.now();
-      if(!cache||cache.until<=now)try{
-        const saved=JSON.parse(localStorage.getItem(cacheKey));
-        if(Array.isArray(saved?.rows)&&Number.isFinite(saved.until)&&saved.until<=now+12*hour)cache=saved;
+    function clear(){
+      request?.abort();request=null;cache=null;issue='';nextCheck=0;
+      try{sessionStorage.removeItem(cacheKey)}catch{}
+    }
+    function choose(value,message=''){
+      clear();choice=value;issue=message;
+      try{
+        if(choice)localStorage.setItem(locationKey,choice);
+        else localStorage.removeItem(locationKey);
       }catch{}
       show();
-      if(loading||now<retry||now<cache?.until||!navigator.onLine)return;
-      loading=true;
-      try{
-        const response=await fetch(forecastURL,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(9000)});
-        if(!response.ok)throw Error();
-        const series=(await response.json()).properties.timeseries;
-        const rows=series.map(({time,data})=>({at:Date.parse(time),temp:data.instant.details.air_temperature,code:data.next_1_hours?.summary?.symbol_code}))
-          .filter(r=>r.at+hour>now&&r.at<now+12*hour);
-        if(!weatherAt(rows,now))throw Error();
-        const until=Math.max(now+3*hour+Math.random()*5*minute,Date.parse(response.headers.get('Expires'))||0);
-        cache={rows,until};
-        try{localStorage.setItem(cacheKey,JSON.stringify(cache))}catch{}
-        show();
-      }catch{retry=now+15*minute}
-      finally{loading=false}
     }
-    return {refresh,close};
+    // Consultar el estado no abre el aviso del navegador. La primera solicitud
+    // de ubicación se hace desde el interruptor de Configuración.
+    function checkPermission(){
+      if(!navigator.permissions?.query)return;
+      return permissionCheck??=navigator.permissions.query({name:'geolocation'}).then(result=>{
+        permission=result;
+        permission.onchange=()=>{
+          if(enabled()&&permission.state!=='granted')choose(null);
+          else{issue='';show()}
+        };
+      }).catch(()=>{});
+    }
+    function savedForecast(point){
+      let saved=cache;
+      if(!saved)try{saved=JSON.parse(sessionStorage.getItem(cacheKey))}catch{}
+      if(saved?.point===point&&Array.isArray(saved.rows)&&saved.until>Date.now()&&saved.until<=Date.now()+12*hour&&weatherAt(saved.rows,Date.now()))return saved;
+    }
+    async function locate(manual){
+      if(!enabled()||request)return;
+      if(!navigator.geolocation)return choose(null,unavailable);
+      const controller=request=new AbortController();
+      const {signal}=controller;
+      if(manual)cache=null;
+      issue='';nextCheck=Date.now()+15*minute;
+      show();
+      let timeout,point;
+      try{
+        point=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(
+          p=>resolve(weatherPoint(p.coords)),reject,{maximumAge:manual?0:60000,timeout:12000,enableHighAccuracy:true}));
+        if(signal.aborted||(!manual&&(!isHome()||document.hidden)))return;
+        if(!point)throw Error();
+        if(manual)try{localStorage.setItem(locationKey,'on')}catch{}
+        // La caché de esta pestaña sólo sirve después de comprobar la zona.
+        const saved=savedForecast(point);
+        if(!saved){
+          cache=null;
+          try{sessionStorage.removeItem(cacheKey)}catch{}
+          show();
+        }
+        timeout=setTimeout(()=>controller.abort(),10000);
+        const label=saved?.label||zone(point,signal).catch(()=>'');
+        const data=saved||await forecast(point,signal);
+        if(request!==controller)return;
+        cache=data;show();
+        data.label=await label;
+        if(request!==controller)return;
+        try{sessionStorage.setItem(cacheKey,JSON.stringify(data))}catch{}
+      }catch(error){
+        if(request!==controller)return;
+        controller.abort();
+        if(!point&&error?.code===1)return choose(null,permission?.state==='prompt'?'Permita el acceso a la ubicación para ver el clima.':blocked);
+        cache=null;
+        issue=point?'No se pudo consultar el clima. Vuelva a intentar.':'No se pudo obtener la ubicación. Revise la localización del dispositivo y vuelva a intentar.';
+      }finally{
+        clearTimeout(timeout);
+        if(request===controller){request=null;show()}
+      }
+    }
+    async function refresh(enter=false){
+      if(!enabled()){if(enter)show();return}
+      if(request)return;
+      if(!enter&&Date.now()<nextCheck){if(cache)show();return}
+      if(enter){cache=null;show()}
+      await checkPermission();
+      if(!enabled()||!isHome()||document.hidden)return;
+      if(permission&&permission.state!=='granted')return choose(null);
+      return locate(false);
+    }
+    function settings(){
+      close();show();
+      if(!dialog.open)dialog.showModal();
+      Promise.resolve(checkPermission()).then(()=>{
+        if(enabled()&&!request&&permission&&permission.state!=='granted')choose(null);
+        else show();
+      });
+    }
+    button.onclick=()=>{if(!button.hasAttribute('popovertarget'))openSettings()};
+    el('weather-options').onclick=openSettings;
+    toggle.onclick=()=>{
+      if(enabled())return choose('off');
+      choice='on';return locate(true);
+    };
+    retry.onclick=()=>locate(true);
+    window.addEventListener('storage',e=>{
+      if(e.key!==locationKey&&e.key!==null)return;
+      clear();choice=e.newValue;show();
+      if(enabled()&&isHome()&&!document.hidden)refresh(true);
+    });
+    return {refresh,close,settings,reset(){clear();show()}};
   }
 
-  function mount({el,agenda}){
-    const hello=welcome(el('cya-welcome')),climate=weather(el);
+  function mount({el,agenda,openSettings}){
+    const hello=welcome(el('cya-welcome')),climate=weather(el,openSettings,()=>active);
     const brief=el('cya-briefing'),line=el('cya-brief-focus');
     const calendars=new Map();
     let active=false,timer,paid=[],day='',lastWeather=0,localSlots=[];
@@ -220,7 +342,7 @@
         el('study-compact').textContent=short[0].toUpperCase()+short.slice(1);
       }
       if(enter||Math.floor(now/minute)!==Math.floor(lastWeather/minute)){
-        lastWeather=now;climate.refresh();
+        climate.refresh(enter||!lastWeather);lastWeather=now;
       }
       const slot=next(now);
       for(const [c,range] of calendars){
@@ -249,13 +371,13 @@
         calendars.set(c,range);tick();
       },
       turns(rows){paid=bookings(rows);tick()},
-      next,
+      next,settings:climate.settings,
       reset(){
-        active=false;pause();calendars.clear();paid=[];localSlots=[];
+        active=false;pause();climate.reset();calendars.clear();paid=[];localSlots=[];
         line.textContent='Ver agenda de hoy';brief.setAttribute('aria-label','Abrir la agenda de hoy');
       }
     };
   }
-  if(typeof module!=='undefined'&&module.exports)module.exports={events,bookings,closest,countdown,greeting,weatherAt};
+  if(typeof module!=='undefined'&&module.exports)module.exports={events,bookings,closest,countdown,greeting,weatherAt,weatherPoint,zoneName,weather};
   else window.CyAInicio={mount};
 })(typeof module!=='undefined'&&module.exports?require('./turnera-modelo.js'):CyATurneraModelo);
