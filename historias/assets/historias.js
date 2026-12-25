@@ -55,7 +55,7 @@
   const storageKey = 'cya.historias.guardadas.v1';
   const state = new Map();
   let saved = new Set(), active = null, index = -1, list = stories, sections = [];
-  let onlySaved = false, topic = '', limit = 12, matches = [], lastGrid = '', gridY = 0;
+  let onlySaved = false, topic = '', limit = 12, matches = [], lastGrid = gallery.dataset.initial, gridY = 0;
   let noticeTimer, frame, sourceVersion = 0, playAttempt = 0, position = 0;
   try {
     saved = new Set(JSON.parse(localStorage.getItem(storageKey) || '[]').filter(s => bySlug.has(s)));
@@ -203,7 +203,6 @@
       : 'Pruebe con otro nombre o tema.';
     $('#more').hidden = matches.length <= limit;
     const ids = matches.slice(0,limit).map(s => s.id).join(',');
-    if (gallery.dataset.initial === ids && !lastGrid) {lastGrid = ids; delete gallery.dataset.initial;}
     if (ids !== lastGrid) {
       lastGrid = ids;
       gallery.innerHTML = matches.slice(0,limit).map(s => `
