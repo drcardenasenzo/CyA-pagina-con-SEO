@@ -3662,7 +3662,8 @@ html[data-theme] #app-container #canvas #home-view #cya-welcome{
   color:var(--ink);text-shadow:0 1px 8px #0002,0 0 18px #0002;
 }
 html[data-theme=light] #app-container #canvas #home-view #cya-welcome{text-shadow:0 1px 7px #fff6,0 0 20px #fff9}
-#canvas #home-view #cya-welcome>span{display:inline-block;white-space:nowrap;vertical-align:top}
+#canvas #home-view #cya-welcome>span{display:inline-block;position:relative;white-space:nowrap;vertical-align:top}
+#cya-welcome .cya-writing{position:absolute;top:0;left:0}
 #canvas #home-view #cya-welcome>span:last-child{font-weight:650;letter-spacing:-.06em}
 #canvas #home-view #cya-welcome .cya-unwritten{visibility:hidden}
 html[data-theme] body #app-container #canvas #home-view #cya-briefing{
@@ -4129,9 +4130,34 @@ html[data-theme] body #app-container #canvas #home-view #study-phrase{
   color:var(--sub);font-weight:440;text-shadow:0 1px 5px var(--base);
   -webkit-font-smoothing:antialiased
 }
-#study-phrase #study-weather{font-size:.74em;padding:3px 9px;border:1px solid var(--line);border-radius:99px;letter-spacing:0;background:var(--glass)}
+#study-phrase #study-weather{
+  position:relative;display:inline-flex;align-items:center;gap:5px;
+  font:inherit;font-size:.94em;letter-spacing:-.02em;color:inherit;
+  background:none;border:0;box-shadow:none;padding:0 3px 0 10px;border-radius:5px;
+  min-height:0;white-space:nowrap;vertical-align:middle
+}
+#study-phrase #study-weather::before{content:"";position:absolute;inset:18% auto 18% 0;width:1px;background:currentColor;opacity:.35}
+#study-phrase #study-weather::after{content:"";position:absolute;inset:-9px -3px}
+#study-phrase #study-weather:is(:hover,:focus-visible){color:var(--ink)}
+#study-weather svg{display:block;width:1.12em;height:1.12em}
+#weather-info:popover-open{
+  position:fixed;inset:auto;margin:0;max-width:calc(100vw - 24px);padding:13px 16px;
+  background:var(--base);color:var(--ink);border:1px solid var(--line);border-radius:16px;
+  text-align:left;box-shadow:0 6px 30px #0002;font:450 14px/1.5 var(--sans)
+}
+#weather-info strong,#weather-info small{display:block}
+#weather-info small{font-size:12px;color:var(--sub);margin-top:5px}
+#weather-info a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+#canvas #home-view #cya-brief-focus{font-variant-numeric:tabular-nums}
 #study-phrase #study-words{display:block;overflow-wrap:anywhere}
-#study-phrase:is(:hover,:focus-visible) #study-words{color:var(--ink)}
+#study-phrase #study-compact{display:none}
+@container desk (max-width:365px){
+  #study-phrase:has(#study-weather:not([hidden])) .study-year{display:none}
+}
+@media screen and (min-width:500px) and (max-width:640px) and (max-height:500px){
+  #study-phrase #study-words{display:none}
+  #study-phrase #study-compact{display:inline}
+}
 html[data-theme] body #app-container #canvas #home-view #cya-briefing{
   margin-top:0;min-height:34px;gap:8px;opacity:.95;
   font-size:calc(clamp(13.5px,1.45cqw,16px) * var(--study-type,1));
@@ -5324,8 +5350,19 @@ SOFTWARE.
           <p id="feed-message">Cargando ingresos y egresos…</p>
         </section>
         <section id="home-view">
-          <p id="study-phrase"><span id="study-words"></span></p>
-          <button type="button" id="cya-briefing" aria-label="Abrir la agenda de hoy" data-go="today">
+          <h2 id="cya-welcome" class="cya-greeting"></h2>
+          <p id="study-phrase">
+            <span id="study-words"></span><span id="study-compact"></span>
+            <button type="button" id="study-weather" popovertarget="weather-info" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="weather-symbol"/></svg>
+              <span id="weather-temp"></span>
+            </button>
+          </p>
+          <div id="weather-info" popover="auto">
+            <strong>Villa de Mayo</strong><span id="weather-description"></span>
+            <small>Pronóstico de <a href="https://api.met.no/weatherapi/locationforecast/2.0/documentation" target="_blank" rel="noreferrer">MET Norway</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></small>
+          </div>
+          <button type="button" id="cya-briefing" aria-label="Abrir la agenda de hoy">
             <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.7h18M7.7 3.2v3.6m8.6-3.6v3.6M8 5h-1.7C4.3 5 3 6.35 3 8.4v9.3C3 20 4.1 21 6.3 21h11.4C20 21 21 20 21 17.7V8.4C21 6.2 19.8 5 17.7 5H16M8 5h8"/><circle cx="8.65" cy="13.4" r=".85" fill="currentColor"/><path d="M12.8 13.4h3.15m-3.15 3.5h3.15"/></svg>
             <span class="cya-dayline"><span id="cya-brief-focus">Ver agenda de hoy</span></span>
             <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3.6 4.4 4.4L6 12.4"/></svg>
@@ -5566,6 +5603,7 @@ SOFTWARE.
   <script src="./correo.js?v=co1"></script>
   <script src="./facturacion.js?v=fa2"></script>
   <script src="./notificaciones.js?v=nt3correo"></script>
+  <script src="./inicio.js?v=in1"></script>
   <script>
   (() => {
     'use strict';
@@ -5945,6 +5983,7 @@ SOFTWARE.
       setNavigation(page,key,groups);
       el("page-title").textContent=financeTitles[page]||title;
       displayFinance(page);
+      inicio?.view(page==="home"&&state.ready);
       if(was==="turnera"&&key!=="turnera")turnera?.hide();
       for(const area of ["clients","budgets","calculator","links","calendar","turnera","correo","billing","notifications"])el(area+"-view").hidden=key!==area;
       el("records-search").value=saved?.search||"";
@@ -6170,7 +6209,6 @@ SOFTWARE.
       }
     }
     function renderDashboard(){
-      el("study-words").textContent=cap(new Date().toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}));
       const records=financeRows(state.month);
       balanceAmounts("",records);
       for(const kind of ["income","expense"]){
@@ -7180,6 +7218,7 @@ SOFTWARE.
       state.rates=value.rates;
       state.cash=value.cash||emptyCash();
       state.events=value.events||[];
+      inicio?.local(state.events);
       state.turnera=value.turnera;
       state.billing=value.billing;
       billing?.update();
@@ -9270,11 +9309,27 @@ SOFTWARE.
         return done;
       }
     });
+    const inicio=window.CyAInicio?.mount({el,agenda:noticeAgenda});
+    el("cya-briefing").onclick=()=>{
+      const next=inicio?.next();
+      if(!next)return setView("today");
+      if(next.booking)return viewPaidTurn(next.booking);
+      showView("calendar","all","calendar",undefined,next.day);
+    };
     const notices=window.CyANotificaciones?.mount({
       el,create,icon,toast:showToast,
       mail:day=>correo.notification(day),
-      local:()=>state.events||[],calendars:()=>calendars,agenda:noticeAgenda,
-      online:body=>turneraOnline("action",body),
+      local:()=>state.events||[],calendars:()=>calendars,
+      async agenda(c,from,to,force){
+        const rows=await noticeAgenda(c,from,to,force);
+        inicio?.calendar(c,rows,to,force);
+        return rows;
+      },
+      async online(body){
+        const data=await turneraOnline("action",body);
+        if(body.action==="notifications"&&Array.isArray(data.turns))inicio?.turns(data.turns);
+        return data;
+      },
       prepare(){hideBudgetMenu();periodMenu(false);dismissClientActions();profile(false)},
       navigate(item,mark){
         if(locked||!state.ready||writing)return;
@@ -9403,6 +9458,7 @@ SOFTWARE.
     }
     function hideBook(){
       locked=true;state.ready=false;dirtyClient=false;writing=false;storageKey=null;
+      inicio?.reset();
       notices?.reset();
       correo?.reset();
       billing?.reset();state.billing=undefined;
@@ -10315,7 +10371,6 @@ SOFTWARE.
       click(id,()=>calendarDay(addMonths(selectedDay.slice(0,7),offset)+"-01"));
     }
     function refreshToday(){
-      if(state.ready&&state.view==="home")el("study-words").textContent=cap(new Date().toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}));
       if(state.view==="today"&&selectedDay!==localDate())renderCalendar();
     }
     document.addEventListener("visibilitychange",refreshToday);
@@ -10421,7 +10476,7 @@ SOFTWARE.
   'use strict';
   const byId = id => document.getElementById(id);
   const home = byId('home-view');
-  if (!home || byId('cya-welcome')) return;
+  if (!home) return;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const curve = 'cubic-bezier(.2,.78,.22,1)';
   const running = new Set();
@@ -10433,43 +10488,8 @@ SOFTWARE.
     return anim;
   }
 
-  // Se reserva la frase completa desde el primer fotograma, también si ocupa dos líneas.
-  const title = document.createElement('h2');
-  title.id = 'cya-welcome';
-  title.className = 'cya-greeting';
-  home.insertBefore(title, byId('study-phrase'));
-  let greeting = '', frame, turn;
-  function settle() {
-    cancelAnimationFrame(frame);
-    const salutation = document.createElement('span'), name = document.createElement('span');
-    name.textContent = 'Dr. Cárdenas,';
-    salutation.textContent = greeting;
-    title.replaceChildren(name, ' ', salutation);
-    title.removeAttribute('aria-label');
-  }
-  function salute(first = false) {
-    clearTimeout(turn);
-    const now = new Date();
-    const hour = now.getHours();
-    const phrase = hour < 5 || hour >= 20 ? 'Buenas noches' : hour < 12 ? 'Buenos días' : 'Buenas tardes';
-    const next = phrase.toLocaleLowerCase('es-AR');
-    const boundary = [5, 12, 20, 29].find(h => h > hour);
-    const minutes = (boundary - hour) * 60 - now.getMinutes();
-    turn = setTimeout(salute, (minutes * 60 - now.getUTCSeconds()) * 1000 + 75);
-    if (next === greeting && turn) return;
-    greeting = next;
-    settle();
-    if(first&&!(reduced.matches)&&!document.hidden)
-      move(title,[{opacity:.55,translate:"0 4px"},{opacity:1,translate:"none"}],285);
-  }
-  salute(true);
-  setTimeout(() => { if (title.hasAttribute('aria-label')) settle(); }, 1300);
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { clearTimeout(turn); turn=0;settle(); }
-    else salute();
-  });
   reduced.addEventListener('change', () => {
-    if ((reduced.matches)) { settle(); for (const a of running) a.cancel(); }
+    if (reduced.matches) for (const a of running) a.cancel();
   });
   move(home.querySelector('.balance.lead'), [{opacity:.54,translate:'0 8px'},{opacity:1,translate:'none'}], 420);
   move(home.querySelector('.overview'), [{opacity:.55,translate:'0 7px'},{opacity:1,translate:'none'}], 440, 44);
