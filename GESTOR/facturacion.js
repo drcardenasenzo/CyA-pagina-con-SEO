@@ -5,7 +5,8 @@
   const activity='https://www.mercadopago.com.ar/activities';
   const filters={pending:'Pendientes',selected:'Para facturar',ignored:'Omitidas'};
   const help={
-    missing:'Para actualizar, active la extensión Facturación en Chrome. Puede consultar los ingresos guardados desde cualquier dispositivo.',
+    missing:'Para actualizar, active o recargue Facturación en chrome://extensions. Puede consultar los ingresos guardados desde cualquier dispositivo.',
+    upgrade:'Recargue Facturación en chrome://extensions y vuelva a pulsar Actualizar en el gestor.',
     setup:'Ingrese el nombre y apellido del titular en la extensión Facturación y pulse Activar.',
     paused:'La lectura está en pausa. Puede reactivarla en la extensión Facturación.',
     profile:'No se pudo verificar el perfil de Mercado Pago. Revise la cuenta abierta y el titular configurado.',
@@ -13,7 +14,7 @@
     interrupted:'Se interrumpió la lectura. Vuelva a actualizar y deje la pestaña de Actividad en segundo plano.',
     limit:'El listado supera las 40 páginas. No se importó un listado incompleto.',
     changed:'El listado cambió durante la lectura. Vuelva a actualizar.',
-    format:'No se pudo validar el listado completo de Actividad. Se conservaron los ingresos anteriores.',
+    format:'No se pudieron validar los movimientos de Actividad. Se conservaron los ingresos anteriores.',
     save:'No se guardaron los cambios. Revise la conexión y recargue el gestor antes de reintentar.',
     wait:'La lectura terminó. Se guardará al finalizar la edición en curso.'
   };
@@ -71,59 +72,103 @@
     if(!/\p{L}{2}/u.test(text)||/\d{6}/.test(text)||text.length>155)return null;
     return {kind:'name',key:nameKey(text),label:text};
   }
+  const validId=id=>typeof id==='string' && /^[a-z0-9_-]{10,110}$/i.test(id);
+  const validTime=r=>/^\d{4}-\d\d-\d\d$/.test(r.date) && Number.isFinite(Date.parse(r.date)) &&
+    new Date(r.date).toISOString().slice(0,10)===r.date && /^([01]\d|2[0-3]):[0-5]\d$/.test(r.time);
+  const minute=r=>r.date+'T'+r.time;
+  const incomplete=r=>!r.source?.doc||!r.source?.ref;
+  function planFor(book){
+    // Solo cuenta lo confirmado por el guardado del gestor. No usar la hora
+    // del último intento, el orden del array ni los filtros del panel.
+    const entries=book?.entries||[], rules=new Set((book?.exclusions||[]).map(ruleId));
+    let latest=book?.ownHead ? {...book.ownHead,ids:[...book.ownHead.ids]} : null;
+    for(const row of entries){
+      if(!latest || minute(row)>minute(latest))latest={date:row.date,time:row.time,ids:[]};
+      if(minute(row)===minute(latest))latest.ids.push(row.id);
+    }
+    if(latest)latest.ids=[...new Set(latest.ids)];
+    const pending=entries.filter(r=>!r.own && !excluded(r,rules) && incomplete(r) && !(r.retryAfter>Date.now()))
+      .sort((a,b)=>(a.lastTry||0)-(b.lastTry||0)).slice(0,1000).map(({id,name})=>({id,name}));
+    return {latest,pending};
+  }
   function validate(row) {
-    if(!row || typeof row.id!=='string' || !/^[a-z0-9_-]{10,110}$/i.test(row.id) ||
-      typeof row.name!=='string'|| row.name.length>155 || row.name.trim().length<2 ||
-      !/^\d{4}-\d\d-\d\d$/.test(row.date) || !Number.isFinite(Date.parse(row.date)) ||
-      new Date(row.date).toISOString().slice(0,10)!==row.date || !/^([01]\d|2[0-3]):[0-5]\d$/.test(row.time) ||
-      !Number.isSafeInteger(row.cents) || row.cents<=0 || !['ARS','USD'].includes(row.currency))throw Error('format');
+    if(!row || !validId(row.id) || typeof row.name!=='string'|| row.name.length>155 || row.name.trim().length<2 ||
+      !validTime(row) || !Number.isSafeInteger(row.cents) || row.cents<=0 || !['ARS','USD'].includes(row.currency))throw Error('format');
     const {id,name,date,time,currency,cents}=row;
     const entry={id,name:name.trim(),date,time,currency,cents};
     if(row.source)entry.source=sourceData(row.source);
     return entry;
   }
-  function reconcile(book,result) {
-    if(!Array.isArray(result?.entries) || result.entries.length>1000 ||
+  function reconcile(book,result,requested) {
+    const {entries,patches=[],ownIds=[],head}=result;
+    if(!Array.isArray(entries) || entries.length>1000 || !Array.isArray(patches) || patches.length>1000 ||
+      !Array.isArray(ownIds) || !ownIds.every(validId) ||
       !Number.isSafeInteger(result.omitted) || result.omitted<0)throw Error('format');
-    const existing=book?.entries||[], known=new Map(existing.map(r=>[r.id,r]));
-    let enriched=0,added=0;
-    for(const input of result.entries) {
+    const existing=book?.entries||[], known=new Map(existing.map(r=>[r.id,r])), own=new Set(ownIds);
+    let enriched=0,added=0,changed=false;
+    for(const input of entries) {
       const row=validate(input), previous=known.get(row.id);
       if(previous) {
         if(previous.cents!==row.cents || previous.currency!==row.currency || previous.date!==row.date ||
-          fold(previous.name)!==fold(row.name)) throw Error('changed');
-        if(previous.own||(row.source&&!previous.source)){
-          const merged={...previous};
-          if(row.source)merged.source=row.source;
-          delete merged.own;
-          known.set(row.id,merged);
-          enriched++;
-        }
+          previous.time!==row.time || fold(previous.name)!==fold(row.name))throw Error('changed');
         continue;
       }
       known.set(row.id,{...row,status:'pending'});
       added++;
     }
-    for(const id of result.ownIds||[]){
+    for(const patch of patches){
+      const row=known.get(patch?.id);
+      if(!row || !requested.delete(row.id))throw Error('format');
+      if(row.own || !incomplete(row))continue;
+      const old=row.source||{}, extra=patch.source?sourceData(patch.source):{};
+      if(['doc','ref'].some(k=>old[k] && extra[k] && old[k]!==extra[k]))throw Error('changed');
+      const merged={...row,source:{...extra,...old}};
+      delete merged.lastTry;
+      delete merged.retryAfter;
+      // Si el comprobante no presenta un dato, evitar reabrirlo en cada
+      // actualización. Una lectura interrumpida se reintenta en la siguiente.
+      if(incomplete(merged)){
+        merged.lastTry=Date.now();
+        if(patch.source)merged.retryAfter=merged.lastTry+86400000;
+      }
+      if(Object.keys(extra).some(k=>!old[k] && extra[k]))enriched++;
+      known.set(row.id,merged);
+      changed=true;
+    }
+    for(const id of own){
       const row=known.get(id);
       if(row&&!row.own){known.set(id,{...row,own:true});enriched++}
     }
-    if(!added&&!enriched)return {added,enriched};
+    // Si lo más reciente son traspasos propios basta conservar los ID de
+    // ese minuto, sin importes ni nombres y sin agregarlos a las listas.
+    let ownHead=book?.ownHead;
+    if(head){
+      if(!validTime(head)||!Array.isArray(head.ids)||!head.ids.every(validId))throw Error('format');
+      const ids=head.ids.filter(id=>own.has(id));
+      if(ids.length && (!ownHead||minute(head)>=minute(ownHead))){
+        const prior=ownHead && minute(ownHead)===minute(head)?ownHead.ids:[];
+        ownHead={date:head.date,time:head.time,ids:[...new Set([...prior,...ids])]};
+        if(ownHead.ids.length!==prior.length)changed=true;
+      }
+      if(ownHead && minute(ownHead)<minute(head))ownHead=null;
+    }
+    if(!added&&!enriched&&!changed)return {added,enriched};
     const value={...book,entries:[...known.values()],updated:Date.now()};
+    if(ownHead)value.ownHead=ownHead;else delete value.ownHead;
     const rules=new Set((value.exclusions||[]).map(ruleId));
     const visible=value.entries.slice(existing.length).filter(r=>!r.own&&!excluded(r,rules)).length;
     return {added:visible,enriched,value};
   }
-  function read(known) {
+  function read(plan) {
     return new Promise(resolve=>{
       const runtime=window.chrome?.runtime;
       if(typeof runtime?.sendMessage!=='function')return resolve({error:'missing'});
       const timeout=setTimeout(()=>resolve({error:'interrupted'}),235000);
       try{
-        runtime.sendMessage(extension,{type:'cya.billing.read.v1',details:1,known},response=>{
+        runtime.sendMessage(extension,{type:'cya.billing.read.v2',...plan},response=>{
           clearTimeout(timeout);
           const error=runtime.lastError;
-          resolve(error?{error:/receiving end|not exist|not establish/i.test(error.message)?'missing':'interrupted'}:response||{error:'format'});
+          resolve(error?{error:/receiving end|not exist|not establish/i.test(error.message)?'missing':/port closed|channel closed/i.test(error.message)?'upgrade':'interrupted'}:response||{error:'upgrade'});
         });
       }catch{clearTimeout(timeout);resolve({error:'missing'})}
     });
@@ -420,16 +465,16 @@
       reading=false;problem=error;update();
       if(error && (manual||['session','save','profile','format'].includes(error)))api.toast(help[error]||help.format,'error');
     }
-    async function apply(result,token,manual){
+    async function apply(result,token,manual,requested){
       if(token!==epoch || !api.ready())return;
       if(result.error)return end(token,Object.hasOwn(help,result.error)?result.error:'format',manual);
       if(api.busy()||saving){
         problem='wait';update();
-        waitTimer=setTimeout(()=>apply(result,token,manual),1000);
+        waitTimer=setTimeout(()=>apply(result,token,manual,requested),1000);
         return;
       }
       try{
-        const {value,added,enriched}=reconcile(api.read(),result);
+        const {value,added,enriched}=reconcile(api.read(),result,requested);
         if(value){
           saving=true;update();
           const saved=await api.save(value);
@@ -438,8 +483,7 @@
           if(!saved)return end(token,'save',manual);
         }
         checked=Date.now();omitted=result.omitted;
-        sourceIssue=result.details!==1?'Para leer documentos y cuentas, recargue Facturación en chrome://extensions y vuelva a actualizar.':
-          result.missing?'Quedan datos de origen por verificar. Al actualizar se volverán a consultar los detalles pendientes.':'';
+        sourceIssue=planFor(api.read()).pending.length?'Quedan datos de origen por verificar. La próxima lectura retomará los comprobantes pendientes.':'';
         end(token,'',false);
         if(manual)api.toast(added?added===1?'Se incorporó una transferencia.':'Se incorporaron '+added+' transferencias.':enriched?'Datos de origen actualizados.':'Sin transferencias nuevas.');
       }catch(e){
@@ -452,8 +496,8 @@
       if(!api.ready()||reading||saving)return;
       const token=epoch;
       problem=sourceIssue='';omitted=0;reading=true;update();
-      const known=rows().filter(r=>r.source).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,2000).map(r=>r.id);
-      await apply(await read(known),token,manual);
+      const plan=planFor(api.read());
+      await apply(await read(plan),token,manual,new Set(plan.pending.map(r=>r.id)));
     }
     function reset(){
       epoch++;clearTimeout(waitTimer);
