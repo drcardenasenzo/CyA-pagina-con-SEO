@@ -13,6 +13,9 @@
   <link rel="icon" type="image/png" sizes="64x64" id="brand-icon" href="./favicon-64.png?v=ca13">
   <link rel="apple-touch-icon" id="touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=ca13">
   <link rel="manifest" href="./manifest.webmanifest?v=ca13">
+  <script src="./cloud.js?v=ar1" id="cloud-client" async fetchpriority="high"></script>
+  <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
   <meta name="application-name" content="Gestor CyA">
   <script>
     try {
@@ -4164,25 +4167,44 @@ html[data-theme] body #device-settings[open]{
 #device-settings header svg{width:18px;height:18px}
 #device-settings .device-caption{font:530 13px/1.4 var(--sans);color:var(--sub);margin:0 0 8px}
 #device-settings .device-group{background:var(--soft);border-radius:16px;padding:0 15px}
-#device-settings #weather-toggle{
+#device-settings :is(#weather-toggle,#trust-toggle){
   display:flex;align-items:center;text-align:left;justify-content:space-between;gap:10px;
   padding:15px 0;width:100%;color:inherit;box-shadow:none;border:none;background:none;
   font:550 15px/1.3 var(--sans);letter-spacing:-.02em;white-space:normal
 }
-#weather-toggle i{display:block;width:41px;height:25px;padding:3px;flex:none;border-radius:20px;background:color-mix(in srgb,var(--ink) 29%,transparent);transition:background .2s}
-#weather-toggle i::after{content:"";display:block;width:19px;height:19px;background:var(--base);border-radius:50%;box-shadow:0 1px 3px #0003;transition:transform .2s var(--curve)}
-#weather-toggle[aria-checked=true] i{background:var(--ink)}
-#weather-toggle[aria-checked=true] i::after{transform:translateX(16px)}
-#device-settings #weather-status,#device-settings #weather-help{font:430 13px/1.45 var(--sans);color:var(--sub);text-align:left}
-#device-settings #weather-status{margin:-7px 0 0;padding:0 0 13px;overflow-wrap:anywhere}
-#device-settings #weather-help{margin:12px 2px 0}
+:is(#weather-toggle,#trust-toggle) i{display:block;width:41px;height:25px;padding:3px;flex:none;border-radius:20px;background:color-mix(in srgb,var(--ink) 29%,transparent);transition:background .2s}
+:is(#weather-toggle,#trust-toggle) i::after{content:"";display:block;width:19px;height:19px;background:var(--base);border-radius:50%;box-shadow:0 1px 3px #0003;transition:transform .2s var(--curve)}
+:is(#weather-toggle,#trust-toggle)[aria-checked=true] i{background:var(--ink)}
+:is(#weather-toggle,#trust-toggle)[aria-checked=true] i::after{transform:translateX(16px)}
+#device-settings :is(#weather-status,#weather-help,#trust-status,#trust-help){font:430 13px/1.45 var(--sans);color:var(--sub);text-align:left}
+#device-settings :is(#weather-status,#trust-status){margin:-7px 0 0;padding:0 0 13px;overflow-wrap:anywhere}
+#device-settings :is(#weather-help,#trust-help){margin:12px 2px 0}
+#device-settings #trust-help{margin-bottom:22px}
+#device-settings #trust-toggle:disabled{opacity:.6}
+#app-container.starting:not(.snapshot) #home-view :is(.overview,#cya-briefing),
+#app-container.starting #study-weather{visibility:hidden}
+#app-container.starting:not(.snapshot) #home-view .lead strong:empty::before{
+  display:inline-block;content:"";height:.76em;width:min(4.1em,85%);border-radius:.22em;
+  background:currentColor;opacity:.09;vertical-align:middle
+}
+#app-container.starting:not(.snapshot) #home-view #net:empty::before{width:min(5em,80%)}
+#app-container.starting:not(.snapshot) #home-view .metric strong:empty{width:100%}
+#app-container.starting:not(.snapshot) #home-view .metric strong:empty::before{width:min(3em,74%)}
+#app-container.starting.snapshot #cya-briefing>svg{display:none}
+#app-container.starting #cya-briefing{pointer-events:none}
+#app-container.starting [data-module][aria-busy=true]{opacity:.6}
+#app-container.starting :is(#net,#income,#expenses){transition:none}
+@media(prefers-reduced-motion:no-preference){
+  #app-container.starting:not(.snapshot) #home-view .lead strong:empty::before{animation:cya-arrival 1.15s ease-in-out alternate infinite}
+  @keyframes cya-arrival{to{opacity:.18}}
+}
 #device-settings #weather-retry{
   display:flex;align-items:center;justify-content:flex-start;gap:8px;margin:0;padding:0;
   font:520 14px/1.35 var(--sans);background:none;border:0;border-top:1px solid var(--line);
   border-radius:0;color:var(--ink);width:100%;min-height:45px
 }
 #device-settings #weather-retry svg{width:16px;height:16px}
-@media(prefers-reduced-motion:reduce){#weather-toggle i,#weather-toggle i::after{transition:none}}
+@media(prefers-reduced-motion:reduce){:is(#weather-toggle,#trust-toggle) i,:is(#weather-toggle,#trust-toggle) i::after{transition:none}}
 #canvas #home-view #cya-brief-focus{font-variant-numeric:tabular-nums}
 #study-phrase #study-words{display:block;overflow-wrap:anywhere}
 #study-phrase #study-compact{display:none}
@@ -5287,11 +5309,11 @@ SOFTWARE.
     <g id="i-history"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l4 2" /></g>
   </defs></svg>
   <!-- Acceso privado -->
-  <section id="login-screen">
+  <section id="login-screen" class="hidden">
     <form id="login-form">
       <div class="seal"><img id="firm-logo" src="./icon-192.png?v=ca13" width="88" height="88" alt="Cárdenas & Asociados · Estudio Jurídico"></div>
       <h1 id="access-title">Gestor del estudio</h1>
-      <p id="welcome" role="status">Verificando sesión…</p>
+      <p id="welcome" role="status"></p>
       <button class="primary" id="google" type="button" hidden>Continuar con Google</button>
       <button class="primary" id="retry-access" type="button" hidden>Reintentar</button>
       <p class="hint" id="session-note" hidden>La sesión quedará abierta en este navegador. Usá un dispositivo de confianza.</p>
@@ -5586,6 +5608,14 @@ SOFTWARE.
       <h2 id="device-title">Configuración</h2>
       <button type="button" class="icon" data-dismiss aria-label="Cerrar configuración"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
     </header>
+    <p class="device-caption">Acceso rápido</p>
+    <div class="device-group">
+      <button type="button" id="trust-toggle" role="switch" aria-checked="false" aria-describedby="trust-status trust-help">
+        <span>Dispositivo de confianza</span><i aria-hidden="true"></i>
+      </button>
+      <p id="trust-status" role="status">Desactivado</p>
+    </div>
+    <p id="trust-help">Al reconocer su cuenta, este navegador muestra el último resumen con los importes visibles mientras se actualiza. La copia cifrada se borra al desactivar esta opción o cerrar sesión. Úselo solo en un equipo personal.</p>
     <p class="device-caption">Permisos de este dispositivo</p>
     <div class="device-group">
       <button type="button" id="weather-toggle" role="switch" aria-checked="false" aria-describedby="weather-status weather-help">
@@ -5644,7 +5674,6 @@ SOFTWARE.
     <form method="dialog" class="tools"><button class="secondary" value="cancel">Cancelar</button><button class="primary" value="yes">Eliminar</button></form>
   </dialog>
   <div id="toast-container" aria-live="polite"></div>
-  <script src="./cloud.js?v=co1"></script>
   <script src="./honorarios.js?v=hc16"></script>
   <script src="./honorarios-pdf.js?v=hc17r1"></script>
   <script src="./calculadora.js?v=hc17r1"></script>
@@ -5656,7 +5685,7 @@ SOFTWARE.
   <script src="./correo.js?v=co3"></script>
   <script src="./facturacion.js?v=fa3"></script>
   <script src="./notificaciones.js?v=nt3correo"></script>
-  <script src="./inicio.js?v=in2"></script>
+  <script src="./inicio.js?v=in3"></script>
   <script>
   (() => {
     'use strict';
@@ -5960,6 +5989,7 @@ SOFTWARE.
         turnCashLast=Date.now();
         const updated=turnCashFailed||JSON.stringify(entries)!==JSON.stringify(turnCash);
         turnCash=entries;turnCashFailed=false;
+        if(updated)rememberDashboard();
         if(updated&&!dirtyClient&&!document.querySelector("dialog[open]")){
           if(state.view==="cash-incomes"&&el("cash-items"))cashPage();
           else if(Object.hasOwn(financeTitles,state.view))renderAll();
@@ -6253,44 +6283,55 @@ SOFTWARE.
       moneyColumn(list.querySelectorAll("strong.amount"));
       if(!list.children.length)list.append(create("p","empty",q||state.kind!=="all"?"No hay coincidencias con esos filtros.":"No hay cobros ni pagos registrados en Caja para este mes."));
     }
-    function balanceAmounts(prefix,rows){
-      const totals=financeTotals(rows);
+    function balanceAmounts(prefix,totals){
       for(const key of ["net","income","expenses"]){
         const node=el(prefix+key);
         node.textContent=financeLabel(totals[key]);
         node.style.setProperty("--length",Math.max(10,...node.textContent.split("\n").map(s=>s.length)));
       }
     }
-    function renderDashboard(){
-      const records=financeRows(state.month);
-      balanceAmounts("",records);
-      for(const kind of ["income","expense"]){
-        const count=records.filter(r=>r.type===kind).length;
-        el(kind+"-count").textContent=count===1?"1 movimiento":count+" movimientos";
-      }
-      el("recent").replaceChildren(...records.slice(0,5).map(movement));
-      moneyColumn(el("recent").querySelectorAll("strong.amount"));
-      if(!records.length)el("recent").append(create("p","empty","Sin movimientos en este mes."));
-      el("view-all").hidden=!records.length;
-      const commitments=financeRows(state.month,true);
-      balanceAmounts("expected-",commitments);
-      for(const kind of ["income","expense"]){
-        const group=commitments.filter(r=>r.type===kind);
-        const left=group.filter(r=>!r.paid);
-        el("expected-"+kind+"-note").textContent=!group.length?"Sin compromisos":!left.length?"Todo "+(kind==="income"?"cobrado":"pagado"):left.length+(left.length===1?" pendiente":" pendientes");
-      }
-      moneyColumn(el("commitments").querySelectorAll(".amount"));
-      renderChart();
+    function seriesFor(month,range){
+      return Array.from({length:range},(_,i)=>{
+        const point=addMonths(month,1-range+i);
+        return {month:point,...cashSummaryForMonth(point)};
+      });
     }
-    function renderChart(history=false){
+    // Proyección mínima para Inicio. Ninguna ficha, expediente ni adjunto pasa al resumen.
+    function dashboard(month,range){
+      const records=financeRows(month),commitments=financeRows(month,true);
+      const counts={},pending={};
+      for(const kind of ["income","expense"]){
+        counts[kind]=records.filter(r=>r.type===kind).length;
+        const group=commitments.filter(r=>r.type===kind);
+        pending[kind]=group.length?group.filter(r=>!r.paid).length:null;
+      }
+      const recent=records.slice(0,5).map(({title,description,type,p,value})=>({
+        title,description,type,p:!!p,value:{ars:value.ars,usd:value.usd,uma:value.uma}
+      }));
+      return {version:1,month,at:Date.now(),actual:financeTotals(records),expected:financeTotals(commitments),
+        counts,pending,recent,series:seriesFor(month,range)};
+    }
+    function renderDashboard(summary=dashboard(state.month,state.range)){
+      const {actual,expected,counts,pending,recent,series}=summary;
+      balanceAmounts("",actual);
+      for(const kind of ["income","expense"]){
+        const count=counts[kind],left=pending[kind];
+        el(kind+"-count").textContent=count===1?"1 movimiento":count+" movimientos";
+        el("expected-"+kind+"-note").textContent=left===null?"Sin compromisos":!left?"Todo "+(kind==="income"?"cobrado":"pagado"):left+(left===1?" pendiente":" pendientes");
+      }
+      el("recent").replaceChildren(...recent.map(movement));
+      moneyColumn(el("recent").querySelectorAll("strong.amount"));
+      if(!recent.length)el("recent").append(create("p","empty","Sin movimientos en este mes."));
+      el("view-all").hidden=!recent.length;
+      balanceAmounts("expected-",expected);
+      moneyColumn(el("commitments").querySelectorAll(".amount"));
+      renderChart(false,series);
+    }
+    function renderChart(history=false,series=seriesFor(state.month,history?24:state.range)){
       const range=history?24:state.range;
       if(!history)document.querySelectorAll("[data-range]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.range)===range)));
       const chart=el(history?"history-chart":"chart");
       clear(chart);
-      const series=Array.from({length:range},(_,i)=>{
-        const month=addMonths(state.month,1-range+i);
-        return {month,...cashSummaryForMonth(month)};
-      });
       const max=Math.max(0,...series.flatMap(s=>[s.income,s.expenses]));
       if(!max){
         chart.append(create("p","empty","Sin cobros ni pagos en pesos para este período."));
@@ -7275,6 +7316,7 @@ SOFTWARE.
       state.turnera=value.turnera;
       state.billing=value.billing;
       billing?.update();
+      if(state.ready)rememberDashboard();
       correo?.refresh();
       notices?.update();
     }
@@ -7339,7 +7381,7 @@ SOFTWARE.
     }
 
     async function commitBook(value,done,add=[]){
-      if(writing)return;
+      if(writing||locked||!state.ready)return;
       if(storageError)return showToast("Guardado bloqueado. Revisá el almacenamiento del navegador.","error");
       writing=true;
       area().inert=true;
@@ -9365,6 +9407,7 @@ SOFTWARE.
     function openDeviceSettings(){
       if(!state.ready||locked)return;
       profile(false);drawer(false);
+      trustStatus();
       inicio?.settings();
     }
     const inicio=window.CyAInicio?.mount({el,agenda:noticeAgenda,openSettings:openDeviceSettings});
@@ -9503,8 +9546,108 @@ SOFTWARE.
       }
       if(name==="landscape")el("cya-scenery-palette").dispatchEvent(new CustomEvent("cya:landscape",{detail:value}));
     }
+    // El acceso rápido es local y opcional. No interviene en la autorización de
+    // Firestore, el guardado de fichas ni la sincronización de preferencias.
+    const trust=el("trust-toggle");
+    let quick,openingSummary;
+    let identity,loadingTrust=false,snapshotTimer,openingTimer,queuedButton;
+    const stillHere=user=>!locked&&identity===user&&sessionUid===user?.uid&&Cloud.sameSession(user);
+    function trustStatus(message){
+      const enabled=!!quick?.enabled();
+      trust.setAttribute("aria-checked",String(enabled));
+      trust.disabled=loadingTrust||!quick||!identity||!state.ready;
+      el("trust-status").textContent=message||(enabled?"Activado para "+identity.email:"Desactivado");
+    }
+    function rememberDashboard(){
+      clearTimeout(snapshotTimer);
+      if(!quick?.enabled()||!state.ready||locked||stale)return;
+      snapshotTimer=setTimeout(async()=>{
+        if(!quick.enabled()||!state.ready||locked||stale||!stillHere(identity))return;
+        try{await quick.update(dashboard(currentMonth(),6))}
+        catch{trustStatus("No se pudo actualizar la copia de Inicio.")}
+      },250);
+    }
+    trust.onclick=async()=>{
+      if(loadingTrust||!state.ready||!quick||!stillHere(identity))return;
+      const user=identity;
+      loadingTrust=true;trustStatus("Guardando…");
+      let message;
+      try{
+        if(quick.present())await quick.forget();
+        else await quick.enable(user,storageKey,dashboard(currentMonth(),6));
+      }catch{
+        message="No se pudo guardar el cambio. Revise el almacenamiento de este navegador.";
+      }finally{
+        loadingTrust=false;
+        if(stillHere(user))trustStatus(message);
+      }
+    };
+    function warmHome(){
+      if(locked||state.ready||app.classList.contains("starting"))return;
+      el("login-screen").classList.add("hidden");
+      app.classList.add("starting");
+      app.setAttribute("aria-busy","true");
+      setNavigation("home","finance",modules.finance[3]);
+      el("page-title").textContent=financeTitles.home;
+      el("month-name").textContent=monthLabel(state.month);
+      el("client-actions").hidden=true;
+      inicio?.preview();
+      app.classList.remove("hidden");
+    }
+    function endWarmHome(){
+      clearTimeout(openingTimer);
+      openingSummary=undefined;
+      app.classList.remove("starting","snapshot");
+      app.removeAttribute("aria-busy");
+      queuedButton?.removeAttribute("aria-busy");
+    }
+    // Una pulsación temprana en el dock se atiende al abrir el registro real.
+    // Nunca se ejecutan acciones sobre datos de la copia.
+    app.addEventListener("click",event=>{
+      if(!app.classList.contains("starting"))return;
+      event.preventDefault();event.stopImmediatePropagation();
+      const button=event.target.closest("button");
+      if(button?.id==="privacy"){toggleAmounts();return}
+      if(!button?.matches("[data-module],#menu,#desktop-lookup,#mobile-lookup,#income-detail,#expense-detail,#view-all,#notice-bell,#picker"))return;
+      queuedButton?.removeAttribute("aria-busy");
+      queuedButton=button;
+      button.setAttribute("aria-busy","true");
+    },true);
+    async function readDevice(user,key=storageKey){
+      if(!quick||!key||!stillHere(user))return;
+      loadingTrust=true;
+      try{
+        const summary=await quick.restore(user,key);
+        if(!stillHere(user)||!quick.enabled())return;
+        if(state.ready){rememberDashboard();return}
+        if(summary?.month!==state.month||!Number.isFinite(summary.at))return;
+        openingSummary=summary;renderDashboard(summary);
+        const when=new Date(summary.at).toLocaleString("es-AR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+        el("cya-brief-focus").textContent="Actualizando · datos del "+when;
+        el("cya-briefing").setAttribute("aria-label",el("cya-brief-focus").textContent);
+        app.classList.add("snapshot");
+      }catch{
+        // Una copia no disponible nunca impide el acceso normal por Internet.
+        if(stillHere(user))quick.reset();
+      }finally{
+        if(stillHere(user)){loadingTrust=false;trustStatus()}
+      }
+    }
+    window.addEventListener("storage",event=>{
+      if(!quick?.changed(event)||locked)return;
+      quick.reset();
+      if(!state.ready&&app.classList.contains("snapshot"))return reloadLocked();
+      if(identity)readDevice(identity);
+    });
+    function waitForAccess(){
+      clearTimeout(openingTimer);
+      openingTimer=setTimeout(()=>accessFailed(),20000);
+    }
     const loginError=msg=>{el("login-error").textContent=msg;el("login-error").classList.toggle("hidden",!msg)};
     function accessPanel(title,message,mode){
+      endWarmHome();
+      app.classList.add("hidden");
+      queuedButton=undefined;
       el("access-title").textContent=title;
       el("welcome").textContent=message;
       el("google").hidden=el("session-note").hidden=mode!=="login";
@@ -9517,6 +9660,10 @@ SOFTWARE.
     }
     function hideBook(){
       locked=true;state.ready=false;dirtyClient=false;writing=false;storageKey=null;
+      clearTimeout(snapshotTimer);endWarmHome();quick?.reset();
+      identity=null;queuedButton=undefined;
+      for(const id of ["net","income","expenses","expected-net","expected-income","expected-expenses","account-name","recent","chart","report"])
+        el(id).replaceChildren();
       inicio?.reset();
       notices?.reset();
       correo?.reset();
@@ -9560,12 +9707,13 @@ SOFTWARE.
       preferences=null;workspace=null;budgetDrafts=null;
       hideBook();
       accessPanel("Gestor del estudio","Cerrando sesión…");
+      const forgetDevice=quick?.forget().catch(()=>{});
       try{
         const pending=Promise.allSettled([finishing?.flush(),work?.flush()]);
         await Promise.race([pending,new Promise(resolve=>setTimeout(resolve,5000))]);
         drafts?.close();work?.close();finishing?.close();
         // Esperar a que Firebase elimine la sesión guardada antes de recargar.
-        await Cloud.logout();
+        await Promise.all([Cloud.logout(),forgetDevice]);
         location.reload();
       }catch{
         signingOut=false;
@@ -9575,7 +9723,9 @@ SOFTWARE.
     function accessFailed(error){
       if(locked)return;
       hideBook();
-      if(error?.code==="permission-denied"){
+      if(error?.code==="permission-denied"||error?.code==="unauthenticated"||
+         ["auth/user-disabled","auth/user-token-expired","auth/invalid-user-token","auth/user-not-found"].includes(error?.code)){
+        quick?.forget().catch(()=>{});
         accessPanel("Cuenta sin acceso","Ingresá con una cuenta autorizada por el estudio.","denied");
       }else{
         accessPanel("Acceso privado","No se pudo verificar el acceso al registro. Revisá tu conexión y volvé a intentarlo.","retry");
@@ -9601,32 +9751,48 @@ SOFTWARE.
     // El primer aviso restaura la sesión. Los siguientes incluyen cambios en otras pestañas.
     async function sessionChanged(uid){
       if(locked||sessionUid===uid)return;
-      if(sessionUid)return reloadLocked();
+      if(sessionUid){
+        hideBook();
+        await quick?.forget().catch(()=>{});
+        return location.reload();
+      }
       const restore=sessionUid===undefined;
       sessionUid=uid;
-      if(!uid)return accessPanel("Iniciar sesión","Acceso privado del estudio","login");
-      accessPanel("Gestor del estudio","Verificando acceso…");
+      if(!uid){
+        quick?.forget().catch(()=>{});
+        return accessPanel("Iniciar sesión","Acceso privado del estudio","login");
+      }
+      warmHome();waitForAccess();
       try{
-        const result=await Cloud.profile(uid,restore);
+        let keyReady;
+        const result=await Cloud.openSession(uid,restore,(user,raw)=>{
+          if(locked||sessionUid!==user.uid)return;
+          identity=user;
+          if(raw){
+            keyReady=importStorage(decode64(raw));
+            keyReady.then(key=>readDevice(user,key)).catch(()=>{});
+          }
+        });
         if(locked)return;
-        activeEmail=result.email;accounts=result.accounts;routes=result.routes;
-        const current=await Cloud.read();
-        if(locked)return;
+        if(!stillHere(result.session))throw Error("session changed");
+        const current=result.current;
+        activeEmail=result.session.email;accounts=result.accounts;routes=result.routes;
         cloudCipher=current.cipher;
         if(current.format===2){
-          const key=await importStorage(decode64(await Cloud.key()));
+          const key=await keyReady;
+          if(!key)throw Error("unavailable");
           if(locked)return;
           storageKey=key;
           await openCloud();
         }else{
+          await quick?.forget().catch(()=>{});
+          if(locked)return;
           encryptedDirectory=result.seed;
           accessPanel("Migrar registro","Por única vez, desbloqueá los datos del 2.0 para pasarlos al acceso con Google.","migrate");
         }
       }catch(error){accessFailed(error)}
     }
     el("switch-user").onclick=logout;
-    if(window.Cloud?.onSession)Cloud.onSession(sessionChanged);
-    else accessFailed();
     el("login-form").onsubmit=async event=>{
       event.preventDefault();
       if(el("credentials").hidden||!activeEmail||el("login-submit").disabled)return;
@@ -9647,6 +9813,8 @@ SOFTWARE.
     async function openCloud(){
       const value=await unpackBook(cloudCipher);
       if(locked)return;
+      if(!stillHere(identity))throw Error("session changed");
+      endWarmHome();
       applyBook(value);
       el("login-username").value="";
       try{localStorage.removeItem(passId())}catch{}
@@ -9658,6 +9826,7 @@ SOFTWARE.
       try{preferences=Cloud.preferences(sessionUid,storageKey,applyPreference,preferenceStatus)}
       catch{preferenceStatus("error")}
       state.ready=true;
+      trustStatus();rememberDashboard();
       setupCalendars();
       try{
         workspace=Cloud.workspace(sessionUid,storageKey,applyWorkspace,workspaceError);
@@ -9668,6 +9837,8 @@ SOFTWARE.
       startViews();
       stopWatching=Cloud.watch(receive,accessFailed);
       billing?.start();
+      const target=queuedButton;queuedButton=undefined;
+      if(target)requestAnimationFrame(()=>{if(!locked&&state.ready&&!target.hidden)target.click()});
     }
     async function receive(data,accept){
       if(data.cipher===savedBook)return;
@@ -10052,7 +10223,7 @@ SOFTWARE.
       add("Ingresos","Movimientos del mes","plus",["cobros"],()=>showView("month","income","finance"));
       add("Egresos","Movimientos del mes","minus",["gastos"],()=>showView("month","expense","finance"));
       add("Exportar registros","Informes","export",["excel pdf descargar"],()=>el("open-export").click(),0,true);
-      add("Configuración","Ubicación para el clima","settings",["permisos GPS ubicación clima temperatura tiempo dispositivo ajustes"],openDeviceSettings,0,true);
+      add("Configuración","Acceso rápido y ubicación","settings",["permisos GPS ubicación clima temperatura tiempo dispositivo ajustes seguro de confianza sesión acceso rápido navegador"],openDeviceSettings,0,true);
       add("Mi cuenta","Preferencias","clients",["foto perfil fondo de pantalla instalar aplicación"],()=>{
         if(compact.matches)drawer(true);
         else {app.classList.remove("fold");drawer(false)}
@@ -10378,12 +10549,16 @@ SOFTWARE.
     click("profile",()=>profile(el("account").classList.contains("hidden")));
     document.addEventListener("click",e=>{if(!e.target.closest("#profile,#account"))profile(false)});
 
-    click("privacy",()=>{
+    function toggleAmounts(){
       const hidden=state.masked=!state.masked;
-      if(state.view==="billing")billing?.update();else renderAll();
+      if(openingSummary)renderDashboard(openingSummary);
+      else if(state.ready){
+        if(state.view==="billing")billing?.update();else renderAll();
+      }
       toggleEye("privacy",hidden,"importes");
       el("privacy").setAttribute("aria-pressed",String(hidden));
-    });
+    }
+    click("privacy",toggleAmounts);
     window.addEventListener("keydown",e=>{
       if(el("app-container").classList.contains("hidden")||document.querySelector("dialog[open]"))return;
       if(e.key==="Escape"){
@@ -10460,6 +10635,21 @@ SOFTWARE.
         clearTimeout(resize);
         resize=setTimeout(()=>{if(state.ready&&state.view==="home")renderChart()},100);
       }).observe(canvas);
+    }
+    function connectSession(){
+      if(locked)return;
+      if(!window.Cloud?.onSession||!Cloud.openSession)return accessFailed();
+      quick=Cloud.quickAccess();
+      if(quick.present())warmHome();
+      Cloud.onSession(sessionChanged);
+    }
+    waitForAccess();
+    if(window.Cloud)connectSession();
+    else{
+      // El SDK arranca en paralelo con la interfaz y puede terminar antes o después.
+      el("cloud-client").addEventListener("load",connectSession,{once:true});
+      el("cloud-client").addEventListener("error",accessFailed,{once:true});
+      window.addEventListener("load",()=>{if(!window.Cloud)accessFailed()},{once:true});
     }
   })();
   </script>

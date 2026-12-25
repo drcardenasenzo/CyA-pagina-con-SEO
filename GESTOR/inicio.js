@@ -328,10 +328,9 @@
         if(calendars.get(c)===range)tick();
       }
     }
-    function tick(enter=false){
-      clearTimeout(timer);
-      if(!active||document.hidden)return;
-      const now=Date.now(),clock=civil(now),today=clock.slice(0,10);
+    let previewing=false;
+    function heading(now,enter){
+      const clock=civil(now),today=clock.slice(0,10);
       hello.draw(greeting(Number(clock.slice(11,13))),enter);
       if(day!==today){
         day=today;
@@ -341,6 +340,13 @@
         const short=dateShort.format(now);
         el('study-compact').textContent=short[0].toUpperCase()+short.slice(1);
       }
+    }
+    function tick(enter=false){
+      clearTimeout(timer);
+      if(!active||document.hidden)return;
+      const now=Date.now();
+      heading(now,enter&&!previewing);
+      previewing=false;
       if(enter||Math.floor(now/minute)!==Math.floor(lastWeather/minute)){
         climate.refresh(enter||!lastWeather);lastWeather=now;
       }
@@ -362,7 +368,9 @@
     });
     window.addEventListener('online',()=>{lastWeather=0;tick()});
     return {
-      view(show){active=show;if(show)tick(true);else pause()},
+      // El saludo puede arrancar sin iniciar ubicaciones ni consultas de agenda.
+      preview(){previewing=true;heading(Date.now(),true)},
+      view(show){active=show;if(show)tick(true);else{previewing=false;pause()}},
       local(rows){localSlots=events(rows);tick()},
       calendar(c,rows,from,force){
         const old=calendars.get(c);
@@ -373,7 +381,7 @@
       turns(rows){paid=bookings(rows);tick()},
       next,settings:climate.settings,
       reset(){
-        active=false;pause();climate.reset();calendars.clear();paid=[];localSlots=[];
+        active=false;previewing=false;pause();climate.reset();calendars.clear();paid=[];localSlots=[];
         line.textContent='Ver agenda de hoy';brief.setAttribute('aria-label','Abrir la agenda de hoy');
       }
     };

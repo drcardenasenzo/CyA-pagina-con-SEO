@@ -3,6 +3,7 @@ import {initializeAuth,indexedDBLocalPersistence,browserLocalPersistence,inMemor
 import {getFirestore,doc,getDocFromServer,runTransaction,onSnapshot} from "firebase/firestore";
 import {connectPreferences} from "./preferencias.js";
 import {connectWorkspace} from "./sincronizacion.js";
+export {quickAccess} from "./acceso-rapido.js";
 const config={
       apiKey: "AIzaSyBvXXACPC7r_Ix-taS_P_ZJBxhyZAzrg-A",
       authDomain: "gestor-cya.firebaseapp.com",
@@ -13,7 +14,8 @@ const config={
       measurementId: "G-N4NGD4XDTK"
     };
 const app=initializeApp(config);
-// Solo se conserva la sesión de Firebase. El registro y su clave se leen del servidor.
+// El registro y su clave se leen del servidor incluso en equipos de confianza.
+const started=Math.floor(Date.now()/1000);
 const options={
  persistence:[indexedDBLocalPersistence,browserLocalPersistence,inMemoryPersistence],
  popupRedirectResolver:browserPopupRedirectResolver
@@ -34,6 +36,52 @@ export function logout(){
 export function onSession(change){
  return onAuthStateChanged(auth,user=>change(user?.uid??null));
 }
+function signedIn(uid){
+ const user=auth.currentUser;
+ if(!uid||user?.uid!==uid||!user.email||!user.emailVerified)
+   throw Object.assign(Error("account"),{code:"permission-denied"});
+ return user;
+}
+export function sameSession(session){
+ const user=auth.currentUser;
+ return !!session?.uid&&!!session.email&&user?.uid===session.uid&&user.emailVerified&&user.email?.toLowerCase()===session.email;
+}
+async function identity(user,restore){
+ // No repetir una renovación hecha por Firebase al recuperar la sesión.
+ // Si el token es anterior al arranque, comprobar su vigencia en paralelo a Firestore.
+ let result=await user.getIdTokenResult();
+ if(restore&&result.claims.iat<started)result=await user.getIdTokenResult(true);
+ const {sub,email,email_verified,auth_time,exp}=result.claims;
+ const session={uid:sub,email:email?.toLowerCase(),authTime:auth_time};
+ if(!email_verified||sub!==user.uid||!Number.isFinite(auth_time)||!(exp>Date.now()/1000)
+    ||result.signInProvider!=="google.com"||!sameSession(session))
+   throw Object.assign(Error("account"),{code:"permission-denied"});
+ return session;
+}
+export async function openSession(uid,restore,onIdentity){
+ const user=signedIn(uid);
+ // Sólo el formato anterior a la migración puede no tener clave.
+ const key=getDocFromServer(doc(db,"gestorV2","key"))
+   .then(s=>({value:s.data()?.value}),error=>({error}));
+ // La respuesta pequeña con la clave ya exige autorización del estudio. Desbloquea
+ // sólo el resumen mientras llega el registro. La clave no se persiste en el equipo.
+ const authorized=Promise.all([identity(user,restore),key]).then(([session,secret])=>{
+   if(!sameSession(session))throw Error("session changed");
+   onIdentity(session,secret.value);
+   return {session,secret};
+ });
+ const [{session,secret},baseSnap,recordSnap]=await Promise.all([
+   authorized,getDocFromServer(doc(db,"gestorV2","base")),getDocFromServer(record)
+ ]);
+ if(!sameSession(session))throw Error("session changed");
+ const base=baseSnap.data(),current=recordSnap.data();
+ if(!base||!current?.cipher)throw Error("unavailable");
+ if(current.format===2&&!secret.value)throw secret.error||Error("unavailable");
+ revision=current.revision??0;
+ return {session,seed:base.seed,routes:base.routes.split(","),accounts:base.accounts.split(","),
+   current};
+}
+// Compatibilidad durante la actualización de pestañas que aún usan el HTML anterior.
 export async function profile(uid,restore){
  const user=auth.currentUser;
  if(!user||user.uid!==uid)throw Error("session changed");
