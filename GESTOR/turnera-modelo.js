@@ -41,7 +41,7 @@ const CyATurneraModelo=(()=>{
  const argentina=new Intl.DateTimeFormat('sv-SE',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
  const now=()=>argentina.format(new Date());
  const defaults=(today=now().slice(0,10))=>({
-   live:true,from:today.slice(0,7)+'-01',until:plus(shift(today,13)+'-01',-1),buffer:120,step:30,term:0,bps:amounts[0].bps,iva:2100,
+   live:true,from:today.slice(0,7)+'-01',until:plus(shift(today,13)+'-01',-1),buffer:120,notice:24,step:30,term:0,bps:amounts[0].bps,iva:2100,
    disabled:[],formats:[
     {key:'call',title:'Llamada',via:'Por teléfono',icon:'phone',duration:30,net:3000000,active:true},
     {key:'video',title:'Videollamada',via:'Google Meet',icon:'video',duration:30,net:5000000,active:true},
@@ -53,8 +53,8 @@ const CyATurneraModelo=(()=>{
  });
  // Mantener separados los ajustes permanentes, los eventos de Google y las pruebas del cliente.
  const preferences=state=>{
-   const {live,buffer,step,term,bps,iva,disabled,formats,rules,closed,custom,overrides}=state;
-   return structuredClone({live,buffer,step,term,bps,iva,disabled,formats,rules,closed,custom,overrides});
+   const {live,buffer,notice,step,term,bps,iva,disabled,formats,rules,closed,custom,overrides}=state;
+   return structuredClone({live,buffer,notice,step,term,bps,iva,disabled,formats,rules,closed,custom,overrides});
  };
  function restore(saved,today){
    const state=defaults(today);
@@ -64,6 +64,7 @@ const CyATurneraModelo=(()=>{
    }
    // Actualizar solo los valores de referencia anteriores. Se conservan los personalizados.
    if(amounts[state.term]&&state.bps===oldRates[state.term])state.bps=amounts[state.term].bps;
+   if(!Number.isInteger(state.notice)||state.notice<0||state.notice>8760)state.notice=24;
    if(![10,15,20,30,45,60].includes(state.step))state.step=30;
    return state;
  }
@@ -98,7 +99,8 @@ const CyATurneraModelo=(()=>{
  // Se aplica el margen una sola vez entre dos compromisos, si alguno requiere traslado.
  function slots(state,day,fmt){
    if(!fmt||!state.live||!fmt.active||day.slice(0,7)!==state.loaded)return [];
-   const today=now();
+   const today=now(),cutoff=Date.now()+(state.notice||0)*3600000;
+   const midnight=Date.parse(day+'T00:00:00-03:00');
    if(day<today.slice(0,10))return [];
    const ranges=intervals(state,day);
    if(!ranges.length)return [];
@@ -106,7 +108,7 @@ const CyATurneraModelo=(()=>{
    const result=[];
    for(const [a,b] of ranges){
      for(let t=a;t+fmt.duration<=b;t+=state.step){
-       if(day===today.slice(0,10)&&t<=minutes(today.slice(11,16)))continue;
+       if(midnight+t*60000<cutoff)continue;
        if(events.every(e=>{
          const gap=(fmt.key==='office'||e.face)?state.buffer:0;
          return t>=e.end+gap||t+fmt.duration+gap<=e.start;

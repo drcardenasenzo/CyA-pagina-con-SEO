@@ -419,3 +419,12 @@ dialog[open]{animation:arrive .25s var(--curve)}dialog::backdrop{background:#101
  .desk-actions .soft,.online-status{font-size:.81rem;padding:0 7px;gap:5px}
  .desk-actions .soft svg{display:none}
 }
+
+.lead-setting{width:100%;margin:10px 0;min-height:46px;border-bottom:1px solid var(--line)}
+.incident{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;border-radius:12px;background:var(--soft);font-size:.92rem}
+.incident b{color:var(--ink);font-weight:560}
+.incident+.incident{margin-top:7px}
+.join-video{display:block;text-align:center;color:var(--ink);padding:12px;border-radius:12px;background:var(--soft)}
+.ref-pay{display:block;overflow-wrap:anywhere;line-height:1.5;margin:8px 0;color:var(--muted)}
+.story{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+#lead-extra[hidden]{display:none}

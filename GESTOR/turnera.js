@@ -2,7 +2,7 @@
 window.mountCyATurnera=function(host,services){
 
 const light=host.shadowRoot||host.attachShadow({mode:'open'});
-light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu19"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
+light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu20"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
 const M=CyATurneraModelo, $=s=>light.querySelector(s), $$=s=>[...light.querySelectorAll(s)];
 const root=$('#turnera-root'), abort=new AbortController();
 const syncTheme=()=>root.dataset.theme=document.documentElement.dataset.theme;
@@ -142,7 +142,7 @@ function gestor(){
  const tabsHTML=tabs.map(([id,label])=>button('page',label,'',`data-key="${id}" aria-pressed="${page===id}"`)).join('');
  return `<div class="desk"><div class="desk-head"><div class="seg desk-tabs">${tabsHTML}</div>
  <div class="desk-actions">${button('connections',statusLabel(),'online-status'+(connection?.ready?' active':''))}${button('client',icon('person',18)+'Vista del cliente','soft')}${tool('link','link','Copiar enlace para clientes')}</div></div>
-  ${alerts.length?'<div class="attention">'+alerts.map(a=>'<p>'+esc(a.reason)+' · '+esc(a.booking.slice(0,8).toUpperCase())+'</p>').join('')+'</div>':''}
+  ${alerts.length?'<div class="attention">'+alerts.map(a=>button('incident',esc(a.reason)+' · '+esc(a.booking.slice(0,8).toUpperCase())+' <b>Revisar</b>','incident','data-key="'+esc(a.booking)+'"')).join('')+'</div>':''}
  <section class="workspace">${page==='agenda'?agenda():page==='hours'?availability():charges()}</section></div>`;
 }
 function diary(d){return state.busy.filter(x=>x.day===d).sort((a,b)=>a.start-b.start)}
@@ -179,7 +179,7 @@ function eventRow(x){
 function attendance(i){
  const x=state.busy[i];
  if(!x)return;
- if(x.reservation)return bookingDetail(x);
+ if(x.reservation)return openBooking(x.reservation.id);
  modal('Compromiso',`<h3 class="person">${esc(x.title)}</h3><p class="info">${esc(x.origin)} · ${time(x.start)} a ${time(x.end)} h</p>
  <p class="info">El margen para traslados se aplica solo en la turnera. El evento original se conserva.</p>
  ${button('face',x.face?'Quitar margen presencial':'Marcar como presencial','primary wide',`data-key="${esc(x.id)}" data-face="${!x.face}"`)}`);
@@ -223,6 +223,9 @@ function connections(){
  ${button('googleLink',g?'Volver a conectar':'Conectar Google','soft wide spaced','id="apply-connection"')}</section>
  <section class="service"><h3>Mercado Pago</h3><p class="info">${mp?'Cuenta de cobro conectada.':'Conecte Checkout Pro para recibir pagos.'}</p>
  ${button('mpSettings',mp?'Actualizar credenciales':'Conectar Mercado Pago','soft wide spaced')}</section>
+ <section class="service"><h3>Correos automáticos</h3>
+ <p class="info">${connection?.reminders?'Envío activo · 24 horas y 1 hora antes.':'No se ha podido verificar el envío de recordatorios.'}</p>
+ ${actButton('texts','Ver textos de los correos')}</section>
  <p id="connect-error" class="error" role="alert"></p>${button('refresh','Actualizar estado','text wide')}`);
 }
 function mpSettings(){
@@ -238,16 +241,96 @@ async function copyLink(){
  try{await navigator.clipboard.writeText(publicURL);toast('Enlace copiado.')}
  catch{modal('Enlace para clientes',textinput('public-url','Página de turnos',`readonly value="${publicURL}"`));$('#public-url').select()}
 }
-function bookingDetail(x){
- const b=x?.reservation;if(!b)return;
- const p=b.customer;
- const when=longDay(b.day)+' · '+time(b.start)+' a '+time(b.end)+' h';
- modal('Turno '+esc(b.id.slice(0,8).toUpperCase()),`<h3>${esc(p?.name||'Horario en espera')}</h3>
- <p class="info">${esc(when)}</p><p class="info">${esc(x.title)} · ${money(b.cents)}</p>
- ${p?`<div class="small-card">${row('WhatsApp',esc(p.phone))}${row('Correo',esc(p.email))}${row('Residencia',esc(p.region==='CABA'?'Capital Federal':p.town+' · PBA'))}${row('Tema',esc(p.area))}${row('Pago',esc(b.pid||'En revisión'))}</div><p class="story">${esc(p.summary)}</p>`:''}
- ${b.issue?`<p class="error">${esc(b.issue)}</p>`:''}
- ${b.meet?`<a href="${esc(b.meet)}" rel="noreferrer noopener" target="_blank">Abrir Google Meet</a>`:''}
- ${button('close','Cerrar','soft wide spaced')}`);
+let activeTurn=null,changing=null,working=false,dialogSeq=0;
+const serviceTask=(action,opts={})=>services.online('action',{action,...opts});
+const actButton=(key,label,cls='soft')=>button('job',label,cls+' wide spaced','data-key="'+key+'"');
+async function openBooking(id){
+ const seq=++dialogSeq;
+ modal('Turno '+esc(id.slice(0,8).toUpperCase()),'<p class="info">Consultando el turno…</p>');
+ try{
+   const b=await serviceTask('detail',{id});
+   if(seq!==dialogSeq||!sheet.open||host.hidden||abort.signal.aborted)return;
+   activeTurn=b;bookingDetail(b);
+ }catch(e){if(sheet.open&&seq===dialogSeq)modal('Turno','<p class="error">'+esc(e.message)+'</p>')}
+}
+function bookingDetail(b){
+ const p=b.customer,l=b.ledger;
+ const actions=[];
+ if(b.state==='paid'||b.moving||b.state==='creating')actions.push(actButton('retry',b.moving?'Reintentar cambio':'Reintentar invitación','primary'));
+ if(!b.blocked&&b.canMove)actions.push(actButton('select','Elegir otro horario sin cargo',b.state==='review'?'primary':'soft'));
+ if(p&&!b.blocked&&!b.moving&&(b.state==='review'||b.state==='confirmed'&&!b.past))actions.push(actButton('confirmMail',b.state==='review'?'Enviar opciones al cliente':'Reenviar los datos del turno'));
+ if(b.pid&&(!l||b.blocked||b.issues?.length))actions.push(actButton('recheck','Verificar cobro en Mercado Pago'));
+ if(p&&!b.blocked&&(b.state==='review'||!b.past)&&!b.moving&&b.deadline)actions.push(actButton('longer','Ampliar plazo de cambio','text'));
+ const issue=[...new Set([b.issue,...(b.issues||[])].filter(Boolean))].map(a=>'<p class="error">'+esc(a)+'</p>').join('');
+ modal('Turno '+esc(b.id.slice(0,8).toUpperCase()),'<h3>'+esc(p?.name||'En espera de pago')+'</h3>'+
+ '<p class="info">'+esc(b.format)+' · '+asDMY(b.day)+' · '+time(b.start)+' a '+time(b.end)+' h</p>'+issue+
+ (p?'<div class="small-card">'+row('WhatsApp',esc(p.phone))+row('Correo',esc(p.email))+row('Residencia',esc(p.region==='CABA'?'Capital Federal':p.town+' · PBA'))+row('Tema',esc(p.area))+'</div><p class="story">'+esc(p.summary)+'</p>':'')+
+ (b.meet?'<a class="join-video" href="'+esc(b.meet)+'" rel="noreferrer noopener" target="_blank">Abrir Google Meet</a>':'')+
+ '<section class="service">'+row('Importe del turno',money(b.cents))+
+ (l?row('Descuentos de Mercado Pago',money(l.gross-l.net))+row('Ingreso en Caja',money(l.net)):'')+
+ (b.pid?'<small class="ref-pay">Mercado Pago · '+esc(l?.payment||b.pid)+'</small>':'')+
+ (b.deadline?row('Fecha original',asDMY(b.original))+row('Última fecha disponible',asDMY(b.deadline)):'')+'</section>'+
+ actions.join('')+button('close','Cerrar','text wide spaced'));
+}
+function leadSheet(){
+ const hours=[0,12,24,48,72];
+ modal('Anticipación mínima','<p class="info">Se aplica a reservas nuevas y cambios de horario. Los turnos ya confirmados se mantienen.</p><label class="field"><span>Tiempo mínimo</span><select id="lead">'+
+ hours.map(h=>'<option value="'+h+'"'+selected(h===state.notice)+'>'+(h?h+' horas':'Sin anticipación')+'</option>').join('')+
+ '<option value="-1"'+selected(!hours.includes(state.notice))+'>Personalizada</option></select></label>'+
+ '<label class="field" id="lead-extra"'+(hours.includes(state.notice)?' hidden':'')+'><span>Anticipación en horas</span><input type="number" inputmode="numeric" min="0" max="8760" id="lead-value" value="'+state.notice+'"></label>'+
+ button('saveLead','Guardar','primary wide spaced'));
+}
+async function opMonth(ym){
+ const b=activeTurn,seq=++dialogSeq;
+ const {id,revision}=b;
+ modal('Reprogramar','<p class="info">Buscando horarios disponibles…</p>');
+ const grid=await serviceTask('times',{id,revision,month:ym});
+ if(seq!==dialogSeq||!sheet.open)return;
+ changing={...grid,ym,day:Object.keys(grid.slots).find(d=>grid.slots[d].length),start:null};
+ opCalendar();
+}
+function opCalendar(){
+ const g=changing,b=activeTurn;
+ const panel=monthNav(g.ym,'change',g.from,g.until)+'<div class="cal-grid">'+M.names.map(n=>'<b>'+n.slice(0,2)+'</b>').join('')+
+ '<span></span>'.repeat(week(g.ym+'-01'))+monthDays(g.ym).map(d=>button('opDay',String(Number(d.slice(-2))),'calday','data-key="'+d+'" aria-label="'+longDay(d)+'" aria-pressed="'+(g.day===d)+'"'+disabled(!g.slots[d].length))).join('')+'</div>';
+ const options=g.day?'<div class="times"><h3>'+longDay(g.day)+'</h3><div class="timeslots">'+g.slots[g.day].map(t=>button('opTime',time(t),'slot','data-key="'+t+'" aria-pressed="'+(g.start===t)+'"')).join('')+'</div></div>':'<p class="info">No hay horarios libres este mes.</p>';
+ modal('Reprogramar','<p>'+esc(b.customer.name)+' · '+esc(b.format)+'</p><p class="info">Sin cargo · Hasta el '+asDMY(g.deadline)+'</p>'+panel+options+
+ (g.start!==null?'<p class="info">Se actualizará la invitación del cliente para el '+asDMY(g.day)+' de '+time(g.start)+' a '+time(g.start+b.end-b.start)+' h.</p>'+actButton('move','Confirmar y actualizar invitación','primary'):'')+actButton('detail','Volver al turno','text'));
+}
+async function operation(k){
+ if(working)return;
+ const b=activeTurn;
+ working=true;
+ try{
+  if(k==='texts'){
+   const {texts}=await serviceTask('texts');
+   if(sheet.open)modal('Correos al cliente','<p class="info">Google Calendar envía la invitación. El estudio envía los recordatorios y los códigos por correo.</p>'+texts.map(m=>'<section class="service"><h3>'+esc(m.subject)+'</h3><p class="story">'+esc(m.body)+'</p></section>').join(''));
+   return;
+  }
+  if(!b)return;
+  if(k==='detail')return await openBooking(b.id);
+  if(k==='select')return await opMonth([M.now().slice(0,7),b.day.slice(0,7)].sort().pop());
+  if(k==='opNext'||k==='opPrev')return await opMonth(shift(changing.ym,k==='opNext'?1:-1));
+  if(k==='confirmMail'){
+    modal('Enviar correo','<p>Se enviará '+(b.state==='review'?'un enlace para elegir otro horario':'el horario y los datos de acceso')+' a '+esc(b.customer.email)+'.</p>'+actButton('notice','Enviar correo','primary')+actButton('detail','Volver al turno','text'));return;
+  }
+  if(k==='longer'){
+    modal('Ampliar plazo',textinput('newDeadline','Nueva fecha límite','type="date" min="'+M.plus(b.deadline,1)+'" max="'+state.until+'" value="'+M.plus(b.deadline,7)+'"')+actButton('extend','Guardar plazo','primary')+actButton('detail','Volver al turno','text'));return;
+  }
+  const args={id:b.id,revision:b.revision};
+  if(k==='move')Object.assign(args,{day:changing.day,start:changing.start});
+  if(k==='extend')args.date=$('#newDeadline').value;
+  sheet.querySelectorAll('button:not([data-act=close])').forEach(e=>e.disabled=true);
+  toast('Procesando…');
+  const r=await serviceTask(k,args);
+  if(k==='move'&&r.turn)day=r.turn.day;
+  if(sheet.open&&activeTurn===b)await openBooking(b.id);
+  toast(r.pending?'Sincronización pendiente.':k==='notice'?'Correo enviado.':k==='move'?'Turno reprogramado.':k==='recheck'?'Verificación terminada.':'Estado actualizado.');
+  refreshMonth(true);services.refreshCash?.();
+ }catch(e){
+  if(sheet.open&&b&&k!=='texts')bookingDetail(b);
+  toast(e.message||'No se pudo completar la operación.');
+ }finally{working=false}
 }
 const duration=m=>!m?'Sin margen':m%60?m+' min':m/60+' h';
 const spans=rs=>rs.length?rs.map(r=>'<i>'+r.map(time).join(' – ')+'</i>').join(' '):'Sin atención';
@@ -260,6 +343,7 @@ function availability(){
  </div><div class="column">
  <div class="card"><header><h2>Ofrecer horarios</h2>${button('live','<i></i>','switch',`role="switch" aria-label="Recibir turnos" aria-checked="${state.live}"`)}</header>
  <p class="info">${state.live?'Al conectar los servicios, se ofrecen los horarios libres de ambas agendas.':'Las reservas en línea están en pausa.'}</p>
+ ${button('lead','<b>Anticipación mínima</b><span>'+(state.notice?state.notice+' h':'Sin mínimo')+'</span>'+icon('edit',16),'setting lead-setting')}
  ${row('Inicio de turnos','Cada '+duration(state.step))}
  ${row('Antes y después de presenciales',duration(state.buffer))}</div>
  <div class="card"><header><h2>Fechas sin atención</h2>${tool('block','plus','Bloquear fechas')}</header>
@@ -378,6 +462,16 @@ function areaSheet(){
 
 function actions(act,k,btn){
  switch(act){
+ case 'incident':openBooking(k);return;
+ case 'job':operation(k);return;
+ case 'opDay':changing.day=k;changing.start=null;opCalendar();return;
+ case 'opTime':changing.start=Number(k);opCalendar();return;
+ case 'lead':leadSheet();return;
+ case 'saveLead':{
+   const val=$('#lead').value==='-1'?$('#lead-value').value:$('#lead').value;
+   if(val===''||!Number.isInteger(+val)||+val<0||+val>8760)return toast('Ingrese horas enteras entre 0 y 8.760.');
+   state.notice=Number(val);dismiss();draw();return;
+ }
  case 'sync':refreshMonth(true);return;
  case 'client':window.open(publicURL,'_blank','noopener,noreferrer');return;
  case 'link':copyLink();return;
@@ -390,7 +484,7 @@ function actions(act,k,btn){
  }
  case 'refresh':dismiss();connect();refreshMonth(true);return;
  case 'close':dismiss();return;
- case 'prev':case 'next':day=shift(day,act==='next'?1:-1)+'-01';draw();refreshMonth();return;
+ case 'prev':case 'next':if(k==='change'){operation(act==='prev'?'opPrev':'opNext');return}day=shift(day,act==='next'?1:-1)+'-01';draw();refreshMonth();return;
  case 'page':page=k;draw(true);refreshMonth();return;
  case 'day':day=k;draw();return;
  case 'event':attendance(Number(k));return;
@@ -438,6 +532,7 @@ light.addEventListener('input',e=>{
  const el=e.target,id=el.id;
  if(el.dataset.idx!==undefined)scheduleEdit.ranges[+el.dataset.idx][+el.dataset.pos]=el.value?minutes(el.value):NaN;
  if(id==='from'&&$('#until')&&el.value>$('#until').value)$('#until').value=el.value;
+ if(id==='lead')$('#lead-extra').hidden=el.value!=='-1';
  if(id==='term'&&Number(el.value)<4)$('#rate').value=String(M.amounts[Number(el.value)].bps/100).replace('.',',');
  if(id==='rate')$('#term').value=4;
  if(/^net-/.test(id))$('#demoFormat').value=id.slice(4);
@@ -456,9 +551,10 @@ for(const [target,name] of [[window,'online'],[window,'focus'],[document,'visibi
  target.addEventListener(name,auto,{signal:abort.signal});
 }
 return {
+ openBooking,
  show(){restore();draw();connect();refreshMonth(true)},
  hide(){
-   dismiss();clearTimeout(toastTimer);root.append($('#notice'));
+   dialogSeq++;activeTurn=null;changing=null;dismiss();clearTimeout(toastTimer);root.append($('#notice'));
    app.replaceChildren();sheet.replaceChildren();
    requested++;monthKey='';loading=false;state.loaded='';state.busy=[];raw=[];
  },

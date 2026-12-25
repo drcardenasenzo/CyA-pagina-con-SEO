@@ -5487,8 +5487,8 @@ SOFTWARE.
   <script src="./honorarios.js?v=hc16"></script>
   <script src="./honorarios-pdf.js?v=hc16"></script>
   <script src="./calculadora.js?v=hc16"></script>
-  <script src="./turnera-modelo.js?v=tu19"></script>
-  <script src="./turnera.js?v=tu19"></script>
+  <script src="./turnera-modelo.js?v=tu20"></script>
+  <script src="./turnera.js?v=tu20"></script>
   <script>
   (() => {
     'use strict';
@@ -5763,6 +5763,32 @@ SOFTWARE.
       if(!r.ok)throw Error(result.error||"No se pudo actualizar la turnera.");
       return result;
     }
+    // Ingresos conciliados, no editables. Se leen del diario de Turnera sin escribir en el libro cifrado.
+    let turnCash=[],checkingTurnCash=false,turnCashLast=0,turnCashFailed=false;
+    const cashEntries=()=>state.cash.entries.concat(turnCash);
+    function viewPaidTurn(id){
+      setView("turnera");
+      turnera?.openBooking(id);
+    }
+    async function refreshTurnCash(force=false){
+      if(locked||!state.ready||stale||checkingTurnCash||document.hidden||(!force&&Date.now()-turnCashLast<60000))return;
+      checkingTurnCash=true;
+      const epoch=storageKey;
+      try{
+        const {entries}=await turneraOnline("action",{action:"cash"});
+        if(locked||!state.ready||epoch!==storageKey)return;
+        turnCashLast=Date.now();
+        const updated=turnCashFailed||JSON.stringify(entries)!==JSON.stringify(turnCash);
+        turnCash=entries;turnCashFailed=false;
+        if(updated&&!dirtyClient&&!document.querySelector("dialog[open]")){
+          if(state.view==="cash-incomes"&&el("cash-items"))cashPage();
+          else if(Object.hasOwn(financeTitles,state.view))renderAll();
+        }
+      }catch{if(!locked&&!turnCashFailed&&state.ready){turnCashFailed=true;showToast("No se pudieron actualizar los cobros de Turnera.","error")}}
+      finally{checkingTurnCash=false}
+    }
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshTurnCash()});
+    setInterval(()=>{if(state.view==="cash-incomes"||Object.hasOwn(financeTitles,state.view))refreshTurnCash()},90000);
     function openTurnera(){
       const host=el("turnera-view");
       try{
@@ -5774,7 +5800,7 @@ SOFTWARE.
             await commitBook({...book(),turnera:settings},()=>{done=true});
             return done;
           },
-          agenda:turneraAgenda,online:turneraOnline,
+          agenda:turneraAgenda,online:turneraOnline,refreshCash:()=>refreshTurnCash(true),
           showDay(day){setView("calendar");calendarDay(day,true)},
           scrollTop:()=>canvas.scrollTo(0,0)
         });
@@ -5813,6 +5839,7 @@ SOFTWARE.
     }
     function showView(page,kind,key,saved){
       if(!saved)visitView(page);
+      if(key==='till'||key==='finance')refreshTurnCash();
       if(saved?.month)state.month=saved.month;
       openRecord=null;
       hideBudgetMenu();
@@ -6395,10 +6422,16 @@ SOFTWARE.
         const row=create("div","agenda-item"),info=create("div");
         info.append(create("b","",entry.title));
         if(entry.google)info.append(create("small","",entry.calendar.name));
-        if(entry.notes)info.append(create("small","",entry.notes));
+        const turnKey=entry.calendar?.index===1&&/^c1a[0-9a-f]{32}$/.test(entry.google?.id||"")?entry.google.id.slice(3):"";
+        if(turnKey){
+          const end=entry.google.end?.dateTime?.slice(11,16);
+          info.append(create("small","",(end?"Hasta "+end+" · ":"")+"Turnera · "+turnKey.slice(0,8).toUpperCase()));
+          const see=button("Ver turno","turnera",()=>viewPaidTurn(turnKey),"text-action");
+          info.append(see);
+        }else if(entry.notes)info.append(create("small","",entry.notes));
         if(entry.google){
           row.append(create("strong","",entry.time||"Todo el día"),info);
-          if(entry.canEdit){
+          if(entry.canEdit&&!turnKey){
             row.append(button("Editar evento","edit",()=>editEvent(entry),"icon"),
               button("Eliminar evento","trash",()=>showConfirmModal("¿Eliminar «"+entry.title+"» del calendario "+entry.calendar.name+" de Google?",()=>removeGoogle(entry)),"icon"));
           }else if(/^https:\/\/(calendar|www)\.google\.com\//.test(entry.link))row.append(button("Abrir en Google Calendar","edit",()=>window.open(entry.link,"_blank","noopener,noreferrer"),"icon"));
@@ -6851,7 +6884,7 @@ SOFTWARE.
       }
       for(const {p,c,title} of cashPlanRows())schedule(p,title,c,false);
       for(const p of state.cash.expenses)schedule(p,p.concept,null,true);
-      for(const entry of state.cash.entries)add("Puntuales",fields(entry));
+      for(const entry of cashEntries())add("Puntuales",fields(entry));
       for(const [m,rate] of Object.entries(state.rates).sort())add("Valores UMA",{Mes:m,"Valor en ARS":rate});
       for(const e of [...(state.events||[])].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))){
         add("Calendario",{Fecha:e.date,Hora:e.time||"Todo el día",Evento:e.title,Notas:e.notes,ID:e.id});
@@ -8821,9 +8854,15 @@ SOFTWARE.
       }
       bindCashPeriod(cashPage);
       const type=expenses?"expense":"income";
-      const entries=state.cash.entries.filter(item=>item.type===type&&item.date.slice(0,7)===state.month)
+      const entries=cashEntries().filter(item=>item.type===type&&item.date.slice(0,7)===state.month)
         .sort((a,b)=>b.date.localeCompare(a.date));
       for(const item of entries){
+        if(item.mp&&item.id.startsWith("turnera-")){
+          const net=item.amount,detail=shortCashDate(item.date)+" · Cobrado "+budgetPesos(item.gross/100)+" · Descuentos "+budgetPesos(item.discount/100)+" · Neto acreditado";
+          const show=button("Ver turno","turnera",()=>viewPaidTurn(item.id.slice(8)),"icon");
+          show.setAttribute("aria-label","Ver "+item.concept);
+          list.append(cashRecord(item.concept,detail,budgetPesos(net),[show]));continue;
+        }
         list.append(cashRecord(item.concept,shortCashDate(item.date),valueLabel(dueValue(item,state.month)),
           [cashEditButton("Editar "+item.concept,()=>editCashEntry(type,item))]));
       }
@@ -8908,8 +8947,8 @@ SOFTWARE.
       const scheduled=[...plans,...expenses].map(row=>({
         ...row,paid:!!row.p.paid[m],value:row.p.paid[m]||dueValue(row.p,m)
       }));
-      return [...scheduled,...state.cash.entries.filter(item=>item.date.slice(0,7)===m).map(item=>({
-        type:item.type,title:item.concept,description:"Puntual · "+shortCashDate(item.date),
+      return [...scheduled,...cashEntries().filter(item=>item.date.slice(0,7)===m).map(item=>({
+        type:item.type,title:item.concept,description:(item.mp?"Turnera · Neto acreditado · ":"Puntual · ")+shortCashDate(item.date),
         paid:true,value:dueValue(item,m)
       }))];
     }
@@ -9042,7 +9081,7 @@ SOFTWARE.
       locked=true;state.ready=false;dirtyClient=false;writing=false;storageKey=null;
       viewMemory.clear();openRecord=null;
       hideBudgetMenu();feeCalculator?.reset();feeCalculator=null;
-      turnera?.reset();turnera=null;state.turnera=undefined;
+      turnCash=[];turnCashLast=0;turnCashFailed=false;turnera?.reset();turnera=null;state.turnera=undefined;
       stopWatching?.();stopWatching=null;
       el("app-container").classList.add("hidden");
       document.querySelectorAll("dialog[open]").forEach(d=>d.close());
@@ -9152,6 +9191,7 @@ SOFTWARE.
       portrait.restore();
       state.ready=true;
       setupCalendars();
+      refreshTurnCash(true);
       startViews();
       stopWatching=Cloud.watch(receive,accessFailed);
     }
@@ -9566,7 +9606,7 @@ SOFTWARE.
           selectedDay=event.date;showView("calendar","all","calendar");calendarDay(event.date,true);
         });
       }
-      for(const item of state.cash.entries){
+      for(const item of cashEntries()){
         const incoming=item.type==="income";
         add(item.concept,(incoming?"Ingreso":"Egreso")+" · "+shortCashDate(item.date),"wallet",
           ["movimientos caja",item.date,monthName(item.date.slice(0,7))],()=>{
