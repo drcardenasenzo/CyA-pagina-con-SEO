@@ -1,0 +1,129 @@
+html[data-theme] #app-container main#canvas[data-page=billing]{background-image:none}
+#canvas[data-page=billing] .mountain,body:has(#app-container:not(.hidden) #canvas[data-page=billing]) #wallpaper{display:none}
+#billing-view{
+  --fa-ok:#207346;--fa-space:clamp(18px,2.3vw,28px);
+  width:min(100%,1080px);min-width:0;margin:0 auto;padding:4px 0 42px;
+  color:var(--ink);font-size:calc(15px * var(--study-type,1));letter-spacing:-.018em;line-height:1.36;
+  container-type:inline-size;
+}
+html[data-theme=dark] #billing-view{--fa-ok:#78d59d;}
+#billing-view :is(h2,h3,h4,p){margin:0;line-height:1.32;color:inherit;text-align:inherit}
+#billing-view .ic{width:18px;height:18px;flex:none}
+#billing-view :is(button,input,select){margin:0;min-width:0;min-height:0;width:auto;height:auto;border:0;box-shadow:none;font:inherit;color:inherit;letter-spacing:inherit;background:transparent}
+#billing-view :is(button,select,.fa-link,summary){cursor:pointer}
+#billing-view :is(button,a,select,summary):focus-visible,#billing-view .fa-search:focus-within{outline:2px solid var(--ink);outline-offset:3px}
+#billing-view .fa-button{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 15px;min-height:37px;
+  font-size:.92em;font-weight:530;white-space:nowrap;border-radius:999px;transition:background .2s,transform .2s;
+}
+#billing-view .fa-button:disabled{opacity:.6;cursor:default}
+#billing-view .fa-button:active:not(:disabled){transform:scale(.975)}
+#billing-view :is(.fa-source,.fa-controls,.fa-tools,.fa-search,.fa-actions,.fa-bottom,.fa-count,.fa-caption,[data-fact=filters],[data-fact=summary]){
+  display:flex;align-items:center;gap:10px
+}
+#billing-view .fa-source{gap:13px;padding:4px 0 21px}
+#billing-view .fa-brand{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:var(--soft);flex:none}
+#billing-view .fa-brand .ic{width:26px;height:26px}
+#billing-view .fa-context{flex:1;min-width:0}
+#billing-view .fa-context h2{font-size:1.32em;letter-spacing:-.04em;font-weight:625}
+#billing-view [data-fact=state]{font-size:.88em;color:var(--muted);margin-top:2px}
+#billing-view[data-sync=done] [data-fact=state]::before{content:"";display:inline-block;width:7px;height:7px;background:var(--fa-ok);border-radius:50%;margin:0 6px 1px 0}
+#billing-view .fa-main{min-height:41px;padding:0 18px;gap:8px;color:var(--surface);background:var(--ink)}
+#billing-view[data-sync=reading] .fa-main .ic{animation:fa-spin 1.25s linear infinite}
+@keyframes fa-spin{to{transform:rotate(360deg)}}
+#billing-view [data-fact=notice]:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;background:var(--soft);border-radius:17px;padding:14px 18px;margin:0 0 22px;font-size:.9em;line-height:1.47;color:var(--sub)}
+#billing-view [data-fact=notice]>span{flex:1 1 400px}
+#billing-view [data-fact=notice] details[open]{flex:1 0 100%}
+#billing-view [data-fact=notice] summary{color:var(--ink);font-weight:560}
+#billing-view [data-fact=notice] p{margin-top:8px;line-height:1.55}
+#billing-view .fa-controls{justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:17px}
+#billing-view [data-fact=filters]{border-radius:999px;padding:4px;gap:2px;background:var(--pressed)}
+#billing-view [data-fact=filters] button{min-height:34px;font-size:.9em;color:var(--muted)}
+#billing-view [data-fact=filters] [aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 5px #16161617,0 0 0 .5px #0000000c}
+#billing-view .fa-tools{gap:9px;flex-wrap:nowrap}
+#billing-view .fa-search,#billing-view select[data-fact=month]{height:41px;border:1px solid var(--line);background-color:var(--surface);border-radius:99px;font-size:.9em;font-weight:470;padding:0 14px}
+#billing-view .fa-search{width:195px;gap:7px;min-width:0;color:var(--muted);margin:0}
+#billing-view .fa-search input{outline:none;width:100%;padding:0;height:100%;color:var(--ink);font-weight:430}
+#billing-view .fa-search input::placeholder{color:var(--muted)}
+#billing-view select[data-fact=month]{appearance:auto;padding:0 10px;max-width:100%}
+#billing-view .fa-paper{
+  background:var(--surface);box-shadow:0 0 0 1px var(--line),0 8px 28px -18px #1112;
+  border-radius:25px;overflow:hidden;
+}
+#billing-view [data-fact=summary]{justify-content:space-between;padding:21px var(--fa-space);flex-wrap:wrap;gap:8px}
+#billing-view .fa-count h3{font-size:1.16em;font-weight:610;letter-spacing:-.035em}
+#billing-view .fa-count span{font-weight:560;font-variant-numeric:tabular-nums;color:var(--sub);background:var(--soft);font-size:.86em;border-radius:20px;padding:3px 9px}
+#billing-view .fa-totals{display:flex;flex-wrap:wrap;gap:6px 18px}
+#billing-view .fa-totals strong{font-size:1.28em;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.038em}
+#billing-view .fa-day{background:var(--soft);font-weight:540;letter-spacing:-.012em;color:var(--sub);font-size:.87em;padding:9px var(--fa-space)}
+#billing-view .fa-row{position:relative;margin:0 var(--fa-space);padding:17px 0;display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto 186px;gap:8px clamp(15px,3.4cqw,39px)}
+#billing-view .fa-row+.fa-row{border-top:1px solid var(--line)}
+#billing-view .fa-from strong{font-size:1.025em;font-weight:565;overflow-wrap:anywhere;letter-spacing:-.021em}
+#billing-view .fa-caption{color:var(--muted);font-size:.855em;margin-top:4px;gap:11px}
+#billing-view .fa-link{font-size:inherit;font-weight:515;color:inherit;text-decoration:none;white-space:nowrap}
+#billing-view .fa-caption .fa-link{border-left:1px solid var(--line);padding-left:11px}
+#billing-view .fa-amount{display:grid;grid-template-columns:3ch minmax(var(--fa-width),auto);column-gap:.3em;font-size:1.09em;font-weight:565;letter-spacing:-.023em;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+#billing-view .fa-amount:not(:has(span)){display:block}
+#billing-view .fa-actions{justify-content:end;gap:3px}
+#billing-view .fa-actions .ic{width:16px;height:16px}
+#billing-view .fa-choose,#billing-view .fa-return,#billing-view .fa-more{background:var(--soft)}
+#billing-view .fa-skip{color:var(--muted)}
+#billing-view .fa-more{display:flex;margin:8px auto 18px}
+#billing-view .fa-bottom{align-items:baseline;justify-content:space-between;gap:8px 18px;flex-wrap:wrap;color:var(--muted);font-size:.85em;padding:16px 5px}
+#billing-view .fa-bottom .fa-link,#billing-view [data-fact=notice] .fa-link{color:var(--ink)}
+#billing-view .fa-empty{padding:48px 20px 70px;display:grid;justify-items:center;text-align:center;gap:7px;border-top:1px solid var(--line)}
+#billing-view .fa-empty .ic{width:33px;height:33px;color:var(--muted);stroke-width:1.5;margin-bottom:6px}
+#billing-view .fa-empty strong{font-size:1.1em;font-weight:600;letter-spacing:-.03em}
+#billing-view .fa-empty p{color:var(--muted);max-width:345px;font-size:.93em;line-height:1.48}
+#billing-view .fa-empty button{margin-top:7px}
+@media(hover:hover){
+  #billing-view .fa-link:hover{text-decoration:underline}
+  #billing-view :is(.fa-skip,.fa-choose,.fa-return,.fa-more):hover{background:var(--pressed);color:var(--ink)}
+}
+@container(max-width:765px){
+  #billing-view .fa-tools,#billing-view [data-fact=filters]{width:100%}
+  #billing-view [data-fact=filters] button{flex:1;padding:0 6px}
+  #billing-view .fa-search{flex:1}
+  #billing-view .fa-row{grid-template-columns:minmax(0,1fr) auto 159px}
+  #billing-view .fa-actions button{padding:0 10px}
+}
+@container(max-width:565px){
+  #billing-view .fa-source{gap:10px;padding:0 0 17px}
+  #billing-view .fa-brand{width:40px;height:40px;border-radius:13px}
+  #billing-view .fa-context h2{font-size:1.17em}
+  #billing-view [data-fact=state]{font-size:.8em}
+  #billing-view .fa-main{width:41px;padding:0}
+  #billing-view .fa-main span{display:none}
+  #billing-view .fa-controls{gap:10px;margin-bottom:14px}
+  #billing-view [data-fact=filters] button{font-size:clamp(11px,3.6cqw,13.5px);padding:0 3px}
+  #billing-view .fa-search,#billing-view select[data-fact=month]{padding-inline:10px;font-size:.85em}
+  #billing-view select[data-fact=month]{max-width:48%}
+  #billing-view .fa-paper{border-radius:20px}
+  #billing-view [data-fact=summary]{padding:17px 16px}
+  #billing-view .fa-totals{flex-direction:column;gap:1px;align-items:end}
+  #billing-view .fa-totals strong{font-size:1.07em}
+  #billing-view .fa-day{padding:8px 16px;font-size:.825em}
+  #billing-view .fa-row{grid-template-columns:minmax(0,1fr) auto;align-items:baseline;margin-inline:16px;padding:15px 0;gap:9px}
+  #billing-view .fa-from strong{font-size:.97em}
+  #billing-view .fa-amount{font-size:1em;grid-template-columns:2.8ch minmax(var(--fa-width),auto);column-gap:.25em}
+  #billing-view .fa-actions{grid-column:1/-1;justify-content:start}
+  #billing-view .fa-actions button{padding:0 14px}
+  #billing-view .fa-caption{font-size:.8em}
+  #billing-view .fa-caption .fa-link{padding-left:8px}
+  #billing-view .fa-bottom{padding:14px 3px;line-height:1.5}
+}
+@container(max-width:345px){
+  #billing-view .fa-caption{gap:4px;flex-wrap:wrap}
+  #billing-view .fa-search .ic{display:none}
+  #billing-view .fa-count h3{font-size:1.04em}
+  #billing-view .fa-row{margin-inline:13px}
+  #billing-view .fa-amount{font-size:.94em}
+}
+@media(prefers-reduced-motion:reduce){#billing-view[data-sync] .fa-main .ic{animation:none}}
+/* El foco enmarca el buscador completo, incluido el icono. */
+html[data-theme] #app-container #canvas #billing-view .fa-search input[type=search]{
+  background:transparent;box-shadow:none;border:none;border-radius:0;outline:none;padding:0;min-width:0
+}
+html[data-theme] #app-container #canvas #billing-view select[data-fact=month]{
+  border-radius:99px;border:1px solid var(--line);box-shadow:none;background-color:var(--surface)
+}
