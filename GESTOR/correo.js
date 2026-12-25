@@ -18,7 +18,7 @@
   const refMonth=()=>today().slice(0,7);
   const option=(v,title,chosen)=>`<option value="${e(v)}" ${chosen===v?'selected':''}>${e(title)}</option>`;
   const disabled=on=>on?'disabled':'';
-  const templateCopy=t=>({...t,html:t.html||''});
+  const templateCopy=t=>({...t,design:t.design||'nota',html:t.html||''});
   const contactsForPicker=c=>!c.archived&&['current','past','support'].includes(c.group);
   const selectedContact=c=>({id:c.id,name:c.name,email:normalize(c.email)});
   const previewExample={name:'María López',amount:'$ 120.000',detail:'Cuota 3 de 12'};
@@ -33,7 +33,10 @@
     const drop=(key,label,opts)=>`<span class="co-select">${ico('chevron')}<select id="co-${key}" aria-label="${label}">${opts}</select></span>`;
     const hint=(text)=>`<p class="co-hint">${e(text)}</p>`;
     const tell=(msg)=>api.toast(msg,'error');
+    const devices=phone=>`<div class="co-tabs co-devices" role="group" aria-label="Tamaño de la vista previa">${sym('desktop','Computadora','desktop',`aria-pressed="${!phone}"`)}${sym('mobile','Celular','mobile',`aria-pressed="${phone}"`)}</div>`;
+    const previewFrame=phone=>`<div class="co-frame" data-phone="${phone}"><iframe title="Vista previa del correo" sandbox="" referrerpolicy="no-referrer"></iframe></div>`;
     let cfg={...M.defaults},log=[],ready=new Set(),disconnected=false;
+    const exampleConfig=()=>({...M.defaults,deadline:cfg.deadline,bank:'ejemplo.estudio.cya'});
     let view='redactar',draft,editor=null,compact=false,sample=0,seq=0,sending=false,connecting=false,token='',expires=0;
     let month=refMonth(),phase=stepFor(month,cfg),checked=new Set(),lastSearch='',selectedId='',processing=false;
     let modal,queued,edited=false,focusField='body',filesReading=false;
@@ -145,11 +148,9 @@
           </div>
         </div>
         <div class="co-proof">
-          <div class="co-header"><h2>Vista previa</h2>
-            <div class="co-tabs co-devices" role="group" aria-label="Tamaño de la vista previa">${sym('desktop','Computadora','desktop',`aria-pressed="${!compact}"`)}${sym('mobile','Celular','mobile',`aria-pressed="${compact}"`)}</div>
-          </div>
+          <div class="co-header"><h2>Vista previa</h2>${devices(compact)}</div>
           <div id="co-example"></div>
-          <div class="co-frame" data-phone="${compact}"><iframe title="Vista previa del correo" sandbox="" referrerpolicy="no-referrer"></iframe></div>
+          ${previewFrame(compact)}
           <p class="co-fault" role="alert" hidden></p>
         </div>
       </div>`;
@@ -188,13 +189,16 @@
       if(list.length>1)$('#co-sample').onchange=ev=>{sample=+ev.target.value;preview()};
     }
     function showPreview(frame,result){
-      frame.srcdoc=`<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><style>body{margin:0}a{pointer-events:none}*{overflow-wrap:anywhere}table{max-width:100%}</style>`+result.html.slice(result.html.indexOf('<body'));
+      // Mantener las reglas de diseño adaptable del mensaje en todas las vistas previas.
+      const guards=`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><style>html,body{margin:0;width:100%;padding:0}a{pointer-events:none}*{box-sizing:border-box;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}table{max-width:100%}</style>`;
+      const head=/<head(?:\s[^>]*)?>/i;
+      frame.srcdoc=head.test(result.html)?result.html.replace(head,tag=>tag+guards):guards+result.html;
     }
     function preview(){
       const t=current(),r=editor?null:personal()[sample],error=$('.co-fault'),frame=$('.co-frame iframe');
       if(!frame)return;
       try{
-        showPreview(frame,M.render(t,r||previewExample,editor?refMonth():draft.month,cfg));error.hidden=true;frame.hidden=false;
+        showPreview(frame,M.render(t,r||previewExample,editor?refMonth():draft.month,r?cfg:exampleConfig()));error.hidden=true;frame.hidden=false;
       }catch(err){frame.hidden=true;error.textContent=err.message;error.hidden=false}
     }
     function files(){
@@ -226,15 +230,15 @@
     const cancel=()=>btn('dismiss','Cancelar','','co-quiet');
     function markup(){
       dialog('Diseño HTML',`<p>El código define el diseño de este correo. Usá <b>{{titulo}}</b> y <b>{{mensaje}}</b> para ubicar el contenido.</p>
-        <textarea id="co-code" aria-label="Código HTML" spellcheck="false" rows="13" maxlength="38000">${e(current().html||M.standard)}</textarea>
+        <textarea id="co-code" aria-label="Código HTML" spellcheck="false" rows="13" maxlength="38000">${e(current().html||M.layoutFor(current()))}</textarea>
         ${hint('Se admiten tablas, texto, enlaces seguros y estilos en línea. Se filtran scripts, imágenes externas y estilos incompatibles.')}`,
         btn('reset-html','Restaurar diseño','','co-quiet')+btn('apply-html','Aplicar','check','co-primary'),true);
     }
     function applyHTML(){
       const raw=$('#co-code').value.trim();
       if(!raw)return tell('Ingresá un diseño o restaurá el original.');
-      const t=current(),html=raw===M.standard?'':raw;
-      try{M.render({...t,html,title:t.title||'Título',subject:t.subject||'Asunto',body:t.body||'Mensaje'},previewExample,refMonth(),{...cfg,bank:cfg.bank||'Alias'})}
+      const t=current(),html=raw===M.layoutFor(t).trim()?'':raw;
+      try{M.render({...t,html,title:t.title||'Título',subject:t.subject||'Asunto',body:t.body||'Mensaje'},previewExample,refMonth(),exampleConfig())}
       catch(err){return tell(err.message)}
       t.html=html;changed();close();preview();
     }
@@ -367,15 +371,51 @@
       return `<div class="co-empty">${ico(icon)}<h3>${e(title)}</h3>${hint(info)}</div>`;
     }
     function library(){
-      const list=items();
+      const list=items(),fields=M.fields(previewExample,refMonth(),exampleConfig());
+      const excerpt=t=>{
+        const text=t.body.replace(/^\s*(?:hola|estimad[oa](?:\/a)?)\s*,?\s*\{\{\s*nombre\s*\}\}[.:,]?\s*\n+/i,'').trim()||t.body;
+        return text.replace(/\{\{\s*(\w+)\s*\}\}/g,(token,key)=>Object.hasOwn(fields,key)?fields[key]:token);
+      };
       $('.co-body').innerHTML=`<div class="co-wrap"><div class="co-header"><h2>Plantillas del estudio</h2>
         ${btn('new','Nueva','plus','co-primary')}</div>
         <div class="co-library">${list.map((t,i)=>`<article class="co-paper">
           <div class="co-tools"><span class="co-type">${ico(t.stage?'wallet':t.pdf?'file':'mail')}${kind(t)}</span>
           <div class="co-inline">${sym('edit-'+i,'Editar '+t.name,'edit')}${sym('copy-'+i,'Duplicar '+t.name,'copy')}
           ${cfg.templates.some(row=>row.id===t.id)?sym('delete-'+i,M.base.some(b=>b.id===t.id)?'Restaurar original':'Eliminar plantilla',M.base.some(b=>b.id===t.id)?'refresh':'trash'):''}</div></div>
-          <h3>${e(t.name)}</h3><p>${e(t.body)}</p>
-          ${btn('use-'+i,t.stage?'Ver pendientes':'Usar plantilla','','co-small')}</article>`).join('')}</div></div>`;
+          <h3>${e(t.name)}</h3><p>${e(excerpt(t))}</p>
+          <div class="co-template-actions">
+            ${btn('preview-'+i,'Vista previa','eye','co-quiet',`aria-haspopup="dialog" aria-label="Vista previa de ${e(t.name)}"`)}
+            ${btn('use-'+i,t.stage?'Ver pendientes':'Usar plantilla','','co-small')}
+          </div></article>`).join('')}</div></div>`;
+    }
+    function inspectTemplate(t){
+      if(modal?.open)return;
+      let result;
+      try{result=M.render(t,previewExample,refMonth(),exampleConfig())}
+      catch(err){return tell(err.message)}
+      const phone=window.innerWidth<620,version=cfg.v;
+      const d=dialog('Vista previa',`<div class="co-subject"><span class="co-hint">Asunto</span><strong>${e(result.subject)}</strong></div>
+        ${previewFrame(phone)}`,'');
+      d.classList.add('co-inspect');
+      d.querySelector('h2').insertAdjacentHTML('afterend',devices(phone));
+      d.querySelector('h2').insertAdjacentHTML('beforeend','<span class="co-hint">Datos ficticios</span>');
+      const holder=d.querySelector('.co-frame'),frame=holder.querySelector('iframe');
+      frame.title='Vista previa de '+t.name;
+      // En un teléfono se escala el ancho de escritorio, sin cambiar el diseño del mensaje.
+      function fit(){
+        const width=holder.clientWidth;
+        if(width)holder.style.setProperty('--co-scale',Math.min(1,width/680));
+      }
+      const observer=window.ResizeObserver?new ResizeObserver(fit):null;
+      observer?.observe(holder);fit();
+      d.addEventListener('close',()=>{
+        observer?.disconnect();
+        if(view!=='plantillas'||editor||host.hidden||modal)return;
+        if(version!==cfg.v)refresh();
+        const i=items().findIndex(item=>item.id===t.id);
+        $('[data-co=preview-'+i+']')?.focus({preventScroll:true});
+      },{once:true});
+      showPreview(frame,result);
     }
     function editTemplate(t,copy=false){
       editor=templateCopy(t);
@@ -394,11 +434,11 @@
     }
     function saveTemplate(){
       if(editor.version!==cfg.v)return tell('Las plantillas cambiaron. Volvé a abrir el editor.');
-      const {id,name,title,subject,body,stage,html,pdf}=editor;
+      const {id,name,title,subject,body,stage,html,pdf,design}=editor;
       if(!name.trim())return tell('Ingresá el nombre de la plantilla.');
-      const template={id,name:name.trim(),title,subject,body,stage,html,pdf};
+      const template={id,name:name.trim(),title,subject,body,stage,html,pdf,design};
       if(items().some(t=>t.id!==id&&fold(t.name)===fold(template.name)))return tell('Ya hay una plantilla con ese nombre.');
-      try{M.render(template,stage?previewExample:{name:previewExample.name},refMonth(),{...cfg,bank:cfg.bank||'Alias'})}
+      try{M.render(template,stage?previewExample:{name:previewExample.name},refMonth(),exampleConfig())}
       catch(err){return tell(err.message)}
       save({...cfg,templates:[...cfg.templates.filter(t=>t.id!==id),template]},()=>{
         if(!edited&&draft.template.id===id)fresh(id);
@@ -602,6 +642,7 @@
     }
     function fromLibrary(action,index){
       const t=items()[index];if(!t)return;
+      if(action==='preview')return inspectTemplate(t);
       if(action==='edit'||action==='copy')return editTemplate(t,action==='copy');
       if(action==='delete'){
         const reset=M.base.some(x=>x.id===t.id);
@@ -622,11 +663,11 @@
       if(k.startsWith('remove-')){
         draft.files.splice(Number(k.slice(7)),1);files();return;
       }
-      const match=k.match(/^(use|edit|delete|copy)-(\d+)$/);
+      const match=k.match(/^(use|edit|delete|copy|preview)-(\d+)$/);
       if(match)return fromLibrary(match[1],Number(match[2]));
       const actions={
         clear:()=>replaceDraft(()=>{fresh();draw()}),people:choosePeople,attach:()=>$('#co-files').click(),
-        html:markup,'apply-html':applyHTML,'reset-html':()=>{$('#co-code').value=M.standard},
+        html:markup,'apply-html':applyHTML,'reset-html':()=>{$('#co-code').value=M.layoutFor(current())},
         desktop:()=>device(false),mobile:()=>device(true),cash:()=>api.cash(month),
         new:()=>editTemplate({title:'',subject:'',body:'',name:''}),'save-copy':()=>editTemplate(draft.template,true),
         'cancel-edit':()=>{
@@ -639,9 +680,10 @@
       actions[k]?.();
     });
     function device(phone){
-      compact=phone;
-      $('.co-frame').dataset.phone=String(phone);
-      for(const id of ['mobile','desktop'])$('[data-co='+id+']').setAttribute('aria-pressed',String((id==='mobile')===phone));
+      const root=modal||host;
+      if(!modal)compact=phone;
+      root.querySelector('.co-frame').dataset.phone=String(phone);
+      for(const id of ['mobile','desktop'])root.querySelector('[data-co='+id+']').setAttribute('aria-pressed',String((id==='mobile')===phone));
     }
     function refresh(){
       if(host.hidden||!draft||!api.ready()||modal?.open)return;

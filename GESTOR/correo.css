@@ -104,7 +104,11 @@ html[data-theme] #app-container main#canvas #correo-view :is(.co-row input,.co-r
 #correo-view .co-library .co-inline{gap:1px}
 #correo-view .co-library p{font-size:.93em;color:var(--sub);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;margin-bottom:7px}
 #correo-view .co-library h3{overflow-wrap:anywhere}
-#correo-view .co-library .co-small{margin-top:auto}
+#correo-view .co-template-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px;align-self:stretch;margin:auto 0 -2px -7px}
+#correo-view .co-template-actions .co-btn{min-height:37px;white-space:nowrap;letter-spacing:-.02em}
+#correo-view .co-template-actions .co-quiet{padding-inline:7px;color:var(--ink);gap:7px}
+#correo-view .co-template-actions .co-small{margin-left:auto}
+#correo-view .co-template-actions .ic{width:19px;height:19px}
 #correo-view .co-month input,#correo-view .co-search{
   border:1px solid var(--line);border-radius:22px;min-height:41px;background-color:var(--surface);padding:7px 14px;letter-spacing:-.01em;font-size:.94em
 }
@@ -167,6 +171,27 @@ html[data-theme] #correo-view dialog.co-wide{width:min(920px,calc(100vw - 24px))
 #correo-view dialog .co-footer{margin:0;padding:16px 22px;flex:none}
 #correo-view dialog .form-alert{margin:0;padding:3px 20px 15px;color:var(--co-red);font-size:.93em}
 #correo-view dialog .co-tools{margin-block:8px}
+html[data-theme] #correo-view dialog.co-dialog.co-inspect{width:min(736px,calc(100vw - 24px));height:min(880px,calc(100dvh - 32px))}
+#correo-view dialog.co-inspect .co-header{gap:12px}
+#correo-view .co-inspect h2{flex:1;min-width:0}
+#correo-view .co-inspect h2 .co-hint{display:block;font-size:.74em;margin-top:2px;letter-spacing:-.01em}
+#correo-view .co-inspect .co-devices{flex:none}
+#correo-view .co-inspect .co-devices button{width:40px;height:35px}
+#correo-view dialog.co-inspect .co-footer{display:none}
+#correo-view dialog.co-inspect .co-scroll{display:flex;flex-direction:column;flex:1;min-height:0;padding:0;background:var(--soft)}
+#correo-view .co-inspect .co-subject{
+  display:flex;align-items:baseline;gap:12px;font-size:.95em;flex:none;padding:13px 24px;
+  background:var(--surface);border-bottom:1px solid var(--line);max-height:25dvh;overflow:auto
+}
+#correo-view .co-inspect .co-subject>.co-hint{flex:none;white-space:nowrap}
+#correo-view .co-inspect .co-subject strong{min-width:0;overflow-wrap:anywhere}
+#correo-view .co-inspect .co-frame{position:relative;flex:1;min-height:128px;max-width:100%;border-radius:0;box-shadow:none}
+#correo-view .co-inspect .co-frame[data-phone=true]{max-width:375px}
+#correo-view .co-inspect .co-frame[data-phone=true] iframe{width:100%;height:100%;transform:none}
+#correo-view .co-inspect .co-frame iframe{
+  position:absolute;inset:0;max-width:none;width:calc(100% / var(--co-scale,1));height:calc(100% / var(--co-scale,1));
+  transform-origin:top left;transform:scale(var(--co-scale,1))
+}
 #correo-view .co-extra{margin:9px 0 0;padding:11px 0 0;border-top:1px solid var(--line)}
 #correo-view .co-extra summary{font-weight:545}
 #correo-view .co-extra button{margin-top:5px}
@@ -229,6 +254,9 @@ html[data-theme] #correo-view dialog.co-wide{width:min(920px,calc(100vw - 24px))
   #correo-view .co-review{grid-template-columns:minmax(0,1fr);gap:10px}
   #correo-view .co-list{max-height:150px}
   #correo-view dialog .co-header,#correo-view dialog .co-footer,#correo-view dialog .co-scroll{padding:13px 15px}
+  #correo-view dialog.co-inspect .co-header{gap:6px;padding:12px 10px 12px 16px}
+  #correo-view .co-inspect .co-subject{padding:11px 16px;gap:8px}
+  #correo-view .co-template-actions .co-btn{min-height:41px}
   #correo-view .co-final iframe{height:385px}
   #correo-view dialog.co-wide .co-footer:has([data-co=connect]) .co-btn{padding-inline:10px;font-size:.86em}
   #correo-view dialog.co-wide .co-footer:has([data-co=connect]) [data-co=dismiss]{display:none}
