@@ -2,7 +2,7 @@
 window.mountCyATurnera=function(host,services){
 
 const light=host.shadowRoot||host.attachShadow({mode:'open'});
-light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu18"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
+light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu19"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
 const M=CyATurneraModelo, $=s=>light.querySelector(s), $$=s=>[...light.querySelectorAll(s)];
 const root=$('#turnera-root'), abort=new AbortController();
 const syncTheme=()=>root.dataset.theme=document.documentElement.dataset.theme;
@@ -134,7 +134,7 @@ function monthNav(ym,kind,min=state.from.slice(0,7),max=state.until.slice(0,7)){
 }
 function costRows(p,admin=false){
  return `<div class="bill">${row(admin?'Neto deseado':'Honorarios',money(p.net))}
- ${row('Comisión de Mercado Pago<small>IVA incluido</small>',money(p.cost))}
+ ${row('Comisión de Mercado Pago<small>'+pct(p.effective)+' con IVA</small>',money(p.cost))}
  ${row(admin?'Precio final':'Total a pagar',money(p.total),'total')}</div>`;
 }
 function gestor(){
@@ -337,7 +337,7 @@ function charges(){
  <div class="column"><div class="card"><h2>Mercado Pago</h2>
  <label class="field"><span>Plazo de acreditación</span><select id="term">${M.amounts.map((x,i)=>`<option value="${i}"${selected(pricing.term===i)}>${x.label} · ${pct(x.bps)} + IVA</option>`).join('')}<option value="4"${selected(pricing.term===4)}>Tarifa personalizada</option></select></label>
  <div class="pair ratepair">${textinput('rate','Comisión (%)',`inputmode="decimal" value="${String(pricing.bps/100).replace('.',',')}"`)}${textinput('vat','IVA (%)',`inputmode="decimal" value="${String(pricing.iva/100).replace('.',',')}"`)}</div>
- <p class="info">Tarifas de referencia. La tasa real depende de la cuenta, el domicilio y el plazo. El cálculo no incluye retenciones ni financiación.</p></div>
+ <p class="info">Elija el plazo que usa en Mercado Pago. Cambiarlo aquí solo ajusta el precio de la consulta. El cálculo excluye retenciones y financiación.</p></div>
  <div class="card receipt-preview"><h2>Detalle del cobro</h2><label class="field"><span>Modalidad</span><select id="demoFormat">${pricing.formats.map((f,i)=>`<option value="${i}"${selected(i===1)}>${f.title}</option>`).join('')}</select></label>
  <div id="simBill"></div><p class="info">Mismo precio final con tarjeta en un pago o dinero en cuenta.</p></div>${button('saveFees','Guardar cambios','primary wide save-bottom')}</div>
  </div>`;

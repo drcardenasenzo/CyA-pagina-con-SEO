@@ -1,7 +1,9 @@
 'use strict';
 /* Turnera privada. Las fechas son civiles en Buenos Aires y los montos se expresan en centavos. */
 const CyATurneraModelo=(()=>{
- const amounts=[{label:'Al instante',bps:629},{label:'10 días',bps:439},{label:'18 días',bps:339},{label:'35 días',bps:149}];
+ // Checkout del estudio, verificado con el simulador de la cuenta en diciembre de 2026.
+ const amounts=[{label:'Al instante',bps:660},{label:'10 días',bps:460},{label:'18 días',bps:355},{label:'35 días',bps:156}];
+ const oldRates=[629,439,339,149];
  const areas=[
    ['Derecho de Familia','Alimentos','Divorcio','Régimen de comunicación','Cuidado personal','Filiación','Violencia familiar','Autorización para viajar','Unión convivencial','Compensación económica'],
    ['Sucesiones y patrimonio','Sucesiones','Donaciones','Cuestiones patrimoniales','Concursos y quiebras'],
@@ -23,13 +25,14 @@ const CyATurneraModelo=(()=>{
  const money=c=>'$'+(c/100).toLocaleString('es-AR',{minimumFractionDigits:c%100?2:0, maximumFractionDigits:2});
  const price=(net,bps,iva)=>{
    if(!Number.isSafeInteger(net)||net<=0||![bps,iva].every(v=>Number.isSafeInteger(v)&&v>=0&&v<=5000))throw Error('Importe o porcentaje fuera de rango.');
-   // La comisión se descuenta del total cobrado. Redondeo por componente.
+   // El simulador de Checkout redondea primero la tasa con IVA a dos decimales.
+   const effective=Math.round(bps*(10000+iva)/10000);
    const breakdown=total=>{
-     const fee=Math.round(total*bps/10000);
-     const vat=Math.round(fee*iva/10000);
-     return {net:total-fee-vat,fee,vat,total,cost:fee+vat,bps,iva};
+     const cost=Math.round(total*effective/10000);
+     const fee=Math.round(cost*10000/(10000+iva));
+     return {net:total-cost,fee,vat:cost-fee,total,cost,bps,iva,effective};
    };
-   let total=Math.round(net/(1-bps/10000*(1+iva/10000)));
+   let total=Math.round(net*10000/(10000-effective));
    while(breakdown(total).net<net)total++;
    while(total>1 && breakdown(total-1).net>=net)total--;
    return breakdown(total);
@@ -38,7 +41,7 @@ const CyATurneraModelo=(()=>{
  const argentina=new Intl.DateTimeFormat('sv-SE',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
  const now=()=>argentina.format(new Date());
  const defaults=(today=now().slice(0,10))=>({
-   live:true,from:today.slice(0,7)+'-01',until:plus(shift(today,13)+'-01',-1),buffer:120,step:30,term:0,bps:629,iva:2100,
+   live:true,from:today.slice(0,7)+'-01',until:plus(shift(today,13)+'-01',-1),buffer:120,step:30,term:0,bps:amounts[0].bps,iva:2100,
    disabled:[],formats:[
     {key:'call',title:'Llamada',via:'Por teléfono',icon:'phone',duration:30,net:3000000,active:true},
     {key:'video',title:'Videollamada',via:'Google Meet',icon:'video',duration:30,net:5000000,active:true},
@@ -59,6 +62,8 @@ const CyATurneraModelo=(()=>{
    for(const key of Object.keys(preferences(state))){
      if(Object.hasOwn(saved,key))state[key]=structuredClone(saved[key]);
    }
+   // Actualizar solo los valores de referencia anteriores. Se conservan los personalizados.
+   if(amounts[state.term]&&state.bps===oldRates[state.term])state.bps=amounts[state.term].bps;
    if(![10,15,20,30,45,60].includes(state.step))state.step=30;
    return state;
  }
