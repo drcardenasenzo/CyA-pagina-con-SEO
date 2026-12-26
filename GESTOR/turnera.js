@@ -2,7 +2,7 @@
 window.mountCyATurnera=function(host,services){
 
 const light=host.shadowRoot||host.attachShadow({mode:'open'});
-light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu28"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
+light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu29"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
 const M=CyATurneraModelo, $=s=>light.querySelector(s), $$=s=>[...light.querySelectorAll(s)];
 const root=$('#turnera-root'), abort=new AbortController();
 const syncTheme=()=>root.dataset.theme=document.documentElement.dataset.theme;
@@ -66,6 +66,35 @@ function statusText(){
  if(loading&&!state.loaded)return '<p class="sync" role="status">Consultando las agendas…</p>';
  return '';
 }
+const occupiesTime=b=>b.occupies??!['review','blocked','checking'].includes(b.state);
+function calendarEvents(month,rows,web){
+ const bookings=new Map(),differences=new Set();
+ for(const b of [...web.rows.filter(occupiesTime),...(web.moves||[])]){
+   const id='c1a'+b.id;
+   if(!bookings.has(id))bookings.set(id,[]);
+   bookings.get(id).push(b);
+ }
+ // El ID persiste al mover una invitación en Google. Solo reemplazarla
+ // por la ficha si coinciden ambos extremos, también durante un cambio.
+ const visible=rows.filter(event=>{
+   const candidates=bookings.get(event.id);
+   if(!candidates)return true;
+   const start=Date.parse(event.start?.dateTime),end=Date.parse(event.end?.dateTime);
+   if(candidates.some(b=>{
+     const midnight=Date.parse(b.day+'T00:00:00-03:00');
+     return start===midnight+b.start*60000&&end===midnight+b.end*60000;
+   }))return false;
+   if(M.agendaRows(month,[event],true).length)differences.add(candidates[0].id);
+   return true;
+ });
+ alerts=[...(web.alerts||[])];
+ for(const booking of differences){
+   if(!alerts.some(a=>a.booking===booking&&a.reason==='Revisar turno en Google Calendar')){
+     alerts.push({booking,calendarDrift:true,reason:'El horario en Google Calendar difiere del reservado. Se bloquearon ambos horarios.'});
+   }
+ }
+ return M.agendaRows(month,visible,true);
+}
 
 async function refreshMonth(force=false){
  if(host.hidden||abort.signal.aborted||document.hidden||page!=='agenda')return;
@@ -78,18 +107,16 @@ async function refreshMonth(force=false){
  try{
    const [rows,web]=await Promise.all([services.agenda(month),services.online('bookings',{month})]);
    if(token!==requested||abort.signal.aborted)return;
-   const ids=new Set(web.rows.filter(b=>b.occupies!==false).map(b=>'c1a'+b.id));
-   raw=M.agendaRows(month,rows.filter(r=>!ids.has(r.id)),true);
+   raw=calendarEvents(month,rows,web);
    state.edges=web.edges||[];
    for(const b of web.rows){
-     const occupies=b.occupies??!['review','blocked','checking'].includes(b.state);
+     const occupies=occupiesTime(b);
      raw.push({id:b.id,day:b.day,start:b.start,end:b.end,face:b.kind==='office',occupies,
        origin:'Turnera · '+bookingStatus(b)+(occupies?'':' · No bloquea el horario'),
        title:b.format+(b.customer?' · '+b.customer.name:''),reservation:b});
    }
    for(const b of web.moves||[])raw.push({id:b.id,day:b.day,start:b.start,end:b.end,face:b.kind==='office',
      origin:'Turnera · Cambio pendiente',title:state.formats.find(f=>f.key===b.kind)?.title||'Consulta',reservation:b});
-   alerts=web.alerts;
    state.loaded=month;updateBusy();
  }catch{
    if(token!==requested||abort.signal.aborted)return;
@@ -103,10 +130,12 @@ async function refreshMonth(force=false){
 }
 function restore(){
  const fresh=M.restore(services.load());
- if(JSON.stringify(M.preferences(fresh))!==committed){
-   pricing=null;state=fresh;committed=JSON.stringify(M.preferences(fresh));monthKey='';
-   dismiss();
- }
+ const snapshot=JSON.stringify(M.preferences(fresh));
+ if(snapshot===committed)return false;
+ if(pricing)mergeFees(fresh);
+ state=fresh;committed=snapshot;monthKey='';
+ dismiss();
+ return true;
 }
 async function persist(){
  const settings=M.preferences(state),after=JSON.stringify(settings);
@@ -118,7 +147,7 @@ async function persist(){
  if(saved){committed=after;publication='sending';attempt=0;connectionLabel();await connect()}
  else{
    const {loaded,edges}=state;
-   state=M.restore(JSON.parse(committed));state.loaded=loaded;state.edges=edges;updateBusy();pricing=null;
+   state=M.restore(JSON.parse(committed));state.loaded=loaded;state.edges=edges;updateBusy();
    draw();toast('No se guardaron los cambios. Revise la conexión o vuelva a abrir el gestor.');
  }
 }
@@ -144,7 +173,13 @@ function dismiss(){if(sheet.open){sheet.close();root.append($('#notice'))}}
 function draw(top=false){
  $('#notice').hidden=true;root.dataset.view='gestor';
  app.innerHTML=gestor();
- if(page==='fees')recalc();
+ if(page==='fees'){
+   for(const field of $$('.charges input')){
+     const key=feeKey(field.id);
+     if(invalidFees.has(key))field.value=invalidFees.get(key);
+   }
+   recalc();
+ }
  if(top)services.scrollTop();
 }
 function monthNav(ym,kind,min=state.from.slice(0,7),max=state.until.slice(0,7)){
@@ -247,7 +282,7 @@ async function connect(action='sync',body={}){
      publication='';
    }
    connection=result;connectionLabel();
-   if(action==='sync'&&sheet.open&&$('[data-act="checkServices"]'))connections();
+   if(action==='sync'&&sheet.open&&$('[data-act="checkServices"]')&&!$('[data-key="texts"]:disabled'))connections();
    if(action==='link'||action==='mercadopago'){
      services.refreshNotices?.();
      if(sheet.open&&$('#connect-error'))connections();
@@ -263,7 +298,7 @@ async function connect(action='sync',body={}){
    }
    connection={...connection,error:true};connectionLabel();
    if(btn){btn.disabled=false;btn.textContent='Reintentar'}
-   if(sheet.open&&$('[data-act="checkServices"]'))connections();
+   if(sheet.open&&$('[data-act="checkServices"]')&&!$('[data-key="texts"]:disabled'))connections();
    const error=$('#connect-error');
    if(error)error.textContent=e.message;
    else if(!host.hidden)toast('No se pudo actualizar la página pública. Revise las conexiones.');
@@ -364,10 +399,12 @@ async function openBooking(id){
 }
 function bookingDetail(b){
  const p=b.customer,l=b.ledger;
- const blocked=b.blocked||b.state==='blocked',calendarIssue=b.issues?.includes('Revisar turno en Google Calendar');
+ const drift=alerts.find(a=>a.booking===b.id&&a.calendarDrift);
+ const blocked=b.blocked||b.state==='blocked',calendarIssue=b.moving||drift||b.issues?.includes('Revisar turno en Google Calendar');
+ const pendingCalendar=b.issues?.some(x=>x==='Avisos internos de Google Calendar pendientes'||x==='Prórroga pendiente en Google Calendar');
  const actions=[];
  if(!blocked&&(b.state==='paid'||b.moving||b.state==='creating'))actions.push(actButton('retry',b.moving?'Reintentar cambio':'Reintentar invitación','primary'));
- else if(!blocked&&b.state==='confirmed'&&calendarIssue)actions.push(actButton('retry','Verificar en Google Calendar','primary'));
+ else if(!blocked&&b.state==='confirmed'&&(calendarIssue||pendingCalendar))actions.push(actButton('retry','Verificar en Google Calendar','primary'));
  else if(!blocked&&b.state==='confirmed'&&b.issues?.some(x=>x.includes('calendario personal')))actions.push(actButton('retry','Sincronizar agenda personal','primary'));
  if(!blocked&&b.canMove)actions.push(actButton('select','Elegir otro horario sin cargo',b.state==='review'?'primary':'soft'));
  if(p&&!blocked&&!b.moving&&(b.state==='review'||b.state==='confirmed'&&!b.past))actions.push(actButton('confirmMail',b.state==='review'?'Enviar opciones al cliente':'Reenviar los datos del turno'));
@@ -376,7 +413,7 @@ function bookingDetail(b){
  if(l&&b.issues?.includes('Diferencia en el neto acreditado'))actions.push(actButton('ackNet','Marcar diferencia revisada','soft'));
  if(b.issues?.includes('Cambio rechazado por superposición'))actions.push(actButton('ackMove','Marcar cambio rechazado como revisado','soft'));
  const delta=l&&Number.isSafeInteger(b.expectedNet)?l.net-b.expectedNet:0;
- const issue=[...new Set([b.issue,...(b.issues||[])].filter(Boolean))].map(a=>'<p class="error">'+esc(a)+'</p>').join('');
+ const issue=[...new Set([b.issue,drift?.reason,...(b.issues||[])].filter(Boolean))].map(a=>'<p class="error">'+esc(a)+'</p>').join('');
  modal('Turno '+esc(b.id.slice(0,8).toUpperCase()),'<h3 class="person">'+esc(p?.name||bookingStatus(b))+'</h3>'+
  '<p class="info">'+(p?esc(bookingStatus(b))+' · ':'')+esc(b.format)+' · '+asDMY(b.day)+' · '+time(b.start)+' a '+time(b.end)+' h</p>'+issue+
  (p?'<div class="small-card">'+row('WhatsApp',esc(p.phone))+row('Correo',esc(p.email))+row('Residencia',esc(p.region==='CABA'?'Capital Federal':p.town+' · PBA'))+row('Tema',esc(p.area))+'</div><p class="story">'+esc(p.summary)+'</p>':'')+
@@ -416,16 +453,23 @@ function opCalendar(){
  modal('Reprogramar','<p>'+esc(b.customer.name)+' · '+esc(b.format)+'</p><p class="info">Sin cargo · Hasta el '+asDMY(g.deadline)+'</p>'+panel+options+
  (g.start!==null?'<p class="info">Se actualizará la invitación del cliente para el '+asDMY(g.day)+' de '+time(g.start)+' a '+time(g.start+b.end-b.start)+' h.</p>'+actButton('move','Confirmar y actualizar invitación','primary'):'')+actButton('detail','Volver al turno','text'));
 }
+async function showTexts(btn){
+ const current=()=>btn.isConnected&&sheet.open&&!abort.signal.aborted;
+ btn.disabled=true;btn.textContent='Consultando correos…';
+ try{
+   const {texts,calendarReminders}=await serviceTask('texts');
+   if(current())modal('Correos al cliente','<p class="info">Google Calendar envía la invitación. El estudio envía los recordatorios y los códigos por correo.</p>'+(calendarReminders?'<p class="info">Sus avisos de Calendar · 1 día, 1 hora y 10 minutos antes en ambas cuentas. El cliente controla sus propios avisos.</p>':'')+texts.map(m=>'<section class="service"><h3>'+esc(m.subject)+'</h3><p class="story">'+esc(m.body)+'</p></section>').join(''));
+ }catch(e){
+   if(!current())return;
+   btn.disabled=false;btn.textContent='Volver a consultar los correos';
+   toast(e.message||'No se pudieron consultar los correos.');
+ }
+}
 async function operation(k){
  if(working)return;
  const b=activeTurn;
  working=true;
  try{
-  if(k==='texts'){
-   const {texts,calendarReminders}=await serviceTask('texts');
-   if(sheet.open)modal('Correos al cliente','<p class="info">Google Calendar envía la invitación. El estudio envía los recordatorios y los códigos por correo.</p>'+(calendarReminders?'<p class="info">Sus avisos de Calendar · 1 día, 1 hora y 10 minutos antes en ambas cuentas. El cliente controla sus propios avisos.</p>':'')+texts.map(m=>'<section class="service"><h3>'+esc(m.subject)+'</h3><p class="story">'+esc(m.body)+'</p></section>').join(''));
-   return;
-  }
   if(!b)return;
   if(k==='detail')return await openBooking(b.id);
   if(k==='select')return await opMonth([M.now().slice(0,7),b.day.slice(0,7)].sort().pop());
@@ -448,7 +492,7 @@ async function operation(k){
   toast(r.pending?'Sincronización pendiente.':k==='notice'?'Correo enviado.':k==='move'?'Turno reprogramado.':k==='recheck'?'Verificación terminada.':'Estado actualizado.');
   refreshMonth(true);services.refreshCash?.();services.refreshNotices?.();
  }catch(e){
-  if(sheet.open&&b&&activeTurn===b&&k!=='texts')bookingDetail(b);
+  if(sheet.open&&b&&activeTurn===b)bookingDetail(b);
   toast(e.message||'No se pudo completar la operación.');
  }finally{working=false}
 }
@@ -531,8 +575,53 @@ function config(){
 
 let feeScope='',demoMode=1;
 const generalLabel='Honorarios generales';
-function draft(){
- return {term:state.term,bps:state.bps,iva:state.iva,formats:state.formats.map(f=>({...f})),feesByArea:structuredClone(state.feesByArea)};
+function draft(source=state){
+ const {term,bps,iva,formats,feesByArea}=source;
+ return structuredClone({term,bps,iva,formats,feesByArea});
+}
+const invalidFees=new Map(),feeConflicts=new Map();
+const feeKey=(id,scope=feeScope)=>scope&&id.startsWith('net-')?scope+'|'+id:id;
+// Comparar el borrador y la configuración recibida con la última versión
+// guardada. Una tarifa vacía mantiene la herencia del tema o la rama.
+function mergeFees(fresh,useRemote=false){
+ const next=draft(fresh);
+ function keep(key,label,base,local,incoming,display){
+   if(useRemote&&feeConflicts.has(key)){
+     invalidFees.delete(key);feeConflicts.delete(key);return false;
+   }
+   if(!invalidFees.has(key)&&(local===base||local===incoming)){
+     feeConflicts.delete(key);return false;
+   }
+   if(base!==incoming||feeConflicts.has(key)){
+     feeConflicts.set(key,label+' · '+display(incoming));
+   }
+   return true;
+ }
+ const rate=p=>p.term+'|'+p.bps;
+ if(keep('rate','Plazo y comisión',rate(state),rate(pricing),rate(fresh),()=> (M.amounts[fresh.term]?.label||'Personalizada')+' · '+pct(fresh.bps))){
+   next.term=pricing.term;next.bps=pricing.bps;
+ }
+ if(keep('vat','IVA',state.iva,pricing.iva,fresh.iva,pct))next.iva=pricing.iva;
+ next.formats.forEach((f,i)=>{
+   const base=state.formats[i],mine=pricing.formats[i];
+   if(keep('net-'+i,f.title,base.net,mine.net,f.net,money))f.net=mine.net;
+   if(keep('length-'+i,f.title+' · Duración',base.duration,mine.duration,f.duration,duration))f.duration=mine.duration;
+   if(keep('active-'+i,f.title,base.active,mine.active,f.active,v=>v?'Activa':'Desactivada'))f.active=mine.active;
+   for(const scope of M.feeScopes){
+     const net=p=>p.feesByArea[scope]?.[f.key],value=net(pricing);
+     if(!keep(feeKey('net-'+i,scope),scope+' · '+f.title,net(state),value,net(fresh),v=>v==null?'Heredado':money(v)))continue;
+     const special=next.feesByArea[scope]??={};
+     if(value==null)delete special[f.key];else special[f.key]=value;
+     if(!Object.keys(special).length)delete next.feesByArea[scope];
+   }
+ });
+ pricing=next;
+}
+function feeWarning(){
+ if(!feeConflicts.size)return '';
+ return '<section class="service" role="alert"><p class="error">Se editaron los mismos campos en otro dispositivo. Su borrador sigue sin guardar.</p>'+
+ '<p class="info">Valores recibidos</p>'+[...feeConflicts.values()].map(text=>'<p class="info">'+esc(text)+'</p>').join('')+
+ button('keepFees','Conservar mi borrador','soft wide spaced')+button('useFees','Usar los valores recibidos en esos campos','text wide spaced')+'</section>';
 }
 function feePicker(){
  if(!recalc())return toast('Revise los valores marcados antes de cambiar de rama.');
@@ -586,6 +675,7 @@ function charges(){
   'Indique cuánto desea recibir después de la comisión y su IVA. Elija una rama o un tema para asignarle otros valores.';
  return `<div class="desk-grid settings charges">
  <div class="card"><header><h2>Honorarios por consulta</h2><small id="fee-dirty" hidden>Sin guardar</small></header>
+ ${feeWarning()}
  <div class="field fee-selector"><span>Rama o tema</span>${button('chooseFee',`<span>${esc(feeScope||generalLabel)}</span>${icon('down',18)}`,'selectlike','aria-haspopup="dialog"')}</div>
  <p class="info">${rule}</p>
  ${members?`<details class="fee-members"><summary>Temas incluidos${icon('down',15)}</summary><p>${members.slice(1).map(esc).join(' · ')}</p></details>`:''}
@@ -608,22 +698,36 @@ function parseValue(text){
 function recalc(){
  if(!$('#term')||!pricing)return false;
  const temp=structuredClone(pricing);
- temp.bps=parseValue($('#rate').value);temp.iva=parseValue($('#vat').value);temp.term=Number($('#term').value);
- const ratesOK=temp.bps>=0&&temp.bps<=5000&&temp.iva>=0&&temp.iva<=5000;
+ function validate(field,ok){
+   const key=feeKey(field.id);
+   field.setAttribute('aria-invalid',String(!ok));
+   if(ok)invalidFees.delete(key);else invalidFees.set(key,field.value);
+   return ok;
+ }
+ temp.term=Number($('#term').value);
+ const bps=parseValue($('#rate').value),iva=parseValue($('#vat').value);
+ const rateOK=validate($('#rate'),bps>=0&&bps<=5000),vatOK=validate($('#vat'),iva>=0&&iva<=5000);
+ if(rateOK)temp.bps=bps;
+ if(vatOK)temp.iva=iva;
+ const ratesOK=rateOK&&vatOK;
  let valid=ratesOK;
  demoMode=Number($('#demoFormat').value);
- const special={};
+ const special={...temp.feesByArea[feeScope]};
  if(feeScope)temp.feesByArea[feeScope]=special;
  temp.formats.forEach((f,i)=>{
    const field=$('#net-'+i),text=field.value.trim(),net=parseValue(text);
    const inherit=!!feeScope&&text==='';
-   const amountOK=inherit||net>0&&net<=1e9;
+   const amountOK=validate(field,inherit||net>0&&net<=1e9);
+   let durationOK=true;
    if(!feeScope){
-     f.net=net;f.duration=Number($('#length-'+i).value);
+     const length=$('#length-'+i),value=Number(length.value);
+     durationOK=validate(length,Number.isInteger(value)&&value>=5&&value<=300);
+     if(amountOK)f.net=net;
+     if(durationOK)f.duration=value;
      f.active=$(`[data-act="onFormat"][data-key="${i}"]`).getAttribute('aria-checked')==='true';
-   }else if(!inherit&&amountOK)special[f.key]=net;
-   field.setAttribute('aria-invalid',String(!amountOK));
-   const ok=amountOK&&Number.isInteger(f.duration)&&f.duration>=5&&f.duration<=300&&ratesOK;
+   }else if(inherit)delete special[f.key];
+   else if(amountOK)special[f.key]=net;
+   const ok=amountOK&&durationOK&&ratesOK;
    const p=ok?fee(temp,f,feeScope):null;
    const source=M.feeSource(temp,f.key,feeScope);
    const output=$('#result-'+i);
@@ -640,12 +744,17 @@ function recalc(){
    if(!Object.keys(special).length)delete temp.feesByArea[feeScope];
    $('#reset-scope').hidden=!temp.feesByArea[feeScope]&&valid;
  }
- if(valid)pricing=temp;
+ pricing=temp;
  $('#fee-dirty').hidden=valid&&JSON.stringify(pricing)===JSON.stringify(draft());
  return valid;
 }
 function saveFees(){
  if(!recalc())return toast('Revise los valores marcados.');
+ if(restore())draw();
+ if(feeConflicts.size){
+   $('.charges [role="alert"]').scrollIntoView({block:'nearest'});
+   return toast('Revise antes los cambios recibidos de otro dispositivo.');
+ }
  if(!pricing.formats.some(f=>f.active))return toast('Deje al menos una modalidad disponible.');
  if(!M.validFees(pricing.feesByArea))return toast('Revise los importes de las ramas.');
  const changed=JSON.stringify(pricing)!==JSON.stringify(draft());
@@ -669,7 +778,7 @@ function actions(act,k,btn){
  case 'retrySearch':lookupBookings(true);return;
  case 'searchResult':lastQuery=$('#booking-q').value.trim();openBooking(k);return;
  case 'backSearch':searchBookings(lastQuery);return;
- case 'job':operation(k);return;
+ case 'job':if(k==='texts')showTexts(btn);else operation(k);return;
  case 'opDay':changing.day=k;changing.start=null;opCalendar();return;
  case 'opTime':changing.start=Number(k);opCalendar();return;
  case 'lead':leadSheet();return;
@@ -689,7 +798,7 @@ function actions(act,k,btn){
      if(abort.signal.aborted)return;
      connection={...connection,monitor};connectionLabel();
      services.refreshNotices?.();
-     if(btn.isConnected&&sheet.open)connections();
+     if(btn.isConnected&&sheet.open&&!$('[data-key="texts"]:disabled'))connections();
    }).catch(()=>{if(btn.isConnected){btn.disabled=false;btn.textContent='Reintentar';toast('No se pudo consultar el estado.')}});return;
  }
  case 'googleLink':connect('link');return;
@@ -736,6 +845,8 @@ function actions(act,k,btn){
  case 'reopen':state.closed.splice(Number(k),1);draw();return;
  case 'onFormat':btn.setAttribute('aria-checked',String(btn.getAttribute('aria-checked')!=='true'));recalc();return;
  case 'saveFees':saveFees();return;
+ case 'keepFees':feeConflicts.clear();draw();return;
+ case 'useFees':mergeFees(state,true);draw();return;
  case 'chooseFee':feePicker();return;
  case 'setScope':{
    feeScope=M.feeScopes[Number(k)]||'';
@@ -798,8 +909,28 @@ return {
    app.replaceChildren();sheet.replaceChildren();
    requested++;monthKey='';loading=false;state.loaded='';state.busy=[];raw=[];
  },
- update(){restore();if(!host.hidden){draw();connect();refreshMonth(true)}},
- editing(){return sheet.open||saving||page==='fees'&&light.activeElement?.matches('input,select')},
+ update(){
+   const field=light.activeElement;
+   const focus=field?.matches('.charges input,.charges select')&&{
+     id:field.id,value:field.value,start:field.selectionStart,end:field.selectionEnd
+   };
+   restore();
+   if(host.hidden)return;
+   draw();
+   if(focus){
+     const el=$('#'+focus.id);
+     if(el){
+       el.focus({preventScroll:true});
+       if(focus.start!=null){
+         const parse=focus.id.startsWith('length-')?Number:parseValue;
+         if(parse(focus.value)===parse(el.value))el.value=focus.value;
+         el.setSelectionRange(focus.start,focus.end);
+       }
+     }
+   }
+   connect();refreshMonth(true);
+ },
+ editing(){return sheet.open||saving},
  closeTop(){
    if(sheet.open){dismiss();return true}
    return false;

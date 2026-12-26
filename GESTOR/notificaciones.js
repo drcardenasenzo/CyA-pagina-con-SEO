@@ -7,6 +7,8 @@
   const modes={call:'Llamada',video:'Videollamada',office:'Consulta presencial'};
   const issues={
     pendiente:'Pago pendiente de confirmación',diferencia:'Diferencia en el neto acreditado',
+    respaldo:'El control externo de la Turnera no responde',avisos:'Avisos internos de Google Calendar pendientes',
+    plazo:'Prórroga pendiente en Google Calendar',
     codigo:'Problema en el envío de códigos',evento:'Revisar turno en Google Calendar',
     rechazado:'Cambio de turno rechazado',sinreserva:'Pago sin reserva vinculada',
     mercado:'Mercado Pago sin conexión',personal:'Calendario personal sin conexión',
