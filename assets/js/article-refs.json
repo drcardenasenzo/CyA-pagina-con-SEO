@@ -4742,5 +4742,525 @@
  "TRAM-157": [
   "/tramites/rectificar-partida-nacimiento-provincia-buenos-aires/",
   "Qué documentación reunir para rectificar una partida de nacimiento en Provincia"
+ ],
+ "LAB-126": [
+  "/laboral-empleadores/articulos/vacaciones-empleado-ingreso-reciente-dias-proporcionales/",
+  "El empleado ingresó en septiembre. ¿Cuántos días de vacaciones le tengo que dar?"
+ ],
+ "LAB-127": [
+  "/laboral-empleadores/articulos/cierre-local-vacaciones-personal-dias-insuficientes/",
+  "Cierro el local dos semanas y un empleado tiene cuatro días de vacaciones. ¿Puedo descontarle el resto?"
+ ],
+ "LAB-128": [
+  "/laboral-empleadores/articulos/empleado-enferma-durante-vacaciones-reprogramar-dias/",
+  "Un empleado se enfermó durante las vacaciones. ¿Cuándo tiene que volver y qué días le quedan?"
+ ],
+ "LAB-129": [
+  "/laboral-empleadores/articulos/pago-vacaciones-vendedor-comisiones-sueldo-fijo/",
+  "¿Cómo pago las vacaciones de un vendedor que cobra sueldo fijo y comisiones?"
+ ],
+ "LAB-130": [
+  "/laboral-empleadores/articulos/licencia-donacion-sangre-empleado-presentismo/",
+  "Un empleado donó sangre a la mañana. ¿Tiene que venir a trabajar a la tarde?"
+ ],
+ "LAB-131": [
+  "/laboral-empleadores/articulos/licencia-casamiento-juntar-vacaciones-empleado-comercio/",
+  "Un empleado se casa en julio y quiere juntar la licencia con las vacaciones. ¿Tengo que aceptarlo?"
+ ],
+ "LAB-132": [
+  "/laboral-empleadores/articulos/dias-estudio-examen-universitario-empleado-comercio/",
+  "Mi empleada pide cuatro días para rendir un final. ¿Cuántos tengo que pagarle?"
+ ],
+ "LAB-133": [
+  "/laboral-empleadores/articulos/nacimiento-hijo-domingo-dias-licencia-empleado-comercio/",
+  "El hijo de un empleado nació un domingo. ¿Tiene licencia el lunes y el martes?"
+ ],
+ "LAB-134": [
+  "/laboral-empleadores/articulos/licencia-fallecimiento-abuelo-hermano-viaje-empleado-comercio/",
+  "Falleció la abuela de un empleado. ¿Tiene licencia paga y días extra por el viaje?"
+ ],
+ "LAB-135": [
+  "/laboral-empleadores/articulos/licencia-maternidad-fecha-inicio-empleador-anses/",
+  "Mi empleada quiere empezar la licencia diez días antes del parto. ¿Qué tiene que completar la empresa?"
+ ],
+ "LAB-136": [
+  "/laboral-empleadores/articulos/horario-lactancia-salir-una-hora-antes-empleador/",
+  "Una empleada pide salir una hora antes por lactancia. ¿Cómo organizo el horario?"
+ ],
+ "LAB-137": [
+  "/laboral-empleadores/articulos/empleado-falta-cuidar-hijo-enfermo-comercio/",
+  "Un empleado faltó para cuidar a su hijo enfermo. ¿Le tengo que pagar el día?"
+ ],
+ "LAB-138": [
+  "/laboral-empleadores/articulos/turno-prueba-atender-clientes-alta-empleado/",
+  "¿Puedo probar a un vendedor un sábado antes de darle el alta?"
+ ],
+ "LAB-139": [
+  "/laboral-empleadores/articulos/cancelar-oferta-trabajo-aceptada-antes-ingreso/",
+  "Mi empresa confirmó una contratación y se cayó el proyecto. ¿Puedo cancelar el ingreso?"
+ ],
+ "LAB-140": [
+  "/laboral-empleadores/articulos/examen-preocupacional-empleador-antes-ingreso/",
+  "¿Quién paga el preocupacional y qué pasa si el turno es después del ingreso?"
+ ],
+ "LAB-141": [
+  "/laboral-empleadores/articulos/empleado-no-se-presento-primer-dia-anular-alta-arca/",
+  "El empleado no se presentó el primer día. ¿Hasta cuándo puedo anular el alta en ARCA?"
+ ],
+ "LAB-142": [
+  "/laboral-empleadores/articulos/adelanto-sueldo-limite-recibo-empleador/",
+  "Un empleado me pide un adelanto de sueldo. ¿Cuánto puedo darle y cómo lo documento?"
+ ],
+ "LAB-143": [
+  "/laboral-empleadores/articulos/aguinaldo-vendedores-comisiones-diciembre-calculo/",
+  "¿Cómo calculo el aguinaldo si mis vendedores siguen sumando comisiones después del 18 de diciembre?"
+ ],
+ "LAB-144": [
+  "/laboral-empleadores/articulos/transferencia-sueldo-rechazada-banco-empleador/",
+  "El banco rechazó la transferencia del sueldo de un empleado. ¿Cómo regularizo el pago?"
+ ],
+ "LAB-145": [
+  "/laboral-empleadores/articulos/recibo-sueldo-digital-pdf-firma-empleado/",
+  "¿Alcanza con mandar el recibo de sueldo en PDF por correo o WhatsApp?"
+ ],
+ "LAB-146": [
+  "/laboral-empleadores/articulos/pausa-almuerzo-local-jornada-trabajo/",
+  "¿Puedo descontar la pausa de almuerzo si el empleado se queda en el local?"
+ ],
+ "LAB-147": [
+  "/laboral-empleadores/articulos/descanso-entre-turnos-cierre-apertura-local/",
+  "¿Puede el mismo empleado cerrar el local a la noche y abrirlo a la mañana siguiente?"
+ ],
+ "LAB-148": [
+  "/laboral-empleadores/articulos/apercibimiento-llegadas-tarde-empleado/",
+  "Un empleado llega tarde seguido. ¿Cuándo corresponde un apercibimiento?"
+ ],
+ "LAB-149": [
+  "/laboral-empleadores/articulos/empleado-renuncio-no-devuelve-notebook-celular-empresa/",
+  "El empleado renunció y todavía tiene la notebook de la empresa. ¿Puedo retener la liquidación final?"
+ ],
+ "FAM-283": [
+  "/articulos/utiles-uniforme-vuelta-clases-cuota-alimentaria/",
+  "¿Los útiles y el uniforme se pagan aparte de la cuota alimentaria?"
+ ],
+ "FAM-284": [
+  "/articulos/gasto-ninera-vuelta-trabajo-cuota-alimentaria/",
+  "Vuelvo a trabajar y necesito una niñera. ¿Puedo pedir que el otro progenitor aporte?"
+ ],
+ "FAM-285": [
+  "/articulos/reintegro-prepaga-reparto-gastos-medicos-hijo/",
+  "Yo pagué la consulta de mi hijo y la prepaga le reintegró el dinero a mi ex"
+ ],
+ "FAM-286": [
+  "/articulos/cuenta-cerrada-transferencia-cuota-alimentaria-rechazada/",
+  "El banco me devolvió la transferencia de alimentos. ¿Dónde pago si cerraron la cuenta?"
+ ],
+ "FAM-287": [
+  "/articulos/pagar-cuota-alimentaria-dos-quincenas/",
+  "Cobro por quincena. ¿Puedo pagar la cuota alimentaria en dos veces?"
+ ],
+ "FAM-288": [
+  "/articulos/colonia-vacaciones-hijos-quien-paga-alimentos/",
+  "¿Quién paga la colonia de vacaciones cuando los padres están separados?"
+ ],
+ "FAM-289": [
+  "/articulos/homologar-plan-parentalidad-comun-acuerdo/",
+  "Ya acordamos cómo cuidar a nuestros hijos. ¿Para qué sirve homologar el plan de parentalidad?"
+ ],
+ "FAM-290": [
+  "/articulos/cuidado-temporal-abuela-delegacion-responsabilidad-parental/",
+  "Mi hijo se va a quedar unos meses con su abuela. ¿Qué autorización necesita?"
+ ],
+ "FAM-291": [
+  "/articulos/hijo-enfermo-fin-semana-regimen-comunicacion/",
+  "Mi hijo se enfermó justo el fin de semana que le toca ir con su papá. ¿Se suspende el encuentro?"
+ ],
+ "FAM-292": [
+  "/articulos/dias-sin-clases-retiro-hijos-regimen-comunicacion/",
+  "El acuerdo dice «a la salida del colegio». ¿Quién cuida a los chicos si ese día no hay clases?"
+ ],
+ "FAM-293": [
+  "/articulos/regimen-comunicacion-bebe-lactancia-padres-separados/",
+  "¿Cómo organizar el régimen de comunicación de un bebé que todavía toma el pecho?"
+ ],
+ "FAM-294": [
+  "/articulos/llamadas-hijos-otra-casa-regimen-comunicacion/",
+  "¿Puedo llamar todos los días a mi hijo cuando está en la casa del otro progenitor?"
+ ],
+ "FAM-295": [
+  "/articulos/divorcio-caba-o-provincia-ultimo-domicilio-conyugal/",
+  "Uno vive en Capital y el otro en Provincia. ¿Dónde se inicia el divorcio?"
+ ],
+ "FAM-296": [
+  "/articulos/divorcio-sin-hijos-ni-bienes-propuesta-reguladora/",
+  "Divorcio sin hijos ni bienes en común. ¿Qué hay que presentar?"
+ ],
+ "FAM-297": [
+  "/articulos/conservar-apellido-casada-despues-divorcio/",
+  "Uso el apellido de mi marido en mi trabajo. ¿Puedo conservarlo después del divorcio?"
+ ],
+ "FAM-298": [
+  "/articulos/repartir-muebles-electrodomesticos-mudanza-divorcio/",
+  "¿Cómo repartimos los muebles y electrodomésticos al separarnos?"
+ ],
+ "FAM-299": [
+  "/articulos/cambiar-regimen-separacion-bienes-ya-casados/",
+  "¿Podemos pasar a separación de bienes si ya estamos casados?"
+ ],
+ "FAM-300": [
+  "/articulos/pacto-convivencia-compras-gastos-pareja-sin-casarse/",
+  "Vamos a convivir y uno aporta más dinero. ¿Qué podemos dejar por escrito?"
+ ],
+ "FAM-301": [
+  "/articulos/reconocimiento-hijo-orden-apellidos-materno-primero/",
+  "El padre va a reconocer a mi hija. ¿Puede quedar primero mi apellido?"
+ ],
+ "FAM-302": [
+  "/articulos/viajar-exterior-hijo-unico-progenitor-partida-nacimiento/",
+  "Solo yo figuro en la partida de mi hijo. ¿Necesito permiso para viajar al exterior con él?"
+ ],
+ "PREV-065": [
+  "/previsional/articulos/prestacion-edad-avanzada-cinco-ultimos-ocho-anos/",
+  "Tengo 70 años. ¿Cómo cuento los cinco años que pide ANSES para la prestación por edad avanzada?"
+ ],
+ "PREV-066": [
+  "/previsional/articulos/meses-prestacion-desempleo-cuentan-jubilacion/",
+  "Cobré el seguro de desempleo. ¿Esos meses cuentan para jubilarme?"
+ ],
+ "PREV-067": [
+  "/previsional/articulos/primer-aguinaldo-jubilado-proporcional-anses/",
+  "¿Por qué mi primer aguinaldo como jubilado fue menor que la mitad del haber?"
+ ],
+ "PREV-068": [
+  "/previsional/articulos/intimacion-empleador-jubilarse-70-anos-plazo/",
+  "Mi empleador me intimó a jubilarme. ¿Tengo que dejar de trabajar enseguida?"
+ ],
+ "PREV-069": [
+  "/previsional/articulos/anses-no-cobre-jubilacion-un-mes-haber-impago/",
+  "ANSES me pagó este mes, pero quedó pendiente el anterior. ¿Cómo reclamo ese haber?"
+ ],
+ "PREV-070": [
+  "/previsional/articulos/pension-fallecimiento-padre-madre-18-anos-estudiante/",
+  "Cumplo 18 años y sigo estudiando. ¿Puedo conservar la pensión por fallecimiento de mi mamá o mi papá?"
+ ],
+ "LAB-150": [
+  "/laboral-empleadores/articulos/empleada-domestica-una-vez-por-semana-alta-arca/",
+  "Viene a limpiar cuatro horas por semana y ya está en blanco en otra casa. ¿Tengo que darle el alta?"
+ ],
+ "LAB-151": [
+  "/laboral-empleadores/articulos/sueldo-ninera-24-horas-semanales-calculo-caba/",
+  "Mi niñera va a trabajar 24 horas por semana. ¿Cómo calculo el sueldo en CABA?"
+ ],
+ "LAB-152": [
+  "/laboral-empleadores/articulos/contratar-cuidadora-adulto-mayor-casas-particulares-enfermeria/",
+  "Voy a contratar a una cuidadora para mi mamá. ¿Corresponde registrarla en casas particulares?"
+ ],
+ "LAB-153": [
+  "/laboral-empleadores/articulos/empleada-domestica-limpia-casa-y-local-comercial/",
+  "Mi empleada limpia mi casa y también el local. ¿Puedo pagar esas horas por separado?"
+ ],
+ "LAB-154": [
+  "/laboral-empleadores/articulos/recibo-asistido-arca-casas-particulares-pago-efectivo/",
+  "Le pago en efectivo a mi empleada doméstica. ¿Quién firma el recibo electrónico de ARCA?"
+ ],
+ "LAB-155": [
+  "/laboral-empleadores/articulos/aguinaldo-empleada-domestica-por-hora-cinco-viernes/",
+  "Mi empleada doméstica cobra por hora. ¿Qué mes tomo para el aguinaldo si uno tuvo cinco viernes?"
+ ],
+ "LAB-156": [
+  "/laboral-empleadores/articulos/vacaciones-empleada-domestica-dos-veces-por-semana/",
+  "Mi empleada doméstica viene martes y jueves. ¿Le pago catorce días de vacaciones o cuatro jornadas?"
+ ],
+ "LAB-157": [
+  "/laboral-empleadores/articulos/licencia-enfermedad-empleada-domestica-por-hora-aumento/",
+  "Mi empleada doméstica por hora tiene reposo médico. ¿Le pago los días que no viene y los aumentos?"
+ ],
+ "LAB-158": [
+  "/laboral-empleadores/articulos/cuidadora-sin-retiro-descanso-nocturno-interrupciones/",
+  "La cuidadora vive en casa. ¿Puedo pedirle que se levante varias veces de noche?"
+ ],
+ "LAB-159": [
+  "/laboral-empleadores/articulos/periodo-prueba-empleada-domestica-ninera-seis-meses/",
+  "Contraté a una niñera dos tardes por semana. ¿Cuánto dura el período de prueba?"
+ ],
+ "LAB-160": [
+  "/laboral-empleadores/articulos/empleada-domestica-renuncia-whatsapp-baja-arca/",
+  "Mi empleada doméstica me escribió por WhatsApp que no vuelve. ¿Ya puedo darle la baja?"
+ ],
+ "LAB-161": [
+  "/laboral-empleadores/articulos/fallecio-persona-cuidada-indemnizacion-cuidadora-familia/",
+  "Falleció mi papá y la cuidadora sigue ayudando a mi mamá. ¿Qué pasa con la antigüedad?"
+ ],
+ "LAB-162": [
+  "/laboral-empleadores/articulos/contratar-reemplazo-licencia-empleado-contrato-eventual/",
+  "¿Cómo contrato a alguien para cubrir una licencia si no sé cuándo vuelve el titular?"
+ ],
+ "LAB-163": [
+  "/laboral-empleadores/articulos/empleado-reemplaza-encargado-pagar-categoria-superior/",
+  "Un vendedor cubrió al encargado durante las vacaciones. ¿Qué sueldo le pago?"
+ ],
+ "LAB-164": [
+  "/laboral-empleadores/articulos/turno-mixto-horas-nocturnas-despues-21/",
+  "Mis empleados salen a las 23. ¿Cómo calculo las horas nocturnas?"
+ ],
+ "LAB-165": [
+  "/laboral-empleadores/articulos/uniforme-obligatorio-empleados-comercio-quien-paga/",
+  "Quiero exigir un uniforme en mi local. ¿Quién paga la ropa de los empleados?"
+ ],
+ "LAB-166": [
+  "/laboral-empleadores/articulos/empleado-citado-testigo-juicio-permiso-remunerado/",
+  "Citaron a un empleado como testigo. ¿Tengo que pagarle todo el día?"
+ ],
+ "LAB-167": [
+  "/laboral-empleadores/articulos/empleado-se-niega-hacer-horas-extras-sancion/",
+  "El empleado se negó a hacer horas extras. ¿Puedo sancionarlo?"
+ ],
+ "LAB-168": [
+  "/laboral-empleadores/articulos/oficio-judicial-cuota-alimentaria-retencion-sueldo-empleador/",
+  "Llegó un oficio por alimentos a mi empresa. ¿Desde cuándo debo retener la cuota?"
+ ],
+ "LAB-169": [
+  "/laboral-empleadores/articulos/embargo-sueldo-empleado-deuda-prestamo-calculo/",
+  "Me ordenaron embargar el sueldo de un empleado por un préstamo. ¿Cuánto descuento?"
+ ],
+ "LAB-170": [
+  "/laboral-empleadores/articulos/telegrama-renuncia-fecha-futura-dejar-trabajar-antes/",
+  "Recibí una renuncia para fin de mes. ¿Puedo pedirle al empleado que deje de venir hoy?"
+ ],
+ "LAB-171": [
+  "/laboral-empleadores/articulos/renuncia-sin-preaviso-descontar-quince-dias-liquidacion/",
+  "Renunció de un día para el otro. ¿Puedo descontar quince días de la liquidación final?"
+ ],
+ "LAB-172": [
+  "/laboral-empleadores/articulos/dos-horas-diarias-preaviso-despido-acumular-licencia/",
+  "Preavisé un despido y el empleado pide salir dos horas antes. ¿Puede juntar esas horas?"
+ ],
+ "LAB-173": [
+  "/laboral-empleadores/articulos/dejar-sin-efecto-despido-notificado-acuerdo-empleado/",
+  "Le comuniqué el despido y ahora quiero que siga trabajando. ¿Puedo dejarlo sin efecto?"
+ ],
+ "FAM-303": [
+  "/articulos/cuota-alimentaria-mes-vacaciones-hijos-conmigo/",
+  "Mis hijos pasan enero conmigo. ¿Tengo que pagar igual la cuota alimentaria?"
+ ],
+ "FAM-304": [
+  "/articulos/asignacion-familiar-anses-hijo-vive-conmigo-cuota/",
+  "Mi hijo vive conmigo y mi ex cobra la asignación familiar. ¿Puedo pedir que ANSES me la pague a mí?"
+ ],
+ "FAM-305": [
+  "/articulos/hijo-19-anos-primer-trabajo-cese-cuota-alimentaria/",
+  "Mi hija de 19 años consiguió su primer trabajo. ¿Puedo dejar de pagar alimentos?"
+ ],
+ "FAM-306": [
+  "/articulos/acuerdo-pagar-deuda-alimentos-en-cuotas-mensuales/",
+  "Me ofrecen pagar la deuda de alimentos en cuotas. ¿Qué conviene revisar antes de aceptar?"
+ ],
+ "FAM-307": [
+  "/articulos/pedir-alimentos-hijos-separados-misma-casa/",
+  "Nos separamos y seguimos en la misma casa. ¿Puedo pedir alimentos para mis hijos?"
+ ],
+ "FAM-308": [
+  "/articulos/cuota-alimentaria-transferencia-cuenta-abuela-por-padre/",
+  "La abuela transfirió la cuota alimentaria por mí. ¿Cómo demuestro que ese mes está pago?"
+ ],
+ "FAM-309": [
+  "/articulos/nueva-pareja-cuidar-hijo-progenitor-afin-decisiones/",
+  "Mi pareja cuida a mi hijo mientras trabajo. ¿Qué decisiones puede tomar?"
+ ],
+ "FAM-310": [
+  "/articulos/actualizar-dni-hijo-padres-separados-cinco-ocho-anos/",
+  "Estamos separados. ¿Tenemos que ir los dos a actualizar el DNI de nuestro hijo?"
+ ],
+ "FAM-311": [
+  "/articulos/regimen-comunicacion-hijos-trabajo-turnos-francos-rotativos/",
+  "Trabajo con francos rotativos. ¿Cómo puedo acordar días para ver a mi hijo?"
+ ],
+ "FAM-312": [
+  "/articulos/cuidar-hijo-si-otro-progenitor-trabaja-fin-semana/",
+  "Si mi ex trabaja el fin de semana, ¿puedo pedir que mi hijo se quede conmigo en vez de con una niñera?"
+ ],
+ "FAM-313": [
+  "/articulos/regimen-comunicacion-hermanos-distintas-casas-mismo-padre/",
+  "Mi hija dejó de ver a su hermano por parte de padre. ¿Se pueden pedir días para que estén juntos?"
+ ],
+ "FAM-314": [
+  "/articulos/quinto-fin-semana-mes-regimen-comunicacion-alternados/",
+  "¿A quién le toca el quinto fin de semana del mes cuando los padres están separados?"
+ ],
+ "FAM-315": [
+  "/articulos/sentencia-divorcio-no-figura-partida-matrimonio-caba/",
+  "Me divorcié y la partida de matrimonio sigue sin la anotación. ¿Cómo lo soluciono?"
+ ],
+ "FAM-316": [
+  "/articulos/mediacion-obligatoria-antes-divorcio-caba-bienes/",
+  "¿Tengo que ir a mediación antes de pedir el divorcio en CABA?"
+ ],
+ "FAM-317": [
+  "/articulos/uso-auto-ganancial-despues-divorcio-turnos-compensacion/",
+  "Mi ex usa el auto todos los días desde el divorcio. ¿Puedo pedir turnos o una compensación?"
+ ],
+ "FAM-318": [
+  "/articulos/acuerdo-prenupcial-antes-casamiento-escritura-deudas-bienes/",
+  "Nos casamos en dos meses. ¿Qué podemos poner en un acuerdo prenupcial?"
+ ],
+ "FAM-319": [
+  "/articulos/baja-union-convivencial-caba-sin-firma-otra-parte/",
+  "Quiero dar de baja la unión convivencial en CABA y mi ex no quiere firmar"
+ ],
+ "FAM-320": [
+  "/articulos/vender-vivienda-familiar-union-convivencial-asentimiento/",
+  "La casa es mía y tenemos una unión convivencial inscripta. ¿Mi pareja debe firmar para vender?"
+ ],
+ "FAM-321": [
+  "/articulos/reconocer-hijo-antes-nacimiento-embarazo-escritura/",
+  "Voy a estar de viaje para el parto. ¿Puedo reconocer a mi hijo antes de que nazca?"
+ ],
+ "FAM-322": [
+  "/articulos/hijo-viaja-micro-larga-distancia-argentina-tia-autorizacion/",
+  "Mi hijo va en micro a la costa con su tía. ¿Qué autorización necesita?"
+ ],
+ "PREV-071": [
+  "/previsional/articulos/jubilarme-29-anos-aportes-exceso-edad-anses/",
+  "Tengo 67 años y 29 de aportes. ¿Necesito trabajar un año más para jubilarme?"
+ ],
+ "PREV-072": [
+  "/previsional/articulos/descuento-mutual-no-autorizado-recibo-jubilacion-anses/",
+  "En mi recibo de jubilación aparece una mutual que no conozco. ¿Cómo reclamo?"
+ ],
+ "PREV-073": [
+  "/previsional/articulos/descuento-obra-social-pami-jubilacion-minima-excedente/",
+  "¿Por qué PAMI me descuenta más del 3 % de la jubilación?"
+ ],
+ "PREV-074": [
+  "/previsional/articulos/apoderado-anses-hija-tramites-sin-cobrar-jubilacion/",
+  "¿Puedo autorizar a mi hija a hacer trámites en ANSES sin que cobre mi jubilación?"
+ ],
+ "PREV-075": [
+  "/previsional/articulos/haberes-devengados-jubilacion-fallecido-sin-sucesion-anses/",
+  "Mi mamá falleció antes de cobrar la jubilación del mes. ¿Hace falta abrir una sucesión?"
+ ],
+ "PREV-076": [
+  "/previsional/articulos/pension-viudez-recalculo-hijo-deja-cobrar-anses/",
+  "Mi hijo dejó de cobrar la pensión. ¿Tiene que aumentar mi parte como viuda?"
+ ],
+ "LAB-174": [
+  "/laboral-empleadores/articulos/acuerdo-espontaneo-seclo-empresa-antes-reclamo/",
+  "Ya acordé una diferencia con un exempleado. ¿Podemos ir directamente al SECLO?"
+ ],
+ "LAB-175": [
+  "/laboral-empleadores/articulos/cambiar-fecha-audiencia-seclo-empleador-impedimento/",
+  "Me programaron una audiencia del SECLO el día de una operación. ¿Puedo cambiar la fecha?"
+ ],
+ "LAB-176": [
+  "/laboral-empleadores/articulos/preaviso-periodo-prueba-ultimo-dia-despido/",
+  "Termina el período de prueba esta semana. ¿Tengo que dar quince días de preaviso?"
+ ],
+ "LAB-177": [
+  "/laboral-empleadores/articulos/articulo-245-fraccion-tres-meses-indemnizacion-despido/",
+  "El empleado cumplió cuatro años y tres meses. ¿Pago cuatro o cinco sueldos por despido?"
+ ],
+ "LAB-178": [
+  "/laboral-empleadores/articulos/antiguedad-fuera-convenio-ascenso-adicional-recibo/",
+  "Ascendí a un empleado fuera de convenio. ¿Qué hago con el adicional por antigüedad?"
+ ],
+ "LAB-179": [
+  "/laboral-empleadores/articulos/enfermedad-durante-preaviso-despido-fecha-baja/",
+  "Un empleado se enfermó durante el preaviso de despido. ¿Mantengo la fecha de baja?"
+ ],
+ "LAB-180": [
+  "/laboral-empleadores/articulos/aguinaldo-proporcional-liquidacion-final-renuncia/",
+  "El empleado renunció en septiembre. ¿Cuánto aguinaldo incluyo en la liquidación final?"
+ ],
+ "LAB-181": [
+  "/laboral-empleadores/articulos/vacaciones-no-gozadas-despido-ya-tomadas-enero/",
+  "Lo despedí en marzo y ya se tomó vacaciones en enero. ¿Debo pagar vacaciones no gozadas?"
+ ],
+ "LAB-182": [
+  "/laboral-empleadores/articulos/sabado-despues-13-horas-extras-franco-compensatorio/",
+  "El personal trabaja los sábados después de las 13. ¿Siempre tengo que pagar el doble?"
+ ],
+ "LAB-183": [
+  "/laboral-empleadores/articulos/licencia-enfermedad-cargas-familia-plazo-sueldo/",
+  "Mi empleado tiene un hijo a cargo. ¿Cuántos meses de licencia por enfermedad debo pagar?"
+ ],
+ "LAB-184": [
+  "/laboral-empleadores/articulos/empleado-no-firma-liquidacion-final-pagar-igual/",
+  "El empleado se niega a firmar la liquidación final. ¿Espero para pagarle?"
+ ],
+ "LAB-185": [
+  "/laboral-empleadores/articulos/despido-empleada-domestica-mitad-mes-preaviso-integracion/",
+  "Despedí a mi empleada doméstica a mitad de mes. ¿Pago hasta el último día?"
+ ],
+ "FAM-323": [
+  "/articulos/porcentaje-cuota-alimentaria-dos-hijos-total-por-cada-uno/",
+  "Me ofrecen el 30 % del sueldo por dos hijos. ¿Es en total o por cada uno?"
+ ],
+ "FAM-324": [
+  "/articulos/canasta-crianza-indec-cambio-tramo-edad-cuota-alimentaria/",
+  "Mi hijo cumplió 6 años. ¿Tengo que cambiar de tramo en la canasta de crianza para calcular la cuota?"
+ ],
+ "FAM-325": [
+  "/articulos/cuota-alimentaria-aumento-retroactivo-paritarias-sueldo/",
+  "Le pagaron un aumento de sueldo retroactivo. ¿Me corresponde una diferencia de cuota alimentaria?"
+ ],
+ "FAM-326": [
+  "/articulos/aguinaldo-cuota-alimentaria-piso-minimo-mensual/",
+  "Cobré alimentos sobre el aguinaldo. ¿Ese pago cuenta para llegar al mínimo mensual?"
+ ],
+ "FAM-327": [
+  "/articulos/falte-audiencia-judicial-alimentos-justificar-ausencia-caba/",
+  "Falté a la audiencia judicial de alimentos en CABA. ¿Me van a volver a citar?"
+ ],
+ "FAM-328": [
+  "/articulos/apellido-segundo-hijo-mismo-matrimonio-orden/",
+  "Nuestro primer hijo lleva el apellido del padre. ¿El segundo puede llevar primero el mío?"
+ ],
+ "FAM-329": [
+  "/articulos/tenencia-compartida-hijo-duerme-siempre-misma-casa/",
+  "Mi hijo duerme todas las noches en mi casa. ¿Puede haber tenencia compartida?"
+ ],
+ "FAM-330": [
+  "/articulos/menor-argentino-residente-exterior-permiso-salir-argentina/",
+  "Mi hijo argentino vive en otro país. ¿Necesito permiso para volver con él después de visitar Buenos Aires?"
+ ],
+ "FAM-331": [
+  "/articulos/permiso-viaje-menor-progenitor-exterior-consulado-argentino/",
+  "El padre vive en otro país y acepta el viaje. ¿Dónde puede firmar el permiso para mi hijo?"
+ ],
+ "FAM-332": [
+  "/articulos/divorcio-conjunto-conyuge-se-arrepiente-antes-sentencia/",
+  "Presentamos el divorcio de común acuerdo y mi cónyuge se arrepintió. ¿Tengo que empezar de nuevo?"
+ ],
+ "FAM-333": [
+  "/articulos/divorcio-unilateral-sin-respuesta-aceptacion-propuesta/",
+  "Mi ex recibió la demanda de divorcio y no contestó. ¿Se acepta mi propuesta por su silencio?"
+ ],
+ "FAM-334": [
+  "/articulos/divorcio-pago-prepaga-exconyuge-plazo-aumentos-convenio/",
+  "Mi ex ofrece pagarme la prepaga un año después del divorcio. ¿Qué conviene acordar?"
+ ],
+ "FAM-335": [
+  "/articulos/sucesion-caba-padre-vivia-capital-casa-provincia/",
+  "¿Dónde inicio la sucesión si mi padre vivía en CABA y la única casa está en Provincia?"
+ ],
+ "FAM-336": [
+  "/articulos/iniciar-sucesion-abuelo-nieta-madre-fallecio-antes/",
+  "Mi mamá murió antes que mi abuelo. ¿Puedo iniciar yo la sucesión de mi abuelo?"
+ ],
+ "FAM-337": [
+  "/articulos/transferir-auto-heredado-directamente-comprador-declaratoria/",
+  "Ya salió la declaratoria de herederos. ¿Podemos transferir el auto directamente al comprador?"
+ ],
+ "PREV-077": [
+  "/previsional/articulos/aportes-anses-cuil-provisorio-definitivo/",
+  "Trabajé con un CUIL provisorio y ahora me faltan aportes en ANSES. ¿Cómo los recupero?"
+ ],
+ "PREV-078": [
+  "/previsional/articulos/excedencia-maternidad-certificacion-servicios-anses/",
+  "Mi certificado dice «licencia sin sueldo». ¿Cómo pruebo la excedencia por maternidad para jubilarme?"
+ ],
+ "PREV-079": [
+  "/previsional/articulos/pension-viudez-puam-cobrar-juntas-anses/",
+  "Cobro una pensión por viudez. ¿Puedo sumar la PUAM al cumplir 65 años?"
  ]
 }
