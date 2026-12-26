@@ -35,7 +35,7 @@ const Model = (() => {
   function calculate(d) {
     const issues=[];
     const rows=[];
-    let subtotal=0;
+    let subtotal=0,lastDeduction=-1;
     for (let [i,row] of d.items.entries()) {
       const name=row.name.trim(), q=decimal(row.q,3,999999999), unit=decimal(row.value);
       if(!name&&!row.value.trim()&&row.q==='1'&&!row.sub) continue;
@@ -49,10 +49,11 @@ const Model = (() => {
         amount=0;
       }
       subtotal+=amount*sign;
+      if(row.sub&&amount>0)lastDeduction=i;
       rows.push({name,q:q||0,price:sign*(unit||0),amount:sign*amount});
     }
     if(!rows.length) issues.push(['item-0','Agregá al menos un concepto y su precio.']);
-    if(subtotal<0) issues.push(['price-'+(d.items.length-1),'Las restas no pueden superar el valor de los conceptos.']);
+    if(subtotal<0) issues.push(['price-'+lastDeduction,'Las restas no pueden superar el valor de los conceptos.']);
     const disc=decimal(d.discount||'0',2,10000);
     const fee=card(d.payment)?decimal(d.fee||'0',2,10000):0;
     if(disc===null) issues.push(['discount','Usá un descuento del 0 al 100 %.']);

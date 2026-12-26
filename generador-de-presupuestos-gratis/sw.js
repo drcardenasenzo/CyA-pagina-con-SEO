@@ -1,8 +1,8 @@
 'use strict';
 // Mismo alcance en la raíz y dentro de una subcarpeta del hosting.
 const prefix='presupuestos:'+self.registration.scope+':';
-const release='?v=20261226-3';
-const cacheName=prefix+'2026-12-26.3';
+const release='?v=20261226-4';
+const cacheName=prefix+'2026-12-26.4';
 const files=['./','index.html','manifest.webmanifest',
   'assets/app.css','assets/inter.woff2','assets/mark.svg','assets/icon-180.png','assets/icon-192.png',
   'assets/icon-512.png','assets/maskable.png','assets/estudio.webp','assets/icons.js','assets/pdf.min.js',

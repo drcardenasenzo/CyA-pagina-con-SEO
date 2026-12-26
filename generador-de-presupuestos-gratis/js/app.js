@@ -131,6 +131,8 @@
     // Se puede abrir directamente Historial o Configuración antes de crear las filas.
     if($('nuevo').hidden||!counter||!$('amount-0'))return;
     const calc=M.calculate(d);
+    const invalidPrice=document.querySelector('[data-key="value"][aria-invalid=true]');
+    if(invalidPrice&&!calc.issues.some(([id])=>id===invalidPrice.id))clearError(invalidPrice);
     $('number').innerHTML='N° '+M.serial(counter.next,year)+icon('pencil');
     $('today').textContent=matchMedia('(max-width: 580px)').matches?M.date(Date.now()):new Date().toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric'});
     $('totalcode').textContent=d.code;
@@ -203,8 +205,8 @@
   }
   function changed(instant=false){persist('draft');update(instant)}
   function setField(el,value){
+    clearError(el);
     Choices.set(el,el.dataset.number?Numbers.display(value,el.dataset.number):value);
-    el.removeAttribute('aria-invalid');
   }
   function editIssuer(key,value){
     p[key]=value;
@@ -236,6 +238,11 @@
   }
   function input(event){
     const el=event.target;clearError(el);
+    if(el.id==='c-docType')clearError($('c-doc'));
+    if(el.id==='payment'){
+      clearError($('terms'));
+      if(!M.card(el.value))clearError($('fee'));
+    }
     if(event.isComposing&&el.dataset.number)return;
     const subtract=Numbers.input(event);
     if(el.dataset.bind){
@@ -495,7 +502,8 @@
         p=loadProfile();
         if(screen==='configuracion'||(screen===legalPage&&returnToConfig))fillSettings(true);
         for(const key of issuerFields){
-          setField($('p-'+key),p[key]);
+          const field=$('p-'+key);
+          if(field.value!==p[key])setField(field,p[key]);
         }
         $('profileName').textContent=p.name.trim();
         if(!p.name.trim())expand('profileFields',true);
@@ -529,6 +537,7 @@
     };
     all('[data-currency]').forEach(btn=>btn.onclick=()=>{
       if(d.code===btn.dataset.currency)return;
+      if(btn.dataset.currency!=='USD')clearError($('rate'));
       d.code=btn.dataset.currency;changed(true);
       if(d.code==='USD')$('rate').focus();
       if(d.items.some(r=>r.value))notify('Cambió la moneda. Los precios no se convierten.');

@@ -7,6 +7,7 @@
   const key='presupuestos-cya:panel:v1';
   const exitKey=key+':closed';
   let auth,db,stop,timeout,reconnect,generation=0,closing=false,last=null,authReady=false;
+  let loginRequested=false;
   if(location.protocol!=='https:'&&!['localhost','127.0.0.1','[::1]'].includes(location.hostname)){
     gate.hidden=false;notice.textContent='Abrí el panel desde su dirección HTTPS.';return;
   }
@@ -89,7 +90,7 @@
     closing=false;
   }
   async function logout(message){
-    closing=true;
+    closing=true;loginRequested=false;
     cancel();clearView();lockView();
     login.hidden=$('intro').hidden=true;login.disabled=true;
     status(message);
@@ -111,9 +112,17 @@
     authReady=true;
     cancel();
     if(!user){signedOut();return}
-    if(closing||blocked()){logout('Sesión cerrada.');return}
+    if(closing||(!loginRequested&&blocked())){logout('Sesión cerrada.');return}
     if(!user.emailVerified||!user.providerData?.some(x=>x.providerId==='google.com')){
       logout('Esta cuenta no tiene acceso al panel.');return;
+    }
+    // Abrir o cancelar la ventana de Google no deshace una salida anterior.
+    // Esperar a que Firebase confirme la cuenta antes de permitir nuevas lecturas.
+    if(loginRequested){
+      loginRequested=false;
+      save(null);
+      try{localStorage.removeItem(exitKey)}catch{}
+      if(blocked()){logout('No se pudo restaurar la sesión. Volvé a ingresar.');return}
     }
     if(last&&last.uid!==user.uid){clearView();save(null)}
     login.disabled=login.hidden=$('intro').hidden=true;
@@ -166,14 +175,14 @@
   exit.onclick=()=>logout('Sesión cerrada.');
   refresh.onclick=retry.onclick=retryNow;
   login.onclick=async()=>{
-    login.disabled=true;status('');
+    if(login.disabled)return;
+    login.disabled=true;loginRequested=true;status('');
     try{
-      save(null);
-      try{localStorage.removeItem(exitKey)}catch{}
       const provider=new Cloud.GoogleAuthProvider();
       provider.setCustomParameters({prompt:'select_account'});
       await Cloud.signInWithPopup(auth,provider,Cloud.browserPopupRedirectResolver);
     }catch(e){
+      loginRequested=false;
       status(({
         'auth/popup-closed-by-user':'Se cerró la ventana de Google.',
         'auth/unauthorized-domain':'El dominio no está autorizado para iniciar sesión.',

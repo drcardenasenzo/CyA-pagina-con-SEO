@@ -42,8 +42,13 @@ const QuotePDF=(()=>{
   }
   function font(doc,face,size){doc.setFont(face==='serif'?'times':'Inter',face==='normal'?'normal':'bold').setFontSize(size)}
   const measure=(str,size,face='normal')=>{font(metrics,face,size);return metrics.getTextWidth(str)};
+  // Equivalencias para los signos técnicos que faltan en la fuente del PDF.
+  const technical={'≤':'<=','≥':'>=','≠':'!=','Ω':'ohm','μ':'µ','⌀':'Ø','⨉':'×',
+    '⅛':'1/8','⅜':'3/8','⅝':'5/8','⅞':'7/8','⅓':'1/3','⅔':'2/3'};
   function clean(text) {
-    return Array.from(String(text??'').normalize('NFC').replace(/\t/g,'    ').replace(/\r/g,'')).map(c=>c==='\n'||supported[c.codePointAt(0)]?c:'?').join('');
+    const normalized=String(text??'').normalize('NFC').replace(/\t/g,'    ').replace(/\r/g,'')
+      .replace(/(\d)(?=[⅛⅜⅝⅞⅓⅔])/g,'$1 ');
+    return Array.from(normalized,c=>c==='\n'||supported[c.codePointAt(0)]?c:(technical[c]??'?')).join('');
   }
   function wrap(text,width,size,face='normal',paragraph=false) {
     const lines=[];
