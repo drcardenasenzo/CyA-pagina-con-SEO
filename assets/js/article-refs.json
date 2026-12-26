@@ -21,7 +21,7 @@
  ],
  "FAM-006": [
   "/articulos/hasta-que-edad-se-paga-cuota-alimentaria/",
-  "¿Hasta qué edad se paga la cuota alimentaria: 18, 21 o 25 años?"
+  "¿Hasta qué edad se paga la cuota alimentaria en Argentina?"
  ],
  "FAM-007": [
   "/articulos/alimentos-retroactivos-desde-cuando/",
@@ -41,7 +41,7 @@
  ],
  "FAM-011": [
   "/articulos/que-incluye-cuota-alimentaria/",
-  "¿Qué incluye la cuota alimentaria? Gastos ordinarios y extraordinarios"
+  "¿Qué incluye la cuota alimentaria y qué se paga aparte?"
  ],
  "FAM-012": [
   "/articulos/divorcio-express-argentina/",
@@ -69,7 +69,7 @@
  ],
  "FAM-018": [
   "/articulos/no-me-dejan-ver-a-mi-hijo/",
-  "No me dejan ver a mi hijo, ¿qué puedo hacer en CABA?"
+  "No me dejan ver a mi hijo en CABA. ¿Cómo retomo el contacto?"
  ],
  "FAM-019": [
   "/articulos/como-pedir-regimen-comunicacion-caba/",
@@ -121,7 +121,7 @@
  ],
  "FAM-031": [
   "/articulos/me-hicieron-perimetral-que-hacer/",
-  "Me hicieron una perimetral, ¿cómo puedo defenderme en CABA?"
+  "Me notificaron una perimetral en CABA. ¿Qué puedo hacer?"
  ],
  "FAM-032": [
   "/articulos/levantar-modificar-perimetral/",
@@ -149,7 +149,7 @@
  ],
  "FAM-038": [
   "/articulos/sacar-apellido-paterno-argentina/",
-  "¿Se puede sacar el apellido del padre? Cambio y supresión de apellido"
+  "¿Se puede sacar el apellido del padre en Argentina?"
  ],
  "FAM-039": [
   "/articulos/filiacion-cuota-alimentaria/",
@@ -197,7 +197,7 @@
  ],
  "FAM-050": [
   "/articulos/declaratoria-herederos-inscribir-vender-inmueble/",
-  "Después de la declaratoria de herederos, ¿qué sigue para vender o inscribir?"
+  "¿Puedo vender con la declaratoria de herederos sin inscribir antes?"
  ],
  "FAM-051": [
   "/articulos/matrimonio-vs-union-convivencial/",
@@ -325,7 +325,7 @@
  ],
  "FAM-082": [
   "/articulos/cuanto-dura-perimetral-que-pasa-cuando-vence/",
-  "¿Cuánto dura una perimetral y qué pasa si piden renovarla?"
+  "¿Cuánto dura una perimetral y cómo saber si fue renovada?"
  ],
  "FAM-083": [
   "/articulos/incumplimiento-perimetral-como-denunciar/",
@@ -421,7 +421,7 @@
  ],
  "FAM-106": [
   "/articulos/cuota-alimentaria-aguinaldo-bonos-comisiones-horas-extras/",
-  "¿La cuota alimentaria incluye aguinaldo, bonos, comisiones y horas extras?"
+  "¿La cuota alimentaria incluye el aguinaldo y cuándo se cobra?"
  ],
  "FAM-107": [
   "/articulos/cuota-alimentaria-indemnizacion-despido/",
@@ -1429,7 +1429,7 @@
  ],
  "TRAB-007": [
   "/laboral-trabajadores/articulos/recibio-telegrama-despido-trabajador/",
-  "El trabajador recibió un telegrama de despido: qué debe revisar primero"
+  "Telegrama de despido. Qué debe revisar el trabajador"
  ],
  "TRAB-008": [
   "/laboral-trabajadores/articulos/intimacion-antes-despido-indirecto/",
@@ -6409,7 +6409,7 @@
  ],
  "LAB-222": [
   "/laboral-empleadores/articulos/empleado-empresa-renuncia-whatsapp-telegrama-digital/",
-  "Un empleado mandó su renuncia por WhatsApp. ¿Vale como telegrama digital?"
+  "Un empleado renunció por WhatsApp y dejó de venir. ¿Podemos darle la baja?"
  ],
  "LAB-223": [
   "/laboral-empleadores/articulos/dos-meses-sin-trabajar-voluntad-concurrente-articulo-241/",
@@ -6461,6 +6461,22 @@
  ],
  "LAB-235": [
   "/laboral-empleadores/articulos/empleado-se-niega-firmar-apercibimiento-notificar/",
-  "El empleado se negó a firmar un apercibimiento. ¿Cómo se lo notifico?"
+  "El empleado se negó a firmar el apercibimiento. ¿Cómo prueba la empresa que lo notificó?"
+ ],
+ "FAM-388": [
+  "/articulos/me-llego-demanda-alimentos-caba/",
+  "Me llegó una demanda de alimentos en CABA. ¿Qué reviso antes de la audiencia?"
+ ],
+ "FAM-389": [
+  "/articulos/sucesion-caba-heredero-vive-exterior/",
+  "Heredé en Buenos Aires y vivo en el exterior, ¿tengo que viajar?"
+ ],
+ "FAM-390": [
+  "/articulos/inscribir-divorcio-extranjero-partida-caba/",
+  "Me divorcié en otro país. ¿Cómo lo inscribo en mi partida de matrimonio de CABA?"
+ ],
+ "LAB-236": [
+  "/laboral-empleadores/articulos/acta-inspeccion-laboral-caba-multa/",
+  "Me dejaron un acta de inspección laboral en el local. ¿Ya es una multa?"
  ]
 }
