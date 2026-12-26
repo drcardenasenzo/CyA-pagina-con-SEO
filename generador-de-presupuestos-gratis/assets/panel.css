@@ -38,3 +38,6 @@
   .top #install,.top #exit{padding-inline:9px}
   .top #install .ico{display:none}
 }
+.sync{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.sync .hint{color:var(--soft);font-size:13px}
+.sync button{min-height:42px;padding-inline:14px;font-size:13px}

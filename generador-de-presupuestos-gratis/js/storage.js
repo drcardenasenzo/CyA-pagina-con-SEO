@@ -60,22 +60,48 @@ const StorageDB=(()=>{
       };
     });
   }
-  async function nextMetric(){
-    const counts=await req(store('queue').get('totals'));
+  function pendingMetric(counts){
     if(counts?.installed===1)return 'installed';
     return counts?.issued?'issued':null;
   }
-  function delivered(kind){
+  async function nextMetric(){
+    return pendingMetric(await req(store('queue').get('totals')));
+  }
+  function editMetric(change){
     return new Promise((resolve,reject)=>{
-      const queue=store('queue','readwrite');
-      queue.transaction.oncomplete=resolve;
-      queue.transaction.onabort=()=>reject(queue.transaction.error);
-      changeCounts(queue,counts=>{
-        if(kind==='installed')counts.installed=2;
-        if(kind==='issued'&&counts.issued)counts.issued--;
-      });
+      const queue=store('queue','readwrite'),tx=queue.transaction;
+      let result;
+      tx.oncomplete=()=>resolve(result);
+      tx.onabort=()=>reject(tx.error);
+      const r=queue.get('totals');
+      r.onsuccess=()=>{if(r.result)result=change(r.result,queue)};
     });
   }
+  // Sin Web Locks, leer y reservar en una sola transacción evita que dos pestañas
+  // envíen la misma suma. Si una se cierra, la suma sigue pendiente al vencer el plazo.
+  function reserveMetric(){
+    return editMetric((counts,queue)=>{
+      const kind=pendingMetric(counts);
+      if(!kind)return;
+      const now=Date.now(),until=now+120000;
+      if(counts.reservedUntil>now&&counts.reservedUntil<=until)
+        return {wait:counts.reservedUntil-now};
+      counts.reservedUntil=until;
+      queue.put(counts);
+      return {kind,until};
+    });
+  }
+  function delivered(kind,until){
+    return editMetric((counts,queue)=>{
+      // La respuesta de una pestaña suspendida no puede consumir otra reserva.
+      if(until&&until!==counts.reservedUntil)return;
+      delete counts.reservedUntil;
+      if(kind==='installed')counts.installed=2;
+      if(kind==='issued'&&counts.issued)counts.issued--;
+      queue.put(counts);
+    });
+  }
+  const releaseMetric=until=>delivered(null,until);
   const counter=async year=>(await req(store('sequence').get(year)))||{min:1,next:1};
   function transact(tables,year,fn){
     return new Promise((resolve,reject)=>{
@@ -113,5 +139,5 @@ const StorageDB=(()=>{
       tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);
     });
   }
-  return {get,set,open,all,blob,counter,issue,start,remove,prepareMetrics,nextMetric,delivered,base};
+  return {get,set,open,all,blob,counter,issue,start,remove,prepareMetrics,nextMetric,reserveMetric,delivered,releaseMetric,base};
 })();

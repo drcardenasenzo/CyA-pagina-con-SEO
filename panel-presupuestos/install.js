@@ -34,6 +34,15 @@
     return 'En Chrome o Edge, usá el ícono de instalación de la barra de direcciones o la opción «Instalar» del menú del navegador.';
   }
   document.addEventListener('DOMContentLoaded',()=>{
+    // Si no se descargó el controlador del panel, evitar una pantalla vacía.
+    const gate=document.getElementById('gate');
+    if(gate?.hidden&&document.getElementById('dashboard').hidden){
+      gate.hidden=false;
+      document.getElementById('login').hidden=document.getElementById('intro').hidden=true;
+      document.getElementById('notice').textContent='No se pudo iniciar el panel.';
+      const retry=document.getElementById('retry');
+      retry.hidden=false;retry.onclick=()=>location.reload();
+    }
     const button=document.getElementById('install');
     const help=document.getElementById('installHelp');
     updateButton();
@@ -55,7 +64,7 @@
       help.showModal();
     });
     if('serviceWorker' in navigator&&window.isSecureContext){
-      navigator.serviceWorker.register('./sw.js?v=20261223-1',{scope:'./',updateViaCache:'none'})
+      navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'})
         .catch(()=>{ /* El acceso web sigue disponible sin el modo de aplicación. */ });
     }
   });

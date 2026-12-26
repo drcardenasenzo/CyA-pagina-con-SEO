@@ -26,10 +26,18 @@ const Metrics=(()=>{
   }
   async function drain(){
     while(navigator.onLine){
-      const kind=await store.nextMetric();
-      if(!kind)return;
-      await increment(kind);
-      await store.delivered(kind);
+      const claim=navigator.locks?{kind:await store.nextMetric()}:await store.reserveMetric();
+      if(claim?.wait){schedule(claim.wait);return}
+      if(!claim?.kind)return;
+      const {kind,until}=claim;
+      // La pestaña pudo quedar suspendida mientras IndexedDB confirmaba la reserva.
+      if(until&&Date.now()>=until)continue;
+      try{await increment(kind)}
+      catch(error){
+        if(until)await store.releaseMetric(until);
+        throw error;
+      }
+      await store.delivered(kind,until);
     }
   }
   async function sync(){

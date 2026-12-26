@@ -1,11 +1,48 @@
 'use strict';
-// El panel solo necesita una pantalla de reconexión. Nunca se guardan datos ni respuestas de Firebase.
-self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
-self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
+// Solo archivos de interfaz del panel. Firebase y los datos privados nunca pasan por esta caché.
+const root=self.registration.scope;
+const prefix='panel-presupuestos:'+root+':';
+const version=prefix+'20261226-1';
+const shared='/generador-de-presupuestos-gratis/';
+const files=new Set([
+  './','install.js?v=20261226-1','manifest.webmanifest','mark.svg',
+  'icon-180.png','icon-192.png','icon-512.png','maskable.png',
+  shared+'assets/app.css?v=20261223-1',shared+'assets/panel.css?v=20261226-1',
+  shared+'assets/inter.woff2',shared+'assets/mark.svg',shared+'assets/firebase.js?v=20261214-1',
+  shared+'js/panel-config.js?v=20261214-1',shared+'js/panel.js?v=20261226-1'
+].map(file=>new URL(file,root).href));
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+  const cache=await caches.open(version);
+  await cache.addAll([...files].map(url=>new Request(url,{cache:'reload'})));
+  await self.skipWaiting();
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  for(const name of await caches.keys()){
+    if(name.startsWith(prefix)&&name!==version)await caches.delete(name);
+  }
+  await self.clients.claim();
+})()));
 self.addEventListener('fetch',event=>{
   const request=event.request;
-  if(request.mode!=='navigate'||request.method!=='GET'||!request.url.startsWith(self.registration.scope))return;
-  event.respondWith(fetch(request,{cache:'no-cache'}).catch(()=>new Response(`<!doctype html>
+  if(request.method!=='GET')return;
+  const navigation=request.mode==='navigate';
+  let url=request.url;
+  if(navigation){
+    const page=new URL(url);
+    page.search='';page.hash='';
+    if(page.href!==root&&page.href!==root+'index.html')return;
+    url=root;
+  }else if(url===root||!files.has(url))return;
+  event.respondWith((async()=>{
+    try{
+      const cached=await caches.match(url,{cacheName:version});
+      if(cached)return cached;
+    }catch{}
+    try{
+      const response=await fetch(request);
+      if(!navigation||response.status<500)return response;
+    }catch(error){if(!navigation)throw error}
+    return new Response(`<!doctype html>
 <html lang="es-AR"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
@@ -17,5 +54,6 @@ h1{font-size:26px;letter-spacing:-.04em}p{color:#595c63}a{display:inline-block;b
 <h1>Sin conexión</h1><p>Conectate a internet para consultar las estadísticas.</p>
 <a href="./">Reintentar</a></html>`,{
     headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}
-  })));
+  });
+  })());
 });

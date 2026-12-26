@@ -3,91 +3,192 @@
   const $=id=>document.getElementById(id);
   const num=new Intl.NumberFormat('es-AR');
   const notice=$('notice'),login=$('login'),exit=$('exit'),retry=$('retry');
+  const dashboard=$('dashboard'),gate=$('gate'),live=$('live'),refresh=$('refresh');
+  const key='presupuestos-cya:panel:v1';
+  let auth,db,stop,timeout,reconnect,generation=0,closing=false,last=null;
   if(location.protocol!=='https:'&&!['localhost','127.0.0.1','[::1]'].includes(location.hostname)){
-    notice.textContent='Abrí el panel desde su dirección HTTPS.';return;
+    gate.hidden=false;notice.textContent='Abrí el panel desde su dirección HTTPS.';return;
   }
-  const app=Cloud.initializeApp(firebaseOptions,'panel');
-  // Usar el mismo almacenamiento desde el inicio para sincronizar también el cierre entre pestañas.
-  const auth=Cloud.initializeAuth(app,{
-    persistence:[Cloud.browserLocalPersistence,Cloud.indexedDBLocalPersistence],
-    popupRedirectResolver:Cloud.browserPopupRedirectResolver
-  });
-  const db=Cloud.getFirestore(app);
-  let stop,generation=0;
-  function reset(){
+
+  // Solo una lectura autorizada del servidor genera la vista previa de este navegador.
+  // Nunca usar esta copia para pedir acceso a Firebase o escribir en los contadores.
+  function read(){
+    try{return JSON.parse(localStorage.getItem(key))}catch{return null}
+  }
+  function save(value){
+    try{
+      if(value)localStorage.setItem(key,JSON.stringify(value));
+      else localStorage.removeItem(key);
+    }catch{} // Sin almacenamiento se sigue usando la sesión en memoria.
+  }
+  const count=n=>Number.isSafeInteger(n)&&n>=0;
+  function valid(value){
+    return typeof value?.uid==='string'&&value.uid.length>0&&count(value.installed)&&
+      count(value.issued)&&count(value.at)&&value.at>0&&value.at<=Date.now();
+  }
+  function cancel(){
     generation++;
+    clearTimeout(timeout);clearTimeout(reconnect);
     stop?.();stop=null;
-    $('dashboard').hidden=true;$('gate').hidden=false;exit.hidden=true;
+    retry.hidden=refresh.hidden=true;
+  }
+  function clearView(){
+    last=null;
+    dashboard.hidden=exit.hidden=true;
     $('installed').textContent=$('count').textContent='—';
-    $('live').hidden=true;retry.hidden=true;
+    live.hidden=true;live.textContent='';
+    gate.hidden=false;
+  }
+  function status(text){
+    const label=last?live:notice;
+    label.textContent=text;label.hidden=!text;
+  }
+  function show(value,previous=false){
+    last=value;
+    $('installed').textContent=num.format(value.installed);
+    $('count').textContent=num.format(value.issued);
+    gate.hidden=true;dashboard.hidden=exit.hidden=false;
+    retry.hidden=refresh.hidden=true;
+    status(previous?'Última actualización · '+new Date(value.at).toLocaleString('es-AR',{
+      day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'
+    }):'');
+  }
+  function unavailable(){
+    status(last?'Sin conexión. Se muestran los últimos totales guardados.':
+      'No se pudo conectar con las estadísticas. Revisá tu conexión.');
+    (last?refresh:retry).hidden=false;
+  }
+  function startupError(){
+    cancel();
+    login.hidden=$('intro').hidden=true;
+    status(last?'No se pudo actualizar. Se muestran los últimos totales guardados.':
+      'No se pudo iniciar el panel. Volvé a intentarlo.');
+    (last?refresh:retry).hidden=false;
+    refresh.onclick=retry.onclick=()=>location.reload();
+  }
+  function signedOut(){
+    cancel();clearView();save(null);
+    login.hidden=login.disabled=$('intro').hidden=false;
+    if(!closing)status('');
+    closing=false;
   }
   async function logout(message){
-    reset();
-    login.disabled=true;
-    notice.textContent=message;
+    closing=true;
+    cancel();clearView();save({closing:true});
+    login.hidden=$('intro').hidden=true;login.disabled=true;
+    status(message);
+    // Si el usuario salió antes de cargar el SDK, completar la salida al iniciarse.
+    if(!auth){
+      retry.hidden=false;retry.onclick=()=>location.reload();
+      status('Vista cerrada. Reconectate para completar el cierre de sesión.');
+      return;
+    }
     try{
       await Cloud.signOut(auth);
+      if(closing&&!auth.currentUser)signedOut();
     }catch{
       exit.hidden=false;
-      notice.textContent='No se pudo cerrar la sesión. Volvé a intentarlo.';
+      status('No se pudo cerrar la sesión. Volvé a intentarlo.');
     }
   }
   function watch(user){
-    reset();
-    login.disabled=!!user;
-    login.hidden=$('intro').hidden=!!user;
-    if(!user)return;
+    cancel();
+    if(!user){signedOut();return}
+    if(closing||read()?.closing){logout('Sesión cerrada.');return}
+    if(!user.emailVerified||!user.providerData?.some(x=>x.providerId==='google.com')){
+      logout('Esta cuenta no tiene acceso al panel.');return;
+    }
+    if(last&&last.uid!==user.uid){clearView();save(null)}
+    login.disabled=login.hidden=$('intro').hidden=true;
     exit.hidden=false;
+    if(!last)status('Verificando acceso…');
+    else show(last,true);
     const current=generation;
-    const active=()=>current===generation&&auth.currentUser?.uid===user.uid;
+    const active=()=>current===generation&&!closing&&auth.currentUser?.uid===user.uid;
     function failed(e){
       if(!active())return;
-      if(e.code==='permission-denied'||e.code==='unauthenticated'){
+      if(['permission-denied','unauthenticated'].includes(e.code)){
         logout('Esta cuenta no tiene acceso al panel.');return;
       }
-      // Una falla de red no revoca una sesión autorizada.
-      reset();exit.hidden=false;retry.hidden=false;
-      notice.textContent='No se pudo conectar con las estadísticas. Revisá tu conexión.';
+      // Un listener que terminó con error no recibe más eventos. Reanudarlo sin salir.
+      cancel();unavailable();
+      reconnect=setTimeout(()=>watch(auth.currentUser),15000);
     }
-    if(!user.emailVerified||!user.providerData.some(x=>x.providerId==='google.com')){
-      failed({code:'permission-denied'});return;
-    }
-    notice.textContent='Verificando acceso…';
-    // La sesión se recuerda, pero cada apertura exige una lectura autorizada por Firestore.
-    stop=Cloud.onSnapshot(Cloud.doc(db,'stats','totals'),{includeMetadataChanges:true},snap=>{
-      if(!active())return;
-      if(snap.metadata.fromCache){
-        if($('dashboard').hidden)notice.textContent='Esperando conexión para verificar el acceso…';
-        else{
-          $('live').textContent='Sin conexión. Los totales se actualizarán al volver a conectarte.';
-          $('live').hidden=false;
+    timeout=setTimeout(()=>{if(active())unavailable()},10000);
+    try{
+      stop=Cloud.onSnapshot(Cloud.doc(db,'stats','totals'),{includeMetadataChanges:true},snap=>{
+        if(!active())return;
+        if(snap.metadata.fromCache){
+          // La caché de Firestore no prueba que la cuenta actual tenga acceso.
+          if(navigator.onLine===false)unavailable();
+          else if(last&&live.hidden){show(last,true);timeout=setTimeout(()=>{if(active())unavailable()},10000)}
+          return;
         }
-        return;
-      }
-      const totals=snap.data();
-      $('installed').textContent=num.format(totals?.installed??0);
-      $('count').textContent=num.format(totals?.issued??0);
-      notice.textContent='';
-      $('gate').hidden=true;$('dashboard').hidden=false;$('live').hidden=true;
-    },failed);
+        const totals=snap.data()??{installed:0,issued:0};
+        if(!count(totals.installed)||!count(totals.issued)){failed({code:'invalid-data'});return}
+        clearTimeout(timeout);
+        show({uid:user.uid,installed:totals.installed,issued:totals.issued,at:Date.now()});
+        save(last);
+      },failed);
+    }catch(e){failed(e)}
+  }
+  function retryNow(){
+    if(!auth?.currentUser||closing)location.reload();
+    else watch(auth.currentUser);
+  }
+  function start(){
+    try{
+      const app=Cloud.initializeApp(firebaseOptions,'panel');
+      auth=Cloud.initializeAuth(app,{
+        persistence:[Cloud.browserLocalPersistence,Cloud.indexedDBLocalPersistence]
+      });
+      db=Cloud.getFirestore(app);
+      Cloud.onAuthStateChanged(auth,watch,startupError);
+    }catch{startupError()}
   }
   exit.onclick=()=>logout('Sesión cerrada.');
-  retry.onclick=()=>watch(auth.currentUser);
+  refresh.onclick=retry.onclick=retryNow;
   login.onclick=async()=>{
-    login.disabled=true;notice.textContent='';
+    login.disabled=true;status('');
     try{
       const provider=new Cloud.GoogleAuthProvider();
       provider.setCustomParameters({prompt:'select_account'});
-      await Cloud.signInWithPopup(auth,provider);
+      await Cloud.signInWithPopup(auth,provider,Cloud.browserPopupRedirectResolver);
     }catch(e){
-      notice.textContent=({
+      status(({
         'auth/popup-closed-by-user':'Se cerró la ventana de Google.',
         'auth/unauthorized-domain':'El dominio no está autorizado para iniciar sesión.',
         'auth/popup-blocked':'Permití las ventanas emergentes para este sitio e intentá nuevamente.'
-      })[e.code]||'No se pudo iniciar sesión. Comprobá tu conexión y volvé a intentar.';
+      })[e.code]||'No se pudo iniciar sesión. Comprobá tu conexión y volvé a intentar.');
     }finally{login.disabled=!!auth.currentUser}
   };
-  Cloud.onAuthStateChanged(auth,watch,()=>{
-    notice.textContent='Para iniciar sesión usá un navegador que permita guardar la sesión.';
+  window.addEventListener('storage',event=>{
+    if(event.key!==key&&event.key!==null)return;
+    const saved=read();
+    if(!saved?.closing&&(!last||saved?.uid===last.uid))return;
+    // Cerrar la vista también en las otras pestañas, sin esperar a la red.
+    cancel();clearView();login.hidden=$('intro').hidden=true;
+    if(auth&&!auth.currentUser)signedOut();
+    else timeout=setTimeout(()=>location.reload(),5000);
   });
+  window.addEventListener('online',()=>{
+    if(!refresh.hidden||!retry.hidden)retryNow();
+  });
+  window.addEventListener('offline',()=>{if(last)unavailable()});
+  let hiddenAt;
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)hiddenAt=Date.now();
+    else if(last&&auth?.currentUser&&Date.now()-hiddenAt>60000)watch(auth.currentUser);
+  });
+  window.addEventListener('pagehide',e=>{
+    if(e.persisted){cancel();clearView();gate.hidden=true}
+  });
+  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+
+  // Este script se ejecuta antes de Firebase. La sesión real se comprueba en paralelo.
+  const saved=read();
+  if(valid(saved))show(saved,true);
+  else{clearView();login.hidden=$('intro').hidden=!!saved?.closing}
+  timeout=setTimeout(unavailable,10000);
+  document.addEventListener('DOMContentLoaded',start,{once:true});
 })();
