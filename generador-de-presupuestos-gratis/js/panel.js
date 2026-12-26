@@ -5,7 +5,8 @@
   const notice=$('notice'),login=$('login'),exit=$('exit'),retry=$('retry');
   const dashboard=$('dashboard'),gate=$('gate'),live=$('live'),refresh=$('refresh');
   const key='presupuestos-cya:panel:v1';
-  let auth,db,stop,timeout,reconnect,generation=0,closing=false,last=null;
+  const exitKey=key+':closed';
+  let auth,db,stop,timeout,reconnect,generation=0,closing=false,last=null,authReady=false;
   if(location.protocol!=='https:'&&!['localhost','127.0.0.1','[::1]'].includes(location.hostname)){
     gate.hidden=false;notice.textContent='Abrí el panel desde su dirección HTTPS.';return;
   }
@@ -21,9 +22,19 @@
       else localStorage.removeItem(key);
     }catch{} // Sin almacenamiento se sigue usando la sesión en memoria.
   }
+  // La salida se conserva aparte de los totales. Una respuesta atrasada de
+  // otra pestaña no puede deshacerla. Solo un nuevo ingreso la levanta.
+  function blocked(){
+    try{return localStorage.getItem(exitKey)==='1'||read()?.closing===true}
+    catch{return false}
+  }
+  function lockView(){
+    save(null);
+    try{localStorage.setItem(exitKey,'1')}catch{save({closing:true})}
+  }
   const count=n=>Number.isSafeInteger(n)&&n>=0;
   function valid(value){
-    return typeof value?.uid==='string'&&value.uid.length>0&&count(value.installed)&&
+    return !value?.closing&&typeof value?.uid==='string'&&value.uid.length>0&&count(value.installed)&&
       count(value.issued)&&count(value.at)&&value.at>0&&value.at<=Date.now();
   }
   function cancel(){
@@ -50,11 +61,12 @@
     gate.hidden=true;dashboard.hidden=exit.hidden=false;
     retry.hidden=refresh.hidden=true;
     status(previous?'Última actualización · '+new Date(value.at).toLocaleString('es-AR',{
-      day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'
+      day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'
     }):'');
   }
   function unavailable(){
-    status(last?'Sin conexión. Se muestran los últimos totales guardados.':
+    const reason=navigator.onLine===false?'Sin conexión.':'No se pudo actualizar.';
+    status(last?reason+' Se muestran los últimos totales guardados.':
       'No se pudo conectar con las estadísticas. Revisá tu conexión.');
     (last?refresh:retry).hidden=false;
   }
@@ -70,17 +82,18 @@
     cancel();clearView();save(null);
     login.hidden=login.disabled=$('intro').hidden=false;
     if(!closing)status('');
+    else if(notice.textContent==='Cerrando sesión…')status('Sesión cerrada.');
     closing=false;
   }
   async function logout(message){
     closing=true;
-    cancel();clearView();save({closing:true});
+    cancel();clearView();lockView();
     login.hidden=$('intro').hidden=true;login.disabled=true;
     status(message);
     // Si el usuario salió antes de cargar el SDK, completar la salida al iniciarse.
-    if(!auth){
-      retry.hidden=false;retry.onclick=()=>location.reload();
-      status('Vista cerrada. Reconectate para completar el cierre de sesión.');
+    if(!authReady){
+      status('Cerrando sesión…');
+      timeout=setTimeout(startupError,10000);
       return;
     }
     try{
@@ -92,9 +105,10 @@
     }
   }
   function watch(user){
+    authReady=true;
     cancel();
     if(!user){signedOut();return}
-    if(closing||read()?.closing){logout('Sesión cerrada.');return}
+    if(closing||blocked()){logout('Sesión cerrada.');return}
     if(!user.emailVerified||!user.providerData?.some(x=>x.providerId==='google.com')){
       logout('Esta cuenta no tiene acceso al panel.');return;
     }
@@ -104,7 +118,7 @@
     if(!last)status('Verificando acceso…');
     else show(last,true);
     const current=generation;
-    const active=()=>current===generation&&!closing&&auth.currentUser?.uid===user.uid;
+    const active=()=>current===generation&&!closing&&!blocked()&&auth.currentUser?.uid===user.uid;
     function failed(e){
       if(!active())return;
       if(['permission-denied','unauthenticated'].includes(e.code)){
@@ -151,6 +165,8 @@
   login.onclick=async()=>{
     login.disabled=true;status('');
     try{
+      save(null);
+      try{localStorage.removeItem(exitKey)}catch{}
       const provider=new Cloud.GoogleAuthProvider();
       provider.setCustomParameters({prompt:'select_account'});
       await Cloud.signInWithPopup(auth,provider,Cloud.browserPopupRedirectResolver);
@@ -163,12 +179,18 @@
     }finally{login.disabled=!!auth.currentUser}
   };
   window.addEventListener('storage',event=>{
-    if(event.key!==key&&event.key!==null)return;
+    if(event.key!==key&&event.key!==exitKey&&event.key!==null)return;
+    if(blocked()){
+      if(closing)return;
+      if(authReady&&!auth.currentUser){signedOut();return}
+      logout('Sesión cerrada.');
+      return;
+    }
     const saved=read();
-    if(!saved?.closing&&(!last||saved?.uid===last.uid))return;
+    if(!last||saved?.uid===last.uid)return;
     // Cerrar la vista también en las otras pestañas, sin esperar a la red.
     cancel();clearView();login.hidden=$('intro').hidden=true;
-    if(auth&&!auth.currentUser)signedOut();
+    if(authReady&&!auth.currentUser)signedOut();
     else timeout=setTimeout(()=>location.reload(),5000);
   });
   window.addEventListener('online',()=>{
@@ -187,8 +209,8 @@
 
   // Este script se ejecuta antes de Firebase. La sesión real se comprueba en paralelo.
   const saved=read();
-  if(valid(saved))show(saved,true);
-  else{clearView();login.hidden=$('intro').hidden=!!saved?.closing}
+  if(!blocked()&&valid(saved))show(saved,true);
+  else clearView();
   timeout=setTimeout(unavailable,10000);
   document.addEventListener('DOMContentLoaded',start,{once:true});
 })();

@@ -2,14 +2,16 @@
 // Solo archivos de interfaz del panel. Firebase y los datos privados nunca pasan por esta caché.
 const root=self.registration.scope;
 const prefix='panel-presupuestos:'+root+':';
-const version=prefix+'20261226-1';
+const release='20261226-2';
+const version=prefix+release;
+const home=root+'?v='+release;
 const shared='/generador-de-presupuestos-gratis/';
 const files=new Set([
-  './','install.js?v=20261226-1','manifest.webmanifest','mark.svg',
+  home,'install.js?v=20261226-1','manifest.webmanifest','mark.svg',
   'icon-180.png','icon-192.png','icon-512.png','maskable.png',
   shared+'assets/app.css?v=20261223-1',shared+'assets/panel.css?v=20261226-1',
   shared+'assets/inter.woff2',shared+'assets/mark.svg',shared+'assets/firebase.js?v=20261214-1',
-  shared+'js/panel-config.js?v=20261214-1',shared+'js/panel.js?v=20261226-1'
+  shared+'js/panel-config.js?v=20261214-1',shared+'js/panel.js?v='+release
 ].map(file=>new URL(file,root).href));
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(version);
@@ -31,8 +33,8 @@ self.addEventListener('fetch',event=>{
     const page=new URL(url);
     page.search='';page.hash='';
     if(page.href!==root&&page.href!==root+'index.html')return;
-    url=root;
-  }else if(url===root||!files.has(url))return;
+    url=home;
+  }else if(url===home||!files.has(url))return;
   event.respondWith((async()=>{
     try{
       const cached=await caches.match(url,{cacheName:version});

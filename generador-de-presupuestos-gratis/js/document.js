@@ -48,7 +48,9 @@ const QuotePDF=(()=>{
   function wrap(text,width,size,face='normal',paragraph=false) {
     const lines=[];
     const push=(str,last=false)=>lines.push(paragraph?{str,last}:str);
-    for(const para of clean(text).trim().split('\n')) {
+    // Al pegar texto con renglones vacíos, conservar la separación entre
+    // párrafos sin crear carillas cuyo único contenido sea el pie.
+    for(const para of clean(text).trim().replace(/\n(?:[^\S\n]*\n){2,}/g,'\n\n').split('\n')) {
       let line='';
       const words=para.trim().split(/\s+/);
       for(let i=0;i<words.length;i++) {

@@ -34,6 +34,14 @@ const Numbers=(()=>{
     if(previous){
       const {value,start,end}=previous;
       const left=value.slice(0,start),right=value.slice(end);
+      // Al borrar solo la coma, los centavos no se deben convertir en pesos.
+      if(monetary(kind)&&start===end&&['deleteContentBackward','deleteContentForward'].includes(type)){
+        const forward=type==='deleteContentForward',i=start-(forward?0:1);
+        if(value[i]===','&&raw===value.slice(0,i)+value.slice(i+1)){
+          if(/^0*$/.test(value.slice(i+1)))return {value:value.slice(0,i),caret:i};
+          return {value,caret:i+(forward?1:0)};
+        }
+      }
       if(start===end&&type==='deleteContentBackward'&&left.endsWith('.')&&raw===left.slice(0,-1)+right){
         // Borrar solo un punto haría que reapareciera en cada pulsación.
         text=left.slice(0,-2)+right;pos=start-2;

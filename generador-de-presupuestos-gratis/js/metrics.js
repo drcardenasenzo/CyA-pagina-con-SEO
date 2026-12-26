@@ -14,6 +14,8 @@ const Metrics=(()=>{
     }));
     const response=await fetch('https://firestore.googleapis.com/v1/'+name+':commit?fields=commitTime',{
       method:'POST',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',
+      // Si la red deja de responder, permitir el reintento antes de vencer la reserva.
+      signal:typeof AbortSignal!=='undefined'?AbortSignal.timeout?.(45000):undefined,
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({writes:[{update:{name:name+'/stats/totals',fields:{}},
         updateMask:{fieldPaths:[]},updateTransforms}]})
@@ -26,12 +28,14 @@ const Metrics=(()=>{
   }
   async function drain(){
     while(navigator.onLine){
-      const claim=navigator.locks?{kind:await store.nextMetric()}:await store.reserveMetric();
+      // La misma cola puede estar abierta con y sin Web Locks. Solo las versiones
+      // antiguas de storage.js necesitan la lectura sin reserva durante una actualización.
+      const claim=store.reserveMetric?await store.reserveMetric():{kind:await store.nextMetric()};
       if(claim?.wait){schedule(claim.wait);return}
       if(!claim?.kind)return;
       const {kind,until}=claim;
       // La pestaña pudo quedar suspendida mientras IndexedDB confirmaba la reserva.
-      if(until&&Date.now()>=until)continue;
+      if(until&&Date.now()+45000>=until){await store.releaseMetric(until);continue}
       try{await increment(kind)}
       catch(error){
         if(until)await store.releaseMetric(until);
@@ -40,15 +44,28 @@ const Metrics=(()=>{
       await store.delivered(kind,until);
     }
   }
+  async function synchronizeTabs(){
+    let acquired=false;
+    try{
+      if(navigator.locks){
+        return await navigator.locks.request(store.base+':metrics',()=>{
+          acquired=true;
+          return drain();
+        });
+      }
+    }catch(error){
+      // Un navegador puede exponer la API y rechazar su uso. No repetir un
+      // envío que falló una vez adquirido el bloqueo.
+      if(acquired||!store.reserveMetric)throw error;
+    }
+    await drain();
+  }
   async function sync(){
     if(!navigator.onLine)return;
     if(busy){again=true;return}
     busy=true;
-    try{
-      // El mismo origen puede estar abierto en varias pestañas y en la app instalada.
-      if(navigator.locks)await navigator.locks.request(store.base+':metrics',drain);
-      else await drain();
-    }catch{schedule(60000)}
+    try{await synchronizeTabs()}
+    catch{schedule(60000)}
     finally{busy=false;if(again){again=false;schedule()}}
   }
   async function prepare(){

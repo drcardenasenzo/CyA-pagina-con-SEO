@@ -286,7 +286,20 @@
     }catch(e){if(e.name!=='AbortError')notify('No se pudo recuperar el PDF en este dispositivo.')}
   }
   async function refreshCounter(){
-    year=new Date().getFullYear();counter=await db.counter(year);
+    const current=new Date().getFullYear();
+    const sequence=await db.counter(current);
+    year=current;counter=sequence;
+  }
+  function configNumber(keepEdit=false){
+    const field=$('start');
+    if(!keepEdit||field.value===field.defaultValue)field.value=counter.next;
+    field.defaultValue=counter.next;
+    $('year').textContent='· '+year;
+  }
+  async function refreshConfigYear(){
+    if(year===new Date().getFullYear())return;
+    await refreshCounter();
+    configNumber(true);
   }
   async function issue(){
     if(issuing)return;
@@ -303,7 +316,14 @@
       if($('zoom').open)$('zoom').close();
       Metrics.schedule(0);
       counter={next:rec.number+1,min:rec.number+1};
-      d=M.draft(p);persist('draft');fillForm();window.scrollTo(0,0);
+      // Durante la emisión otra pestaña puede haber guardado un presupuesto distinto.
+      d=M.draft(p);
+      try{
+        const stored=db.get('draft');
+        if(!stored||JSON.stringify(stored)===JSON.stringify(rec.d))persist('draft');
+        else pending.delete('draft');
+      }catch{persist('draft')}
+      fillForm();window.scrollTo(0,0);
       let ok=true;try{download(file,rec)}catch{ok=false}
       navigator.storage?.persist?.().catch(()=>{});
       const actions=[['Volver a descargar',()=>copyPDF(rec)]];
@@ -318,10 +338,11 @@
   }
   function fillConfig(){
     all('[data-conf]').forEach(el=>setField(el,p[el.dataset.conf]));
-    $('start').value=counter.next;$('year').textContent='· '+year;
+    configNumber();
     savedMark(true);
   }
   async function saveConfig(){
+    try{await refreshConfigYear()}catch{return error('start','No se pudo consultar la numeración. Volvé a intentar.')}
     const next={...p};
     all('[data-conf]').forEach(el=>next[el.dataset.conf]=Numbers.read(el).trim());
     if(!validateParty('cfg',next))return;
@@ -331,8 +352,10 @@
     if(M.decimal(next.fee||'0',2,10000)===null)return error('cfg-fee','Ingresá un porcentaje entre 0 y 100.');
     try{
       await db.start(year,+n);
+      // Configuración puede seguir abierta mientras se edita en otra pestaña.
+      if(!pending.has('draft'))d=db.get('draft')||d;
       for(const key of ['payment','days','dayType','clauses','fee']){
-        if(next[key]!==p[key]||d[key]===p[key])d[key]=next[key];
+        if(d[key]===undefined||d[key]===p[key])d[key]=next[key];
       }
       p=next;counter.next=+n;
       if(!persist())return;
@@ -522,6 +545,9 @@
     document.addEventListener('focusin',()=>requestAnimationFrame(revealField));
     window.visualViewport?.addEventListener('resize',()=>requestAnimationFrame(revealField));
     document.addEventListener('visibilitychange',async()=>{
+      if(!document.hidden&&!$('configuracion').hidden){
+        try{await refreshConfigYear()}catch{problem('No se pudo actualizar la numeración.')}
+      }
       if(!document.hidden&&!$('nuevo').hidden&&!issuing){
         await refreshCounter();if(!viewRecord)update();
       }

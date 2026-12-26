@@ -1,7 +1,8 @@
 'use strict';
 // Mismo alcance en la raíz y dentro de una subcarpeta del hosting.
 const prefix='presupuestos:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-26.1';
+const release='?v=20261226-2';
+const cacheName=prefix+'2026-12-26.2';
 const files=['./','index.html','manifest.webmanifest',
   'assets/app.css','assets/inter.woff2','assets/mark.svg','assets/icon-180.png','assets/icon-192.png',
   'assets/icon-512.png','assets/maskable.png','assets/estudio.webp','assets/icons.js','assets/pdf.min.js',
@@ -12,7 +13,9 @@ self.addEventListener('install',event=>{
     const cache=await caches.open(cacheName);
     await cache.addAll(files.map(f=>{
       const url=new URL(f,self.registration.scope);
-      if(f.startsWith('js/')||f.startsWith('assets/'))url.search=self.location.search;
+      // Una actualización puede llegar por la URL del worker anterior.
+      // Pedir siempre el HTML y los scripts de la misma edición.
+      url.search=release;
       return new Request(url,{cache:'reload'});
     }));
     // La próxima apertura usará la versión nueva incluso si había otra pestaña abierta.
@@ -32,7 +35,7 @@ self.addEventListener('fetch',event=>{
   url.search='';url.hash='';
   if(!allowed.has(url.href))return;
   // Una versión nueva debe poder cargar su HTML y registrar su propio worker.
-  if(search&&search!==self.location.search&&event.request.mode!=='navigate')return;
+  if(search&&search!==release&&event.request.mode!=='navigate')return;
   event.respondWith((async()=>{
     if(event.request.mode==='navigate'){
       try{
