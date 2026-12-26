@@ -25,7 +25,7 @@
   const next = one('[data-wa-final]', dialog);
   const note = one('.consult-note', dialog);
   const hint = note.textContent;
-  const topic = one('.intro h1')?.textContent || 'Directorio de trámites';
+  const topic = document.body.hasAttribute('data-private-topic') ? '' : (one('.intro h1')?.textContent || 'Directorio de trámites');
   const reference = one('meta[name="cya-ref"]').content;
 
   function updateContact() {
@@ -38,7 +38,7 @@
     }
     const zone = form.elements.zona.value;
     const {heading = '¡Hola! *' + reference + '*', tracking = ''} = window.cyaTramites || {};
-    const draft = heading + '\nTrámites · ' + topic + '\n\nSoy de ' + zone +
+    const draft = heading + '\nTrámites' + (topic ? ' · ' + topic : '') + '\n\nSoy de ' + zone +
       '. Quisiera conocer los honorarios y la disponibilidad para coordinar una asesoría jurídica arancelada con el Estudio Jurídico Cárdenas y Asociados.' +
       (tracking ? '\n\n' + tracking.trimStart() : '');
     next.href = 'https://api.whatsapp.com/send?phone=5491131166233&text=' + encodeURIComponent(draft);

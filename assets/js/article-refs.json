@@ -5262,5 +5262,805 @@
  "PREV-079": [
   "/previsional/articulos/pension-viudez-puam-cobrar-juntas-anses/",
   "Cobro una pensión por viudez. ¿Puedo sumar la PUAM al cumplir 65 años?"
+ ],
+ "TRAM-158": [
+  "/tramites/verificar-banco-cbu-judicial-alimentos-caba/",
+  "Cómo verificar la cuenta judicial de alimentos en CABA antes de transferir"
+ ],
+ "TRAM-160": [
+  "/tramites/tope-cuota-colegio-caba/",
+  "Cómo consultar el arancel máximo de un colegio privado con aporte estatal en CABA"
+ ],
+ "TRAM-163": [
+  "/tramites/internacion-domiciliaria-pami-antes-alta-medica/",
+  "Qué pide PAMI para la internación domiciliaria antes del alta"
+ ],
+ "TRAM-161": [
+  "/tramites/seguir-inscripcion-herederos-rpi-caba/",
+  "Cómo seguir la inscripción de una declaratoria de herederos en el RPI de CABA"
+ ],
+ "TRAM-162": [
+  "/tramites/e-trl-planillas-inspeccion-arca/",
+  "Dónde ver las planillas de una inspección de ARCA en E-TRL"
+ ],
+ "TRAM-159": [
+  "/tramites/registrar-guarda-tutela-judicial-anses/",
+  "Cómo acreditar una guarda o tutela judicial ante ANSES"
+ ],
+ "TRAM-164": [
+  "/tramites/ripte-mes-cuota-alimentaria/",
+  "Dónde consultar el RIPTE del mes que figura en un acuerdo de alimentos"
+ ],
+ "TRAM-165": [
+  "/tramites/localizar-matricula-inmueble-caba/",
+  "Cómo ubicar la matrícula de un inmueble por dirección en CABA"
+ ],
+ "TRAM-166": [
+  "/tramites/deuda-cuotas-omitidas-art-srt/",
+  "Cómo consultar una deuda por cuotas omitidas de ART en la SRT"
+ ],
+ "TRAM-167": [
+  "/tramites/gastos-entrega-plan-ahorro/",
+  "Cómo comparar los gastos de entrega de un plan de ahorro con los publicados por la IGJ"
+ ],
+ "TRAM-168": [
+  "/tramites/acreditar-estudios-mantener-pension-ips/",
+  "Cómo acreditar estudios para mantener una pensión del IPS"
+ ],
+ "TRAM-169": [
+  "/tramites/valor-declarado-plan-prepaga/",
+  "Dónde consultar el valor declarado de su plan de medicina prepaga"
+ ],
+ "TRAM-170": [
+  "/tramites/edictos-sucesion-provincia-buenos-aires-apellido/",
+  "Cómo buscar un edicto sucesorio en la provincia de Buenos Aires"
+ ],
+ "TRAM-171": [
+  "/tramites/inscribir-cambio-regimen-matrimonial-caba/",
+  "Cómo inscribir un cambio de régimen patrimonial después de casarse en CABA"
+ ],
+ "TRAM-172": [
+  "/tramites/jubilacion-docente-ips-automatica-definitiva/",
+  "Jubilación automática docente del IPS y pase a la definitiva"
+ ],
+ "TRAM-173": [
+  "/tramites/personeria-gremial-sindicato/",
+  "Cómo verificar la personería de un sindicato que intimó a la empresa"
+ ],
+ "TRAM-174": [
+  "/tramites/verificar-matricula-medica-certificado-laboral/",
+  "Cómo verificar la matrícula del médico de un certificado laboral"
+ ],
+ "TRAM-175": [
+  "/tramites/estado-transferencia-automotor/",
+  "Cómo consultar el estado de una transferencia en el Registro Automotor"
+ ],
+ "TRAM-176": [
+  "/tramites/buscar-empresa-cuit-razon-social/",
+  "Cómo buscar a una empresa por CUIT o razón social en el Registro Nacional de Sociedades"
+ ],
+ "TRAM-177": [
+  "/tramites/verificar-agente-fiscal-pertenece-arca/",
+  "Cómo verificar la identidad de un agente fiscal de ARCA"
+ ],
+ "TRAM-178": [
+  "/tramites/cheque-denunciado-bcra/",
+  "Cómo consultar si un cheque figura denunciado en el BCRA"
+ ],
+ "TRAM-179": [
+  "/tramites/renuncia-docente-caba-certificacion-jubilarse/",
+  "Dónde consultar el trámite de renuncia docente por jubilación en CABA"
+ ],
+ "TRAM-180": [
+  "/tramites/descargar-acta-inspeccion-laboral-caba/",
+  "Qué datos se necesitan para descargar el acta de una inspección laboral en CABA"
+ ],
+ "TRAM-181": [
+  "/tramites/figura-cbu-judicial-alimentos-expediente-bonaerense/",
+  "Dónde figura la CBU judicial de alimentos en un expediente bonaerense"
+ ],
+ "TRAM-182": [
+  "/tramites/faltas-descargar-boletin-hijo-aprendeba-familias/",
+  "Cómo consultar las faltas y descargar el boletín de su hijo en AprendeBA Familias"
+ ],
+ "TRAM-183": [
+  "/tramites/copia-certificada-pasaporte-vigente-hijo/",
+  "Cómo pedir una copia certificada del pasaporte vigente de un hijo"
+ ],
+ "TRAM-184": [
+  "/tramites/solicitar-informacion-propio-origen-biologico/",
+  "Cómo solicitar información sobre el propio origen biológico"
+ ],
+ "TRAM-185": [
+  "/tramites/inscribir-caba-partida-nacimiento-otra-jurisdiccion/",
+  "Cómo inscribir en CABA una partida de nacimiento de otra jurisdicción"
+ ],
+ "TRAM-186": [
+  "/tramites/dni-opcion-nacionalidad-hijo-nacido-exterior/",
+  "Cómo tramitar el DNI por opción de nacionalidad de un hijo nacido en el exterior"
+ ],
+ "TRAM-187": [
+  "/tramites/registro-bonaerense-rectificar-identidad-genero-menor/",
+  "Rectificación de la partida por identidad de género de un menor en Provincia"
+ ],
+ "TRAM-188": [
+  "/tramites/vista-expediente-inspeccion-laboral-nacional/",
+  "Cómo pedir vista de un expediente de inspección laboral nacional"
+ ],
+ "TRAM-189": [
+  "/tramites/verificar-agencia-personal-eventual-habilitada/",
+  "Cómo verificar si una agencia de personal eventual está habilitada"
+ ],
+ "TRAM-190": [
+  "/tramites/seguro-vida-obligatorio-empleados-arca/",
+  "Dónde consultar el seguro de vida obligatorio de los empleados en ARCA"
+ ],
+ "TRAM-191": [
+  "/tramites/conciliacion-laboral-provincia/",
+  "Dónde consultar los requisitos de una conciliación laboral en Provincia"
+ ],
+ "TRAM-192": [
+  "/tramites/obligaciones-aviso-art-accidente-laboral/",
+  "Cómo consultar las obligaciones de aviso a la ART ante un accidente laboral"
+ ],
+ "TRAM-193": [
+  "/tramites/identificar-suspension-tareas-higiene-seguridad-caba/",
+  "Cómo identificar una suspensión de tareas por higiene y seguridad en CABA"
+ ],
+ "TRAM-194": [
+  "/tramites/verificar-recepcion-programa-seguridad-obra-art/",
+  "Cómo verificar la recepción del programa de seguridad de una obra por la ART"
+ ],
+ "TRAM-195": [
+  "/tramites/identificar-mejor-cargo-certificacion-servicios-ips/",
+  "Cómo identificar el mejor cargo en la certificación de servicios del IPS"
+ ],
+ "TRAM-196": [
+  "/tramites/ips-jubilacion-invalidez/",
+  "Qué documentación pide el IPS para la jubilación por invalidez"
+ ],
+ "TRAM-197": [
+  "/tramites/ips-estado-haberes-sucesorios/",
+  "Cómo consultar en el IPS el estado de los haberes sucesorios"
+ ],
+ "TRAM-198": [
+  "/tramites/documentos-caja-policia-federal-pension-conviviente/",
+  "Qué documentos pide la Caja de la Policía Federal para la pensión de conviviente"
+ ],
+ "TRAM-199": [
+  "/tramites/reunir-pension-fallecimiento-hijo-adulto-discapacidad/",
+  "Qué documentación reunir para una pensión por fallecimiento para un hijo adulto con discapacidad"
+ ],
+ "TRAM-200": [
+  "/tramites/libre-disponibilidad-auto-franquicia-discapacidad/",
+  "Cómo pedir la libre disponibilidad de un auto con franquicia por discapacidad"
+ ],
+ "TRAM-201": [
+  "/tramites/historial-opciones-cambio-obra-social/",
+  "Cómo consultar el historial de opciones de cambio de obra social"
+ ],
+ "TRAM-202": [
+  "/tramites/identificar-quien-gestiona-protesis-traumatologica-pami/",
+  "Cómo identificar quién gestiona una prótesis traumatológica en PAMI"
+ ],
+ "TRAM-203": [
+  "/tramites/inscribirse-registro-electrodependientes/",
+  "Cómo inscribirse en el Registro de Electrodependientes"
+ ],
+ "TRAM-204": [
+  "/tramites/copia-completa-historia-clinica/",
+  "Cómo pedir una copia completa de la historia clínica"
+ ],
+ "TRAM-205": [
+  "/tramites/solicitar-residencia-larga-estadia-pami/",
+  "Cómo solicitar una residencia de larga estadía por PAMI"
+ ],
+ "TRAM-206": [
+  "/tramites/acompana-receta-oncologica-electronica-pami/",
+  "Qué documentación acompaña la receta oncológica electrónica de PAMI"
+ ],
+ "TRAM-207": [
+  "/tramites/formularios-exige-anmat-importar-medicamento-uso-personal/",
+  "Qué formularios exige ANMAT para importar un medicamento de uso personal"
+ ],
+ "TRAM-208": [
+  "/tramites/copia-certificada-plano-inmueble-caba-provincia/",
+  "Cómo pedir una copia certificada del plano de un inmueble en CABA o Provincia"
+ ],
+ "TRAM-209": [
+  "/tramites/quien-informe-testamento-provincia-buenos-aires/",
+  "Quién puede pedir un informe de testamento en la provincia de Buenos Aires"
+ ],
+ "TRAM-210": [
+  "/tramites/acreditar-representacion-familiar-fallecido-arca/",
+  "Cómo acreditar la representación de un familiar fallecido en ARCA"
+ ],
+ "TRAM-211": [
+  "/tramites/identificar-proveedor-billetera-virtual-bcra/",
+  "Cómo identificar al proveedor de una billetera virtual en el BCRA"
+ ],
+ "TRAM-212": [
+  "/tramites/identificar-deudas-instancia-judicial-portal-agip/",
+  "Cómo identificar las deudas en instancia judicial en el portal de AGIP"
+ ],
+ "TRAM-213": [
+  "/tramites/empresa-detras-aplicacion-prestamos/",
+  "Cómo saber qué empresa está detrás de una aplicación de préstamos"
+ ],
+ "TRAM-214": [
+  "/tramites/ver-aviso-condiciones-subasta-judicial-bonaerense/",
+  "Dónde ver el aviso y las condiciones de una subasta judicial bonaerense"
+ ],
+ "TRAM-215": [
+  "/tramites/dni-figura-registro-documentos-cuestionados/",
+  "Cómo consultar si un DNI figura en el registro de documentos cuestionados"
+ ],
+ "TRAM-216": [
+  "/tramites/verificar-empresa-administra-plan-ahorro-auto/",
+  "Cómo verificar qué empresa administra un plan de ahorro de auto"
+ ],
+ "TRAM-217": [
+  "/tramites/verificar-aseguradora-productor-figura-habilitado/",
+  "Cómo verificar si una aseguradora o un productor figura habilitado"
+ ],
+ "TRAM-218": [
+  "/tramites/copia-formulario-08-presentado-registro-automotor/",
+  "Cómo pedir una copia del formulario 08 presentado en el Registro Automotor"
+ ],
+ "TRAM-219": [
+  "/tramites/constancia-registro-automotor-despues-robo-vehiculo/",
+  "Qué constancia pide el Registro Automotor después del robo de un vehículo"
+ ],
+ "TRAM-220": [
+  "/tramites/arba-denuncia-impositiva-venta/",
+  "Qué documentación pide ARBA para la denuncia impositiva de venta"
+ ],
+ "TRAM-221": [
+  "/tramites/abrir-cuenta-nombre-adolescente-banco-nacion/",
+  "Cómo abrir una cuenta a nombre de un adolescente en Banco Nación"
+ ],
+ "TRAM-222": [
+  "/tramites/identificar-quien-proviene-transferencia-alimentos/",
+  "Cómo identificar de quién proviene una transferencia por alimentos"
+ ],
+ "TRAM-223": [
+  "/tramites/analitico-parcial-derecho-uba-acreditar-estudios/",
+  "Cómo pedir un analítico parcial en Derecho UBA para acreditar los estudios"
+ ],
+ "TRAM-224": [
+  "/tramites/cambiar-cuenta-cobro-asignaciones-anses/",
+  "Cómo cambiar la cuenta de cobro de las asignaciones en mi ANSES"
+ ],
+ "TRAM-225": [
+  "/tramites/primer-cuil-hijo-extranjero/",
+  "Cómo obtener el primer CUIL de un hijo extranjero"
+ ],
+ "TRAM-226": [
+  "/tramites/verificar-familia-incluida-prestacion-alimentar/",
+  "Cómo verificar si su familia está incluida en la Prestación Alimentar"
+ ],
+ "TRAM-227": [
+  "/tramites/documentos-anses-reparacion-economica-ley-brisa/",
+  "Qué documentos pide ANSES para la reparación económica de la Ley Brisa"
+ ],
+ "TRAM-228": [
+  "/tramites/revisar-cobrar-asignacion-embarazo-proteccion-social/",
+  "Qué revisar para cobrar la Asignación por Embarazo para Protección Social"
+ ],
+ "TRAM-229": [
+  "/tramites/continuar-secundaria-caba-hijo-estudio-otro-pais/",
+  "Cómo seguir la secundaria estatal en CABA tras estudiar en otro país"
+ ],
+ "TRAM-230": [
+  "/tramites/beca-comedor-escolar-caba/",
+  "Cómo pedir la beca de comedor escolar en CABA"
+ ],
+ "TRAM-231": [
+  "/tramites/constancias-escolares-llevar-hijo-seguira-estudiando-exterior/",
+  "Qué constancias escolares llevar si su hijo seguirá estudiando en el exterior"
+ ],
+ "TRAM-232": [
+  "/tramites/ingresos-familiares-consideran-progresar-superior/",
+  "Qué ingresos familiares se consideran para pedir Progresar Superior"
+ ],
+ "TRAM-233": [
+  "/tramites/inscribirse-registro-aspirantes-adopcion-caba/",
+  "Cómo inscribirse en el registro de aspirantes a adopción de CABA"
+ ],
+ "TRAM-234": [
+  "/tramites/certificado-entradas-salidas-pais-nombre/",
+  "Cómo pedir un certificado de entradas y salidas del país a su nombre"
+ ],
+ "TRAM-235": [
+  "/tramites/verificar-datos-inscripcion-aspirante-adoptar/",
+  "Cómo verificar los datos de su inscripción como aspirante a adoptar"
+ ],
+ "TRAM-236": [
+  "/tramites/documentos-familia-piden-residencia-reunificacion/",
+  "Residencia temporaria por reunificación familiar y documentos del vínculo"
+ ],
+ "TRAM-237": [
+  "/tramites/estado-civil-declarado-renaper/",
+  "Cómo consultar qué estado civil tiene declarado en el Renaper"
+ ],
+ "TRAM-238": [
+  "/tramites/certificado-negativo-inscripcion-nacimiento-caba/",
+  "Cómo pedir el certificado negativo de inscripción de nacimiento en CABA"
+ ],
+ "TRAM-239": [
+  "/tramites/reposicion-dni-llego-error/",
+  "Cómo pedir la reposición de un DNI que llegó con un error"
+ ],
+ "TRAM-240": [
+  "/tramites/otro-dni-hijo-perdio-robaron/",
+  "Cómo pedir un nuevo DNI para un hijo por pérdida o robo"
+ ],
+ "TRAM-241": [
+  "/tramites/dni-hijo-despues-adopcion/",
+  "Cómo tramitar el DNI de un hijo después de la adopción"
+ ],
+ "TRAM-242": [
+  "/tramites/datos-revisar-oficio-nulidad-matrimonio-provincia/",
+  "Qué datos revisar en el oficio de nulidad de matrimonio en Provincia"
+ ],
+ "TRAM-243": [
+  "/tramites/registro-bonaerense-autorizar-matrimonio-distancia/",
+  "Qué pide el Registro bonaerense para autorizar un matrimonio a distancia"
+ ],
+ "TRAM-244": [
+  "/tramites/testigos-documentos-caba-identificacion-tardia/",
+  "Qué testigos y documentos pide CABA para la identificación tardía"
+ ],
+ "TRAM-245": [
+  "/tramites/validar-certificado-digital-ingresos-casas-particulares/",
+  "Cómo validar el certificado digital de ingresos de casas particulares"
+ ],
+ "TRAM-246": [
+  "/tramites/ver-empleada-domestica-leyo-recibo-digital-arca/",
+  "Dónde ver si la empleada doméstica leyó el recibo digital de ARCA"
+ ],
+ "TRAM-247": [
+  "/tramites/comprobantes-arca-aportes-casas-particulares-pagados-otro-periodo/",
+  "Qué comprobantes pide ARCA por aportes de casas particulares pagados a otro período"
+ ],
+ "TRAM-248": [
+  "/tramites/arca-opcion-obra-social-empleado/",
+  "Cómo consultar en ARCA la opción de obra social de un empleado"
+ ],
+ "TRAM-249": [
+  "/tramites/inconsistencias-seguridad-social-alertas-arca/",
+  "Cómo consultar inconsistencias de seguridad social en Mis Alertas de ARCA"
+ ],
+ "TRAM-250": [
+  "/tramites/rubrica-digital-laboral-sitradib/",
+  "Cómo consultar la rúbrica digital de documentación laboral en SITRADIB"
+ ],
+ "TRAM-251": [
+  "/tramites/altas-provisorias-pendientes-alta-ya/",
+  "Cómo consultar las altas provisorias pendientes en Alta Ya"
+ ],
+ "TRAM-252": [
+  "/tramites/descargar-certificado-mipyme-vigencia/",
+  "Cómo descargar el certificado MiPyME y consultar su vigencia"
+ ],
+ "TRAM-253": [
+  "/tramites/certificado-laboral-ley-10-490-licitar-provincia/",
+  "Cómo pedir el certificado laboral de la Ley 10.490 para licitar en Provincia"
+ ],
+ "TRAM-254": [
+  "/tramites/ubicar-hoja-movil-fondo-cese-laboral-ieric/",
+  "Cómo ubicar la hoja móvil del Fondo de Cese Laboral en el IERIC"
+ ],
+ "TRAM-255": [
+  "/tramites/validar-certificado-contratista-obra-ieric/",
+  "Cómo validar el certificado de un contratista de obra en el IERIC"
+ ],
+ "TRAM-256": [
+  "/tramites/verificar-credencial-inspector-laboral-nacional/",
+  "Cómo verificar la credencial de un inspector laboral nacional"
+ ],
+ "TRAM-257": [
+  "/tramites/verificar-habilitacion-empresa-seguridad-vigiladores/",
+  "Cómo verificar la habilitación de una empresa de seguridad y sus vigiladores"
+ ],
+ "TRAM-258": [
+  "/tramites/verificar-trabajador-rural-figura-nomina-renatre/",
+  "Cómo verificar si un trabajador rural figura en la nómina del RENATRE"
+ ],
+ "TRAM-259": [
+  "/tramites/emite-empresa-certificacion-servicios-anses/",
+  "Dónde emite la empresa la certificación de servicios de ANSES"
+ ],
+ "TRAM-260": [
+  "/tramites/encontrar-codigo-padic-emprendimiento-colaboradores/",
+  "Dónde encontrar el código PADIC de un emprendimiento con colaboradores"
+ ],
+ "TRAM-261": [
+  "/tramites/verificar-codigo-710-rifl-formulario-931/",
+  "Dónde verificar el código 710 del RIFL en el formulario 931"
+ ],
+ "TRAM-262": [
+  "/tramites/empresa-traer-trabajador-exterior/",
+  "Qué documentación necesita una empresa para traer a un trabajador del exterior"
+ ],
+ "TRAM-263": [
+  "/tramites/caba-extender-jornada-adolescente/",
+  "Qué documentación pide CABA para extender la jornada de un adolescente"
+ ],
+ "TRAM-264": [
+  "/tramites/productora-permiso-trabajo-artistico-infantil-caba/",
+  "Qué necesita una productora para pedir el permiso de trabajo artístico infantil en CABA"
+ ],
+ "TRAM-265": [
+  "/tramites/certificado-no-objecion-cambiar-art/",
+  "Cómo pedir el certificado de no objeción para cambiar de ART"
+ ],
+ "TRAM-266": [
+  "/tramites/revisar-aviso-inclusion-empresa-programa-pese/",
+  "Cómo revisar un aviso de inclusión de la empresa en el programa PESE"
+ ],
+ "TRAM-267": [
+  "/tramites/formulario-riesgos-laborales-art-cada-establecimiento/",
+  "Qué formulario de riesgos laborales pide la ART para cada establecimiento"
+ ],
+ "TRAM-268": [
+  "/tramites/ips-formulario-190-sueldos-otra-jurisdiccion/",
+  "Cuándo pide el IPS el formulario 190 por sueldos de otra jurisdicción"
+ ],
+ "TRAM-269": [
+  "/tramites/exencion-abl-jubilados-pensionados-caba/",
+  "Cómo consultar la exención de ABL para jubilados y pensionados en CABA"
+ ],
+ "TRAM-270": [
+  "/tramites/jubilacion-discapacidad-ley-20-475/",
+  "Cómo consultar la jubilación por discapacidad de la Ley 20.475"
+ ],
+ "TRAM-271": [
+  "/tramites/jubilacion-especial-ley-27-675/",
+  "Cómo consultar los requisitos de la jubilación especial de la Ley 27.675"
+ ],
+ "TRAM-272": [
+  "/tramites/informar-ips-vuelta-trabajo-tras-jubilarse/",
+  "Cómo informar al IPS la vuelta al trabajo tras jubilarse"
+ ],
+ "TRAM-273": [
+  "/tramites/reconocimiento-servicios-caja-policia-federal/",
+  "Cómo pedir el reconocimiento de servicios en la Caja de la Policía Federal"
+ ],
+ "TRAM-274": [
+  "/tramites/certificacion-servicios-ferroviarios-legajo-antiguo/",
+  "Cómo pedir una certificación de servicios ferroviarios con el legajo antiguo"
+ ],
+ "TRAM-275": [
+  "/tramites/revisar-jubilacion-edad-avanzada-ips/",
+  "Cómo revisar los requisitos de jubilación por edad avanzada en el IPS"
+ ],
+ "TRAM-276": [
+  "/tramites/caja-policia-federal-haber-pasividad/",
+  "Qué pide la Caja de la Policía Federal para el haber de pasividad"
+ ],
+ "TRAM-277": [
+  "/tramites/puestos-hospitalarios-contempla-ips-agotamiento-prematuro/",
+  "Qué puestos hospitalarios contempla el IPS por agotamiento prematuro"
+ ],
+ "TRAM-278": [
+  "/tramites/acreditar-tutela-guarda-medida-apoyo-ips/",
+  "Cómo acreditar una tutela, guarda o medida de apoyo ante el IPS"
+ ],
+ "TRAM-279": [
+  "/tramites/pension-social-ips-discapacidad-hijo/",
+  "Cómo consultar la pensión social del IPS por discapacidad de un hijo"
+ ],
+ "TRAM-280": [
+  "/tramites/haberes-pendientes-retirado-policia-federal-fallecido/",
+  "Cómo consultar los haberes pendientes de un retirado de la Policía Federal fallecido"
+ ],
+ "TRAM-281": [
+  "/tramites/preparar-encuesta-social-ips-pension-invalidez/",
+  "Cómo preparar la encuesta social del IPS para la pensión por invalidez"
+ ],
+ "TRAM-282": [
+  "/tramites/preparar-pension-madre-siete-mas-hijos/",
+  "Cómo preparar la solicitud de pensión para madre de siete o más hijos"
+ ],
+ "TRAM-283": [
+  "/tramites/partidas-iaf-pension-militar/",
+  "Qué partidas pide el IAF para tramitar una pensión militar"
+ ],
+ "TRAM-284": [
+  "/tramites/ips-pension-social-menor-desamparo/",
+  "Qué pide el IPS para la pensión social de un menor en desamparo"
+ ],
+ "TRAM-285": [
+  "/tramites/programa-asistentes-vida-independiente-caba/",
+  "Cómo consultar el programa de asistentes para la vida independiente en CABA"
+ ],
+ "TRAM-286": [
+  "/tramites/franquicia-comprar-auto-discapacidad/",
+  "Cómo consultar la franquicia para comprar un auto por discapacidad"
+ ],
+ "TRAM-287": [
+  "/tramites/presentar-pami-pedido-silla-ruedas/",
+  "Cómo presentar a PAMI el pedido de silla de ruedas"
+ ],
+ "TRAM-288": [
+  "/tramites/certificado-medico-oficial-pension-no-contributiva/",
+  "Dónde tramitar el Certificado Médico Oficial para una pensión no contributiva"
+ ],
+ "TRAM-289": [
+  "/tramites/actualizar-padron-diabetes-pami-tiras-reactivas/",
+  "Cómo actualizar el padrón de diabetes de PAMI para pedir tiras reactivas"
+ ],
+ "TRAM-290": [
+  "/tramites/subsidio-pami-auxiliar-domiciliario/",
+  "Cómo consultar el subsidio de PAMI para un auxiliar domiciliario"
+ ],
+ "TRAM-291": [
+  "/tramites/subsidio-social-pami-medicamentos/",
+  "Cómo consultar el subsidio social de PAMI para medicamentos"
+ ],
+ "TRAM-292": [
+  "/tramites/continuidad-ioma-dejar-empleo-publico/",
+  "Cómo consultar la continuidad en IOMA al dejar un empleo público"
+ ],
+ "TRAM-293": [
+  "/tramites/geriatrico-figura-registro-ciudad/",
+  "Cómo consultar si un geriátrico figura en el registro de la Ciudad"
+ ],
+ "TRAM-294": [
+  "/tramites/credencial-incucai-trasplante-lista-espera/",
+  "Cómo pedir la credencial del INCUCAI por trasplante o lista de espera"
+ ],
+ "TRAM-295": [
+  "/tramites/unificacion-aportes-obra-social-pareja/",
+  "Cómo pedir la unificación de aportes de obra social con su pareja"
+ ],
+ "TRAM-296": [
+  "/tramites/obras-sociales-aceptan-monotributistas/",
+  "Cómo saber qué obras sociales aceptan monotributistas"
+ ],
+ "TRAM-297": [
+  "/tramites/solicitar-incluir-salud-cobra-pension-no-contributiva/",
+  "Cómo solicitar Incluir Salud si cobra una pensión no contributiva"
+ ],
+ "TRAM-298": [
+  "/tramites/solicitar-traslado-programado-pami-tratamiento/",
+  "Cómo solicitar un traslado programado de PAMI para un tratamiento"
+ ],
+ "TRAM-299": [
+  "/tramites/alta-definitiva-pami-primer-recibo-jubilatorio/",
+  "Cómo tramitar el alta definitiva en PAMI con el primer recibo jubilatorio"
+ ],
+ "TRAM-300": [
+  "/tramites/ver-estado-autorizacion-medica-ioma-digital/",
+  "Cómo ver el estado de una autorización médica en IOMA Digital"
+ ],
+ "TRAM-301": [
+  "/tramites/formulario-pami-oxigenoterapia-domicilio/",
+  "Qué formulario pide PAMI para oxigenoterapia en el domicilio"
+ ],
+ "TRAM-302": [
+  "/tramites/informes-solicita-pami-centro-dia-especializado-deterioro-cognitivo/",
+  "Qué informes solicita PAMI para un centro de día especializado en deterioro cognitivo"
+ ],
+ "TRAM-303": [
+  "/tramites/actualizar-nombre-figura-boleta-abl/",
+  "Cómo actualizar el nombre que figura en la boleta de ABL"
+ ],
+ "TRAM-304": [
+  "/tramites/cuantos-informes-pidieron-propiedad-caba/",
+  "Cómo consultar cuántos informes se pidieron sobre una propiedad en CABA"
+ ],
+ "TRAM-305": [
+  "/tramites/deuda-impuesto-inmobiliario-partida-arba/",
+  "Cómo consultar la deuda del impuesto inmobiliario por partida en ARBA"
+ ],
+ "TRAM-306": [
+  "/tramites/construir-parcela-caba/",
+  "Cómo consultar qué se puede construir en una parcela de CABA"
+ ],
+ "TRAM-307": [
+  "/tramites/certificado-informacion-catastral-caba/",
+  "Cómo pedir el certificado de información catastral en CABA"
+ ],
+ "TRAM-308": [
+  "/tramites/verificar-quien-administra-consorcio-matricula-vigente/",
+  "Cómo verificar quién administra un consorcio y si tiene matrícula vigente"
+ ],
+ "TRAM-309": [
+  "/tramites/caba-registrar-alquiler-temporario-turistico/",
+  "Qué documentación pide CABA para registrar un alquiler temporario turístico"
+ ],
+ "TRAM-310": [
+  "/tramites/cambiar-titularidad-boveda-familiar/",
+  "Cómo consultar los requisitos para cambiar la titularidad de una bóveda familiar"
+ ],
+ "TRAM-311": [
+  "/tramites/datos-reunir-impuesto-bonaerense-herencia-donacion/",
+  "Qué datos reunir para consultar el impuesto bonaerense sobre una herencia o donación"
+ ],
+ "TRAM-312": [
+  "/tramites/registro-proveedores-servicios-activos-virtuales/",
+  "Cómo consultar el registro de proveedores de servicios de activos virtuales"
+ ],
+ "TRAM-313": [
+  "/tramites/cheques-rechazados-figuran-nombre/",
+  "Cómo consultar los cheques rechazados que figuran a su nombre"
+ ],
+ "TRAM-314": [
+  "/tramites/agente-inversion-figura-cnv/",
+  "Cómo consultar si un agente de inversión figura en la CNV"
+ ],
+ "TRAM-315": [
+  "/tramites/honorarios-judiciales-informados-arca/",
+  "Dónde consultar los honorarios judiciales informados por ARCA"
+ ],
+ "TRAM-316": [
+  "/tramites/quien-administra-base-datos-personales/",
+  "Cómo consultar quién administra una base de datos personales"
+ ],
+ "TRAM-317": [
+  "/tramites/auto-producto-alerta-seguridad/",
+  "Cómo saber si un auto o un producto tiene una alerta de seguridad"
+ ],
+ "TRAM-318": [
+  "/tramites/igj-informe-sociedad-inscripta-caba/",
+  "Cómo pedir a la IGJ un informe sobre una sociedad inscripta en CABA"
+ ],
+ "TRAM-319": [
+  "/tramites/copia-estatuto-contrato-social-igj/",
+  "Cómo pedir una copia del estatuto o contrato social en la IGJ"
+ ],
+ "TRAM-320": [
+  "/tramites/credencial-seguro-auto-argentina/",
+  "Cómo consultar la credencial del seguro del auto en Mi Argentina"
+ ],
+ "TRAM-321": [
+  "/tramites/habilitar-cedula-digital-auto-otra-persona-argentina/",
+  "Cómo habilitar la cédula digital del auto para otra persona en Mi Argentina"
+ ],
+ "TRAM-322": [
+  "/tramites/registrar-recupero-auto-habia-sido-robado/",
+  "Cómo registrar el recupero de un auto que había sido robado"
+ ],
+ "TRAM-323": [
+  "/tramites/registro-radicado-auto-patente/",
+  "Cómo saber en qué registro está radicado un auto por patente"
+ ],
+ "TRAM-324": [
+  "/tramites/solicitar-duplicado-titulo-automotor/",
+  "Cómo solicitar un duplicado del título del automotor"
+ ],
+ "TRAM-325": [
+  "/tramites/deuda-patentes-auto-radicado-caba/",
+  "Dónde consultar la deuda de patentes de un auto radicado en CABA"
+ ],
+ "TRAM-326": [
+  "/tramites/quien-certificado-dominio-auto-antes-venderlo/",
+  "Quién puede pedir el certificado de dominio del auto antes de venderlo"
+ ],
+ "TRAM-327": [
+  "/tramites/datos-reunir-formulario-08-digital-auto/",
+  "Qué datos reunir para iniciar el formulario 08 digital de un auto"
+ ],
+ "TRAM-328": [
+  "/tramites/puntos-licencia-conducir-caba/",
+  "Cómo consultar los puntos de la licencia de conducir en CABA"
+ ],
+ "TRAM-329": [
+  "/tramites/historial-licencia-conducir-caba/",
+  "Cómo pedir el historial de una licencia de conducir de CABA"
+ ],
+ "TRAM-330": [
+  "/tramites/comprobar-legalizacion-firma-escribano-caba/",
+  "Cómo comprobar la legalización de una firma de escribano de CABA"
+ ],
+ "TRAM-331": [
+  "/tramites/comprobar-apostilla-electronica-documento-argentino/",
+  "Cómo comprobar una apostilla electrónica de un documento argentino"
+ ],
+ "TRAM-332": [
+  "/tramites/copia-digital-expediente-gobierno-ciudad/",
+  "Cómo pedir la copia digital de un expediente del Gobierno de la Ciudad"
+ ],
+ "TRAM-333": [
+  "/tramites/certificado-radicacion-migraciones/",
+  "Cómo pedir un certificado de radicación de Migraciones"
+ ],
+ "TRAM-334": [
+  "/tramites/verificar-firma-digital-pdf-recibido-correo/",
+  "Cómo verificar una firma digital en un PDF recibido por correo"
+ ],
+ "TRAM-335": [
+  "/tramites/revisar-quien-autorizo-tramites-tad-nacion/",
+  "Dónde revisar a quién autorizó para hacer trámites en TAD Nación"
+ ],
+ "TRAM-336": [
+  "/tramites/verificar-titulo-secundario-terciario-digital-figura-refe/",
+  "Cómo verificar si un título secundario o terciario digital figura en el ReFE"
+ ],
+ "TRAM-337": [
+  "/tramites/inscribir-sead-hijo-vive-exterior/",
+  "Cómo inscribir en el SEAD a un hijo que vive en el exterior"
+ ],
+ "TRAM-338": [
+  "/tramites/estudiante-beca-secundaria-ciudad/",
+  "Cómo pedir la beca de nivel medio de las escuelas estatales de CABA"
+ ],
+ "TRAM-339": [
+  "/tramites/documentos-menor-viajar-tren-padres/",
+  "Qué documentos necesita un menor para viajar en tren sin sus padres"
+ ],
+ "TRAM-340": [
+  "/tramites/certificado-preidentificacion-nunca-tuvo-dni/",
+  "Cómo pedir el certificado de preidentificación si el nacimiento no se inscribió"
+ ],
+ "TRAM-341": [
+  "/tramites/libreta-trabajo-rural-personal-campo/",
+  "Cómo pedir la Libreta de Trabajo Rural para el personal del campo"
+ ],
+ "TRAM-342": [
+  "/tramites/acreditar-trabajo-rural-prestacion-edad-avanzada-anses/",
+  "Cómo acreditar el trabajo rural para la prestación por edad avanzada de ANSES"
+ ],
+ "TRAM-343": [
+  "/tramites/certificado-aportes-militares-iaf/",
+  "Cómo pedir el certificado de aportes militares al IAF"
+ ],
+ "TRAM-344": [
+  "/tramites/revisar-dedicacion-exigida-jubilacion-investigadores-cientificos/",
+  "Cómo revisar la dedicación exigida para la jubilación de investigadores científicos"
+ ],
+ "TRAM-345": [
+  "/tramites/jubilacion-personal-civil-caja-policia-federal/",
+  "Jubilación del personal civil en la Caja de la Policía Federal"
+ ],
+ "TRAM-346": [
+  "/tramites/fechas-revisar-jubilacion-especial-ceguera/",
+  "Qué fechas revisar para la jubilación especial por ceguera"
+ ],
+ "TRAM-347": [
+  "/tramites/identificar-prestacion-ips-quien-pago-sepelio/",
+  "Cómo identificar la prestación del IPS para quien pagó el sepelio"
+ ],
+ "TRAM-348": [
+  "/tramites/constancia-anses-pension-veteranos-malvinas/",
+  "Qué constancia pide ANSES para la pensión de veteranos de Malvinas"
+ ],
+ "TRAM-349": [
+  "/tramites/pension-ex-presos-politicos-ley-26-913/",
+  "Qué documentación pide la pensión para ex presos políticos de la Ley 26.913"
+ ],
+ "TRAM-350": [
+  "/tramites/formulario-usa-pension-no-contributiva-vejez-anses/",
+  "Qué formulario se usa para la pensión no contributiva por vejez en ANSES"
+ ],
+ "TRAM-351": [
+  "/tramites/anses-pension-no-contributiva-ley-27-675/",
+  "Qué pide ANSES para la pensión no contributiva de la Ley 27.675"
+ ],
+ "TRAM-352": [
+  "/tramites/exencion-patentes-discapacidad-caba/",
+  "Cómo consultar la exención de patentes por discapacidad en CABA"
+ ],
+ "TRAM-353": [
+  "/tramites/reserva-estacionamiento-discapacidad-caba/",
+  "Cómo pedir una reserva de estacionamiento por discapacidad en CABA"
+ ],
+ "TRAM-354": [
+  "/tramites/ingreso-hogares-residencia-permanente-caba/",
+  "Cómo consultar el ingreso a hogares de residencia permanente de CABA"
+ ],
+ "TRAM-355": [
+  "/tramites/solicitar-subsidio-pami-personas-celiaquia/",
+  "Cómo solicitar el subsidio de PAMI para personas con celiaquía"
+ ],
+ "TRAM-356": [
+  "/tramites/buscar-persona-libros-cementerios-caba/",
+  "Cómo buscar a una persona en los libros de los cementerios de CABA"
+ ],
+ "TRAM-357": [
+  "/tramites/boleta-cenat-renovar-licencia/",
+  "Cómo obtener la boleta del CENAT para renovar la licencia"
  ]
 }
