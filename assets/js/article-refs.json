@@ -6062,5 +6062,405 @@
  "TRAM-357": [
   "/tramites/boleta-cenat-renovar-licencia/",
   "Cómo obtener la boleta del CENAT para renovar la licencia"
+ ],
+ "FAM-338": [
+  "/articulos/cuota-alimentaria-rendir-cuentas-comprobantes-gastos/",
+  "¿Tengo que rendir cuentas de la cuota alimentaria cada mes?"
+ ],
+ "FAM-339": [
+  "/articulos/sueldo-nueva-pareja-calculo-cuota-alimentaria/",
+  "¿Se suma el sueldo de la nueva pareja de mi ex para calcular la cuota alimentaria?"
+ ],
+ "FAM-340": [
+  "/articulos/ceder-parte-casa-a-cambio-no-pagar-cuota-alimentaria/",
+  "Mi ex me ofrece su parte de la casa a cambio de no pagar más alimentos. ¿Se puede acordar?"
+ ],
+ "FAM-341": [
+  "/articulos/reembolso-gastos-hijo-antes-reclamar-alimentos/",
+  "Pagué casi todos los gastos de mi hijo antes del juicio. ¿Puedo pedir un reembolso?"
+ ],
+ "FAM-342": [
+  "/articulos/tope-veinte-por-ciento-embargo-sueldo-cuota-alimentaria/",
+  "¿Me pueden descontar más del 20 % del sueldo por cuota alimentaria?"
+ ],
+ "FAM-343": [
+  "/articulos/cuota-alimentaria-depositada-cuenta-judicial-no-puedo-cobrar/",
+  "Hay dinero en la cuenta judicial de alimentos. ¿Por qué no puedo cobrarlo?"
+ ],
+ "FAM-344": [
+  "/articulos/hijo-dejo-estudiar-despues-21-anos-cese-alimentos/",
+  "Mi hijo de 22 años dejó la facultad. ¿Cómo se pide el cese de la cuota alimentaria?"
+ ],
+ "FAM-345": [
+  "/articulos/murio-padre-deuda-cuota-alimentaria-reclamo-sucesion/",
+  "Falleció el padre de mi hijo y debía cuotas alimentarias. ¿Se pueden reclamar en la sucesión?"
+ ],
+ "FAM-346": [
+  "/articulos/pagar-geriatrico-madre-entre-hermanos-alimentos/",
+  "Pago el geriátrico de mi mamá. ¿Puedo pedirles a mis hermanos que contribuyan?"
+ ],
+ "FAM-347": [
+  "/articulos/cuota-alimentaria-terapia-semanal-hijo-sin-cobertura/",
+  "La obra social dejó de cubrir la terapia semanal de mi hijo. ¿Quién paga las sesiones?"
+ ],
+ "FAM-348": [
+  "/articulos/ofrecer-cuota-alimentaria-voluntaria-antes-demanda/",
+  "Quiero empezar a pagar alimentos sin esperar una demanda. ¿Cómo hago una propuesta?"
+ ],
+ "FAM-349": [
+  "/articulos/tengo-18-anos-vivo-solo-pedir-alimentos-ambos-padres/",
+  "Tengo 18 años y vivo por mi cuenta. ¿Puedo pedir alimentos a mis dos padres?"
+ ],
+ "FAM-350": [
+  "/articulos/inscripcion-registro-deudores-alimentarios-morosos-caba/",
+  "Me deben dos cuotas. ¿Puedo pedir la inscripción en el Registro Público de Alimentantes Morosos de CABA?"
+ ],
+ "FAM-351": [
+  "/articulos/pedir-manutencion-hijo-sin-iniciar-divorcio/",
+  "Seguimos casados. ¿Puedo pedir la manutención de mi hijo sin iniciar el divorcio?"
+ ],
+ "FAM-352": [
+  "/articulos/reclamar-alimentos-no-se-donde-vive-padre-caba/",
+  "No sé dónde vive el padre de mi hijo. ¿Puedo iniciar un reclamo de alimentos en CABA?"
+ ],
+ "FAM-353": [
+  "/articulos/a-que-edad-hijo-elige-con-quien-vivir/",
+  "¿A qué edad puede mi hijo elegir si vive con su mamá o con su papá?"
+ ],
+ "FAM-354": [
+  "/articulos/tenencia-compartida-hijos-padres-no-se-ponen-de-acuerdo/",
+  "¿Se puede mantener la tenencia compartida de los hijos si discutimos todas las decisiones?"
+ ],
+ "FAM-355": [
+  "/articulos/hijo-quiere-ir-psicologo-otro-progenitor-se-opone/",
+  "Mi hija quiere ir al psicólogo y su papá se opone. ¿Puede empezar terapia?"
+ ],
+ "FAM-356": [
+  "/articulos/madre-padre-adolescente-quien-decide-cuidado-bebe/",
+  "Mi hija tiene 16 años y fue mamá. ¿Quién toma las decisiones sobre el bebé?"
+ ],
+ "FAM-357": [
+  "/articulos/citaron-hijo-audiencia-escucha-juez-familia/",
+  "Citaron a mi hijo para hablar con el juez de familia. ¿Cómo es la audiencia de escucha?"
+ ],
+ "FAM-358": [
+  "/articulos/pedir-guarda-judicial-nieto-padres-ausentes/",
+  "Crío a mi nieto y sus padres están ausentes. ¿Puedo pedir la guarda judicial?"
+ ],
+ "FAM-359": [
+  "/articulos/regimen-visitas-quien-busca-lleva-hijo-fines-semana/",
+  "¿Quién busca y quién lleva de vuelta al hijo en el régimen de visitas?"
+ ],
+ "FAM-360": [
+  "/articulos/puedo-impedir-mi-ex-presente-nueva-pareja-hijo/",
+  "¿Puedo impedir que mi ex le presente su nueva pareja a nuestro hijo?"
+ ],
+ "FAM-361": [
+  "/articulos/hijo-dormir-casa-padre-sin-habitacion-propia/",
+  "Vivo en un departamento chico. ¿Mi hijo puede quedarse a dormir si no tiene habitación propia?"
+ ],
+ "FAM-362": [
+  "/articulos/tia-no-me-dejan-ver-sobrino-regimen-comunicacion/",
+  "Soy la tía y ya no me dejan ver a mi sobrino. ¿Puedo pedir un régimen de comunicación?"
+ ],
+ "FAM-363": [
+  "/articulos/irme-casa-abandono-hogar-divorcio/",
+  "Si me voy de casa antes del divorcio, ¿me pueden acusar de abandono de hogar?"
+ ],
+ "FAM-364": [
+  "/articulos/infidelidad-divorcio-reparto-bienes/",
+  "Descubrí una infidelidad. ¿Cambia el reparto de los bienes en el divorcio?"
+ ],
+ "FAM-365": [
+  "/articulos/divorcio-poco-tiempo-casados-plazo-minimo/",
+  "Nos casamos hace pocos meses. ¿Hay que esperar un plazo para divorciarse?"
+ ],
+ "FAM-366": [
+  "/articulos/alimentos-exconyuge-sin-trabajo-despues-divorcio/",
+  "Me quedé sin trabajo y ya salió el divorcio. ¿Puedo pedir alimentos a mi ex?"
+ ],
+ "FAM-367": [
+  "/articulos/casa-comprada-un-solo-sueldo-divorcio/",
+  "La casa se pagó con mi sueldo y está a mi nombre. ¿Entra en el divorcio?"
+ ],
+ "FAM-368": [
+  "/articulos/alquileres-departamento-heredado-bienes-gananciales/",
+  "Heredé un departamento y lo alquilo. ¿Los alquileres también son míos en el divorcio?"
+ ],
+ "FAM-369": [
+  "/articulos/plan-ahorro-auto-divorcio-cuotas-adjudicacion/",
+  "Nos estamos divorciando y todavía pagamos el plan de ahorro del auto. ¿Cómo se reparte?"
+ ],
+ "FAM-370": [
+  "/articulos/herramientas-trabajo-divorcio-reparto-bienes/",
+  "¿Tengo que repartir mis herramientas de trabajo cuando me divorcio?"
+ ],
+ "FAM-371": [
+  "/articulos/divorcio-express-online-caba-firma-audiencia/",
+  "¿Puedo hacer un divorcio exprés online en CABA sin viajar para firmar?"
+ ],
+ "FAM-372": [
+  "/articulos/union-civil-union-convivencial-caba-hijo-comun/",
+  "¿Unión civil y unión convivencial son lo mismo en CABA si tenemos un hijo?"
+ ],
+ "FAM-373": [
+  "/articulos/deudas-pareja-sin-casar-gastos-hogar/",
+  "No estamos casados. ¿Pueden cobrarme una deuda que contrajo mi pareja?"
+ ],
+ "FAM-374": [
+  "/articulos/casa-nombre-dos-sin-casarnos-division-condominio/",
+  "Compramos la casa a nombre de los dos sin casarnos y mi ex no quiere vender. ¿Qué puedo hacer?"
+ ],
+ "FAM-375": [
+  "/articulos/probar-union-convivencial-no-inscripta-separacion/",
+  "Mi ex dice que solo éramos novios. ¿Cómo pruebo la convivencia si nunca la inscribimos?"
+ ],
+ "FAM-376": [
+  "/articulos/pedir-perimetral-exnovio-nunca-convivimos/",
+  "Mi exnovio me espera a la salida del trabajo. ¿Puedo pedir una perimetral si nunca convivimos?"
+ ],
+ "FAM-377": [
+  "/articulos/violencia-psicologica-pareja-sin-golpes-control-aislamiento/",
+  "Mi pareja controla con quién hablo y me humilla. ¿Puedo denunciar sin que haya golpes?"
+ ],
+ "FAM-378": [
+  "/articulos/perimetral-mensajes-terceros-familiares-contacto-indirecto/",
+  "Hay una perimetral y mi ex manda mensajes a través de familiares. ¿Puede hacerlo?"
+ ],
+ "FAM-379": [
+  "/articulos/denunciar-maltrato-madre-adulta-mayor-familiar-caba/",
+  "Mi hermano maltrata a nuestra mamá y maneja su jubilación. ¿Puedo pedir ayuda por ella?"
+ ],
+ "FAM-380": [
+  "/articulos/reconocer-hijo-sin-firma-madre-caba/",
+  "Quiero reconocer a mi hijo y la madre no quiere ir al Registro Civil. ¿Puedo hacerlo solo?"
+ ],
+ "FAM-381": [
+  "/articulos/reclamar-paternidad-mayor-edad-adulto-juicio-filiacion/",
+  "Tengo más de 30 años y mi padre nunca me reconoció. ¿Todavía puedo reclamar la filiación?"
+ ],
+ "FAM-382": [
+  "/articulos/embarazada-nueva-pareja-separada-sin-divorcio-paternidad/",
+  "Estoy embarazada de mi nueva pareja y sigo casada. ¿Quién va a figurar como padre?"
+ ],
+ "FAM-383": [
+  "/articulos/adoptar-hijo-menor-pareja-adopcion-integracion/",
+  "Crío al hijo de mi pareja desde chico. ¿Puedo adoptarlo si ya tiene padre reconocido?"
+ ],
+ "FAM-384": [
+  "/articulos/permiso-viaje-exterior-hijo-perimetral-entre-padres/",
+  "Hay una perimetral entre nosotros. ¿Cómo consigo el permiso para viajar con mi hijo al exterior?"
+ ],
+ "FAM-385": [
+  "/articulos/cuidado-unilateral-permiso-salir-pais-menor-otro-progenitor/",
+  "Tengo la tenencia exclusiva. ¿Necesito permiso del otro progenitor para salir del país?"
+ ],
+ "FAM-386": [
+  "/articulos/viajar-hijo-exterior-padre-fallecido-certificado-defuncion/",
+  "Falleció el otro progenitor. ¿Qué necesito para viajar al exterior con mi hijo?"
+ ],
+ "FAM-387": [
+  "/articulos/permiso-salida-pais-menor-viaja-abuela-abuelos/",
+  "El permiso nombra a los dos abuelos. ¿Mi hijo puede viajar solo con la abuela?"
+ ],
+ "LAB-186": [
+  "/laboral-empleadores/articulos/fraccionar-vacaciones-empleados-dos-semanas-separadas/",
+  "¿Puedo dividir las vacaciones de un empleado en dos semanas separadas?"
+ ],
+ "LAB-187": [
+  "/laboral-empleadores/articulos/vacaciones-empleado-cumple-cinco-anos-antiguedad/",
+  "Mi empleado cumple cinco años en la empresa. ¿Le corresponden 14 o 21 días de vacaciones?"
+ ],
+ "LAB-188": [
+  "/laboral-empleadores/articulos/elegir-fecha-vacaciones-empleados-mismo-mes-verano/",
+  "Dos empleados piden las mismas vacaciones en enero. ¿Quién elige la fecha?"
+ ],
+ "LAB-189": [
+  "/laboral-empleadores/articulos/empleado-avisa-vacaciones-mayo-falta-notificacion/",
+  "¿Puede un empleado tomarse vacaciones en mayo si la empresa no le avisó a tiempo?"
+ ],
+ "LAB-190": [
+  "/laboral-empleadores/articulos/plus-vacacional-empleado-mensualizado-anticipo-recibo/",
+  "Ya pagué las vacaciones por adelantado. ¿Cómo se explica el plus en el recibo del mes?"
+ ],
+ "LAB-191": [
+  "/laboral-empleadores/articulos/excedencia-despues-licencia-maternidad-reincorporacion/",
+  "Mi empleada quiere quedarse tres meses más con su bebé. ¿Cómo funciona la excedencia?"
+ ],
+ "LAB-192": [
+  "/laboral-empleadores/articulos/aguinaldo-licencia-maternidad-asignacion-anses-empleador/",
+  "¿Cómo liquido el aguinaldo si la empleada estuvo de licencia por maternidad?"
+ ],
+ "LAB-193": [
+  "/laboral-empleadores/articulos/certificado-medico-papel-foto-whatsapp-reposo-laboral/",
+  "El empleado mandó una foto del certificado médico por WhatsApp. ¿La acepto?"
+ ],
+ "LAB-194": [
+  "/laboral-empleadores/articulos/empleado-avisa-tarde-enfermedad-descontar-dia/",
+  "Mi empleado avisó al día siguiente que estaba enfermo. ¿Puedo descontar la falta?"
+ ],
+ "LAB-195": [
+  "/laboral-empleadores/articulos/sueldo-vendedor-comisiones-licencia-enfermedad-aumento/",
+  "Un vendedor está de licencia médica y no hizo ventas. ¿Le pago comisiones?"
+ ],
+ "LAB-196": [
+  "/laboral-empleadores/articulos/pagar-sueldo-empleados-dos-cuotas-falta-fondos/",
+  "¿Puedo pagar el sueldo en dos cuotas y dejar el saldo para el día 15?"
+ ],
+ "LAB-197": [
+  "/laboral-empleadores/articulos/pactar-sueldo-dolares-empleado-argentina-cuenta-bancaria/",
+  "¿Puedo ofrecerle a un empleado un sueldo en dólares en Argentina?"
+ ],
+ "LAB-198": [
+  "/laboral-empleadores/articulos/comision-venta-cliente-no-paga-descontar-vendedor/",
+  "El cliente dejó de pagar las cuotas. ¿Puedo descontarle la comisión al vendedor?"
+ ],
+ "LAB-199": [
+  "/laboral-empleadores/articulos/premio-objetivos-temporal-vendedores-campana-empresa/",
+  "Quiero pagar un premio por ventas durante tres meses. ¿Tengo que mantenerlo después?"
+ ],
+ "LAB-200": [
+  "/laboral-empleadores/articulos/almuerzo-empleados-restaurante-beneficio-social-tope/",
+  "Quiero pagar el almuerzo de mis empleados en un restaurante. ¿Integra el sueldo?"
+ ],
+ "LAB-201": [
+  "/laboral-empleadores/articulos/vacaciones-empleados-comercio-aviso-sesenta-dias/",
+  "¿Las vacaciones de un empleado de Comercio se avisan con 30 o con 60 días?"
+ ],
+ "LAB-202": [
+  "/laboral-empleadores/articulos/aguinaldo-proporcional-empleado-nuevo-periodo-prueba/",
+  "Mi empleado entró hace dos meses y sigue a prueba. ¿Cuánto le pago de aguinaldo?"
+ ],
+ "LAB-203": [
+  "/laboral-empleadores/articulos/licencia-mudanza-empleados-comercio-dias-comprobantes/",
+  "Un empleado de Comercio se muda de casa. ¿Cuántos días de licencia paga tiene?"
+ ],
+ "LAB-204": [
+  "/laboral-empleadores/articulos/nueve-horas-lunes-viernes-sabado-libre-jornada/",
+  "¿Puedo fijar turnos de nueve horas de lunes a viernes y dejar libre el sábado?"
+ ],
+ "LAB-205": [
+  "/laboral-empleadores/articulos/limite-horas-extras-dia-mes-ano-empleador/",
+  "¿Cuántas horas extras puede hacer un empleado por día, por mes y por año?"
+ ],
+ "LAB-206": [
+  "/laboral-empleadores/articulos/guardias-pasivas-celular-fuera-horario-horas-extras/",
+  "Dejo a un técnico de guardia con el celular. ¿Tengo que pagar toda la noche?"
+ ],
+ "LAB-207": [
+  "/laboral-empleadores/articulos/contratar-empleado-solo-sabados-domingos-tiempo-parcial/",
+  "¿Puedo contratar a un empleado para trabajar solo los sábados y domingos?"
+ ],
+ "LAB-208": [
+  "/laboral-empleadores/articulos/pasantia-universitaria-cubrir-puesto-administrativo-empresa/",
+  "¿Puedo tomar a un pasante universitario para cubrir un puesto de media jornada?"
+ ],
+ "LAB-209": [
+  "/laboral-empleadores/articulos/contratar-menor-17-anos-comercio-horario-tareas/",
+  "¿Puedo contratar a una persona de 17 años para el turno de la tarde en mi negocio?"
+ ],
+ "LAB-210": [
+  "/laboral-empleadores/articulos/contratar-refuerzo-verano-temporada-eventual-pico-ventas/",
+  "Necesito refuerzos para el verano. ¿Contrato personal de temporada o eventual?"
+ ],
+ "LAB-211": [
+  "/laboral-empleadores/articulos/vacaciones-familia-viaje-empleada-domestica-no-venga/",
+  "Si mi familia se va de viaje, ¿puedo darle vacaciones a la empleada doméstica esos mismos días?"
+ ],
+ "LAB-212": [
+  "/laboral-empleadores/articulos/aguinaldo-proporcional-empleada-domestica-renuncia-antes-diciembre/",
+  "Mi empleada doméstica renunció en octubre. ¿Le corresponde aguinaldo proporcional?"
+ ],
+ "LAB-213": [
+  "/laboral-empleadores/articulos/vacaciones-cuidadora-sin-retiro-habitacion-comida/",
+  "La cuidadora sin retiro se va de vacaciones. ¿Tengo que pagarle también la comida y la habitación?"
+ ],
+ "LAB-214": [
+  "/laboral-empleadores/articulos/empleada-domestica-falta-sin-avisar-abandono-trabajo/",
+  "La empleada doméstica dejó de venir y no contesta. ¿Cuándo hay abandono de trabajo?"
+ ],
+ "LAB-215": [
+  "/laboral-empleadores/articulos/ninera-horas-extras-sabado-descanso-semanal/",
+  "La niñera se quedó más horas el sábado. ¿Cómo se paga el tiempo después de las 13?"
+ ],
+ "LAB-216": [
+  "/laboral-empleadores/articulos/empleada-domestica-accidente-casa-denuncia-art/",
+  "La empleada doméstica se cayó mientras limpiaba. ¿A qué ART tengo que avisar si trabaja en varias casas?"
+ ],
+ "LAB-217": [
+  "/laboral-empleadores/articulos/empleado-avisa-accidente-laboral-varios-dias-despues-denuncia-art/",
+  "El empleado recién hoy dice que se lastimó la semana pasada. ¿Igual tengo que denunciarlo a la ART?"
+ ],
+ "LAB-218": [
+  "/laboral-empleadores/articulos/accidente-laboral-primeros-diez-dias-art-sueldo-empleador/",
+  "Accidente laboral de un empleado. ¿Quién paga los primeros diez días de baja?"
+ ],
+ "LAB-219": [
+  "/laboral-empleadores/articulos/accidente-in-itinere-empleado-sale-otro-trabajo-estudiar/",
+  "Mi empleado sale del local y va a otro trabajo o a cursar. ¿Cómo se informa ese recorrido a la ART?"
+ ],
+ "LAB-220": [
+  "/laboral-empleadores/articulos/telegrama-laboral-nombre-comercial-otra-razon-social/",
+  "Llegó un telegrama laboral a nombre del local. ¿Debe contestarlo la empresa?"
+ ],
+ "LAB-221": [
+  "/laboral-empleadores/articulos/empleado-consiguio-trabajo-irse-antes-fin-preaviso-despido/",
+  "Preavisamos el despido y el empleado consiguió otro trabajo. ¿Puede irse antes?"
+ ],
+ "LAB-222": [
+  "/laboral-empleadores/articulos/empleado-empresa-renuncia-whatsapp-telegrama-digital/",
+  "Un empleado mandó su renuncia por WhatsApp. ¿Vale como telegrama digital?"
+ ],
+ "LAB-223": [
+  "/laboral-empleadores/articulos/dos-meses-sin-trabajar-voluntad-concurrente-articulo-241/",
+  "El empleado dejó de venir y llevamos dos meses sin contacto. ¿Terminó la relación?"
+ ],
+ "LAB-224": [
+  "/laboral-empleadores/articulos/intimar-empleado-jubilarse-70-anos-requisitos-anses/",
+  "Un empleado cumplió 70 años. ¿Ya puedo intimarlo a jubilarse?"
+ ],
+ "LAB-225": [
+  "/laboral-empleadores/articulos/plazo-pagar-liquidacion-final-dias-habiles-semanal-mensual/",
+  "¿Cuántos días hábiles tiene la empresa para pagar la liquidación final?"
+ ],
+ "LAB-226": [
+  "/laboral-empleadores/articulos/pagar-indemnizacion-despido-cuotas-sin-juicio-pyme/",
+  "¿Puede una pyme pagar la indemnización por despido en cuotas sin juicio?"
+ ],
+ "LAB-227": [
+  "/laboral-empleadores/articulos/fallecio-dueno-negocio-empleados-indemnizacion-herederos/",
+  "Falleció el dueño del negocio. ¿Qué pasa con los contratos de trabajo?"
+ ],
+ "LAB-228": [
+  "/laboral-empleadores/articulos/trasladar-empleado-otra-sucursal-mas-lejos-viaticos/",
+  "¿Puedo trasladar a un empleado a una sucursal más lejos si le pago los viáticos?"
+ ],
+ "LAB-229": [
+  "/laboral-empleadores/articulos/sancionar-empleado-uso-celular-horario-trabajo/",
+  "Un empleado usa el celular mientras atiende. ¿Puedo suspenderlo?"
+ ],
+ "LAB-230": [
+  "/laboral-empleadores/articulos/pelea-entre-empleados-local-despido-con-causa/",
+  "Dos empleados se pelearon en el local. ¿Puedo despedir a los dos con causa?"
+ ],
+ "LAB-231": [
+  "/laboral-empleadores/articulos/empleado-segundo-trabajo-competencia-mismos-clientes/",
+  "Mi empleado también trabaja para la competencia. ¿Puedo exigirle que lo deje?"
+ ],
+ "LAB-232": [
+  "/laboral-empleadores/articulos/revisar-bolsos-mochilas-empleados-salida-local/",
+  "Falta mercadería en el local. ¿Puedo revisar las mochilas de los empleados al salir?"
+ ],
+ "LAB-233": [
+  "/laboral-empleadores/articulos/empleado-no-usa-elementos-proteccion-personal-empresa/",
+  "El empleado se niega a usar los elementos de protección personal. ¿Qué hago?"
+ ],
+ "LAB-234": [
+  "/laboral-empleadores/articulos/venta-fondo-comercio-empleados-renuncia-antiguedad/",
+  "Vendo el fondo de comercio. ¿Los empleados tienen que renunciar y reingresar?"
+ ],
+ "LAB-235": [
+  "/laboral-empleadores/articulos/empleado-se-niega-firmar-apercibimiento-notificar/",
+  "El empleado se negó a firmar un apercibimiento. ¿Cómo se lo notifico?"
  ]
 }
