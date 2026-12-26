@@ -211,3 +211,29 @@ html[data-theme] #app-container #canvas #billing-view .fa-rules :is(select,input
   #billing-view .fa-caption .fa-exclude{margin-left:auto;border:0;padding:1px 0}
   #billing-view .fa-caption .fa-bank{max-width:95px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
 }
+
+/* Autorización fiscal y comprobantes */
+#billing-view .fa-setup{background:var(--soft);border-radius:14px;min-height:40px;font-weight:590;padding:0 13px}
+#billing-view .fa-issue{background:var(--ink);color:var(--surface)}
+#billing-view .fa-download{color:var(--fa-ok);background:color-mix(in srgb,var(--fa-ok) 10%,transparent)}
+#billing-view .fa-fiscal,#billing-view .fa-receiver{display:block;font-variant-numeric:tabular-nums;font-size:.84em;overflow-wrap:anywhere;margin-top:4px;color:var(--sub)}
+#billing-view .fa-row:has(.fa-download) .fa-fiscal{color:var(--fa-ok);font-weight:540}
+#billing-view .fa-row:has(.fa-issue) .fa-actions .fa-return{padding:0;width:36px}
+#billing-view .fa-actions:has(.fa-issue) .fa-return span{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+@container (min-width:736px) and (max-width:975px){
+  #billing-view [data-fact=filters],#billing-view .fa-tools{width:100%}
+  #billing-view .fa-search,#billing-view [data-fact=filters] button{flex:1}
+}
+@container(max-width:525px){
+  #billing-view .fa-brand{display:none}
+  #billing-view .fa-setup{padding:0 10px}
+  #billing-view [data-fact=filters] button{font-size:clamp(11px,3.3cqw,13px)}
+  #billing-view .fa-row:has(.fa-fiscal) .fa-from{display:block;grid-area:from;min-width:0}
+  #billing-view .fa-row:has(.fa-fiscal) .fa-caption{flex-wrap:wrap}
+}
+@container(max-width:350px){
+  #billing-view [data-fact=filters]{display:grid;grid-template-columns:1fr 1fr;border-radius:19px}
+  #billing-view [data-fact=filters] button{font-size:13px}
+  #billing-view .fa-source{flex-wrap:wrap}
+  #billing-view .fa-context{flex-basis:100%}
+}

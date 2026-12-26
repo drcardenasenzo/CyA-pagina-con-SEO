@@ -3,7 +3,7 @@
   'use strict';
   const extension='bhacijpeijganmilhemhfdemiakfjndb';
   const activity='https://www.mercadopago.com.ar/activities';
-  const filters={pending:'Pendientes',selected:'Para facturar',ignored:'Omitidas'};
+  const filters={pending:'Pendientes',selected:'Para facturar',invoiced:'Facturadas',ignored:'Omitidas'};
   const help={
     missing:'Para actualizar, active o recargue Facturación en chrome://extensions. Puede consultar los ingresos guardados desde cualquier dispositivo.',
     upgrade:'Recargue Facturación en chrome://extensions y vuelva a pulsar Actualizar en el gestor.',
@@ -124,7 +124,15 @@
     }
     const pending=entries.filter(r=>!r.own && !excluded(r,rules) && incomplete(r) && !(r.retryAfter>Date.now()))
       .sort((a,b)=>(a.lastTry||0)-(b.lastTry||0)).slice(0,1000).map(({id,name})=>({id,name}));
-    return {latest,pending};
+    if(!latest)return {latest,pending};
+    // Comparar también los ID de las filas anteriores que ya aparecen en
+    // la página de corte, sin pedir páginas ni comprobantes adicionales
+    // de operaciones conocidas. No enviar documentos, bancos ni importes.
+    const known=new Set(latest.ids);
+    const prior=entries.filter(r=>!known.has(r.id)).sort((a,b)=>minute(b).localeCompare(minute(a)));
+    const ids=prior.slice(0,50).map(r=>r.id);
+    for(const id of book.verifiedOwnIds||[])if(!known.has(id))ids.push(id);
+    return {latest,pending,recent:{after:prior.length>50?minute(prior[50]):'',ids}};
   }
   function validate(row) {
     if(!row || !validId(row.id) || typeof row.name!=='string'|| row.name.length>155 || row.name.trim().length<2 ||
@@ -137,7 +145,7 @@
   function reconcile(stored,result,requested) {
     // La migración y las novedades se confirman en la misma escritura.
     const book=localBook(stored);
-    const {entries,patches=[],ownIds=[],head:rawHead,dateBasis}=result;
+    const {entries,patches=[],ownIds=[],verifiedOwnIds=[],head:rawHead,dateBasis}=result;
     if(dateBasis!==undefined && dateBasis!=='AR')throw Error('format');
     const local=dateBasis==='AR';
     const head=rawHead && localTime(rawHead,local);
@@ -145,6 +153,7 @@
       !Array.isArray(ownIds) || !ownIds.every(validId) ||
       !Number.isSafeInteger(result.omitted) || result.omitted<0)throw Error('format');
     const existing=book?.entries||[], known=new Map(existing.map(r=>[r.id,r])), own=new Set(ownIds);
+    if(!Array.isArray(verifiedOwnIds)||!verifiedOwnIds.every(id=>own.has(id)))throw Error('format');
     let enriched=0,added=0,changed=stored!==book;
     for(const input of entries) {
       const row=localTime(validate(input),local), previous=known.get(row.id);
@@ -177,7 +186,7 @@
     }
     for(const id of own){
       const row=known.get(id);
-      if(row&&!row.own){known.set(id,{...row,own:true});enriched++}
+      if(row&&!row.own&&!row.arca){known.set(id,{...row,own:true});enriched++}
     }
     // Si lo más reciente son traspasos propios basta conservar los ID de
     // ese minuto, sin importes ni nombres y sin agregarlos a las listas.
@@ -192,8 +201,13 @@
       }
       if(ownHead && minute(ownHead)<minute(head))ownHead=null;
     }
+    // De los traspasos que solo se reconocen al abrir el comprobante, basta
+    // recordar los últimos ID para no volver a consultar la misma ficha.
+    const verified=[...new Set([...verifiedOwnIds,...(book?.verifiedOwnIds||[])])].slice(0,50);
+    if(verified.some((id,i)=>id!==book?.verifiedOwnIds?.[i]))changed=true;
     if(!added&&!enriched&&!changed)return {added,enriched};
     const value={...book,entries:[...known.values()],updated:Date.now()};
+    if(verified.length)value.verifiedOwnIds=verified;
     if(ownHead)value.ownHead=ownHead;else delete value.ownHead;
     const rules=new Set((value.exclusions||[]).map(ruleId));
     const visible=value.entries.slice(existing.length).filter(r=>!r.own&&!excluded(r,rules)).length;
@@ -219,8 +233,23 @@
     const rows=()=>(api.read()?.entries||[]).filter(r=>!r.own);
     const visible=()=>{
       const rules=new Set((api.read()?.exclusions||[]).map(ruleId));
-      return rows().filter(r=>!excluded(r,rules));
+      return rows().filter(r=>r.arca||!excluded(r,rules));
     };
+    const arca=window.CyAArca?.create({
+      api,extension,find:id=>visible().find(r=>r.id===id),blocked:()=>reading||saving,
+      async save(value){
+        const token=epoch;
+        saving=true;update();
+        try{return await api.save(value)}
+        finally{if(token===epoch){saving=false;update()}}
+      },
+      notify(kind){
+        if(kind==='approved'){
+          tab='invoiced';page=1;query=get('q').value='';update();
+          api.toast('Factura autorizada. Ya puede descargar el PDF.');
+        }else api.toast('El ingreso sigue en Para facturar.');
+      }
+    });
     const money=(cents,currency)=>api.masked()?'••••••':(currency==='USD'?'US$ ':'$ ')+number.format(cents/100);
     const get=part=>host.querySelector('[data-fact="'+part+'"]');
     function link(text,url){
@@ -341,16 +370,19 @@
       if(host.firstElementChild)return;
       host.innerHTML='<div class="fa-source"><div class="fa-brand">'+icon('receipt')+'</div>'+
         '<div class="fa-context"><h2>Mercado Pago</h2><p data-fact="state" role="status"></p></div>'+
-        '<div data-fact="accounts"></div><div data-fact="refresh"></div></div><div data-fact="notice" role="status" hidden></div>'+
+        '<div data-fact="arca"></div><div data-fact="accounts"></div><div data-fact="refresh"></div></div><div data-fact="notice" role="status" hidden></div>'+
         '<div class="fa-controls"><div data-fact="filters" role="group" aria-label="Estado"></div>'+
         '<div class="fa-tools"><label class="fa-search">'+icon('search')+'<input data-fact="q" type="search" placeholder="Buscar" autocomplete="off" aria-label="Buscar remitente"></label>'+
         '<select data-fact="month" aria-label="Período"></select></div></div>'+
         '<div class="fa-paper"><div data-fact="summary"></div><div data-fact="list"></div></div>'+
-        '<div class="fa-bottom"><p>Solo transferencias aprobadas de terceros. La selección no emite facturas ni modifica Caja.</p></div>';
+        '<div class="fa-bottom"><p>Solo transferencias aprobadas de terceros. Para emitir, elija un ingreso y confirme sus datos en Para facturar. Caja se mantiene sin cambios.</p></div>';
       const refresh=action('Actualizar','refresh',onRefresh,'fa-main');
       refresh.setAttribute('aria-label','Actualizar transferencias');
       refresh.title='Actualizar transferencias';
       get('refresh').append(refresh);
+      const settings=action('ARCA','',e=>arca?.open(e),'fa-setup');
+      settings.title='Configurar ARCA';settings.setAttribute('aria-label',settings.title);
+      get('arca').append(settings);
       const manage=action('Cuentas excluidas','bank',()=>accounts(),'fa-manage');
       manage.title='Cuentas excluidas';manage.setAttribute('aria-label',manage.title);
       get('accounts').append(manage);
@@ -395,6 +427,7 @@
         saved?'Última actualización · '+stamp(saved):'Transferencias recibidas · Último mes';
       const refresh=get('refresh').firstElementChild;
       refresh.disabled=reading||saving;
+      get('arca').firstElementChild.disabled=reading||saving||api.masked()||!arca;
       get('accounts').firstElementChild.disabled=api.masked()||saving;
       const notice=get('notice');
       notice.replaceChildren();
@@ -410,10 +443,19 @@
         }
       }else if(sourceIssue){
         notice.append(create('span','',sourceIssue));
-      }else if(omitted){
+      }
+      if(!problem && omitted){
         notice.append(create('span','',omitted===1?'Un movimiento no se pudo identificar y quedó fuera del panel.':omitted+' movimientos no se pudieron identificar y quedaron fuera del panel.'),link('Revisar Actividad',activity));
       }
       const book=api.read();
+      const reserved=book?.entries?.find(r=>r.arca?.state==='reserved');
+      if(reserved&&!reading&&!saving&&!api.masked()){
+        notice.hidden=false;
+        const show=action('Ver ingreso','',()=>{
+          month=reserved.date.slice(0,7);tab='selected';query=get('q').value='';page=1;update();
+        },'fa-return');
+        notice.append(create('span','','Hay una autorización por verificar del '+reserved.date.split('-').reverse().join('/')+'. Use Consultar antes de emitir otra factura.'),show);
+      }
       if(!reading&&!api.masked()&&(book?.entries?.some(needsDateFix)||needsDateFix(book?.ownHead))){
         notice.hidden=false;
         const fix=action('Corregir fechas','',fixDates,'fa-return');
@@ -434,7 +476,7 @@
         const exclude=action('Excluir cuenta','',()=>accounts(row),'fa-exclude');
         exclude.disabled=saving;
         exclude.setAttribute('aria-label','Excluir cuenta de '+name);
-        caption.append(exclude);
+        if(!row.arca)caption.append(exclude);
         if(source?.doc){
           documentCell.append(create('small','',source.docType),create('span','',formatDoc(source.doc)));
         }else{
@@ -442,6 +484,12 @@
           documentCell.title='Documento de origen no disponible';
         }
       }else documentCell.textContent='••••••';
+      if(!api.masked()&&row.arca?.invoice){
+        const i=row.arca.invoice;
+        const detail=row.arca.state==='approved'?window.CyAArca.label(i)+' · CAE '+i.cae:'Autorización por verificar · '+window.CyAArca.label(i);
+        sender.append(create('span','fa-fiscal',detail));
+        if(i.recipient.name!==name)sender.append(create('span','fa-receiver','Para '+i.recipient.name));
+      }
       sender.append(caption);
       const buttons=create('div','fa-actions');
       const add=(status,label,glyph,cl)=>{
@@ -450,7 +498,21 @@
         b.setAttribute('aria-label',label+' · '+name+' · '+row.time);
         buttons.append(b);
       };
-      if(row.status==='pending'){
+      if(row.arca?.state==='approved'){
+        if(!api.masked()){
+          const download=action('Descargar PDF','',()=>{
+            if(api.ready()&&!api.masked()&&!window.CyAArca.download(row.arca.invoice))api.toast('No se pudo generar el PDF. Revise los datos de autorización.','error');
+          },'fa-download');
+          download.title='Descargar factura '+window.CyAArca.label(row.arca.invoice);
+          buttons.append(download);
+        }
+      }else if(row.status==='selected'){
+        const review=action(row.arca?'Consultar':'Facturar','',e=>arca?.open(e,row.id),'fa-issue');
+        review.title=row.arca?'Consultar sin volver a emitir':'Revisar destinatario y fechas antes de emitir';
+        review.disabled=!arca||saving||reading||api.masked();
+        buttons.append(review);
+        if(!row.arca){add('pending','Desmarcar','back','fa-return');buttons.lastChild.title='Desmarcar'}
+      }else if(row.status==='pending'){
         add('selected','Elegir','check','fa-choose');
         add('ignored','Omitir','','fa-skip');
       }else add('pending',row.status==='ignored'?'Recuperar':'Desmarcar','back','fa-return');
@@ -463,13 +525,13 @@
     function renderList(){
       const all=visible(), search=fold(query), documentQuery=/^[.0-9\s-]+$/.test(search)?digits(search):'';
       const matches=all.filter(r=>(!month||r.date.startsWith(month))&&
-        (!search||fold(r.name+' '+(r.source?.bank||'')).includes(search)||
+        (!search||fold(r.name+' '+(r.source?.bank||'')+' '+(r.arca?.invoice?.recipient?.name||'')).includes(search)||
           (documentQuery&&r.source?.doc?.includes(documentQuery))));
       for(const b of get('filters').children){
         b.setAttribute('aria-pressed',String(b.dataset.status===tab));
         b.disabled=saving;
       }
-      const selected=matches.filter(r=>r.status===tab).sort((a,b)=>b.date.localeCompare(a.date)||b.time.localeCompare(a.time)||a.id.localeCompare(b.id));
+      const selected=matches.filter(r=>r.status===tab).sort((a,b)=>Number(b.arca?.state==='reserved')-Number(a.arca?.state==='reserved')||b.date.localeCompare(a.date)||b.time.localeCompare(a.time)||a.id.localeCompare(b.id));
       const n=selected.length, summary=get('summary'), list=get('list');
       summary.replaceChildren();list.replaceChildren();
       const title=create('div','fa-count');
@@ -487,6 +549,7 @@
         const texts=search?['Sin resultados','Pruebe con otro remitente o período.']:
           reading?['Consultando transferencias','Se mostrarán al completar la lectura.']:
           month&&all.some(r=>r.status===tab)?['Sin movimientos este mes','Puede consultar los ingresos de otros meses.']:
+          tab==='invoiced'?['Sin facturas emitidas','Cuando ARCA autorice una factura, podrá descargarla aquí.']:
           tab==='ignored'?['Sin omisiones','Puede recuperar los movimientos que omita.']:
           tab==='selected'?['Sin transferencias elegidas','Use Elegir en Pendientes para preparar la selección.']:
           !all.length&&!checked?['Sin transferencias guardadas','Pulse Actualizar para consultar los ingresos de Mercado Pago.']:
@@ -516,14 +579,18 @@
       const select=get('month');
       select.replaceChildren(new Option('Todos los meses',''),...periods.map(m=>new Option(api.monthName(m,host.clientWidth>=530).replace(' de ',' '),m)));
       select.value=month;
-      if(api.masked())get('q').value=query='';
+      if(api.masked()){
+        get('q').value=query='';
+        host.querySelector('dialog.fa-rules')?.remove();
+      }
+      if(api.masked())arca?.reset();
       get('q').disabled=api.masked();
       renderStatus();renderList();
     }
     async function move(id,status){
       if(!api.ready() || saving || !Object.hasOwn(filters,status))return;
       const token=epoch, before=api.read();
-      if(!before?.entries.some(r=>r.id===id))return;
+      if(status==='invoiced'||!before?.entries.some(r=>r.id===id&&!r.arca&&r.status!=='invoiced'))return;
       saving=true;update();
       try{
         const entries=before.entries.map(r=>r.id===id?{...r,status}:r);
@@ -575,7 +642,7 @@
       await apply(await read(plan),token,new Set(plan.pending.map(r=>r.id)));
     }
     function reset(){
-      epoch++;clearTimeout(waitTimer);
+      arca?.reset();epoch++;clearTimeout(waitTimer);
       reading=saving=false;checked=omitted=0;tab='pending';month=currentMonth();sourceIssue=query=problem='';page=1;
       host.replaceChildren();
     }
