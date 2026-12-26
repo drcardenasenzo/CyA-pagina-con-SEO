@@ -81,9 +81,10 @@
   // Hasta 1.3 Actividad aportaba un día UTC y una hora de Buenos Aires
   // (UTC−3). Solo de 21:00 a 23:59 difieren. La marca acompaña a la
   // operación, incluso si un gestor antiguo agrega filas al mismo libro.
+  const needsDateFix=row=>row && row.time>='21:00' && row.dateAR!==true;
   function localTime(row,local=false){
     if(!validTime(row))throw Error('format');
-    if(row.time<'21:00'||row.dateAR===true)return row;
+    if(!needsDateFix(row))return row;
     return {...row,date:local?row.date:shiftDay(row.date,-1),dateAR:true};
   }
   function localBook(book){
@@ -362,6 +363,30 @@
       get('month').onchange=e=>{month=e.target.value;page=1;renderList()};
       host.querySelector('.fa-bottom').append(link('Ver Actividad',activity));
     }
+    // Los datos ya guardados se pueden corregir sin abrir Mercado Pago.
+    async function fixDates(event){
+      if(!event?.isTrusted||host.hidden||!host.contains(event.currentTarget)||
+         !api.ready()||api.masked()||reading||saving)return;
+      if(api.busy())return api.toast('Termine la edición en curso y vuelva a intentarlo.','error');
+      const token=epoch, before=api.read();
+      try{
+        const fixed=localBook(before);
+        if(fixed===before)return;
+        saving=true;update();
+        if(!await api.save({...fixed,updated:Date.now()}))throw Error('save');
+        if(token===epoch){
+          problem='';
+          api.toast('Fechas de las transferencias corregidas.');
+        }
+      }catch(e){
+        if(token===epoch){
+          problem=e.message==='format'?'format':'save';
+          api.toast(help[problem],'error');
+        }
+      }finally{
+        if(token===epoch){saving=false;update()}
+      }
+    }
     function renderStatus(){
       const saved=api.read()?.updated;
       host.dataset.sync=reading?'reading':problem?'issue':checked?'done':'idle';
@@ -387,6 +412,13 @@
         notice.append(create('span','',sourceIssue));
       }else if(omitted){
         notice.append(create('span','',omitted===1?'Un movimiento no se pudo identificar y quedó fuera del panel.':omitted+' movimientos no se pudieron identificar y quedaron fuera del panel.'),link('Revisar Actividad',activity));
+      }
+      const book=api.read();
+      if(!reading&&!api.masked()&&(book?.entries?.some(needsDateFix)||needsDateFix(book?.ownHead))){
+        notice.hidden=false;
+        const fix=action('Corregir fechas','',fixDates,'fa-return');
+        fix.disabled=saving;
+        notice.append(create('span','','Hay transferencias nocturnas con la fecha del día siguiente. Puede ajustarlas a la hora argentina sin consultar Mercado Pago.'),fix);
       }
     }
     function movement(row){
