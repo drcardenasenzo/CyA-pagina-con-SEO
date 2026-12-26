@@ -1,0 +1,116 @@
+/* Navegación entre índices y búsqueda local por título o referencia. */
+.cya-library {
+  --ink: #0b2444;
+  --gold: #865c1b;
+  color: var(--ink);
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: .85rem 1rem;
+  align-items: start;
+  margin: 0 0 2rem;
+  width: 100%;
+  font: 400 1rem/1.48 Arial, sans-serif;
+  text-align: left;
+}
+.cya-library [hidden] { display: none !important; }
+.cya-library :is(button,a,summary,input) { margin: 0; font: inherit; letter-spacing: normal; text-transform: none; }
+.cya-library .cya-lookup {
+  border: 1px solid #aab1ba;
+  border-radius: .45rem;
+  display: flex;
+  align-items: center;
+  min-height: 3.1rem;
+  padding: 0 .35rem 0 1rem;
+  gap: .7rem;
+  background: white;
+}
+.cya-library .cya-lookup:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
+.cya-library .cya-lookup input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 2.95rem;
+  padding: 0;
+  outline: none;
+  border: none;
+  box-shadow: none;
+  color: var(--ink);
+  background: transparent;
+  appearance: none;
+  font-size: 16px;
+}
+.cya-library input::placeholder { color: #515c6b; opacity: 1; }
+.cya-library input::-webkit-search-cancel-button { display:none; }
+.cya-library svg { flex: none; }
+.cya-library button.cya-clear {
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: grid;
+  min-width: 44px;
+  min-height: 44px;
+  place-items: center;
+  padding: 0;
+}
+.cya-library details.cya-topics:not([open]) { align-self: stretch; }
+.cya-library details.cya-topics[open], .cya-library .cya-lookup[hidden] + details, .cya-library #cya-results { grid-column: 1 / -1; }
+.cya-library:has(details[open]) .cya-lookup { grid-column: 1 / -1; }
+.cya-library .cya-topics summary {
+  display: flex;
+  gap: 1.4rem;
+  color: var(--ink);
+  justify-content: space-between;
+  align-items: center;
+  background-color: #f9f6ef;
+  border: 1px solid #d8c9ad;
+  min-height: 3.1rem;
+  padding: .6rem 1rem;
+  border-radius: .45rem;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.cya-library summary::-webkit-details-marker { display:none; }
+.cya-library .cya-topics summary::after {
+  content: "";
+  width: .48rem;
+  height: .48rem;
+  transform: translateY(-.14rem) rotate(45deg);
+  border: solid var(--gold);
+  border-width: 0 2px 2px 0;
+  margin-right: .2rem;
+}
+.cya-library .cya-topics[open] summary::after { transform: rotate(225deg); }
+.cya-library .cya-topics nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr));
+  padding-top: .6rem;
+  gap: .1rem 1.6rem;
+}
+.cya-library nav a, .cya-library #cya-results li a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  min-height: 46px;
+  color: var(--ink);
+  padding: .66rem .15rem;
+  text-decoration: none;
+  border-bottom: 1px solid #dfd9d0;
+  overflow-wrap: anywhere;
+}
+.cya-library nav a::after { content: '→'; color: var(--gold); }
+.cya-library nav a:hover, .cya-library #cya-results li a:hover { color: var(--gold); text-decoration: underline; text-underline-offset: .2rem; }
+.cya-library #cya-results { padding: 1rem 0 1.4rem; border-bottom: 2px solid #bc9147; }
+.cya-library #cya-results p { font: 600 .96rem/1.5 Arial,sans-serif; margin: 0; color: var(--secondary,#4b5665); }
+.cya-library #cya-results ul { list-style: none; margin: .3rem 0; padding: 0; }
+.cya-library #cya-results li { list-style: none; margin: 0; padding: 0; }
+.cya-library #cya-results small { flex-shrink: 0; color: var(--gold); font-size: .85rem; }
+.cya-library #cya-results button { border: 0; color: var(--ink); background: none; min-height: 44px; font-weight: 600; text-decoration: underline; cursor: pointer; text-underline-offset: .19rem; padding: .6rem 0; }
+.cya-library :is(button,a,summary):focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+@media(max-width:640px) {
+  .cya-library { grid-template-columns: minmax(0,1fr); gap: .65rem; }
+  .cya-library .cya-topics summary { font-size: .96rem; }
+  .cya-library #cya-results li a { align-items: start; flex-direction: column; gap: .2rem; }
+}

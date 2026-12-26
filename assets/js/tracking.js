@@ -156,7 +156,7 @@
     const refs = [...new Set(input.value.toUpperCase().match(/\b(?:FAM|SALUD|ARCA|TRAB|CONC|CONS|PATR|PENAL|PREV|ART|TRANS|EN|LAB|TRAM)-\d{3,5}\b/g) || [])].slice(0,2);
     if (!refs.length) return;
     try {
-      dictionary ||= fetch('/assets/js/article-refs.json?v=20261226-consultas').then(response => {
+      dictionary ||= fetch('/assets/js/article-refs.json?v=20261226-lectura').then(response => {
         if (!response.ok) throw new Error('refs');
         return response.json();
       });

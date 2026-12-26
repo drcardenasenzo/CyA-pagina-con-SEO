@@ -38,7 +38,8 @@
             contentUrl:new URL(story.video, collection.url).href, uploadDate,
             duration:story.duration, inLanguage, publisher},
           {'@type':'Article', '@id':url + '#articulo', mainEntityOfPage:url, url,
-            headline:name, image, datePublished:uploadDate, inLanguage, description,
+            headline:name, image:new URL(story.shareImage, collection.url).href,
+            datePublished:story.published, dateModified:story.modified, inLanguage, description,
             articleSection:story.category, author:publisher, publisher, video:{'@id':videoId}},
           {'@type':'BreadcrumbList', itemListElement:[
             {'@type':'ListItem', position:1, name:'Historias', item:collection.url},
@@ -66,7 +67,31 @@
     $('meta[property="og:type"]').content = story ? 'article' : 'website';
     $('meta[property="og:title"]').content = title;
     $('meta[property="og:description"]').content = description;
-    $('meta[property="og:image"]').content = 'https://www.cardenasyasociados.com.ar' + (story || stories[0]).image;
+    const picture = 'https://www.cardenasyasociados.com.ar' +
+      (story ? story.shareImage : stories[0].image);
+    const alt = story ? (story.ldName || plain(story.title)) : rootTitle;
+    const setEntry = (prop, key, value) => {
+      let entry = document.head.querySelector('meta['+prop+'="'+key+'"]');
+      if (!value) {
+        entry?.remove();
+        return;
+      }
+      if (!entry) {
+        entry = document.createElement('meta');
+        entry.setAttribute(prop, key);
+        document.head.appendChild(entry);
+      }
+      entry.content = String(value);
+    };
+    const info = {image:picture, 'image:alt':alt, 'image:width':story ? 1200 : 450,
+      'image:height':story ? 630 : 800, 'image:type':story ? 'image/jpeg' : 'image/webp'};
+    for (const [key,value] of Object.entries(info)) setEntry('property', 'og:'+key, value);
+    for (const [key,value] of Object.entries({title,description,image:picture,'image:alt':alt})) {
+      setEntry('name', 'twitter:'+key, value);
+    }
+    setEntry('property','article:section', story?.category);
+    setEntry('property','article:published_time', story?.published);
+    setEntry('property','article:modified_time', story?.modified);
     updateStoryGraph(story, url);
   }
   function loadText(story) {

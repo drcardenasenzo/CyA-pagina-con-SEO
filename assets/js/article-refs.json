@@ -6478,5 +6478,405 @@
  "LAB-236": [
   "/laboral-empleadores/articulos/acta-inspeccion-laboral-caba-multa/",
   "Me dejaron un acta de inspección laboral en el local. ¿Ya es una multa?"
+ ],
+ "FAM-391": [
+  "/articulos/encontre-testamento-escrito-mano-olografo/",
+  "Encontré un testamento escrito a mano en casa. ¿Dónde lo presento?"
+ ],
+ "FAM-392": [
+  "/articulos/dos-testamentos-distintas-fechas-cual-vale/",
+  "Hay dos testamentos de distintas fechas. ¿Qué pasa con el primero?"
+ ],
+ "FAM-393": [
+  "/articulos/legado-departamento-testamento-pedir-entrega/",
+  "Me dejaron un departamento por testamento. ¿Quién tiene que entregármelo?"
+ ],
+ "FAM-394": [
+  "/articulos/donacion-casa-hermano-colacion-herencia/",
+  "Mi madre le donó una casa a mi hermano. ¿Se descuenta de su herencia?"
+ ],
+ "FAM-395": [
+  "/articulos/mejora-herencia-hijo-discapacidad-testamento/",
+  "¿Puedo dejarle una parte mayor de mi herencia a un hijo con discapacidad?"
+ ],
+ "FAM-396": [
+  "/articulos/testamento-sin-hijos-puedo-dejar-todo-amigo/",
+  "No tengo hijos. ¿Puedo dejarle todo a un amigo por testamento?"
+ ],
+ "FAM-397": [
+  "/articulos/herencia-sin-hijos-conyuge-padres-gananciales/",
+  "Murió mi esposo sin hijos y viven sus padres. ¿Cómo se divide la casa?"
+ ],
+ "FAM-398": [
+  "/articulos/herencia-entre-hermanos-y-medios-hermanos/",
+  "¿Un medio hermano hereda lo mismo que un hermano de padre y madre?"
+ ],
+ "FAM-399": [
+  "/articulos/herencia-tio-sin-hijos-sobrinos-hermanos/",
+  "Murió mi tía y mi papá ya había fallecido. ¿Puedo heredar junto a mis tíos?"
+ ],
+ "FAM-400": [
+  "/articulos/viuda-derecho-habitacion-vitalicio-hogar-conyugal/",
+  "Los hijos de mi esposo quieren vender la casa. ¿Puedo seguir viviendo ahí?"
+ ],
+ "FAM-401": [
+  "/articulos/fallecio-conviviente-seguir-viviendo-casa-dos-anos/",
+  "Falleció mi pareja y sus hijos me piden la casa. ¿Cuánto tiempo tengo?"
+ ],
+ "FAM-402": [
+  "/articulos/heredero-muere-sin-aceptar-ni-renunciar-herencia/",
+  "Mi papá murió sin aceptar la herencia de mi abuelo. ¿Quién decide ahora?"
+ ],
+ "FAM-403": [
+  "/articulos/intimacion-judicial-aceptar-renunciar-herencia-plazo/",
+  "Me intimaron a aceptar o renunciar a una herencia. ¿Qué pasa si no contesto?"
+ ],
+ "FAM-404": [
+  "/articulos/pague-gastos-funerarios-aceptacion-tacita-herencia/",
+  "Pagué el sepelio y entré en la casa. ¿Ya acepté la herencia?"
+ ],
+ "FAM-405": [
+  "/articulos/excluir-heredero-indignidad-maltrato-grave-plazo/",
+  "¿Se puede excluir de la herencia a un hijo que maltrató a su madre?"
+ ],
+ "FAM-406": [
+  "/articulos/caja-seguridad-banco-fallecido-apertura-inventario/",
+  "Mi padre tenía una caja de seguridad. ¿Cómo se abre en la sucesión?"
+ ],
+ "FAM-407": [
+  "/articulos/revocar-poder-sucesion-venta-inmueble-desde-exterior/",
+  "Vivo afuera y quiero revocar el poder para vender la casa heredada"
+ ],
+ "FAM-408": [
+  "/articulos/sucesion-ultimo-domicilio-exterior-inmueble-argentina/",
+  "Mi madre vivía en otro país y dejó un departamento en Buenos Aires. ¿Dónde hago la sucesión?"
+ ],
+ "FAM-409": [
+  "/articulos/testamento-hecho-en-extranjero-validez-argentina/",
+  "¿Vale en Argentina un testamento firmado en el extranjero?"
+ ],
+ "FAM-410": [
+  "/articulos/alquilar-casa-heredada-antes-particion-firmas/",
+  "¿Puede un heredero alquilar la casa sin que firmen los demás?"
+ ],
+ "FAM-411": [
+  "/articulos/particion-privada-herencia-acuerdo-herederos/",
+  "Todos estamos de acuerdo. ¿Podemos repartir la herencia en forma privada?"
+ ],
+ "FAM-412": [
+  "/articulos/quedarme-casa-heredada-compensar-hermanos-dinero/",
+  "Quiero quedarme con la casa heredada y pagarles su parte a mis hermanos"
+ ],
+ "FAM-413": [
+  "/articulos/licitacion-hereditaria-dos-herederos-quieren-misma-casa/",
+  "Dos hermanos queremos la misma casa. ¿Cómo funciona la licitación hereditaria?"
+ ],
+ "FAM-414": [
+  "/articulos/heredar-negocio-familiar-atribucion-preferencial/",
+  "Armé el negocio con mi padre. ¿Puedo pedir que me lo adjudiquen en la sucesión?"
+ ],
+ "FAM-415": [
+  "/articulos/murio-deudor-presentar-credito-legitimo-abono-sucesion/",
+  "Murió la persona que me debía dinero. ¿Cómo presento mi crédito en la sucesión?"
+ ],
+ "FAM-416": [
+  "/articulos/heredero-oculto-bienes-inventario-sancion/",
+  "Un heredero escondió bienes de la sucesión. ¿Puede perder su parte?"
+ ],
+ "FAM-417": [
+  "/articulos/inventario-sucesion-denuncia-bienes-plazo-acreedor/",
+  "¿Alcanza con denunciar los bienes de la sucesión o hay que hacer inventario?"
+ ],
+ "FAM-418": [
+  "/articulos/mercaderia-perecedera-negocio-fallecido-venta-urgente/",
+  "Murió el dueño del negocio. ¿Quién puede vender la mercadería que se vence?"
+ ],
+ "FAM-419": [
+  "/articulos/testamento-prohibe-dividir-herencia-diez-anos/",
+  "El testamento dice que no podemos dividir la herencia durante veinte años. ¿Es válido?"
+ ],
+ "FAM-420": [
+  "/articulos/herencia-vacante-aparece-familiar-despues/",
+  "Declararon vacante la herencia de un familiar. ¿Todavía puedo presentarme?"
+ ],
+ "PATR-025": [
+  "/patrimonial/articulos/propietario-no-recibe-llaves-consignacion-judicial/",
+  "El dueño no me recibe las llaves hasta que pinte. ¿Me sigue corriendo el alquiler?"
+ ],
+ "PATR-026": [
+  "/patrimonial/articulos/venden-departamento-alquilado-inquilino-plazo/",
+  "El dueño vende el departamento que alquilo. ¿Me tengo que ir?"
+ ],
+ "PATR-027": [
+  "/patrimonial/articulos/fallecio-inquilino-continuar-alquiler-trato-familiar/",
+  "Falleció el titular del alquiler. ¿Puedo seguir viviendo en el departamento?"
+ ],
+ "PATR-028": [
+  "/patrimonial/articulos/humedad-alquiler-reparacion-urgente-dueno-no-responde/",
+  "Hay una filtración en el departamento que alquilo y el dueño no responde"
+ ],
+ "PATR-029": [
+  "/patrimonial/articulos/inquilino-expensas-cambio-ascensor-extraordinarias/",
+  "Cambian el ascensor y lo cobran como expensa ordinaria. ¿Le toca al inquilino?"
+ ],
+ "PATR-030": [
+  "/patrimonial/articulos/garante-alquiler-renovacion-sin-firma-fiador/",
+  "Fui garante de un alquiler que se renovó sin mi firma. ¿Pueden cobrarme?"
+ ],
+ "PATR-031": [
+  "/patrimonial/articulos/subalquilar-habitacion-departamento-permiso-propietario/",
+  "¿Puedo subalquilar una habitación sin que el dueño firme otro contrato?"
+ ],
+ "PATR-032": [
+  "/patrimonial/articulos/alquiler-local-comercial-habilitacion-rechazada/",
+  "Alquilé un local y no puedo habilitarlo para mi actividad. ¿Puedo salir del contrato?"
+ ],
+ "PATR-033": [
+  "/patrimonial/articulos/alquiler-vivienda-inhabitable-incendio-pagar/",
+  "Un incendio dejó inhabitable el departamento. ¿Tengo que seguir pagando?"
+ ],
+ "PATR-034": [
+  "/patrimonial/articulos/preste-casa-familiar-no-devuelve-comodato/",
+  "Le presté mi casa a un familiar y ahora no me la devuelve. ¿Cómo la recupero?"
+ ],
+ "PATR-035": [
+  "/patrimonial/articulos/demanda-desalojo-antes-vencimiento-condena-futuro-caba/",
+  "¿Puedo iniciar el desalojo antes de que venza el contrato en CABA?"
+ ],
+ "PATR-036": [
+  "/patrimonial/articulos/inquilino-abandono-departamento-no-entrego-llaves/",
+  "El inquilino se fue sin devolver las llaves. ¿Puedo recuperar el departamento?"
+ ],
+ "PATR-037": [
+  "/patrimonial/articulos/boleto-anterior-embargo-vendedor-prioridad-comprador/",
+  "Firmé el boleto y después embargaron al vendedor. ¿Puedo escriturar?"
+ ],
+ "PATR-038": [
+  "/patrimonial/articulos/humedad-oculta-despues-comprar-casa-reclamo/",
+  "Compré una casa recién pintada y apareció humedad. ¿Cómo reclamo?"
+ ],
+ "PATR-039": [
+  "/patrimonial/articulos/terreno-menos-metros-boleto-diferencia-superficie/",
+  "El terreno tiene menos metros que los del boleto. ¿Puedo pedir una rebaja?"
+ ],
+ "PATR-040": [
+  "/patrimonial/articulos/vender-casa-usufructo-vitalicio-nuda-propiedad/",
+  "Mi mamá se reservó el usufructo vitalicio. ¿Puedo vender la casa?"
+ ],
+ "PATR-041": [
+  "/patrimonial/articulos/vender-vivienda-familiar-propia-asentimiento-conyuge/",
+  "La casa es mía desde antes de casarme. ¿Necesito la firma de mi cónyuge para vender?"
+ ],
+ "PATR-042": [
+  "/patrimonial/articulos/comprar-casa-afectada-proteccion-vivienda-bien-de-familia/",
+  "La casa que quiero comprar figura como bien de familia. ¿Se puede vender?"
+ ],
+ "PATR-043": [
+  "/patrimonial/articulos/comprar-cochera-separada-unidad-complementaria/",
+  "Me venden una cochera sin departamento. ¿Se puede escriturar por separado?"
+ ],
+ "PATR-044": [
+  "/patrimonial/articulos/compre-mitad-terreno-condominio-dividir-parte-fisica/",
+  "Compré el 50 % de un terreno. ¿Puedo quedarme con la parte del fondo?"
+ ],
+ "PATR-045": [
+  "/patrimonial/articulos/preste-dinero-transferencia-sin-contrato-recuperar/",
+  "Presté dinero por transferencia y no firmamos nada. ¿Cómo lo reclamo?"
+ ],
+ "PATR-046": [
+  "/patrimonial/articulos/reconocimiento-deuda-cuotas-como-documentar/",
+  "Me ofrecen firmar un reconocimiento de deuda en cuotas. ¿Qué debe decir?"
+ ],
+ "PATR-047": [
+  "/patrimonial/articulos/pago-parcial-deuda-imputacion-capital-intereses/",
+  "Me hicieron un pago parcial. ¿Lo descuento del capital o de los intereses?"
+ ],
+ "PATR-048": [
+  "/patrimonial/articulos/fiador-solidario-principal-pagador-diferencia-reclamo/",
+  "Firmé como principal pagador. ¿Pueden reclamarme antes que al deudor?"
+ ],
+ "PATR-049": [
+  "/patrimonial/articulos/carta-documento-prescripcion-deuda-suspende-interrumpe/",
+  "Mandé una carta documento por una deuda. ¿Empezó de nuevo la prescripción?"
+ ],
+ "PATR-050": [
+  "/patrimonial/articulos/embargo-cuenta-bancaria-juicio-ejecutivo-caba-defensas/",
+  "Me embargaron la cuenta por un juicio ejecutivo que no conocía. ¿Qué hago?"
+ ],
+ "PATR-051": [
+  "/patrimonial/articulos/pague-pagare-no-me-devuelven-original/",
+  "Ya pagué el pagaré y no me devuelven el original. ¿Qué riesgo tengo?"
+ ],
+ "PATR-052": [
+  "/patrimonial/articulos/filtracion-terraza-consorcio-no-repara-caba/",
+  "Se filtra agua de la terraza y el consorcio no responde. ¿A quién reclamo?"
+ ],
+ "PATR-053": [
+  "/patrimonial/articulos/impugnar-asamblea-consorcio-plazo-treinta-dias/",
+  "La asamblea del consorcio aprobó una obra sin avisar. ¿Puedo impugnarla?"
+ ],
+ "PATR-054": [
+  "/patrimonial/articulos/compre-departamento-expensas-impagas-dueno-anterior/",
+  "Compré un departamento y aparecen expensas del dueño anterior. ¿Quién paga?"
+ ],
+ "CONS-061": [
+  "/defensa-consumidor/articulos/denuncia-siniestro-fuera-plazo-tres-dias-seguro/",
+  "Denuncié el siniestro después de tres días. ¿El seguro puede rechazarlo?"
+ ],
+ "CONS-062": [
+  "/defensa-consumidor/articulos/aseguradora-pide-documentacion-plazo-treinta-dias/",
+  "El seguro vuelve a pedirme papeles. ¿Cuándo tiene que contestar?"
+ ],
+ "CONS-063": [
+  "/defensa-consumidor/articulos/granizo-auto-franquicia-tope-por-evento-seguro/",
+  "El granizo abolló el auto y el seguro cubre solo una parte. ¿Está bien la cuenta?"
+ ],
+ "CONS-064": [
+  "/defensa-consumidor/articulos/seguro-hogar-infraseguro-regla-proporcional/",
+  "El arreglo cuesta menos que mi suma asegurada. ¿Por qué me aplican infraseguro?"
+ ],
+ "CONS-065": [
+  "/defensa-consumidor/articulos/seguro-vida-sin-beneficiario-herederos-declaratoria/",
+  "Mi padre tenía seguro de vida y no figura beneficiario. ¿Quién cobra?"
+ ],
+ "CONS-066": [
+  "/defensa-consumidor/articulos/seguro-vida-expareja-cambio-beneficiario/",
+  "En el seguro de vida sigue figurando mi ex. ¿El divorcio cambia al beneficiario?"
+ ],
+ "CONS-067": [
+  "/defensa-consumidor/articulos/aparecio-auto-robado-antes-cobrar-seguro/",
+  "Apareció mi auto robado antes de cobrar el seguro. ¿Qué hago ahora?"
+ ],
+ "CONS-068": [
+  "/defensa-consumidor/articulos/choque-auto-prestado-conductor-autorizado-seguro/",
+  "Le presté el auto a mi hija y chocó. ¿El seguro la cubre aunque no sea titular?"
+ ],
+ "PATR-055": [
+  "/patrimonial/articulos/auto-usado-particular-motor-roto-vicio-oculto/",
+  "Le compré un auto usado a un particular y se rompió el motor. ¿Puedo reclamar?"
+ ],
+ "CONS-069": [
+  "/defensa-consumidor/articulos/impugnar-resumen-tarjeta-credito-consumo-duplicado/",
+  "El mismo consumo aparece dos veces en la tarjeta. ¿Cómo impugno el resumen?"
+ ],
+ "CONS-070": [
+  "/defensa-consumidor/articulos/reserva-auto-internet-arrepentimiento-concesionaria/",
+  "Reservé un auto por internet. ¿Puedo arrepentirme y pedir la devolución?"
+ ],
+ "CONS-071": [
+  "/defensa-consumidor/articulos/departamento-pozo-entregado-sin-escritura-desarrolladora/",
+  "Ya vivo en el departamento que compré en pozo. ¿Qué hago si no me escrituran?"
+ ],
+ "CONS-072": [
+  "/defensa-consumidor/articulos/comprar-departamento-pozo-cesion-boleto-fideicomiso/",
+  "Me ofrecen un departamento en pozo por cesión. ¿Qué estoy comprando?"
+ ],
+ "CONS-073": [
+  "/defensa-consumidor/articulos/taller-auto-reparaciones-no-autorizadas-presupuesto/",
+  "El taller hizo arreglos que no autoricé y no me entrega el auto. ¿Qué puedo hacer?"
+ ],
+ "CONS-074": [
+  "/defensa-consumidor/articulos/auto-volvio-fallar-garantia-tiempo-taller/",
+  "El auto volvió a fallar y dicen que venció la garantía mientras estaba en el taller"
+ ],
+ "TRANS-021": [
+  "/accidentes-transito/articulos/pedir-conservar-videos-camaras-choque-caba/",
+  "¿Cómo pido que conserven el video de un choque en CABA?"
+ ],
+ "TRANS-022": [
+  "/accidentes-transito/articulos/lesiones-pasajero-auto-amigo-transporte-gratuito/",
+  "Me lastimé en el auto de un amigo. ¿Puedo reclamar aunque viajaba gratis?"
+ ],
+ "TRANS-023": [
+  "/accidentes-transito/articulos/atropello-vereda-auto-sale-garaje-caba/",
+  "Me atropelló un auto que salía de un garaje mientras caminaba por la vereda"
+ ],
+ "TRANS-024": [
+  "/accidentes-transito/articulos/vendi-auto-sin-transferir-choque-denuncia-venta/",
+  "Vendí el auto, nunca lo transfirieron y ahora me reclaman por un choque"
+ ],
+ "TRANS-025": [
+  "/accidentes-transito/articulos/indemnizacion-accidente-transito-hijo-menor-acuerdo-seguro/",
+  "Mi hijo menor se lesionó en un choque. ¿Puedo firmar el acuerdo del seguro?"
+ ],
+ "TRANS-026": [
+  "/accidentes-transito/articulos/lucro-cesante-trabajador-independiente-choque/",
+  "Trabajo por mi cuenta y perdí varios encargos por un choque. ¿Cómo lo pruebo?"
+ ],
+ "TRANS-027": [
+  "/accidentes-transito/articulos/gastos-farmacia-traslados-accidente-sin-facturas/",
+  "Perdí los tickets de farmacia y de los viajes por el choque. ¿Igual puedo reclamarlos?"
+ ],
+ "TRANS-028": [
+  "/accidentes-transito/articulos/cicatriz-cara-accidente-transito-indemnizacion/",
+  "Me quedó una cicatriz en la cara por el choque. ¿Cómo se evalúa el daño?"
+ ],
+ "TRANS-029": [
+  "/accidentes-transito/articulos/incapacidad-accidente-tareas-domesticas-sin-empleo/",
+  "Me ocupaba de la casa y no tenía sueldo. ¿Cómo se calcula mi incapacidad?"
+ ],
+ "TRANS-030": [
+  "/accidentes-transito/articulos/lesiones-acompanante-moto-casco-accidente/",
+  "Iba de acompañante en una moto y me lesioné. ¿Contra quién puedo reclamar?"
+ ],
+ "TRANS-031": [
+  "/accidentes-transito/articulos/choque-semaforo-ambos-dicen-verde-caba/",
+  "Los dos decimos que cruzamos en verde. ¿Cómo se prueba quién pasó en rojo?"
+ ],
+ "TRANS-032": [
+  "/accidentes-transito/articulos/colectivo-arranco-mientras-bajaba-pasajero/",
+  "El colectivo arrancó cuando todavía estaba bajando. ¿Cómo hago el reclamo?"
+ ],
+ "TRANS-033": [
+  "/accidentes-transito/articulos/acuerdo-seguro-solo-danos-materiales-reserva-lesiones/",
+  "Quiero cobrar el arreglo del auto y seguir reclamando por mis lesiones"
+ ],
+ "TRANS-034": [
+  "/accidentes-transito/articulos/causa-penal-choque-esperar-reclamo-civil/",
+  "Se abrió una causa penal por el choque. ¿Tengo que esperar para reclamar los daños?"
+ ],
+ "TRANS-035": [
+  "/accidentes-transito/articulos/limite-cobertura-seguro-insuficiente-lesiones-choque/",
+  "El seguro dice que llegó al límite de cobertura. ¿A quién reclamo la diferencia?"
+ ],
+ "FAM-421": [
+  "/articulos/banco-rechaza-sentencia-apoyo-tres-anos-revision/",
+  "El banco dice que la sentencia de apoyo venció a los tres años. ¿Qué hago?"
+ ],
+ "FAM-422": [
+  "/articulos/cambiar-persona-apoyo-judicial-fallecimiento-renuncia/",
+  "La persona que me asistía ya no puede hacerlo. ¿Cómo pido otro apoyo?"
+ ],
+ "FAM-423": [
+  "/articulos/vender-departamento-sentencia-capacidad-restringida-apoyo/",
+  "Tengo una sentencia de capacidad restringida. ¿Puedo vender mi departamento?"
+ ],
+ "FAM-424": [
+  "/articulos/directivas-medicas-anticipadas-como-dejar-voluntad/",
+  "Quiero dejar por escrito qué tratamientos acepto si no puedo decidir en el futuro"
+ ],
+ "FAM-425": [
+  "/articulos/designar-curador-anticipadamente-persona-confianza/",
+  "¿Puedo elegir hoy quién sería mi curador si algún día lo necesito?"
+ ],
+ "FAM-426": [
+  "/articulos/adoptado-conocer-origenes-acceso-expediente-adopcion/",
+  "Soy adoptado y quiero conocer mis orígenes. ¿Cómo accedo al expediente?"
+ ],
+ "FAM-427": [
+  "/articulos/convertir-adopcion-simple-plena-efectos/",
+  "Mi adopción fue simple. ¿Se puede convertir en plena y qué cambiaría?"
+ ],
+ "FAM-428": [
+  "/articulos/cambio-nombre-seudonimo-notorio-justos-motivos/",
+  "Hace años que todos me conocen por mi seudónimo. ¿Puedo cambiar mi nombre?"
+ ],
+ "FAM-429": [
+  "/articulos/usar-alquileres-departamento-hijo-menor-rentas/",
+  "Mi hijo menor heredó un departamento. ¿Podemos usar el alquiler para sus gastos?"
+ ],
+ "FAM-430": [
+  "/articulos/autorizacion-vender-inmueble-hijo-menor-comprar-otro/",
+  "Para mudarnos tenemos que vender la parte de mi hijo menor y comprar otra vivienda"
  ]
 }
