@@ -22,7 +22,12 @@ html[data-theme] body #app-container #canvas .wrap .page-head #appearance{displa
 @media(max-width:650px){
   html[data-theme] body #app-container #canvas .page-head:has(#client-actions:not([hidden]),#back-client:not([hidden])) #appearance #theme-switch{display:none!important}
   html[data-theme] body #app-container #canvas .page-head:has(#client-actions .cash-actions .period) #appearance{margin-left:auto}
-  html[data-theme] body #app-container #canvas.subpage .wrap .page-head:has(#client-more) #page-title{order:5;flex:0 0 100%;max-width:100%}
+  html[data-theme] body #app-container #canvas.subpage .wrap .page-head:has(#client-more) #page-title{order:5;flex:1 1 auto;max-width:100%}
+}
+@media(min-width:375px) and (max-width:425px){
+  html[data-theme] body #app-container #canvas.subpage .wrap .page-head:has(#client-more){gap:6px}
+  html[data-theme] body #app-container #canvas.subpage .wrap .page-head:has(#client-more) #back-client{padding-inline:12px}
+  html[data-theme] body #app-container #canvas.subpage .wrap .page-head:has(#client-more) #page-title{font-size:15px}
 }
 @media(max-width:374px){
   html[data-theme] body #app-container #canvas #appearance button.icon:not([hidden]){width:37px}
