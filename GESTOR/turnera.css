@@ -170,9 +170,9 @@ details p{padding:0 0 20px;color:var(--sub);line-height:1.55}
 .setting b{font-weight:530}.setting svg{color:var(--muted)}
 .setting span{font-size:.9rem;letter-spacing:-.012em;font-weight:430;margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
 .exception small{display:block;margin-top:3px}.exception b{font-weight:550}
-.switch{position:relative;width:47px;border-radius:20px;height:28px;min-height:28px;background:var(--toggle-off);display:flex;align-items:center;justify-content:flex-start;padding:3px;flex-shrink:0;transition:background-color .2s}
+.switch{position:relative;width:47px;border-radius:20px;height:28px;min-height:28px;background:var(--toggle-off,var(--rim));display:flex;align-items:center;justify-content:flex-start;padding:3px;flex-shrink:0;transition:background-color .2s}
 .switch::after{content:"";position:absolute;inset:-8px 0}
-.switch i{display:block;width:22px;height:22px;background:var(--on-ink);box-shadow:0 1px 4px #0002;border-radius:50%;transition:transform .2s var(--toggle-curve)}
+.switch i{display:block;width:22px;height:22px;background:var(--on-ink,var(--surface));box-shadow:0 1px 4px #0002;border-radius:50%;transition:transform .2s var(--toggle-curve,var(--curve))}
 .switch[aria-checked=true]{background:var(--ink)}.switch[aria-checked=true] i{transform:translateX(19px)}
 .settings .row{font-size:.91rem}.settings .info+.row{margin-top:13px}
 .settings .soft,.settings .primary{font-size:.94rem;min-height:44px}
@@ -473,8 +473,41 @@ dialog[open]{animation:arrive .25s var(--curve)}dialog::backdrop{background:#101
 .booking-search .found small{margin-top:4px}
 .booking-search .found svg{color:var(--muted)}
 #sheet .service .row strong{white-space:nowrap}
-@container turnera (max-width:370px){
+
+
+
+/* Navegación y edición de la agenda */
+.agenda-nav{display:flex;align-items:center;gap:10px}
+.agenda-nav .month-nav{flex:1;min-width:0;flex-wrap:wrap}
+.agenda-nav .soft{order:2;min-height:36px;font-size:.9rem;padding:7px 13px}
+.cell[aria-current=date] .num{box-shadow:inset 0 0 0 1px var(--ink)}
+.cell:focus-visible{outline-offset:-2px}
+#turnera-root[data-view=gestor] .calday:focus-visible,#turnera-root[data-view=gestor] .slot:focus-visible{outline-offset:1px}
+#turnera-root[data-view=gestor] .modal-body>p{overflow-wrap:anywhere}
+#turnera-root[data-view=gestor] .modal-body .row strong{min-width:0;text-align:right}
+#turnera-root[data-view=gestor] .modal-body .row span{min-width:0;overflow-wrap:anywhere}
+#turnera-root[data-view=gestor] .ranges input{scroll-margin-top:85px}
+#turnera-root[data-view=gestor] .ranges+small{display:block;line-height:1.4}
+.charges .bill .total{flex-wrap:wrap;row-gap:6px}
+.charges .outcome .row{flex-wrap:wrap;row-gap:4px}
+.charges .fee-selector .selectlike span{overflow-wrap:anywhere}
+@container turnera (max-width:435px){
+ .agenda-nav{gap:5px}
+ .agenda-nav .month-nav h3{font-size:1.1rem}
+ .agenda-nav .soft{font-size:.84rem;padding-inline:10px}
  .desk-actions .soft[data-act="client"]{flex:none;width:42px;min-height:42px;border-radius:50%;padding:0}
  .desk-actions .soft[data-act="client"] svg{display:block}
  .desk-actions .soft[data-act="client"] span{display:none}
+ .desk .setting,.desk .row{overflow-wrap:anywhere}
+ .format-tabs button,.desk-tabs button{flex:auto;overflow-wrap:anywhere;min-width:0}
+}
+@container turnera (max-width:343px){
+ .agenda-nav .month-nav h3{font-size:.98rem}
+ .agenda-nav .month-nav .tool{width:33px}
+ .agenda-nav .month-nav{gap:4px}
+ .desk-head .desk-tabs button{padding-inline:3px}
+ .settings .charge-fields.scoped-fields{grid-template-columns:1fr}
+ .charges .scope-total{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;text-align:left}
+ .charges .scope-total small{margin:0}
+ .charges .scope-total strong{min-height:30px}
 }

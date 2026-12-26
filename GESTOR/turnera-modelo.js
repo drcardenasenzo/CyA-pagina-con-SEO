@@ -23,6 +23,12 @@ const CyATurneraModelo=(()=>{
  const time=n=>pad(Math.floor(n/60))+':'+pad(n%60);
  const minutes=t=>Number(t.slice(0,2))*60+Number(t.slice(3,5));
  const money=c=>'$'+(c/100).toLocaleString('es-AR',{minimumFractionDigits:c%100?2:0, maximumFractionDigits:2});
+ // La confirmación exige la nueva revisión completa. El respaldo puede
+ // responder que el cambio está pendiente o que el cobro está en revisión.
+ function confirmedChange(before,after,day,start){
+   return !!before&&!!after&&after.id===before.id&&after.state==='confirmed'&&!after.blocked&&!after.moving&&!after.calendarReview&&
+     after.kind===before.kind&&after.day===day&&after.start===start&&after.end===start+before.end-before.start&&after.revision===before.revision+1;
+ }
  const price=(net,bps,iva)=>{
    if(!Number.isSafeInteger(net)||net<=0||![bps,iva].every(v=>Number.isSafeInteger(v)&&v>=0&&v<=5000))throw Error('Importe o porcentaje fuera de rango.');
    // El simulador de Checkout redondea primero la tasa con IVA a dos decimales.
@@ -183,7 +189,7 @@ const CyATurneraModelo=(()=>{
    return {title:'Consulta · '+b.person.name,where:b.format.key==='video'?'Google Meet':b.format.key==='office'?'Estudio jurídico':'Llamada al '+b.person.phone,
      day:b.day,start:b.start,end:b.end,guest:b.person.email};
  }
- return {amounts,areas,names,months,pad,plus,week,shift,fullMonth,longDay,monthDays,time,minutes,money,price,fee,now,restore,preferences,agendaRows,defaults,makeBooking,intervals,nearby,slots,first,invitation,
+ return {confirmedChange,amounts,areas,names,months,pad,plus,week,shift,fullMonth,longDay,monthDays,time,minutes,money,price,fee,now,restore,preferences,agendaRows,defaults,makeBooking,intervals,nearby,slots,first,invitation,
    feeGroups,branches,parentFor,feeScopes,validFees,feeSource,netFor,publicFormat};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=CyATurneraModelo;

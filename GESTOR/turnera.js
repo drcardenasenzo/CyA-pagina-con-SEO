@@ -2,7 +2,7 @@
 window.mountCyATurnera=function(host,services){
 
 const light=host.shadowRoot||host.attachShadow({mode:'open'});
-light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu29"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
+light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu30"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
 const M=CyATurneraModelo, $=s=>light.querySelector(s), $$=s=>[...light.querySelectorAll(s)];
 const root=$('#turnera-root'), abort=new AbortController();
 const syncTheme=()=>root.dataset.theme=document.documentElement.dataset.theme;
@@ -98,6 +98,11 @@ function calendarEvents(month,rows,web){
 
 async function refreshMonth(force=false){
  if(host.hidden||abort.signal.aborted||document.hidden||page!=='agenda')return;
+ const startOfMonth=M.now().slice(0,7)+'-01';
+ if(state.from!==startOfMonth){
+   state.from=startOfMonth;state.until=M.plus(M.shift(startOfMonth,13)+'-01',-1);
+   if(day<state.from)day=M.now().slice(0,10);
+ }
  const month=day.slice(0,7);
  if(month===monthKey&&(loading||!force&&Date.now()-refreshed<60000))return;
  const token=++requested;
@@ -171,6 +176,7 @@ sheet.addEventListener('close',()=>{
 function dismiss(){if(sheet.open){sheet.close();root.append($('#notice'))}}
 
 function draw(top=false){
+ const prev=light.activeElement?.dataset;
  $('#notice').hidden=true;root.dataset.view='gestor';
  app.innerHTML=gestor();
  if(page==='fees'){
@@ -181,6 +187,10 @@ function draw(top=false){
    recalc();
  }
  if(top)services.scrollTop();
+ if(prev?.act&&!sheet.open){
+   const next=$$('#app [data-act]').find(b=>b.dataset.act===prev.act&&b.dataset.key===prev.key);
+   next?.focus({preventScroll:true});
+ }
 }
 function monthNav(ym,kind,min=state.from.slice(0,7),max=state.until.slice(0,7)){
  return `<div class="month-nav"><h3>${fullMonth(ym)}</h3><div>${tool('prev','prev','Mes anterior',`data-key="${kind}"${disabled(ym<=min)}`)}${tool('next','next','Mes siguiente',`data-key="${kind}"${disabled(ym>=max)}`)}</div></div>`;
@@ -201,12 +211,12 @@ function gestor(){
 }
 function diary(d){return state.busy.filter(x=>x.day===d).sort((a,b)=>a.start-b.start)}
 function agenda(){
- const ym=day.slice(0,7),days=monthDays(ym),entries=diary(day),closed=!intervals(state,day).length;
+ const ym=day.slice(0,7),today=M.now().slice(0,10),days=monthDays(ym),entries=diary(day),closed=!intervals(state,day).length;
  const grid=days.map((d,i)=>{
    const list=diary(d),closed=!intervals(state,d).length;
    const items=list.slice(0,2).map(x=>`<span class="snippet ${x.occupies===false?'held':'busy'}" title="${esc(x.origin)}">${x.all?'Todo el día':time(x.start)}<span class="source"> ${esc(x.origin)}</span></span>`).join('');
    const dots=list.slice(0,3).map(x=>x.occupies===false?'<i class="note"></i>':'<i></i>').join('');
-   return button('day',`<span class="num">${i+1}</span><div class="snips">${items}${list.length>2?`<small>+${list.length-2} más</small>`:''}</div><div class="dots">${dots}</div>`,'cell'+(closed?' closed':''),`data-key="${d}" aria-pressed="${d===day}" aria-label="${longDay(d)} · ${list.length} eventos${closed?' · cerrado':''}"`);
+   return button('day',`<span class="num">${i+1}</span><div class="snips">${items}${list.length>2?`<small>+${list.length-2} más</small>`:''}</div><div class="dots">${dots}</div>`,'cell'+(closed?' closed':''),`data-key="${d}" ${d===today?'aria-current="date"':''} aria-pressed="${d===day}" aria-label="${longDay(d)} · ${list.length} eventos${closed?' · cerrado':''}"`);
  }).join('');
  const f=state.formats.find(x=>x.key===preferred&&x.active)||state.formats.find(x=>x.active);
  const free=slots(state,day,f);
@@ -215,7 +225,7 @@ function agenda(){
  const bookings=open?`<div class="slotlist"><h3>Horarios disponibles</h3>
  <div class="seg format-tabs">${state.formats.filter(x=>x.active).map(x=>button('checkFormat',x.title,'',`data-key="${x.key}" aria-pressed="${f===x}"`)).join('')}</div>
  ${free.length?`<div class="timeslots">${free.map(t=>`<span title="${time(t)} a ${time(t+f.duration)}">${time(t)}</span>`).join('')}</div><small>${duration(f.duration)} por consulta</small>`:'<p class="info">Sin horarios libres para este día.</p>'}</div>`:'';
- return `<div class="desk-grid"><div class="card month">${monthNav(ym,'agenda')}
+ return `<div class="desk-grid"><div class="card month"><div class="agenda-nav">${button('today','Hoy','soft')}${monthNav(ym,'agenda')}</div>
  <div class="big-grid">${M.names.map(n=>`<b>${n.slice(0,3)}</b>`).join('')}${'<div class="cell"></div>'.repeat(week(days[0]))}${grid}${'<div class="cell"></div>'.repeat(6-week(days.at(-1)))}</div>
  <div class="legend"><span><i class="busy"></i>Compromisos</span><span><i class="none"></i>Sin atención</span></div></div>
  <aside class="card day"><header><h2>${longDay(day)}</h2>${tool('custom','edit','Editar horarios del día')}</header>
@@ -352,7 +362,8 @@ async function copyLink(btn){
  linkTimer=setTimeout(()=>{btn.innerHTML=icon('link')},1500);
  toast('Enlace copiado.');
 }
-let activeTurn=null,changing=null,working=false,dialogSeq=0;
+let activeTurn=null,changing=null,dialogSeq=0;
+const working=new Set();
 let searchTimer,searchSeq=0,lastQuery='';
 function searchBookings(previous=''){
  activeTurn=null;dialogSeq++;clearTimeout(searchTimer);searchSeq++;
@@ -390,6 +401,7 @@ const serviceTask=(action,opts={})=>services.online('action',{action,...opts});
 const actButton=(key,label,cls='soft')=>button('job',label,cls+' wide spaced','data-key="'+key+'"');
 async function openBooking(id){
  const seq=++dialogSeq;
+ activeTurn=null;changing=null;
  modal('Turno '+esc(id.slice(0,8).toUpperCase()),'<p class="info">Consultando el turno…</p>');
  try{
    const b=await serviceTask('detail',{id});
@@ -409,7 +421,7 @@ function bookingDetail(b){
  if(!blocked&&b.canMove)actions.push(actButton('select','Elegir otro horario sin cargo',b.state==='review'?'primary':'soft'));
  if(p&&!blocked&&!b.moving&&(b.state==='review'||b.state==='confirmed'&&!b.past))actions.push(actButton('confirmMail',b.state==='review'?'Enviar opciones al cliente':'Reenviar los datos del turno'));
  if(b.pid&&(!l||blocked||b.issues?.length))actions.push(actButton('recheck','Verificar cobro en Mercado Pago'));
- if(p&&!blocked&&(b.state==='review'||!b.past)&&!b.moving&&b.deadline)actions.push(actButton('longer','Ampliar plazo de cambio','text'));
+ if(p&&!blocked&&(b.state==='review'||b.state==='confirmed'&&!b.past)&&!b.moving&&b.deadline&&b.deadline<state.until)actions.push(actButton('longer','Ampliar plazo de cambio','text'));
  if(l&&b.issues?.includes('Diferencia en el neto acreditado'))actions.push(actButton('ackNet','Marcar diferencia revisada','soft'));
  if(b.issues?.includes('Cambio rechazado por superposición'))actions.push(actButton('ackMove','Marcar cambio rechazado como revisado','soft'));
  const delta=l&&Number.isSafeInteger(b.expectedNet)?l.net-b.expectedNet:0;
@@ -440,18 +452,27 @@ async function opMonth(ym){
  const b=activeTurn,seq=++dialogSeq;
  const {id,revision}=b;
  modal('Reprogramar','<p class="info">Buscando horarios disponibles…</p>');
- const grid=await serviceTask('times',{id,revision,month:ym});
+ let grid;
+ try{grid=await serviceTask('times',{id,revision,month:ym})}
+ catch(e){if(seq===dialogSeq&&sheet.open)throw e;return}
  if(seq!==dialogSeq||!sheet.open)return;
  changing={...grid,ym,day:Object.keys(grid.slots).find(d=>grid.slots[d].length),start:null};
  opCalendar();
 }
-function opCalendar(){
+function opCalendar(control){
  const g=changing,b=activeTurn;
+ const scroll=sheet.scrollTop;
  const panel=monthNav(g.ym,'change',g.from,g.until)+'<div class="cal-grid">'+M.names.map(n=>'<b>'+n.slice(0,2)+'</b>').join('')+
- '<span></span>'.repeat(week(g.ym+'-01'))+monthDays(g.ym).map(d=>button('opDay',String(Number(d.slice(-2))),'calday','data-key="'+d+'" aria-label="'+longDay(d)+'" aria-pressed="'+(g.day===d)+'"'+disabled(!g.slots[d].length))).join('')+'</div>';
+ '<span></span>'.repeat(week(g.ym+'-01'))+monthDays(g.ym).map(d=>button('opDay',String(Number(d.slice(-2))),'calday','data-key="'+d+'" aria-label="'+longDay(d)+'" aria-pressed="'+(g.day===d)+'"'+disabled(!g.slots[d]?.length))).join('')+'</div>';
  const options=g.day?'<div class="times"><h3>'+longDay(g.day)+'</h3><div class="timeslots">'+g.slots[g.day].map(t=>button('opTime',time(t),'slot','data-key="'+t+'" aria-pressed="'+(g.start===t)+'"')).join('')+'</div></div>':'<p class="info">No hay horarios libres este mes.</p>';
- modal('Reprogramar','<p>'+esc(b.customer.name)+' · '+esc(b.format)+'</p><p class="info">Sin cargo · Hasta el '+asDMY(g.deadline)+'</p>'+panel+options+
+ modal('Reprogramar','<p>'+esc(b.customer.name)+' · '+esc(b.format)+'</p><p class="info">Sin cargo · Hasta el '+asDMY(g.deadline)+(g.notice?' · Anticipación de '+g.notice+' h':'')+'</p>'+panel+options+
  (g.start!==null?'<p class="info">Se actualizará la invitación del cliente para el '+asDMY(g.day)+' de '+time(g.start)+' a '+time(g.start+b.end-b.start)+' h.</p>'+actButton('move','Confirmar y actualizar invitación','primary'):'')+actButton('detail','Volver al turno','text'));
+ if(control){
+   sheet.scrollTop=scroll;
+   const selected=sheet.querySelector('[data-act="'+control+'"][aria-pressed=true]');
+   selected?.focus({preventScroll:true});
+   if(control==='opTime')sheet.querySelector('[data-key=move]')?.scrollIntoView({block:'nearest'});
+ }
 }
 async function showTexts(btn){
  const current=()=>btn.isConnected&&sheet.open&&!abort.signal.aborted;
@@ -466,11 +487,12 @@ async function showTexts(btn){
  }
 }
 async function operation(k){
- if(working)return;
  const b=activeTurn;
- working=true;
+ if(!b)return;
+ if(working.has(b.id))return toast('El turno todavía se está actualizando.');
+ working.add(b.id);
+ const current=()=>sheet.open&&activeTurn===b&&!abort.signal.aborted&&!host.hidden;
  try{
-  if(!b)return;
   if(k==='detail')return await openBooking(b.id);
   if(k==='select')return await opMonth([M.now().slice(0,7),b.day.slice(0,7)].sort().pop());
   if(k==='opNext'||k==='opPrev')return await opMonth(shift(changing.ym,k==='opNext'?1:-1));
@@ -478,23 +500,40 @@ async function operation(k){
     modal('Enviar correo','<p>Se enviará '+(b.state==='review'?'un enlace para elegir otro horario':'el horario y los datos de acceso')+' a '+esc(b.customer.email)+'.</p>'+actButton('notice','Enviar correo','primary')+actButton('detail','Volver al turno','text'));return;
   }
   if(k==='longer'){
-    modal('Ampliar plazo','<p class="info">El consultante recibirá el nuevo vencimiento por correo.</p>'+textinput('newDeadline','Nueva fecha límite','type="date" min="'+M.plus(b.deadline,1)+'" max="'+state.until+'" value="'+M.plus(b.deadline,7)+'"')+actButton('extend','Guardar plazo','primary')+actButton('detail','Volver al turno','text'));return;
+    const min=[M.plus(b.deadline,1),M.now().slice(0,10)].sort().pop();
+    const proposed=[state.until,[min,M.plus(b.deadline,7)].sort().pop()].sort()[0];
+    modal('Ampliar plazo','<p class="info">El consultante recibirá el nuevo vencimiento por correo.</p>'+textinput('newDeadline','Nueva fecha límite','type="date" required min="'+min+'" max="'+state.until+'" value="'+proposed+'"')+actButton('extend','Guardar plazo','primary')+actButton('detail','Volver al turno','text'));return;
   }
   const args={id:b.id,revision:b.revision};
   if(k==='move')Object.assign(args,{day:changing.day,start:changing.start});
-  if(k==='extend')args.date=$('#newDeadline').value;
+  if(k==='extend'){
+    const input=$('#newDeadline');
+    if(!input.checkValidity()){input.focus();return toast('Elija una fecha posterior dentro del calendario disponible.')}
+    args.date=input.value;
+  }
   if(k==='ackNet')args.net=b.ledger.net;
   sheet.querySelectorAll('button:not([data-act=close])').forEach(e=>e.disabled=true);
   toast('Procesando…');
-  const r=await serviceTask(k,args);
-  if(k==='move'&&r.turn)day=r.turn.day;
-  if(sheet.open&&activeTurn===b)await openBooking(b.id);
-  toast(r.pending?'Sincronización pendiente.':k==='notice'?'Correo enviado.':k==='move'?'Turno reprogramado.':k==='recheck'?'Verificación terminada.':'Estado actualizado.');
+  const r=await serviceTask(k,args)||{};
+  if(abort.signal.aborted)return;
+  const blocked=r.blocked||r.turn?.blocked;
+  const pending=r.pending||k==='move'&&!M.confirmedChange(b,r.turn,args.day,args.start);
+  const result=blocked?'Pago en revisión. Verifique la operación.':pending?'Sincronización pendiente.':k==='notice'?'Correo enviado.':k==='move'?'Turno reprogramado.':k==='recheck'?'Verificación terminada.':'Estado actualizado.';
+  if(current()){
+    if(k==='move'&&!pending&&!blocked)day=r.turn.day;
+    await openBooking(b.id);
+    if(sheet.open&&activeTurn?.id===b.id)toast(result);
+  }
   refreshMonth(true);services.refreshCash?.();services.refreshNotices?.();
  }catch(e){
-  if(sheet.open&&b&&activeTurn===b)bookingDetail(b);
+  if(!current())return;
+  if(k==='move'||k==='extend'){
+    await openBooking(b.id);
+    refreshMonth(true);
+    if(!sheet.open||activeTurn?.id!==b.id)return;
+  }else bookingDetail(b);
   toast(e.message||'No se pudo completar la operación.');
- }finally{working=false}
+ }finally{working.delete(b.id)}
 }
 const duration=m=>!m?'Sin margen':m%60?m+' min':m/60+' h';
 const spans=rs=>rs.length?rs.map(r=>'<i>'+r.map(time).join(' – ')+'</i>').join(' '):'Sin atención';
@@ -513,7 +552,7 @@ function availability(){
  ${row('Inicio de turnos','Cada '+duration(state.step))}
  ${row('Antes y después de presenciales',duration(state.buffer))}</div>
  <div class="card"><header><h2>Fechas sin atención</h2>${tool('block','plus','Bloquear fechas')}</header>
- <div class="settings-list">${state.closed.map(({a,b},i)=>`<div class="exception"><div><b>${a===b?asDMY(a):a.endsWith('-01')&&b===monthDays(a.slice(0,7)).at(-1)?fullMonth(a):asDMY(a)+' – '+asDMY(b)}</b><small>${a===b?'Día completo':asDMY(a)+' al '+asDMY(b)}</small></div>${button('reopen','Habilitar','text',`data-key="${i}"`)}</div>`).join('')||'<p class="info">Sin fechas bloqueadas.</p>'}</div>
+ <div class="settings-list">${state.closed.map(({a,b},i)=>`<div class="exception"><div><b>${a===b?asDMY(a):a.endsWith('-01')&&a.slice(0,7)===b.slice(0,7)&&b===monthDays(a.slice(0,7)).at(-1)?fullMonth(a):asDMY(a)+' – '+asDMY(b)}</b><small>${a===b?'Día completo':asDMY(a)+' al '+asDMY(b)}</small></div>${button('reopen','Habilitar','text',`data-key="${i}"`)}</div>`).join('')||'<p class="info">Sin fechas bloqueadas.</p>'}</div>
  ${button('block','Bloquear fechas','soft wide')}</div>
  <div class="card"><header><h2>Horarios especiales</h2>${tool('special','plus','Agregar horario especial')}</header>
  ${Object.keys(state.custom).sort().map(d=>button('custom',`<b>${asDMY(d)}</b><span>${spans(state.custom[d])}</span>${icon('edit',16)}`,'setting',`data-key="${d}"`)).join('')||'<p class="info">Puede abrir o cerrar un día puntual desde el calendario.</p>'}</div>
@@ -526,9 +565,11 @@ function startSchedule(key,custom=false){
 }
 function scheduleSheet(){
  const {key,custom,ranges}=scheduleEdit;
+ const field=(value,i,pos)=>`<input type="time" required aria-label="${pos?'Hasta':'Desde'}, franja ${i+1}" data-idx="${i}" data-pos="${pos}" value="${Number.isFinite(value)?time(value%1440):''}">`;
  modal(custom?longDay(key):M.names[key],`<p class="info">${custom?'Cambios solo para el '+asDMY(key)+'.':'Cambios en todas las semanas. Los turnos existentes se conservan.'}</p>
  <p class="info">${closingInfo}</p>
- <div class="ranges">${ranges.map(([a,b],i)=>`<div><input type="time" aria-label="Desde, franja ${i+1}" data-idx="${i}" data-pos="0" value="${time(a)}"><span>a</span><input type="time" aria-label="Hasta, franja ${i+1}" data-idx="${i}" data-pos="1" value="${time(b)}">${tool('delRange','close','Quitar franja',`data-key="${i}"`)}</div>`).join('')||'<p>Sin atención</p>'}</div>
+ <div class="ranges">${ranges.map(([a,b],i)=>`<div>${field(a,i,0)}<span>a</span>${field(b,i,1)}${tool('delRange','close','Quitar franja',`data-key="${i}"`)}</div>`).join('')||'<p>Sin atención</p>'}</div>
+ <small>Como hora de fin, 00:00 indica la medianoche al terminar el día.</small>
  ${button('addRange',icon('plus',16)+'Agregar franja','text')}
  ${custom&&state.closed.some(e=>e.a<=key&&e.b>=key)?'<p class="info">Al guardar horarios, este día se quitará del período bloqueado.</p>':''}
  <p role="alert" class="error" id="range-error" hidden></p>
@@ -539,7 +580,7 @@ function saveRule(){
  const {key,custom,ranges}=scheduleEdit;
  const sorted=ranges.map(r=>[...r]).sort((a,b)=>a[0]-b[0]);
  if(sorted.some(([a,b],i)=>![a,b].every(Number.isFinite)||a>=b||(i&&a<sorted[i-1][1]))){
-   $('#range-error').textContent='Revise las horas. Las franjas deben estar completas y no pueden superponerse.';$('#range-error').hidden=false;return;
+   $('#range-error').textContent='Revise las horas. Las franjas deben estar completas y no pueden superponerse.';$('#range-error').hidden=false;$('#range-error').scrollIntoView({block:'nearest'});return;
  }
  if(custom){
     state.custom[key]=sorted;
@@ -749,13 +790,21 @@ function recalc(){
  return valid;
 }
 function saveFees(){
- if(!recalc())return toast('Revise los valores marcados.');
+ if(!recalc()){
+   const field=$('.charges input[aria-invalid=true]');
+   field?.focus();field?.scrollIntoView({block:'center'});
+   return toast('Revise los valores marcados.');
+ }
  if(restore())draw();
  if(feeConflicts.size){
    $('.charges [role="alert"]').scrollIntoView({block:'nearest'});
    return toast('Revise antes los cambios recibidos de otro dispositivo.');
  }
- if(!pricing.formats.some(f=>f.active))return toast('Deje al menos una modalidad disponible.');
+ if(!pricing.formats.some(f=>f.active)){
+   if(feeScope){feeScope='';draw()}
+   $('[data-act="onFormat"]')?.focus();
+   return toast('Deje al menos una modalidad disponible.');
+ }
  if(!M.validFees(pricing.feesByArea))return toast('Revise los importes de las ramas.');
  const changed=JSON.stringify(pricing)!==JSON.stringify(draft());
  Object.assign(state,pricing);
@@ -779,8 +828,8 @@ function actions(act,k,btn){
  case 'searchResult':lastQuery=$('#booking-q').value.trim();openBooking(k);return;
  case 'backSearch':searchBookings(lastQuery);return;
  case 'job':if(k==='texts')showTexts(btn);else operation(k);return;
- case 'opDay':changing.day=k;changing.start=null;opCalendar();return;
- case 'opTime':changing.start=Number(k);opCalendar();return;
+ case 'opDay':if(changing.day!==k){changing.day=k;changing.start=null;opCalendar(act)}return;
+ case 'opTime':changing.start=Number(k);opCalendar(act);return;
  case 'lead':leadSheet();return;
  case 'saveLead':{
    const val=$('#lead').value==='-1'?$('#lead-value').value:$('#lead').value;
@@ -811,6 +860,10 @@ function actions(act,k,btn){
  case 'close':dismiss();return;
  case 'prev':case 'next':if(k==='change'){operation(act==='prev'?'opPrev':'opNext');return}day=shift(day,act==='next'?1:-1)+'-01';draw();refreshMonth();return;
  case 'page':page=k;draw(true);refreshMonth();return;
+ case 'today':{
+   const today=M.now().slice(0,10);
+   day=today;draw();refreshMonth(true);return;
+ }
  case 'day':day=k;draw();return;
  case 'event':attendance(Number(k));return;
  case 'face':state.overrides[k]=btn.dataset.face==='true';dismiss();updateBusy();draw();return;
@@ -829,9 +882,12 @@ function actions(act,k,btn){
  case 'weekday':startSchedule(Number(k));return;
  case 'addRange':{
    const ranges=scheduleEdit.ranges;
-   const from=ranges.length?Math.min(1379,ranges.at(-1)[1]+60):600;
-   if(!Number.isFinite(from))return toast('Complete la última franja.');
-   ranges.push([from,Math.min(from+120,1439)]);scheduleSheet();return;
+   if(ranges.length>=48)return toast('Se admiten hasta 48 franjas por día.');
+   if(ranges.some(r=>!r.every(Number.isFinite)))return toast('Complete las franjas antes de agregar otra.');
+   const last=ranges.length?Math.max(...ranges.map(r=>r[1])):0;
+   const from=last?(last+60<1440?last+60:last):600;
+   ranges.push(from>=1440?[NaN,NaN]:[from,Math.min(from+120,1440)]);
+   scheduleSheet();$('.ranges>div:last-child input').focus();return;
  }
  case 'delRange':scheduleEdit.ranges.splice(Number(k),1);scheduleSheet();return;
  case 'clearDay':scheduleEdit.ranges=[];scheduleSheet();return;
@@ -873,7 +929,11 @@ light.addEventListener('click',event=>{
 sheet.addEventListener('click',e=>{if(e.target===sheet){const b=sheet.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dismiss()}});
 light.addEventListener('input',e=>{
  const el=e.target,id=el.id;
- if(el.dataset.idx!==undefined)scheduleEdit.ranges[+el.dataset.idx][+el.dataset.pos]=el.value?minutes(el.value):NaN;
+ if(el.dataset.idx!==undefined){
+   const pos=Number(el.dataset.pos),n=el.value?minutes(el.value):NaN;
+   scheduleEdit.ranges[+el.dataset.idx][pos]=pos===1&&n===0?1440:n;
+   $('#range-error').hidden=true;
+ }
  if(id==='from'&&$('#until')&&el.value>$('#until').value)$('#until').value=el.value;
  if(id==='lead')$('#lead-extra').hidden=el.value!=='-1';
  if(id==='search-fees')filterFees(el.value);
