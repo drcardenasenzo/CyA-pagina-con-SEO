@@ -462,3 +462,19 @@ dialog[open]{animation:arrive .25s var(--curve)}dialog::backdrop{background:#101
  .charges .scoped-fields input{padding-inline:0}
  .charges .card>header{flex-wrap:wrap;gap:6px}
 }
+
+/* Turnos del estudio. La publicación del enlace se comprueba por separado del guardado. */
+#publication{display:flex;align-items:center;justify-content:space-between;gap:12px;line-height:1.4}
+#publication:not(:has(button)){color:var(--muted)}
+#publication .text{flex:none;color:var(--ink);font-weight:550;text-decoration:underline;text-underline-offset:3px}
+.dots .note{background:transparent;border:1px solid var(--subtle)}
+.booking-search .found span{min-width:0;overflow-wrap:anywhere}
+.booking-search .found b,.booking-search .found small{display:block}
+.booking-search .found small{margin-top:4px}
+.booking-search .found svg{color:var(--muted)}
+#sheet .service .row strong{white-space:nowrap}
+@container turnera (max-width:370px){
+ .desk-actions .soft[data-act="client"]{flex:none;width:42px;min-height:42px;border-radius:50%;padding:0}
+ .desk-actions .soft[data-act="client"] svg{display:block}
+ .desk-actions .soft[data-act="client"] span{display:none}
+}

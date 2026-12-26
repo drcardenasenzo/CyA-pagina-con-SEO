@@ -112,9 +112,9 @@ const CyATurneraModelo=(()=>{
    return {id,person:{...person},format:{...fmt,net:payment.net},day,start,end:start+fmt.duration,face:fmt.key==='office',payment};
  }
  // Dividir eventos de varios días por medianoches locales. El fin es exclusivo.
- function agendaRows(month,items){
+ function agendaRows(month,items,edges=false){
    const rows=new Map();
-   const startMonth=month+'-01',endMonth=shift(month,1)+'-01';
+   const startMonth=plus(month+'-01',edges?-1:0),endMonth=plus(shift(month,1)+'-01',edges?1:0);
    for(const e of items){
      if(e.status==='cancelled'||e.transparency==='transparent'||e.attendees?.some(a=>a.self&&a.responseStatus==='declined'))continue;
      const all=!!e.start?.date, when=dt=>dt?.date||argentina.format(new Date(dt.dateTime));
@@ -136,6 +136,18 @@ const CyATurneraModelo=(()=>{
    return state.custom[day]??state.rules[week(day)];
  }
  // Se aplica el margen una sola vez entre dos compromisos, si alguno requiere traslado.
+ function nearby(state,day){
+   const prev=plus(day,-1),next=plus(day,1),events=[];
+   for(const e of [...state.busy,...(state.edges||[])]){
+     if(e.occupies===false)continue;
+     if(e.day===day)events.push(e);
+     else if(e.day===prev||e.day===next){
+       const delta=e.day===prev?-1440:1440;
+       events.push({...e,start:e.start+delta,end:e.end+delta});
+     }
+   }
+   return events;
+ }
  function slots(state,day,fmt){
    if(!fmt||!state.live||!fmt.active||day.slice(0,7)!==state.loaded)return [];
    const today=now(),cutoff=Date.now()+(state.notice||0)*3600000;
@@ -143,7 +155,7 @@ const CyATurneraModelo=(()=>{
    if(day<today.slice(0,10))return [];
    const ranges=intervals(state,day);
    if(!ranges.length)return [];
-   const events=state.busy.filter(x=>x.day===day);
+   const events=nearby(state,day);
    const result=[];
    for(const [a,b] of ranges){
      for(let t=a;t+fmt.duration<=b;t+=state.step){
@@ -171,7 +183,7 @@ const CyATurneraModelo=(()=>{
    return {title:'Consulta · '+b.person.name,where:b.format.key==='video'?'Google Meet':b.format.key==='office'?'Estudio jurídico':'Llamada al '+b.person.phone,
      day:b.day,start:b.start,end:b.end,guest:b.person.email};
  }
- return {amounts,areas,names,months,pad,plus,week,shift,fullMonth,longDay,monthDays,time,minutes,money,price,fee,now,restore,preferences,agendaRows,defaults,makeBooking,intervals,slots,first,invitation,
+ return {amounts,areas,names,months,pad,plus,week,shift,fullMonth,longDay,monthDays,time,minutes,money,price,fee,now,restore,preferences,agendaRows,defaults,makeBooking,intervals,nearby,slots,first,invitation,
    feeGroups,branches,parentFor,feeScopes,validFees,feeSource,netFor,publicFormat};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=CyATurneraModelo;

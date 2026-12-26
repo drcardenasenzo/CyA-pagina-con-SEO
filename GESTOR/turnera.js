@@ -2,7 +2,7 @@
 window.mountCyATurnera=function(host,services){
 
 const light=host.shadowRoot||host.attachShadow({mode:'open'});
-light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu27"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
+light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu28"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
 const M=CyATurneraModelo, $=s=>light.querySelector(s), $$=s=>[...light.querySelectorAll(s)];
 const root=$('#turnera-root'), abort=new AbortController();
 const syncTheme=()=>root.dataset.theme=document.documentElement.dataset.theme;
@@ -52,6 +52,12 @@ const row=(left,right,more='')=>`<div class="row ${more}"><span>${left}</span><s
 let state=M.restore(services.load()),day=M.now().slice(0,10),page='agenda',toastTimer,pricing=null,scheduleEdit=null,chosenAreas=[],saving=false;
 let monthKey='',requested=0,refreshed=0,loading=false,failure=false,raw=[],preferred='call',alerts=[];
 let committed=JSON.stringify(M.preferences(state));
+const bookingStates={
+ confirmed:'Confirmado',pending:'Pago en revisión',checking:'Verificando el pago',blocked:'Pago bloqueado',
+ hold:'En espera de pago',paid:'Pago aprobado',creating:'Enviando invitación',review:'Horario a revisar',
+ expired:'Reserva vencida',cancelled:'Reserva liberada'
+};
+const bookingStatus=b=>b.blocked?'Pago en revisión':bookingStates[b.state]||'Revisar turno';
 function updateBusy(){
  state.busy=raw.map(e=>({...e,face:state.overrides[e.id]??e.face}));
 }
@@ -72,11 +78,17 @@ async function refreshMonth(force=false){
  try{
    const [rows,web]=await Promise.all([services.agenda(month),services.online('bookings',{month})]);
    if(token!==requested||abort.signal.aborted)return;
-   const ids=new Set(web.rows.map(b=>'c1a'+b.id));
-   const status={confirmed:'Confirmado',pending:'Pago en revisión',hold:'En espera de pago',paid:'Pago aprobado',creating:'Enviando invitación',review:'Revisar turno'};
-   raw=M.agendaRows(month,rows.filter(r=>!ids.has(r.id)));
-   for(const b of web.rows)raw.push({id:b.id,day:b.day,start:b.start,end:b.end,face:b.kind==='office',origin:'Turnera · '+status[b.state],
-     title:b.format+(b.customer?' · '+b.customer.name:''),reservation:b});
+   const ids=new Set(web.rows.filter(b=>b.occupies!==false).map(b=>'c1a'+b.id));
+   raw=M.agendaRows(month,rows.filter(r=>!ids.has(r.id)),true);
+   state.edges=web.edges||[];
+   for(const b of web.rows){
+     const occupies=b.occupies??!['review','blocked','checking'].includes(b.state);
+     raw.push({id:b.id,day:b.day,start:b.start,end:b.end,face:b.kind==='office',occupies,
+       origin:'Turnera · '+bookingStatus(b)+(occupies?'':' · No bloquea el horario'),
+       title:b.format+(b.customer?' · '+b.customer.name:''),reservation:b});
+   }
+   for(const b of web.moves||[])raw.push({id:b.id,day:b.day,start:b.start,end:b.end,face:b.kind==='office',
+     origin:'Turnera · Cambio pendiente',title:state.formats.find(f=>f.key===b.kind)?.title||'Consulta',reservation:b});
    alerts=web.alerts;
    state.loaded=month;updateBusy();
  }catch{
@@ -103,10 +115,10 @@ async function persist(){
  let saved=false;
  try{saved=await services.save(settings)}catch{}finally{saving=false;host.inert=false}
  if(abort.signal.aborted)return;
- if(saved){committed=after;toast('Configuración guardada.');await connect()}
+ if(saved){committed=after;publication='sending';attempt=0;connectionLabel();await connect()}
  else{
-   const loaded=state.loaded;
-   state=M.restore(JSON.parse(committed));state.loaded=loaded;updateBusy();pricing=null;
+   const {loaded,edges}=state;
+   state=M.restore(JSON.parse(committed));state.loaded=loaded;state.edges=edges;updateBusy();pricing=null;
    draw();toast('No se guardaron los cambios. Revise la conexión o vuelva a abrir el gestor.');
  }
 }
@@ -121,7 +133,12 @@ function modal(title,content,kind=''){
  if(!sheet.open)sheet.showModal();
  sheet.scrollTop=0;$('#sheet-title').focus({preventScroll:true});
 }
-sheet.addEventListener('close',()=>{if(!abort.signal.aborted){root.append($('#notice'));if(!sheet.open)sheet.replaceChildren()}});
+sheet.addEventListener('close',()=>{
+ if(!abort.signal.aborted&&!sheet.open){
+   dialogSeq++;searchSeq++;clearTimeout(searchTimer);lastQuery='';activeTurn=null;changing=null;
+   root.append($('#notice'));sheet.replaceChildren();
+ }
+});
 function dismiss(){if(sheet.open){sheet.close();root.append($('#notice'))}}
 
 function draw(top=false){
@@ -142,8 +159,9 @@ function gestor(){
  const tabs=[['agenda','Calendario'],['hours','Disponibilidad'],['fees','Honorarios']];
  const tabsHTML=tabs.map(([id,label])=>button('page',label,'',`data-key="${id}" aria-pressed="${page===id}"`)).join('');
  return `<div class="desk"><div class="desk-head"><div class="seg desk-tabs">${tabsHTML}</div>
- <div class="desk-actions">${button('connections',statusLabel(),'online-status'+(connection?.ready?' active':''))}${button('client',icon('person',18)+'Vista del cliente','soft')}${tool('link','link','Copiar enlace para clientes')}</div></div>
-  ${alerts.length?'<div class="attention">'+alerts.map(a=>button('incident',esc(a.reason)+' · '+esc(a.booking.slice(0,8).toUpperCase())+' <b>Revisar</b>','incident','data-key="'+esc(a.booking)+'"')).join('')+'</div>':''}
+ <div class="desk-actions">${button('connections',statusLabel(),'online-status'+(healthy()?' active':''))}${tool('searchBooking','search','Buscar turnos')}${button('client',icon('person',18)+'<span>Vista del cliente</span>','soft','aria-label="Vista del cliente" title="Vista del cliente"')}${tool('link','link','Copiar enlace para clientes')}</div></div>
+  <div id="publication" role="status" aria-live="polite" class="attention" ${publication?'':'hidden'}>${publicationInfo()}</div>
+  ${alerts.length?'<div class="attention">'+alerts.map(a=>button(a.booking?'incident':'connections',esc(a.reason)+(a.booking?' · '+esc(a.booking.slice(0,8).toUpperCase()):'')+' <b>Revisar</b>','incident','data-key="'+esc(a.booking)+'"')).join('')+'</div>':''}
  <section class="workspace">${page==='agenda'?agenda():page==='hours'?availability():charges()}</section></div>`;
 }
 function diary(d){return state.busy.filter(x=>x.day===d).sort((a,b)=>a.start-b.start)}
@@ -151,8 +169,8 @@ function agenda(){
  const ym=day.slice(0,7),days=monthDays(ym),entries=diary(day),closed=!intervals(state,day).length;
  const grid=days.map((d,i)=>{
    const list=diary(d),closed=!intervals(state,d).length;
-   const items=list.slice(0,2).map(x=>`<span class="snippet busy" title="${esc(x.origin)}">${x.all?'Todo el día':time(x.start)}<span class="source"> ${esc(x.origin)}</span></span>`).join('');
-   const dots=list.slice(0,3).map(()=>'<i></i>').join('');
+   const items=list.slice(0,2).map(x=>`<span class="snippet ${x.occupies===false?'held':'busy'}" title="${esc(x.origin)}">${x.all?'Todo el día':time(x.start)}<span class="source"> ${esc(x.origin)}</span></span>`).join('');
+   const dots=list.slice(0,3).map(x=>x.occupies===false?'<i class="note"></i>':'<i></i>').join('');
    return button('day',`<span class="num">${i+1}</span><div class="snips">${items}${list.length>2?`<small>+${list.length-2} más</small>`:''}</div><div class="dots">${dots}</div>`,'cell'+(closed?' closed':''),`data-key="${d}" aria-pressed="${d===day}" aria-label="${longDay(d)} · ${list.length} eventos${closed?' · cerrado':''}"`);
  }).join('');
  const f=state.formats.find(x=>x.key===preferred&&x.active)||state.formats.find(x=>x.active);
@@ -173,7 +191,7 @@ function agenda(){
 }
 function eventRow(x){
  const when=`<span class="event-time">${x.all?'Todo<small>el día</small>':time(x.start)+`<small>${time(x.end)}</small>`}</span>`;
- const margin=x.face&&state.buffer?`<small>Bloqueado de ${time(Math.max(0,x.start-state.buffer))} a ${time(Math.min(1440,x.end+state.buffer))} h</small>`:'';
+ const margin=x.occupies!==false&&x.face&&state.buffer?`<small>Bloqueado de ${time(Math.max(0,x.start-state.buffer))} a ${time(Math.min(1440,x.end+state.buffer))} h</small>`:'';
  const content=when+`<div><b>${esc(x.title)}</b><small>${esc(x.origin)}${x.face?' · Presencial':''}</small>${margin}</div>`+icon(x.face?'building':'calendar',18);
  return x.all?`<div class="event busy">${content}</div>`:button('event',content,'event busy',`data-key="${state.busy.indexOf(x)}"`);
 }
@@ -186,42 +204,78 @@ function attendance(i){
  ${button('face',x.face?'Quitar margen presencial':'Marcar como presencial','primary wide',`data-key="${esc(x.id)}" data-face="${!x.face}"`)}`);
 }
 const publicURL='https://turnos.cardenasyasociados.com.ar/';
-let connection=null,linking=false;
-const statusLabel=()=>!connection?'Conexiones':connection.error||connection.monitor?.issues?.length?'Revisar conexión':connection.ready?'Reservas activas':!connection.live?'Reservas en pausa':'Conectar servicios';
+let connection=null,linking=false,syncQueued=false,publication='',verified=null,retryTimer,attempt=0;
 const instantAR=ms=>new Date(ms).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',dateStyle:'short',timeStyle:'short',hourCycle:'h23'});
+const healthy=()=>!!connection?.ready&&!connection.error&&!connection.monitor?.issues?.length&&!publication;
+const statusLabel=()=>publication==='failed'?'Sin publicar':publication?'Publicando…':!connection?'Conexiones':connection.error||connection.monitor?.issues?.length?'Revisar conexión':connection.ready?'Reservas activas':!connection.live?'Reservas en pausa':'Conectar servicios';
+function publicationInfo(){
+ if(publication==='sending')return '<span>Guardado en el gestor. Publicando los cambios…</span>';
+ if(publication==='failed')return '<span>Publicación pendiente. La página de clientes puede seguir mostrando los valores u horarios anteriores.</span>'+button('publish','Reintentar','text');
+ return '';
+}
 function connectionLabel(){
  const b=$('[data-act="connections"]');
- if(b){b.textContent=statusLabel();b.classList.toggle('active',!!connection?.ready)}
+ if(b){b.textContent=statusLabel();b.classList.toggle('active',healthy())}
+ const notice=$('#publication');
+ if(notice){notice.hidden=!publication;notice.innerHTML=publicationInfo()}
+}
+function retryPublication(){
+ if(abort.signal.aborted||publication!=='failed'||saving||linking||document.hidden)return;
+ // El servicio toma los datos actuales del libro. Un reintento nunca reenvía una copia vieja.
+ if(JSON.stringify(M.preferences(M.restore(services.load())))!==committed)return;
+ connect();
 }
 async function connect(action='sync',body={}){
  if(abort.signal.aborted)return;
- if(linking){if(action==='sync')setTimeout(()=>connect(),1000);else toast('Espere a que termine la sincronización.');return}
+ if(linking){if(action==='sync')syncQueued=true;else toast('Espere a que termine la sincronización.');return}
  linking=true;
+ const publishes=action==='sync'||action==='link',snapshot=committed;
+ if(publishes){
+   clearTimeout(retryTimer);
+   if(publication){publication='sending';connectionLabel()}
+ }
  const btn=$('#apply-connection');
  if(btn){btn.disabled=true;btn.textContent='Conectando…'}
  try{
    const result=await services.online(action,body);
    if(abort.signal.aborted)return;
+   if(publishes){
+     if(snapshot!==committed){syncQueued=true;return}
+     if(result.published!==true||!Number.isInteger(result.version))throw Error('El servidor no confirmó la publicación.');
+     verified={at:Date.now(),version:result.version};attempt=0;
+     if(publication&&!host.hidden)toast('Configuración publicada.');
+     publication='';
+   }
    connection=result;connectionLabel();
-   if(sheet.open&&$('#connect-error')&&$('[data-act="checkServices"]'))connections();
+   if(action==='sync'&&sheet.open&&$('[data-act="checkServices"]'))connections();
    if(action==='link'||action==='mercadopago'){
      services.refreshNotices?.();
-     if(sheet.open)connections();
+     if(sheet.open&&$('#connect-error'))connections();
      toast(action==='link'?'Google Calendar y Meet conectados.':'Cuenta de Mercado Pago conectada.');
      refreshMonth(true);
    }
  }catch(e){
    if(abort.signal.aborted)return;
+   if(publishes){
+     publication='failed';
+     const delays=[5000,15000,60000,180000];
+     if(attempt<delays.length)retryTimer=setTimeout(retryPublication,delays[attempt++]);
+   }
    connection={...connection,error:true};connectionLabel();
    if(btn){btn.disabled=false;btn.textContent='Reintentar'}
+   if(sheet.open&&$('[data-act="checkServices"]'))connections();
    const error=$('#connect-error');
    if(error)error.textContent=e.message;
-   else toast('No se pudo actualizar la página pública. Revise las conexiones.');
- }finally{linking=false}
+   else if(!host.hidden)toast('No se pudo actualizar la página pública. Revise las conexiones.');
+ }finally{
+   linking=false;
+   if(syncQueued){syncQueued=false;connect()}
+ }
 }
 function connections(){
  const g=connection?.google,mp=connection?.mp,watch=connection?.monitor;
- modal('Conexiones',`<p class="info">${connection?.ready?'Los clientes pueden reservar y pagar en línea.':connection?.error?'No se pudo completar la última sincronización.':'La reserva se habilita al conectar ambas agendas y la cuenta de cobro y ofrecer horarios.'}</p>
+ modal('Conexiones',`<p class="info">${publication==='failed'?'No se pudo confirmar la publicación de la configuración.':publication?'Comprobando la publicación…':connection?.error?'No se pudo completar la última sincronización.':connection?.monitor?.issues?.length?'Revise las alertas de los servicios.':connection?.ready?'Los clientes pueden reservar y pagar en línea.':connection?.live===false?'Las reservas nuevas están pausadas.':'La reserva se habilita al conectar ambas agendas y la cuenta de cobro y ofrecer horarios.'}</p>
+ ${verified?'<p class="info">Última publicación verificada · Versión '+verified.version+' · '+esc(instantAR(verified.at))+' h</p>':''}
  <section class="service"><h3>Google Calendar y Meet</h3>
  <p class="info">${g?'Agendas personal y del estudio conectadas.':'Se consultarán los horarios ocupados de las dos agendas. El estudio enviará la invitación al aprobarse el pago, con Meet si es videollamada.'}</p>
  ${button('googleLink',g?'Volver a conectar':'Conectar Google','soft wide spaced','id="apply-connection"')}</section>
@@ -233,7 +287,7 @@ function connections(){
  <section class="service"><h3>Control automático</h3>
  <p class="info">${watch?.ok?'Controles al día':watch?.issues?.length?'Hay problemas que requieren atención':'Verificación pendiente'}${watch?.last?' · '+esc(instantAR(watch.last))+' h':''}</p>
  ${(watch?.issues||[]).map(issue=>'<p class="error">'+esc(issue)+'</p>').join('')}
- <p class="info">Cada 10 minutos se revisan las reservas y los cobros pendientes. Una vez al día se comprueban Mercado Pago, ambas agendas y el correo. El estudio recibe un email solo si hay un problema.</p>
+ <p class="info">Se revisan las reservas, los próximos turnos y los cobros pendientes. El estudio recibe un correo si se detecta un problema.</p>
  ${button('checkServices','Consultar estado','soft wide spaced')}</section>
  <section class="service"><a href="${publicURL}terminos" target="_blank" rel="noopener noreferrer">Ver términos y condiciones</a></section>
  <p id="connect-error" class="error" role="alert"></p>${button('refresh','Actualizar estado','text wide')}`);
@@ -264,6 +318,39 @@ async function copyLink(btn){
  toast('Enlace copiado.');
 }
 let activeTurn=null,changing=null,working=false,dialogSeq=0;
+let searchTimer,searchSeq=0,lastQuery='';
+function searchBookings(previous=''){
+ activeTurn=null;dialogSeq++;clearTimeout(searchTimer);searchSeq++;
+ modal('Buscar turnos','<label class="search">'+icon('search',18)+
+   '<input type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" id="booking-q" aria-label="Buscar turnos" aria-describedby="booking-help" placeholder="Buscar en todos los meses" maxlength="128" value="'+esc(previous)+'"></label>'+
+   '<p id="booking-help" class="info">Nombre, teléfono, correo, referencia del turno o del pago. Escriba al menos 3 caracteres.</p>'+
+   '<div id="booking-results" role="status" aria-live="polite"></div>','booking-search');
+ if(previous)lookupBookings(true);
+ if(!matchMedia('(pointer:coarse)').matches)$('#booking-q').focus({preventScroll:true});
+}
+function lookupBookings(immediate=false){
+ const query=$('#booking-q').value.trim(),out=$('#booking-results');
+ const seq=++searchSeq;
+ clearTimeout(searchTimer);
+ out.replaceChildren();
+ if(query.length<3)return;
+ out.innerHTML='<p class="info">Buscando…</p>';
+ const current=()=>seq===searchSeq&&sheet.open&&out.isConnected&&!abort.signal.aborted;
+ const run=async()=>{
+   if(!current())return;
+   try{
+     const {rows,more}=await serviceTask('search',{query});
+     if(!current())return;
+     out.innerHTML=rows.length?rows.map(b=>button('searchResult',
+       '<span><b>'+esc(b.customer?.name||b.format)+'</b><small>'+esc(asDMY(b.day))+' · '+time(b.start)+' h'+(b.customer?.name?' · '+esc(b.format):'')+'</small>'+
+       '<small>'+esc(bookingStatus(b))+' · '+esc(b.id.slice(0,8).toUpperCase())+'</small></span>'+icon('next',16),'topic found','data-key="'+esc(b.id)+'"')).join('')+
+       (more?'<p class="info">Hay más coincidencias. Precise la búsqueda.</p>':''):'<p class="info">No se encontraron turnos.</p>';
+   }catch(e){
+     if(current())out.innerHTML='<p class="error">'+esc(e.message||'No se pudo buscar.')+'</p>'+button('retrySearch','Reintentar','soft wide');
+   }
+ };
+ if(immediate)run();else searchTimer=setTimeout(run,400);
+}
 const serviceTask=(action,opts={})=>services.online('action',{action,...opts});
 const actButton=(key,label,cls='soft')=>button('job',label,cls+' wide spaced','data-key="'+key+'"');
 async function openBooking(id){
@@ -277,24 +364,32 @@ async function openBooking(id){
 }
 function bookingDetail(b){
  const p=b.customer,l=b.ledger;
+ const blocked=b.blocked||b.state==='blocked',calendarIssue=b.issues?.includes('Revisar turno en Google Calendar');
  const actions=[];
- if(b.state==='paid'||b.moving||b.state==='creating')actions.push(actButton('retry',b.moving?'Reintentar cambio':'Reintentar invitación','primary'));
- else if(b.state==='confirmed'&&b.issues?.some(x=>x.includes('calendario personal')))actions.push(actButton('retry','Sincronizar agenda personal','primary'));
- if(!b.blocked&&b.canMove)actions.push(actButton('select','Elegir otro horario sin cargo',b.state==='review'?'primary':'soft'));
- if(p&&!b.blocked&&!b.moving&&(b.state==='review'||b.state==='confirmed'&&!b.past))actions.push(actButton('confirmMail',b.state==='review'?'Enviar opciones al cliente':'Reenviar los datos del turno'));
- if(b.pid&&(!l||b.blocked||b.issues?.length))actions.push(actButton('recheck','Verificar cobro en Mercado Pago'));
- if(p&&!b.blocked&&(b.state==='review'||!b.past)&&!b.moving&&b.deadline)actions.push(actButton('longer','Ampliar plazo de cambio','text'));
+ if(!blocked&&(b.state==='paid'||b.moving||b.state==='creating'))actions.push(actButton('retry',b.moving?'Reintentar cambio':'Reintentar invitación','primary'));
+ else if(!blocked&&b.state==='confirmed'&&calendarIssue)actions.push(actButton('retry','Verificar en Google Calendar','primary'));
+ else if(!blocked&&b.state==='confirmed'&&b.issues?.some(x=>x.includes('calendario personal')))actions.push(actButton('retry','Sincronizar agenda personal','primary'));
+ if(!blocked&&b.canMove)actions.push(actButton('select','Elegir otro horario sin cargo',b.state==='review'?'primary':'soft'));
+ if(p&&!blocked&&!b.moving&&(b.state==='review'||b.state==='confirmed'&&!b.past))actions.push(actButton('confirmMail',b.state==='review'?'Enviar opciones al cliente':'Reenviar los datos del turno'));
+ if(b.pid&&(!l||blocked||b.issues?.length))actions.push(actButton('recheck','Verificar cobro en Mercado Pago'));
+ if(p&&!blocked&&(b.state==='review'||!b.past)&&!b.moving&&b.deadline)actions.push(actButton('longer','Ampliar plazo de cambio','text'));
+ if(l&&b.issues?.includes('Diferencia en el neto acreditado'))actions.push(actButton('ackNet','Marcar diferencia revisada','soft'));
+ if(b.issues?.includes('Cambio rechazado por superposición'))actions.push(actButton('ackMove','Marcar cambio rechazado como revisado','soft'));
+ const delta=l&&Number.isSafeInteger(b.expectedNet)?l.net-b.expectedNet:0;
  const issue=[...new Set([b.issue,...(b.issues||[])].filter(Boolean))].map(a=>'<p class="error">'+esc(a)+'</p>').join('');
- modal('Turno '+esc(b.id.slice(0,8).toUpperCase()),'<h3>'+esc(p?.name||'En espera de pago')+'</h3>'+
- '<p class="info">'+esc(b.format)+' · '+asDMY(b.day)+' · '+time(b.start)+' a '+time(b.end)+' h</p>'+issue+
+ modal('Turno '+esc(b.id.slice(0,8).toUpperCase()),'<h3 class="person">'+esc(p?.name||bookingStatus(b))+'</h3>'+
+ '<p class="info">'+(p?esc(bookingStatus(b))+' · ':'')+esc(b.format)+' · '+asDMY(b.day)+' · '+time(b.start)+' a '+time(b.end)+' h</p>'+issue+
  (p?'<div class="small-card">'+row('WhatsApp',esc(p.phone))+row('Correo',esc(p.email))+row('Residencia',esc(p.region==='CABA'?'Capital Federal':p.town+' · PBA'))+row('Tema',esc(p.area))+'</div><p class="story">'+esc(p.summary)+'</p>':'')+
- (b.meet?'<a class="join-video" href="'+esc(b.meet)+'" rel="noreferrer noopener" target="_blank">Abrir Google Meet</a>':'')+
+ (b.meet&&!blocked&&!calendarIssue?'<a class="join-video" href="'+esc(b.meet)+'" rel="noreferrer noopener" target="_blank">Abrir Google Meet</a>':'')+
  '<section class="service">'+row('Importe del turno',money(b.cents))+
- (l?row('Descuentos de Mercado Pago',money(l.gross-l.net))+row('Ingreso en Caja',money(l.net)):'')+
+ (Number.isSafeInteger(b.expectedNet)?row('Neto esperado',money(b.expectedNet)):'')+
+ (l?row('Descuentos de Mercado Pago',money(l.gross-l.net))+row('Neto acreditado',money(l.net))+
+   (delta?row('Diferencia con el neto esperado',(delta>0?'+':'−')+money(Math.abs(delta))):'')+
+   (l.reversed?row('Reversión en Caja','−'+money(l.reversed))+row('Saldo en Caja',money(l.net-l.reversed)):''):'')+
  (b.pid?'<small class="ref-pay">Mercado Pago · '+esc(l?.payment||b.pid)+'</small>':'')+
  (b.deadline?row('Fecha original',asDMY(b.original))+row('Última fecha disponible',asDMY(b.deadline)):'')+'</section>'+
  (b.terms?'<section class="service"><a href="'+publicURL+'terminos/'+encodeURIComponent(b.terms.version)+'" target="_blank" rel="noopener noreferrer">Términos aceptados</a><p class="info">'+esc(instantAR(b.terms.accepted))+' h · Argentina</p></section>':'')+
- actions.join('')+button('close','Cerrar','text wide spaced'));
+ actions.join('')+(lastQuery?button('backSearch','Volver a los resultados','soft wide spaced'):'')+button('close','Cerrar','text wide spaced'));
 }
 function leadSheet(){
  const hours=[0,12,24,48,72];
@@ -339,11 +434,12 @@ async function operation(k){
     modal('Enviar correo','<p>Se enviará '+(b.state==='review'?'un enlace para elegir otro horario':'el horario y los datos de acceso')+' a '+esc(b.customer.email)+'.</p>'+actButton('notice','Enviar correo','primary')+actButton('detail','Volver al turno','text'));return;
   }
   if(k==='longer'){
-    modal('Ampliar plazo',textinput('newDeadline','Nueva fecha límite','type="date" min="'+M.plus(b.deadline,1)+'" max="'+state.until+'" value="'+M.plus(b.deadline,7)+'"')+actButton('extend','Guardar plazo','primary')+actButton('detail','Volver al turno','text'));return;
+    modal('Ampliar plazo','<p class="info">El consultante recibirá el nuevo vencimiento por correo.</p>'+textinput('newDeadline','Nueva fecha límite','type="date" min="'+M.plus(b.deadline,1)+'" max="'+state.until+'" value="'+M.plus(b.deadline,7)+'"')+actButton('extend','Guardar plazo','primary')+actButton('detail','Volver al turno','text'));return;
   }
   const args={id:b.id,revision:b.revision};
   if(k==='move')Object.assign(args,{day:changing.day,start:changing.start});
   if(k==='extend')args.date=$('#newDeadline').value;
+  if(k==='ackNet')args.net=b.ledger.net;
   sheet.querySelectorAll('button:not([data-act=close])').forEach(e=>e.disabled=true);
   toast('Procesando…');
   const r=await serviceTask(k,args);
@@ -352,14 +448,15 @@ async function operation(k){
   toast(r.pending?'Sincronización pendiente.':k==='notice'?'Correo enviado.':k==='move'?'Turno reprogramado.':k==='recheck'?'Verificación terminada.':'Estado actualizado.');
   refreshMonth(true);services.refreshCash?.();services.refreshNotices?.();
  }catch(e){
-  if(sheet.open&&b&&k!=='texts')bookingDetail(b);
+  if(sheet.open&&b&&activeTurn===b&&k!=='texts')bookingDetail(b);
   toast(e.message||'No se pudo completar la operación.');
  }finally{working=false}
 }
 const duration=m=>!m?'Sin margen':m%60?m+' min':m/60+' h';
 const spans=rs=>rs.length?rs.map(r=>'<i>'+r.map(time).join(' – ')+'</i>').join(' '):'Sin atención';
 const asDMY=d=>d.split('-').reverse().join('/');
-const liveInfo=()=>state.live?'Al conectar los servicios, se ofrecen los horarios libres de ambas agendas.':'Las reservas en línea están en pausa.';
+const closingInfo='Las reservas provisorias fuera de los nuevos horarios ya no podrán pagarse. Si se acredita un pago en curso, se ofrecerá elegir otro horario sin cargo.';
+const liveInfo=()=>state.live?'Al pausar se dejan de aceptar reservas nuevas. Los turnos abonados se podrán reprogramar.':'Reservas nuevas en pausa. Los turnos abonados admiten cambios de horario.';
 function availability(){
  return `<div class="desk-grid settings"><div class="card"><header><h2>Semana habitual</h2>${tool('rules','sliders','Configurar intervalos y margen')}</header>
  <p class="info">Seleccione un día para ajustar sus franjas horarias.</p><div class="settings-list">
@@ -386,6 +483,7 @@ function startSchedule(key,custom=false){
 function scheduleSheet(){
  const {key,custom,ranges}=scheduleEdit;
  modal(custom?longDay(key):M.names[key],`<p class="info">${custom?'Cambios solo para el '+asDMY(key)+'.':'Cambios en todas las semanas. Los turnos existentes se conservan.'}</p>
+ <p class="info">${closingInfo}</p>
  <div class="ranges">${ranges.map(([a,b],i)=>`<div><input type="time" aria-label="Desde, franja ${i+1}" data-idx="${i}" data-pos="0" value="${time(a)}"><span>a</span><input type="time" aria-label="Hasta, franja ${i+1}" data-idx="${i}" data-pos="1" value="${time(b)}">${tool('delRange','close','Quitar franja',`data-key="${i}"`)}</div>`).join('')||'<p>Sin atención</p>'}</div>
  ${button('addRange',icon('plus',16)+'Agregar franja','text')}
  ${custom&&state.closed.some(e=>e.a<=key&&e.b>=key)?'<p class="info">Al guardar horarios, este día se quitará del período bloqueado.</p>':''}
@@ -403,11 +501,11 @@ function saveRule(){
     state.custom[key]=sorted;
     if(sorted.length)state.closed=state.closed.flatMap(r=>r.a>key||r.b<key?[r]:[{a:r.a,b:M.plus(key,-1)},{a:M.plus(key,1),b:r.b}].filter(v=>v.a<=v.b));
  }else state.rules[key]=sorted;
- dismiss();draw();toast('Horarios actualizados.');
+ dismiss();draw();
 }
 function enterBlock(special=false){
  const attrs=`type="date" min="${state.from}" max="${state.until}" value="${day}"`;
- modal(special?'Horario especial':'Bloquear fechas',`<p class="info">${special?'Elija una fecha para personalizar los horarios.':'El período incluye ambas fechas. Los turnos ya reservados se conservan.'}</p>
+ modal(special?'Horario especial':'Bloquear fechas',`<p class="info">${special?'Elija una fecha para personalizar los horarios.':'El período incluye ambas fechas. Se mantienen los turnos confirmados. '+closingInfo}</p>
  ${textinput('from',special?'Fecha':'Desde',attrs)}
  ${special?'':textinput('until','Hasta',attrs)}
  ${button(special?'chooseDate':'blockSave',special?'Editar horarios':'Bloquear fechas','primary wide spaced')}`);
@@ -422,7 +520,7 @@ function makeBlock(){
    if(prev&&r.a<=M.plus(prev.b,1))prev.b=r.b>prev.b?r.b:prev.b;
    else state.closed.push(r);
  }
- dismiss();draw();toast('Período bloqueado.');
+ dismiss();draw();
 }
 function config(){
  modal('Intervalos y traslados',`<label class="field"><span>Ofrecer turnos cada</span><select id="spacing">${[10,15,20,30,45,60].map(n=>`<option value="${n}"${selected(n===state.step)}>${duration(n)}</option>`).join('')}</select></label>
@@ -553,7 +651,10 @@ function saveFees(){
  const changed=JSON.stringify(pricing)!==JSON.stringify(draft());
  Object.assign(state,pricing);
  pricing=null;draw();
- if(!changed)toast('Los honorarios ya están guardados.');
+ if(!changed){
+   if(publication==='failed'||!verified){attempt=0;connect()}
+   else toast(publication?'Publicación en curso.':'Los honorarios ya están publicados.');
+ }
 }
 function areaSheet(){
  chosenAreas=[...state.disabled];
@@ -564,6 +665,10 @@ function areaSheet(){
 function actions(act,k,btn){
  switch(act){
  case 'incident':openBooking(k);return;
+ case 'searchBooking':lastQuery='';searchBookings();return;
+ case 'retrySearch':lookupBookings(true);return;
+ case 'searchResult':lastQuery=$('#booking-q').value.trim();openBooking(k);return;
+ case 'backSearch':searchBookings(lastQuery);return;
  case 'job':operation(k);return;
  case 'opDay':changing.day=k;changing.start=null;opCalendar();return;
  case 'opTime':changing.start=Number(k);opCalendar();return;
@@ -574,6 +679,7 @@ function actions(act,k,btn){
    state.notice=Number(val);dismiss();draw();return;
  }
  case 'sync':refreshMonth(true);return;
+ case 'publish':attempt=0;connect();return;
  case 'client':window.open(publicURL,'_blank','noopener,noreferrer');return;
  case 'link':copyLink(btn);return;
  case 'connections':connections();return;
@@ -603,10 +709,13 @@ function actions(act,k,btn){
  case 'calendar':services.showDay(day);return;
  case 'checkFormat':preferred=k;draw();return;
  case 'live':
-   state.live=!state.live;
-   btn.setAttribute('aria-checked',String(state.live));
-   $('#live-info').textContent=liveInfo();
-   return;
+   if(state.live){
+     modal('Pausar reservas','<p class="info">Se mantienen los turnos confirmados y la reprogramación sin cargo. Las reservas provisorias ya no podrán pagarse. Si se acredita un pago en curso, se ofrecerá elegir otro horario.</p>'+
+       '<div class="dialog-actions">'+button('close','Volver','soft')+button('pause','Pausar reservas','primary')+'</div>');
+     return;
+   }
+   state.live=true;draw();return;
+ case 'pause':state.live=false;dismiss();draw();return;
  case 'custom':startSchedule(k||day,true);return;
  case 'weekday':startSchedule(Number(k));return;
  case 'addRange':{
@@ -624,7 +733,7 @@ function actions(act,k,btn){
  case 'block':case 'special':enterBlock(act==='special');return;
  case 'chooseDate':if(!$('#from').value||!$('#from').checkValidity())return toast('Seleccione una fecha dentro del período disponible.');startSchedule($('#from').value,true);return;
  case 'blockSave':makeBlock();return;
- case 'reopen':state.closed.splice(Number(k),1);draw();toast('Se aplican los horarios habituales.');return;
+ case 'reopen':state.closed.splice(Number(k),1);draw();return;
  case 'onFormat':btn.setAttribute('aria-checked',String(btn.getAttribute('aria-checked')!=='true'));recalc();return;
  case 'saveFees':saveFees();return;
  case 'chooseFee':feePicker();return;
@@ -640,7 +749,7 @@ function actions(act,k,btn){
  case 'saveAreas':{
    const off=$$('.picklist input:not(:checked)').map(c=>topicList[Number(c.value)]);
    if(off.length===topicList.length)return toast('Seleccione al menos un tema.');
-   state.disabled=off;dismiss();toast('Temas actualizados.');return;
+   state.disabled=off;dismiss();return;
  }
  }
 }
@@ -657,10 +766,14 @@ light.addEventListener('input',e=>{
  if(id==='from'&&$('#until')&&el.value>$('#until').value)$('#until').value=el.value;
  if(id==='lead')$('#lead-extra').hidden=el.value!=='-1';
  if(id==='search-fees')filterFees(el.value);
+ if(id==='booking-q')lookupBookings();
  if(id==='term'&&Number(el.value)<4)$('#rate').value=String(M.amounts[Number(el.value)].bps/100).replace('.',',');
  if(id==='rate')$('#term').value=4;
  if(/^net-/.test(id))$('#demoFormat').value=id.slice(4);
  if(el.closest('.charges'))recalc();
+});
+light.addEventListener('keydown',e=>{
+ if(e.target.id==='booking-q'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();lookupBookings(true)}
 });
 light.addEventListener('focusout',e=>{
  const input=e.target;
@@ -670,7 +783,7 @@ light.addEventListener('focusout',e=>{
 });
 
 const refreshTimer=setInterval(()=>refreshMonth(),60000);
-const auto=()=>refreshMonth(true);
+const auto=()=>{refreshMonth(true);retryPublication()};
 for(const [target,name] of [[window,'online'],[window,'focus'],[document,'visibilitychange']]){
  target.addEventListener(name,auto,{signal:abort.signal});
 }
@@ -681,7 +794,7 @@ return {
  hide(){
    linkRequest++;clearTimeout(linkTimer);
    const link=$('[data-act="link"]');if(link)link.innerHTML=icon('link');
-   dialogSeq++;activeTurn=null;changing=null;dismiss();clearTimeout(toastTimer);root.append($('#notice'));
+   dialogSeq++;searchSeq++;clearTimeout(searchTimer);lastQuery='';activeTurn=null;changing=null;dismiss();clearTimeout(toastTimer);root.append($('#notice'));
    app.replaceChildren();sheet.replaceChildren();
    requested++;monthKey='';loading=false;state.loaded='';state.busy=[];raw=[];
  },
@@ -691,7 +804,7 @@ return {
    if(sheet.open){dismiss();return true}
    return false;
  },
- reset(){this.hide();observer.disconnect();abort.abort();clearInterval(refreshTimer);light.replaceChildren()}
+ reset(){this.hide();observer.disconnect();abort.abort();clearTimeout(retryTimer);clearInterval(refreshTimer);light.replaceChildren()}
 };
 
 };

@@ -5739,13 +5739,13 @@ SOFTWARE.
   <script src="./honorarios-pdf.js?v=hc17r1"></script>
   <script src="./calculadora.js?v=hc17r1"></script>
   <script src="./borradores.js?v=br1r1"></script>
-  <script src="./turnera-modelo.js?v=tu27"></script>
-  <script src="./turnera.js?v=tu27"></script>
+  <script src="./turnera-modelo.js?v=tu28"></script>
+  <script src="./turnera.js?v=tu28"></script>
   <script src="./vendor/purify-3.5.2.min.js"></script>
   <script src="./correo-modelo.js?v=co4"></script>
   <script src="./correo.js?v=co5"></script>
   <script src="./facturacion.js?v=fa4"></script>
-  <script src="./notificaciones.js?v=nt3correo"></script>
+  <script src="./notificaciones.js?v=nt4turnos"></script>
   <script src="./inicio.js?v=in4"></script>
   <script>
   (() => {
@@ -5982,11 +5982,12 @@ SOFTWARE.
     let feeCalculator,turnera;
     async function turneraAgenda(month){
       if(!state.ready||locked||calendars.length<2)throw Error("Agenda no disponible");
+      const from=CyATurneraModelo.plus(month+"-01",-1),until=addMonths(month,1)+"-01";
       const lists=await Promise.all(calendars.map(async c=>{
         const events=[];
         let page;
         do{
-          const data=await requestCalendar(c,{op:"list",from:month+"-01T00:00:00-03:00",to:addMonths(month,1)+"-01T00:00:00-03:00",page});
+          const data=await requestCalendar(c,{op:"list",from:from+"T00:00:00-03:00",to:CyATurneraModelo.plus(until,1)+"T00:00:00-03:00",page});
           if(locked||state.view!=="turnera")throw Error("Vista cerrada");
           for(const {id,iCalUID,summary,status,transparency,attendees,start,end} of data.items||[]){
             if(c.index===0&&/^c1b[0-9a-f]{32}$/.test(id))continue;
@@ -5997,7 +5998,7 @@ SOFTWARE.
         }while(page);
         return events;
       }));
-      const local=state.events.filter(e=>e.date?.slice(0,7)===month).map(e=>{
+      const local=state.events.filter(e=>e.date>=from&&e.date<=until).map(e=>{
         const at=e.date+"T"+e.time+":00-03:00";
         return {id:e.id,summary:e.title,origin:"Gestor",
           start:e.time?{dateTime:at}:{date:e.date},
@@ -6010,20 +6011,21 @@ SOFTWARE.
       if(!state.ready||locked||stale)throw Error("Vuelva a abrir el gestor.");
       const url="https://turnos.cardenasyasociados.com.ar/privado/"+op;
       if(op==="sync"||op==="link"){
-        const settings=CyATurneraModelo.preferences(CyATurneraModelo.restore(state.turnera));
+        const revision=bookRevision,settings=CyATurneraModelo.preferences(CyATurneraModelo.restore(state.turnera));
         const marks={};
         for(const [id,face] of Object.entries(settings.overrides)){
           const bytes=new TextEncoder().encode(id);
           marks[bytes64(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)))]=face;
         }
         settings.overrides=marks;
-        const local=state.events.map(e=>{
+        const local=state.events.filter(e=>/^20\d\d-/.test(e.date)).map(e=>{
           const start=e.time?CyATurneraModelo.minutes(e.time):0;
           const id=e.id+"|"+e.date+(e.time?" "+e.time:"");
           const face=state.turnera?.overrides?.[id]??(/\bpresencial(es)?\b/i.test(e.title)&&!/no presencial|virtual|remot[ao]|videollamada/i.test(e.title));
           return {day:e.date,start,end:e.time?start+60:1440,face};
         });
-        body={local,settings};
+        if(revision!==bookRevision||stale)throw Error("Cambió el registro. Vuelva a sincronizar.");
+        body={local,settings,bookRevision:revision};
       }
       const r=await fetch(url,{method:"POST",credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",redirect:"error",
         headers:{"Content-Type":"application/json","Authorization":"Bearer "+await Cloud.token()},
@@ -6052,14 +6054,14 @@ SOFTWARE.
         turnCash=entries;turnCashFailed=false;
         if(updated)rememberDashboard();
         if(updated&&!dirtyClient&&!document.querySelector("dialog[open]")){
-          if(state.view==="cash-incomes"&&el("cash-items"))cashPage();
+          if(["cash-incomes","cash-expenses"].includes(state.view)&&el("cash-items"))cashPage();
           else if(Object.hasOwn(financeTitles,state.view))renderAll();
         }
       }catch{if(!locked&&!turnCashFailed&&state.ready){turnCashFailed=true;showToast("No se pudieron actualizar los cobros de Turnera.","error")}}
       finally{checkingTurnCash=false}
     }
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshTurnCash()});
-    setInterval(()=>{if(state.view==="cash-incomes"||Object.hasOwn(financeTitles,state.view))refreshTurnCash()},90000);
+    setInterval(()=>{if(["cash-incomes","cash-expenses"].includes(state.view)||Object.hasOwn(financeTitles,state.view))refreshTurnCash()},90000);
     function openTurnera(){
       const host=el("turnera-view");
       try{
@@ -7165,7 +7167,7 @@ SOFTWARE.
         sections.get(section).push(row);
       };
       const issued=localDate();
-      add("Resumen",{"Fecha de emisión":shortCashDate(issued),"Contactos":state.contacts.length,"Planes y acuerdos":cashPlanRows().length,"Egresos recurrentes":state.cash.expenses.length,"Movimientos puntuales":state.cash.entries.length,"Historial":"Los abonos abiertos se detallan hasta el mes actual o el último pago anticipado. La fecha final vacía indica continuidad."});
+      add("Resumen",{"Fecha de emisión":shortCashDate(issued),"Contactos":state.contacts.length,"Planes y acuerdos":cashPlanRows().length,"Egresos recurrentes":state.cash.expenses.length,"Movimientos puntuales":cashEntries().length,"Historial":"Los abonos abiertos se detallan hasta el mes actual o el último pago anticipado. La fecha final vacía indica continuidad."});
       const detailNames={addresses:"Otros domicilios",accounts:"Cuentas bancarias",relatives:"Grupo familiar",lawyers:"Abogados de contraparte",mediators:"Mediadores",courtAccounts:"Cuentas judiciales"};
       function addDetails(owner,keys,parent){
         for(const kind of keys)for(const row of owner[kind]||[]){
@@ -7214,7 +7216,12 @@ SOFTWARE.
       }
       for(const {p,c,title} of cashPlanRows())schedule(p,title,c,false);
       for(const p of state.cash.expenses)schedule(p,p.concept,null,true);
-      for(const entry of cashEntries())add("Puntuales",fields(entry));
+      for(const entry of cashEntries()){
+        if(!entry.mp||!entry.id.startsWith("turnera-")){add("Puntuales",fields(entry));continue}
+        const {mp,gross,fee,discount,...base}=entry;
+        add("Puntuales",{...fields(base),"Operación de Mercado Pago":String(mp),
+          "Bruto (ARS)":gross/100,"Comisión (ARS)":fee==null?"":fee/100,"Descuentos totales (ARS)":discount/100});
+      }
       for(const [m,rate] of Object.entries(state.rates).sort())add("Valores UMA",{Mes:m,"Valor en ARS":rate});
       for(const e of [...(state.events||[])].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))){
         add("Calendario",{Fecha:e.date,Hora:e.time||"Todo el día",Evento:e.title,Notas:e.notes,ID:e.id});
@@ -7322,7 +7329,7 @@ SOFTWARE.
 
     // Clientes · datos privados y persistencia por navegador
     
-    let storageKey, savedBook=null, writing=false, storageError=false;
+    let storageKey, savedBook=null, bookRevision=0, writing=false, storageError=false;
     const directoryPages={current:"Clientes",past:"Clientes anteriores",clients:"Todos",support:"Otros contactos",filed:"Archivo"};
     const tags={current:"Cliente",past:"Excliente",support:"Otro contacto"};
     const area=()=>el("clients-view");
@@ -7463,7 +7470,7 @@ SOFTWARE.
           showToast("Hubo cambios en otra pestaña. Recargá antes de guardar.","error");
           return;
         }
-        await unpackBook(next);await Cloud.write(next,undefined,media);
+        await unpackBook(next);await Cloud.write(next,undefined,media);bookRevision++;
         savedBook=next;
         const syncLocal=state.events!==value.events&&JSON.stringify(state.events)!==JSON.stringify(value.events);
         applyBook(value);
@@ -9224,8 +9231,8 @@ SOFTWARE.
         .sort((a,b)=>b.date.localeCompare(a.date));
       for(const item of entries){
         if(item.mp&&item.id.startsWith("turnera-")){
-          const net=item.amount,detail=shortCashDate(item.date)+" · Cobrado "+budgetPesos(item.gross/100)+" · Descuentos "+budgetPesos(item.discount/100)+" · Neto acreditado";
-          const show=button("Ver turno","turnera",()=>viewPaidTurn(item.id.slice(8)),"icon");
+          const net=item.amount,detail=shortCashDate(item.date)+(item.type==="expense"?" · Reintegro bruto ":" · Cobrado ")+budgetPesos(item.gross/100)+" · Descuentos "+budgetPesos(item.discount/100)+(item.type==="expense"?" · Neto revertido":" · Neto acreditado");
+          const show=button("Ver turno","turnera",()=>viewPaidTurn(item.id.slice(8,40)),"icon");
           show.setAttribute("aria-label","Ver "+item.concept);
           list.append(cashRecord(item.concept,detail,budgetPesos(net),[show]));continue;
         }
@@ -9314,7 +9321,7 @@ SOFTWARE.
         ...row,paid:!!row.p.paid[m],value:row.p.paid[m]||dueValue(row.p,m)
       }));
       return [...scheduled,...cashEntries().filter(item=>item.date.slice(0,7)===m).map(item=>({
-        type:item.type,title:item.concept,description:(item.mp?"Turnera · Neto acreditado · ":"Puntual · ")+shortCashDate(item.date),
+        type:item.type,title:item.concept,description:(item.mp?(item.type==="expense"?"Turnera · Neto revertido · ":"Turnera · Neto acreditado · "):"Puntual · ")+shortCashDate(item.date),
         paid:true,value:dueValue(item,m)
       }))];
     }
@@ -9874,7 +9881,7 @@ SOFTWARE.
         if(!stillHere(result.session))throw Error("session changed");
         const current=result.current;
         activeEmail=result.session.email;accounts=result.accounts;routes=result.routes;
-        cloudCipher=current.cipher;
+        cloudCipher=current.cipher;bookRevision=current.revision??0;
         if(current.format===2){
           const key=await keyReady;
           if(!key)throw Error("unavailable");
@@ -9901,7 +9908,7 @@ SOFTWARE.
         storageKey=await importStorage(raw);
         const cipher=await packBook(original);
         await unpackBook(cipher);
-        await Cloud.write(cipher,bytes64(raw));
+        await Cloud.write(cipher,bytes64(raw));bookRevision++;
         raw.fill(0);cloudCipher=cipher;
         await openCloud();
       }catch(e){loginError(e.name==="OperationError"?"Usuario o contraseña incorrectos.":"Recargá para verificar el estado de la migración.")}
@@ -9944,7 +9951,7 @@ SOFTWARE.
       try{
         const newer=await unpackBook(data.cipher);
         if(editing()||writing)throw Error();
-        if(!accept())return;savedBook=data.cipher;applyBook(newer);
+        if(!accept())return;bookRevision=data.revision??0;savedBook=data.cipher;applyBook(newer);
         if(Object.hasOwn(financeTitles,state.view))renderAll();
         else if(["calendar","today"].includes(state.view))renderCalendar();
         else if(state.view==="turnera")turnera?.update();
@@ -10048,6 +10055,17 @@ SOFTWARE.
             script.onerror=()=>reject(new Error("No se pudo cargar la herramienta. Verificá tu conexión."));
             document.head.append(script);
           });
+        }
+        if(action===exportRecordsExcel||action===exportRecordsPdf){
+          const key=storageKey;
+          if(!checkingTurnCash)await refreshTurnCash(true);
+          else for(let i=0;i<120&&checkingTurnCash;i++)await new Promise(resolve=>setTimeout(resolve,500));
+          if(locked||key!==storageKey||stale||!state.ready)return;
+          if(turnCashFailed||checkingTurnCash||!turnCashLast||Date.now()-turnCashLast>60000){
+            showConfirmModal("No se pudieron actualizar los cobros de Turnera. La exportación podría estar incompleta. ¿Continuar con los datos disponibles?",()=>{
+              if(!locked&&key===storageKey&&state.ready&&!stale)try{action()}catch(e){showToast(e.message,"error")}
+            });return;
+          }
         }
         action();
       }catch(error){showToast(error.message||"No se pudo generar el archivo.","error")}

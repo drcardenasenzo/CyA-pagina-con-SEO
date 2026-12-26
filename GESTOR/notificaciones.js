@@ -6,6 +6,9 @@
   const fold=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
   const modes={call:'Llamada',video:'Videollamada',office:'Consulta presencial'};
   const issues={
+    pendiente:'Pago pendiente de confirmación',diferencia:'Diferencia en el neto acreditado',
+    codigo:'Problema en el envío de códigos',evento:'Revisar turno en Google Calendar',
+    rechazado:'Cambio de turno rechazado',sinreserva:'Pago sin reserva vinculada',
     mercado:'Mercado Pago sin conexión',personal:'Calendario personal sin conexión',
     estudio:'Problema con Calendar o Meet del estudio',correo:'Problema con el envío de correos',
     reloj:'El control automático no responde',turno:'Pago aprobado sin confirmación del turno',
