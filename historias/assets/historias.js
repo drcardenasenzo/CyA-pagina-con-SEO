@@ -15,10 +15,48 @@
   const firstReader = document.querySelector('#reader article');
   const documents = new Map(), pending = new Map();
   if (original) documents.set(+original.dataset.start, firstReader.innerHTML);
-  const rootTitle = 'Historias · Cárdenas y Asociados';
+  const rootTitle = 'Historias jurídicas en video | Cárdenas y Asociados';
   const homeDescription = 'Videos y artículos sobre derecho argentino. Explore las historias de Cárdenas y Asociados por tema o personaje.';
+  const homeGraph = {"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","name":"Historias · Cárdenas y Asociados","url":"https://www.cardenasyasociados.com.ar/historias/","publisher":{"@type":"Organization","name":"Estudio Jurídico Cárdenas y Asociados","url":"https://www.cardenasyasociados.com.ar/"},"description":"Videos y artículos sobre derecho argentino. Explore las historias de Cárdenas y Asociados por tema o personaje.","inLanguage":"es-AR"}]};
+  function updateStoryGraph(story, url) {
+    const id = String(story?.id || 0);
+    let tag = $('script[type="application/ld+json"][data-page]');
+    if (tag?.dataset.page === id) return;
+    let graph = homeGraph;
+    if (story) {
+      const collection = homeGraph['@graph'][0];
+      const {publisher, inLanguage} = collection;
+      const name = story.ldName || plain(story.title);
+      const description = story.description;
+      const uploadDate = story.uploadDate || "2026-12-25T13:42:00-03:00";
+      const image = [new URL(story.image, collection.url).href];
+      const videoId = url + '#video';
+      graph = {
+        '@context': homeGraph['@context'],
+        '@graph': [
+          {'@type':'VideoObject', '@id':videoId, name, description, thumbnailUrl:image,
+            contentUrl:new URL(story.video, collection.url).href, uploadDate,
+            duration:story.duration, inLanguage, publisher},
+          {'@type':'Article', '@id':url + '#articulo', mainEntityOfPage:url, url,
+            headline:name, image, datePublished:uploadDate, inLanguage, description,
+            articleSection:story.category, author:publisher, publisher, video:{'@id':videoId}},
+          {'@type':'BreadcrumbList', itemListElement:[
+            {'@type':'ListItem', position:1, name:'Historias', item:collection.url},
+            {'@type':'ListItem', position:2, name, item:url}
+          ]}
+        ]
+      };
+    }
+    if (!tag) {
+      tag = document.createElement('script');
+      tag.type = 'application/ld+json';
+    }
+    tag.dataset.page = id;
+    tag.textContent = JSON.stringify(graph).replace(/</g, '\\u003c');
+    if (!tag.isConnected) document.head.append(tag);
+  }
   function updateMeta(story) {
-    const title = story ? plain(story.title) + ' · Historias · Cárdenas y Asociados' : rootTitle;
+    const title = story ? story.seoTitle || plain(story.title) : rootTitle;
     const description = story ? story.description : homeDescription;
     const url = 'https://www.cardenasyasociados.com.ar' + pathFor(story);
     document.title = title;
@@ -29,7 +67,7 @@
     $('meta[property="og:title"]').content = title;
     $('meta[property="og:description"]').content = description;
     $('meta[property="og:image"]').content = 'https://www.cardenasyasociados.com.ar' + (story || stories[0]).image;
-    if ($('script[data-page]')?.dataset.page !== String(story?.id || 0)) $('script[data-page]')?.remove();
+    updateStoryGraph(story, url);
   }
   function loadText(story) {
     if (documents.has(story.id)) return Promise.resolve(documents.get(story.id));
