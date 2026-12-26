@@ -1,8 +1,8 @@
 'use strict';
 // Mismo alcance en la raíz y dentro de una subcarpeta del hosting.
 const prefix='presupuestos:'+self.registration.scope+':';
-const release='?v=20261226-2';
-const cacheName=prefix+'2026-12-26.2';
+const release='?v=20261226-3';
+const cacheName=prefix+'2026-12-26.3';
 const files=['./','index.html','manifest.webmanifest',
   'assets/app.css','assets/inter.woff2','assets/mark.svg','assets/icon-180.png','assets/icon-192.png',
   'assets/icon-512.png','assets/maskable.png','assets/estudio.webp','assets/icons.js','assets/pdf.min.js',
@@ -37,13 +37,22 @@ self.addEventListener('fetch',event=>{
   // Una versión nueva debe poder cargar su HTML y registrar su propio worker.
   if(search&&search!==release&&event.request.mode!=='navigate')return;
   event.respondWith((async()=>{
+    let network;
     if(event.request.mode==='navigate'){
-      try{
-        const response=await fetch(event.request,{cache:'no-cache'});
-        if(response.ok)return response;
-      }catch{}
+      // Limitar la espera solo si contamos con una copia para abrir la aplicación.
+      // Si falta, conservar la petición original, incluso en una conexión lenta.
+      network=fetch(event.request,{cache:'no-cache'}).catch(()=>null);
+      let timer;
+      const response=await Promise.race([network,new Promise(resolve=>{timer=setTimeout(resolve,2200)})]);
+      clearTimeout(timer);
+      if(response?.ok)return response;
     }
-    const cache=await caches.open(cacheName);
-    return (await cache.match(url.href,{ignoreSearch:true}))||fetch(event.request);
+    try{
+      const cache=await caches.open(cacheName);
+      const saved=await cache.match(url.href,{ignoreSearch:true});
+      if(saved)return saved;
+    }catch{} // La red sigue disponible si se denegó acceso a la caché.
+    if(network)return (await network)||Response.error();
+    return fetch(event.request);
   })());
 });

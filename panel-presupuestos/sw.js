@@ -2,7 +2,7 @@
 // Solo archivos de interfaz del panel. Firebase y los datos privados nunca pasan por esta caché.
 const root=self.registration.scope;
 const prefix='panel-presupuestos:'+root+':';
-const release='20261226-2';
+const release='20261226-3';
 const version=prefix+release;
 const home=root+'?v='+release;
 const shared='/generador-de-presupuestos-gratis/';

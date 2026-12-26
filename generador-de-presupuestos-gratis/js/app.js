@@ -108,7 +108,15 @@
     setZoom(false);$('zoom').showModal();preview();
     $('zoomArea').scrollLeft=0;
   }
-  function hasDraft(){return JSON.stringify(d)!==JSON.stringify(M.draft(p))}
+  function hasDraft(){
+    const empty=JSON.stringify(M.draft(p));
+    if(JSON.stringify(d)!==empty)return true;
+    // El historial puede haber quedado abierto mientras se editaba en otra pestaña.
+    try{
+      const stored=db.get('draft');
+      return !!stored&&JSON.stringify(stored)!==empty;
+    }catch{return true}
+  }
   // En navegadores sin field-sizing, la descripción del concepto también crece al escribir.
   function fitConcept(el){
     if(!el.clientWidth)return;
@@ -296,8 +304,7 @@
     field.defaultValue=counter.next;
     $('year').textContent='· '+year;
   }
-  async function refreshConfigYear(){
-    if(year===new Date().getFullYear())return;
+  async function refreshConfigNumber(){
     await refreshCounter();
     configNumber(true);
   }
@@ -336,25 +343,41 @@
       dialog('No se pudo emitir','<p>'+safe(e.name==='QuotaExceededError'?'El almacenamiento del navegador está lleno. Guardá tus PDF y liberá espacio.':e.message)+'</p>',[['Entendido',null,'primary']]);
     }finally{issuing=false;all('.issue').forEach(el=>el.disabled=false)}
   }
+  const preferences=['payment','days','dayType','clauses','fee'];
+  const initialValues=new Map();
+  function fillSettings(keepEdits=false){
+    all('[data-conf]').forEach(el=>{
+      const key=el.dataset.conf;
+      if(keepEdits&&preferences.includes(key)&&Numbers.read(el)!==initialValues.get(key))return;
+      if(!keepEdits||Numbers.read(el)!==p[key])setField(el,p[key]);
+      initialValues.set(key,Numbers.read(el));
+    });
+  }
   function fillConfig(){
-    all('[data-conf]').forEach(el=>setField(el,p[el.dataset.conf]));
+    fillSettings();
     configNumber();
     savedMark(true);
   }
   async function saveConfig(){
-    try{await refreshConfigYear()}catch{return error('start','No se pudo consultar la numeración. Volvé a intentar.')}
+    try{await refreshConfigNumber()}catch{return error('start','No se pudo consultar la numeración. Volvé a intentar.')}
+    if(!pending.has('profile')){
+      try{p=loadProfile();fillSettings(true)}
+      catch{problem('No se pudo consultar la configuración guardada. Volvé a intentar.');return}
+    }
     const next={...p};
     all('[data-conf]').forEach(el=>next[el.dataset.conf]=Numbers.read(el).trim());
     if(!validateParty('cfg',next))return;
     const n=$('start').value.trim();
-    if(!/^\d{1,9}$/.test(n)||+n<counter.min)return error('start','Usá un número desde '+counter.min+' hasta 999999999.');
+    const changedNumber=n!==$('start').defaultValue;
+    if(changedNumber&&(!/^\d{1,9}$/.test(n)||+n<counter.min))return error('start','Usá un número desde '+counter.min+' hasta 999999999.');
     if(!validDays('cfg-days',next.days))return;
     if(M.decimal(next.fee||'0',2,10000)===null)return error('cfg-fee','Ingresá un porcentaje entre 0 y 100.');
     try{
-      await db.start(year,+n);
+      // Un guardado de preferencias nunca debe reescribir una secuencia ajena.
+      if(changedNumber)await db.start(year,+n);
       // Configuración puede seguir abierta mientras se edita en otra pestaña.
       if(!pending.has('draft'))d=db.get('draft')||d;
-      for(const key of ['payment','days','dayType','clauses','fee']){
+      for(const key of preferences){
         if(d[key]===undefined||d[key]===p[key])d[key]=next[key];
       }
       p=next;counter.next=+n;
@@ -422,14 +445,18 @@
     window.scrollTo(0,0);
   }
   async function install(){
-    if(window.installOffer){
+    const button=$('install'),request=window.installOffer;
+    if(button.hidden||button.disabled)return;
+    if(request){
+      button.disabled=true;
+      window.installOffer=null;
       try{
-        await window.installOffer.prompt();
-        const choice=await window.installOffer.userChoice;
-        window.installOffer=null;
-        if(choice.outcome==='accepted')notify('Instalación solicitada.');
+        await request.prompt();
+        const choice=await request.userChoice;
+        if(!button.hidden&&choice.outcome==='accepted')notify('Instalación solicitada.');
         return;
-      }catch{window.installOffer=null}
+      }catch{if(button.hidden)return}
+      finally{button.disabled=false}
     }
     const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
     const msg=location.protocol==='file:'?'Para instalar la aplicación, abrí el generador desde su sitio web con HTTPS.':
@@ -466,8 +493,9 @@
       if(e.key!==null&&e.key!==db.base+':profile')return;
       if(e.newValue&&!pending.has('profile')){
         p=loadProfile();
+        if(screen==='configuracion'||(screen===legalPage&&returnToConfig))fillSettings(true);
         for(const key of issuerFields){
-          setField($('p-'+key),p[key]);setField($('cfg-'+key),p[key]);
+          setField($('p-'+key),p[key]);
         }
         $('profileName').textContent=p.name.trim();
         if(!p.name.trim())expand('profileFields',true);
@@ -546,7 +574,7 @@
     window.visualViewport?.addEventListener('resize',()=>requestAnimationFrame(revealField));
     document.addEventListener('visibilitychange',async()=>{
       if(!document.hidden&&!$('configuracion').hidden){
-        try{await refreshConfigYear()}catch{problem('No se pudo actualizar la numeración.')}
+        try{await refreshConfigNumber()}catch{problem('No se pudo actualizar la numeración.')}
       }
       if(!document.hidden&&!$('nuevo').hidden&&!issuing){
         await refreshCounter();if(!viewRecord)update();

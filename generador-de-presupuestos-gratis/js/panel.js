@@ -65,6 +65,9 @@
     }):'');
   }
   function unavailable(){
+    // Otra pestaña puede haber confirmado una lectura mientras ésta estaba suspendida.
+    const saved=read();
+    if(last&&!closing&&!blocked()&&valid(saved)&&saved.uid===last.uid&&saved.at>=last.at)show(saved,true);
     const reason=navigator.onLine===false?'Sin conexión.':'No se pudo actualizar.';
     status(last?reason+' Se muestran los últimos totales guardados.':
       'No se pudo conectar con las estadísticas. Revisá tu conexión.');
@@ -187,7 +190,12 @@
       return;
     }
     const saved=read();
-    if(!last||saved?.uid===last.uid)return;
+    if(!last)return;
+    if(saved?.uid===last.uid){
+      if(!refresh.hidden)unavailable();
+      else if(!live.hidden&&valid(saved)&&saved.at>last.at)show(saved,true);
+      return;
+    }
     // Cerrar la vista también en las otras pestañas, sin esperar a la red.
     cancel();clearView();login.hidden=$('intro').hidden=true;
     if(authReady&&!auth.currentUser)signedOut();
