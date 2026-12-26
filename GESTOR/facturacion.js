@@ -77,6 +77,28 @@
     new Date(r.date).toISOString().slice(0,10)===r.date && /^([01]\d|2[0-3]):[0-5]\d$/.test(r.time);
   const minute=r=>r.date+'T'+r.time;
   const incomplete=r=>!r.source?.doc||!r.source?.ref;
+  const shiftDay=(day,delta)=>new Date(Date.parse(day+'T00:00:00Z')+delta*86400000).toISOString().slice(0,10);
+  // Hasta 1.3 Actividad aportaba un día UTC y una hora de Buenos Aires
+  // (UTC−3). Solo de 21:00 a 23:59 difieren. La marca acompaña a la
+  // operación, incluso si un gestor antiguo agrega filas al mismo libro.
+  function localTime(row,local=false){
+    if(!validTime(row))throw Error('format');
+    if(row.time<'21:00'||row.dateAR===true)return row;
+    return {...row,date:local?row.date:shiftDay(row.date,-1),dateAR:true};
+  }
+  function localBook(book){
+    if(!book)return book;
+    let changed=false;
+    function convert(row){
+      const fixed=localTime(row);
+      if(row!==fixed)changed=true;
+      return fixed;
+    }
+    const entries=(book.entries||[]).map(convert);
+    const ownHead=book.ownHead&&convert(book.ownHead);
+    if(!changed)return book;
+    return {...book,entries,...(ownHead?{ownHead}:{})};
+  }
   function planFor(book){
     // Solo cuenta lo confirmado por el guardado del gestor. No usar la hora
     // del último intento, el orden del array ni los filtros del panel.
@@ -86,7 +108,19 @@
       if(!latest || minute(row)>minute(latest))latest={date:row.date,time:row.time,ids:[]};
       if(minute(row)===minute(latest))latest.ids.push(row.id);
     }
-    if(latest)latest.ids=[...new Set(latest.ids)];
+    if(latest){
+      // Chrome puede seguir ejecutando 1.3 hasta la próxima recarga. En
+      // esa versión los ingresos nocturnos anteriores podrían parecer
+      // nuevos. Sus ID evitan volver a abrir los comprobantes.
+      const ids=new Set(latest.ids);
+      for(const row of entries){
+        if(row.dateAR && shiftDay(row.date,1)+'T'+row.time>=minute(latest))ids.add(row.id);
+      }
+      if(book.ownHead?.dateAR && shiftDay(book.ownHead.date,1)+'T'+book.ownHead.time>=minute(latest)){
+        for(const id of book.ownHead.ids)ids.add(id);
+      }
+      latest={date:latest.date,time:latest.time,ids:[...ids]};
+    }
     const pending=entries.filter(r=>!r.own && !excluded(r,rules) && incomplete(r) && !(r.retryAfter>Date.now()))
       .sort((a,b)=>(a.lastTry||0)-(b.lastTry||0)).slice(0,1000).map(({id,name})=>({id,name}));
     return {latest,pending};
@@ -99,15 +133,20 @@
     if(row.source)entry.source=sourceData(row.source);
     return entry;
   }
-  function reconcile(book,result,requested) {
-    const {entries,patches=[],ownIds=[],head}=result;
+  function reconcile(stored,result,requested) {
+    // La migración y las novedades se confirman en la misma escritura.
+    const book=localBook(stored);
+    const {entries,patches=[],ownIds=[],head:rawHead,dateBasis}=result;
+    if(dateBasis!==undefined && dateBasis!=='AR')throw Error('format');
+    const local=dateBasis==='AR';
+    const head=rawHead && localTime(rawHead,local);
     if(!Array.isArray(entries) || entries.length>1000 || !Array.isArray(patches) || patches.length>1000 ||
       !Array.isArray(ownIds) || !ownIds.every(validId) ||
       !Number.isSafeInteger(result.omitted) || result.omitted<0)throw Error('format');
     const existing=book?.entries||[], known=new Map(existing.map(r=>[r.id,r])), own=new Set(ownIds);
-    let enriched=0,added=0,changed=false;
+    let enriched=0,added=0,changed=stored!==book;
     for(const input of entries) {
-      const row=validate(input), previous=known.get(row.id);
+      const row=localTime(validate(input),local), previous=known.get(row.id);
       if(previous) {
         if(previous.cents!==row.cents || previous.currency!==row.currency || previous.date!==row.date ||
           previous.time!==row.time || fold(previous.name)!==fold(row.name))throw Error('changed');
@@ -143,11 +182,11 @@
     // ese minuto, sin importes ni nombres y sin agregarlos a las listas.
     let ownHead=book?.ownHead;
     if(head){
-      if(!validTime(head)||!Array.isArray(head.ids)||!head.ids.every(validId))throw Error('format');
+      if(!Array.isArray(head.ids)||!head.ids.every(validId))throw Error('format');
       const ids=head.ids.filter(id=>own.has(id));
       if(ids.length && (!ownHead||minute(head)>=minute(ownHead))){
         const prior=ownHead && minute(ownHead)===minute(head)?ownHead.ids:[];
-        ownHead={date:head.date,time:head.time,ids:[...new Set([...prior,...ids])]};
+        ownHead=localTime({date:head.date,time:head.time,ids:[...new Set([...prior,...ids])]},true);
         if(ownHead.ids.length!==prior.length)changed=true;
       }
       if(ownHead && minute(ownHead)<minute(head))ownHead=null;
@@ -157,7 +196,7 @@
     if(ownHead)value.ownHead=ownHead;else delete value.ownHead;
     const rules=new Set((value.exclusions||[]).map(ruleId));
     const visible=value.entries.slice(existing.length).filter(r=>!r.own&&!excluded(r,rules)).length;
-    return {added:visible,enriched,value};
+    return {added:visible,enriched,value,corrected:stored!==book};
   }
   function read(plan) {
     return new Promise(resolve=>{
@@ -165,7 +204,7 @@
       if(typeof runtime?.sendMessage!=='function')return resolve({error:'missing'});
       const timeout=setTimeout(()=>resolve({error:'interrupted'}),235000);
       try{
-        runtime.sendMessage(extension,{type:'cya.billing.read.v2',trigger:'refresh',...plan},response=>{
+        runtime.sendMessage(extension,{type:'cya.billing.read.v2',trigger:'refresh',dateBasis:'AR',...plan},response=>{
           clearTimeout(timeout);
           const error=runtime.lastError;
           resolve(error?{error:/receiving end|not exist|not establish/i.test(error.message)?'missing':/port closed|channel closed/i.test(error.message)?'upgrade':'interrupted'}:response||{error:'upgrade'});
@@ -474,7 +513,7 @@
         return;
       }
       try{
-        const {value,added,enriched}=reconcile(api.read(),result,requested);
+        const {value,added,enriched,corrected}=reconcile(api.read(),result,requested);
         if(value){
           saving=true;update();
           const saved=await api.save(value);
@@ -485,7 +524,7 @@
         checked=Date.now();omitted=result.omitted;
         sourceIssue=planFor(api.read()).pending.length?'Quedan datos de origen por verificar. La próxima lectura retomará los comprobantes pendientes.':'';
         end(token,'');
-        api.toast(added?added===1?'Se incorporó una transferencia.':'Se incorporaron '+added+' transferencias.':enriched?'Datos de origen actualizados.':'Sin transferencias nuevas.');
+        api.toast(added?added===1?'Se incorporó una transferencia.':'Se incorporaron '+added+' transferencias.':corrected?'Fechas de las transferencias corregidas.':enriched?'Datos de origen actualizados.':'Sin transferencias nuevas.');
       }catch(e){
         if(token!==epoch)return;
         saving=false;
@@ -498,7 +537,9 @@
       if(!api.ready()||reading||saving)return;
       const token=epoch;
       problem=sourceIssue='';omitted=0;reading=true;update();
-      const plan=planFor(api.read());
+      let plan;
+      try{plan=planFor(localBook(api.read()))}
+      catch{return end(token,'format')}
       await apply(await read(plan),token,new Set(plan.pending.map(r=>r.id)));
     }
     function reset(){
