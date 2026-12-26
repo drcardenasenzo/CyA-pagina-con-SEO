@@ -10268,7 +10268,6 @@ SOFTWARE.
       // obligaba a recalcular los estilos de todo el registro en cada movimiento.
       function paint(g){
         g.frame=0;
-        rail.style.transform="translate3d("+((g.progress-1)*g.width)+"px,0,0)";
         scrim.style.opacity=String(g.progress);
         canvas.style.translate=(14*g.progress)+"px 0";
         if(g.dock)g.dock.style.opacity=String(1-g.progress);
@@ -10314,7 +10313,7 @@ SOFTWARE.
         for(let node=t;node&&node!==canvas&&node!==rail;node=node.parentElement){
           if(node.scrollWidth>node.clientWidth+2&&/auto|scroll/.test(getComputedStyle(node).overflowX))return;
         }
-        drag={id:e.pointerId,open,x:e.clientX,y:e.clientY,last:e.clientX,at:e.timeStamp,
+        drag={id:e.pointerId,open,viewport:innerWidth,x:e.clientX,y:e.clientY,last:e.clientX,at:e.timeStamp,
           velocity:0,moving:false,progress:Number(open),frame:0};
       },{passive:true,capture:true});
       app.addEventListener("pointermove",e=>{
@@ -10327,9 +10326,13 @@ SOFTWARE.
           if(dy>8&&dy>Math.abs(dx)*.82||distance< -8){stop();return}
           if(distance<7||distance<dy*1.35)return;
           if(window.getSelection()?.isCollapsed===false){stop();return}
-          // Incluir el margen seguro de la pantalla en horizontal.
-          g.width=rail.getBoundingClientRect().width+rail.offsetLeft+7;
-          g.dock=el("mobile-dock");
+          // Si el dedo interrumpe la animación, partir del borde visible del menú.
+          // Al cerrarse queda 7 px fuera de pantalla, incluido el margen seguro.
+          const rect=rail.getBoundingClientRect();
+          g.width=rect.width+rail.offsetLeft+7;
+          g.origin=rect.right+7;
+          const dock=el("mobile-dock");
+          if(dock&&!dock.inert)g.dock=dock;
           g.moving=true;
           if(e.isTrusted)app.setPointerCapture?.(e.pointerId);
           if(!motion.matches)app.classList.add("cya-grip");
@@ -10340,7 +10343,11 @@ SOFTWARE.
           g.last=e.clientX;g.at=e.timeStamp;
         }
         if(!motion.matches){
-          g.progress=Math.min(1,Math.max(0,Number(g.open)+dx/g.width));
+          const progress=Math.min(1,Math.max(0,(g.origin+dx)/g.width));
+          if(!first&&g.progress===progress)return;
+          g.progress=progress;
+          // Aplicar el gesto al menú de inmediato. El resto acompaña una vez por cuadro.
+          rail.style.transform="translate3d("+((progress-1)*g.width)+"px,0,0)";
           if(first)paint(g);
           else if(!g.frame)g.frame=requestAnimationFrame(()=>paint(g));
         }
@@ -10360,6 +10367,8 @@ SOFTWARE.
         if(e.isTrusted&&e.detail>0&&performance.now()<blockClick){e.preventDefault();e.stopImmediatePropagation()}
       },true);
       compact.addEventListener("change",()=>stop());
+      // Un giro puede cambiar el ancho sin salir de la vista móvil.
+      window.addEventListener("resize",()=>{if(drag&&innerWidth!==drag.viewport)stop()});
       motion.addEventListener("change",()=>stop());
       window.addEventListener("blur",()=>stop());
     })();
@@ -11229,10 +11238,17 @@ SOFTWARE.
  const muted=()=>document.documentElement.hasAttribute('data-opaque')||solid.matches;
  const still=()=>reduce.matches;
  if(hero){
+   const app=by('app-container');
    let frame=0,goal=27,x=27;
    function shine(){
      frame=0;
      if(still()||muted()||document.hidden||!hero.isConnected)return;
+     // Un deslizamiento sobre el resumen no debe animar el reflejo bajo el menú.
+     if(app.classList.contains('cya-grip')){
+       x=goal=27;
+       hero.style.removeProperty('--lq-x');
+       return;
+     }
      x+=(goal-x)*.205;
      hero.style.setProperty('--lq-x',x.toFixed(1)+'%');
      if(Math.abs(goal-x)>.15)frame=requestAnimationFrame(shine);
