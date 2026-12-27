@@ -406,7 +406,13 @@ details p {margin-bottom:22px}
   .toolbar .back {font-size:.8rem}
 }
 /* Identidad del estudio y acceso a la consulta */
-:root {scroll-padding-block:44px 84px}
+:root {
+  --wa-size:76px;
+  --wa-gap:clamp(18px, calc(5vw - 44px), 30px);
+  --wa-bottom:calc(var(--wa-gap) + env(safe-area-inset-bottom, 0px));
+  --wa-room:calc(var(--wa-size) + var(--wa-bottom) + 14px);
+  scroll-padding-block:44px var(--wa-room)
+}
 .ribbon {position:sticky;top:0;z-index:12;min-height:40px;align-items:stretch;background:#133f32;color:#fffef8}
 .ribbon-link {flex:1;min-width:0;overflow:hidden;align-items:center;font-size:.87rem;line-height:1.35}
 .ribbon-link:focus-visible,.motion:focus-visible {outline:2px solid #ffb58d;outline-offset:-3px}
@@ -427,8 +433,39 @@ details p {margin-bottom:22px}
 .byline span {display:inline-block;white-space:nowrap;letter-spacing:.045em;font-size:.91em;margin-left:6px;border-left:1px solid #b6c7bf;padding-left:10px;font-variant-numeric:tabular-nums}
 .closing {grid-area:sources;min-width:0}
 .help small {display:block;margin-top:10px;font-size:.88rem;color:#375d4d;font-weight:550}
-.floating-wa {position:fixed;z-index:9;bottom:max(18px,calc(12px + env(safe-area-inset-bottom)));right:clamp(9px,calc(3vw - 26px),30px);width:56px;height:56px;border-radius:50%;align-items:center;justify-content:center;background:#008959;color:white;box-shadow:0 3px 9px #002e1b21,0 9px 28px #032f271f;border:3px solid #fff}
-.floating-wa .icon {width:72%;height:72%;stroke-width:1.65}
+/* Acceso a la asesoría, independiente del desplazamiento de la cinta. */
+.floating-wa {
+  position:fixed;z-index:7;right:calc(var(--wa-gap) + env(safe-area-inset-right, 0px));bottom:var(--wa-bottom);
+  align-items:center;justify-content:center;border-radius:50%
+}
+.wa-label {display:none}
+.wa-bubble {
+  position:relative;display:flex;align-items:center;justify-content:center;flex:none;
+  width:var(--wa-size);height:var(--wa-size);
+  color:#fff;background:linear-gradient(140deg,#25d366 3%,#10b865 51%,#098171);
+  border:3px solid #fffefa;border-radius:50%;
+  box-shadow:0 3px 6px #103d3026,0 9px 22px #07563a38;
+  transition:transform .2s ease,box-shadow .2s ease
+}
+.floating-wa .icon {width:74%;height:74%;stroke-width:1.8}
+.wa-bubble::before {
+  content:"";position:absolute;inset:-3px;border-radius:inherit;pointer-events:none;
+  box-shadow:0 0 0 4px #20c86e;animation:wa-pulse 2.2s ease-out infinite
+}
+@keyframes wa-pulse {
+  0% {transform:scale(.94);opacity:.65}
+  72%,100% {transform:scale(1.3);opacity:0}
+}
+.floating-wa:focus-visible {outline:3px solid var(--ink);outline-offset:5px}
+body:has(.ribbon.paused) .wa-bubble::before,
+.floating-wa:focus-visible .wa-bubble::before {display:none}
+body:has(#asesoria[open]) .floating-wa {visibility:hidden}
+@media (prefers-reduced-motion:no-preference) {
+  .floating-wa:active .wa-bubble {transform:scale(.95)}
+}
+@media (prefers-reduced-motion:reduce) {
+  .wa-bubble::before {display:none}
+}
 body:has(#asesoria[open]) {overflow:hidden}
 #asesoria {border:none;border-radius:24px;width:min(456px,100% - 28px);padding:0;max-height:calc(100dvh - 32px);overscroll-behavior:contain;box-shadow:0 26px 95px #001f2250;margin:auto;background:#fff;color:#183e36;line-height:1.43}
 #asesoria::backdrop {background:rgba(7,32,27,.6);backdrop-filter:blur(3px)}
@@ -458,7 +495,11 @@ body:has(#asesoria[open]) {overflow:hidden}
 [data-wa-final][aria-disabled=true] {background:#e1ebe6;color:#4a6259;cursor:not-allowed}
 .consult-note {color:#51695f;text-align:center;font-size:.8rem;margin-top:11px;text-wrap:balance}
 @media (hover:hover) {
-  .floating-wa:hover {background:#007659}
+  .floating-wa:hover .wa-bubble {box-shadow:0 5px 10px #163c3126,0 12px 28px #07563a4d}
+  .floating-wa:hover .wa-bubble::before {display:none}
+  @media (prefers-reduced-motion:no-preference) {
+    .floating-wa:hover:not(:active) .wa-bubble {transform:translateY(-3px) scale(1.055) rotate(5deg)}
+  }
   .nav-fees:hover {color:#a7411d}
   .motion:hover,[data-close]:hover {background:#ffffff20}
   [data-wa-final][href]:hover {background:#005e51}
@@ -601,16 +642,36 @@ body:has(#asesoria[open]) {overflow:hidden}
   .review-nav,.proposal,.more-guides {display:none!important}
 }
 
-/* Donde el margen no alcanza, el acceso fijo a WhatsApp comparte la franja superior. */
+@media screen and (max-width:1400px) {
+  .foot {padding-right:calc(var(--wa-size) + 12px)}
+}
 @media screen and (max-width:1140px) {
   .ribbon {min-height:44px}
+  :root {--wa-size:70px;scroll-padding-top:48px}
+}
+/* Sin margen lateral, el contacto se integra en una barra inferior. */
+@media screen and (max-width:900px) {
+  :root {--wa-size:66px;--wa-gap:12px;--wa-room:calc(var(--wa-bottom) + var(--wa-size) + 18px)}
   .floating-wa {
-    position:static;flex:none;align-self:stretch;width:49px;height:auto;bottom:auto;right:auto;
-    border:0;border-left:1px solid #ffffff38;border-radius:0;box-shadow:none;background:#087652
+    inset:auto 0 0;width:100%;border-radius:0;justify-content:space-between;gap:10px;
+    padding:9px max(var(--edge),env(safe-area-inset-right)) var(--wa-bottom) max(var(--edge),env(safe-area-inset-left));
+    background:var(--white);border-top:1px solid var(--line);box-shadow:0 -5px 19px #163c310c
   }
-  .floating-wa .icon {width:26px;height:26px}
-  .floating-wa:focus-visible {outline:2px solid #ffb58d;outline-offset:-3px}
-  :root {scroll-padding-block:48px 16px}
+  .floating-wa:focus-visible {outline-offset:-4px}
+  .wa-label {
+    display:block;text-align:left;letter-spacing:-.035em;
+    font:600 clamp(1.15rem,5.3vw,1.4rem)/1.2 Fraunces,Georgia,serif
+  }
+  .wa-label small {
+    display:block;letter-spacing:normal;margin-top:3px;
+    font:500 .81rem/1.4 Inter,system-ui,sans-serif;color:var(--muted)
+  }
+  .foot {padding-right:0;padding-bottom:calc(var(--wa-room) + 24px)}
+  .notice {bottom:var(--wa-room)}
+}
+@media screen and (max-width:359px), screen and (max-width:900px) and (max-height:480px) {
+  :root {--wa-size:60px;--wa-gap:9px}
+  .wa-label small {font-size:.75rem}
 }
 @media(max-width:1100px) {
   .catalog-head {gap:12px}

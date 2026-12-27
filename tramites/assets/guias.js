@@ -168,7 +168,10 @@
         if (menu.hidden) return;
         const r = trigger.getBoundingClientRect();
         const above = r.top - one('.ribbon').getBoundingClientRect().height - 18;
-        const below = window.innerHeight - r.bottom - 18;
+        // En pantallas angostas el contacto ocupa una barra al pie.
+        const contact = one('.floating-wa').getBoundingClientRect();
+        const lowerEdge = contact.left === 0 && contact.height ? contact.top : window.innerHeight;
+        const below = lowerEdge - r.bottom - 18;
         const up = below < Math.min(315,menu.scrollHeight) && above > below;
         menu.classList.toggle('above',up);
         menu.style.maxHeight = Math.max(100, Math.min(402, up ? above : below)) + 'px';
