@@ -4,12 +4,6 @@
   const frame = document.getElementById('planilla-gastos');
   if (!button || !frame) return;
   const root = document.documentElement;
-  if ('IntersectionObserver' in window) {
-    const active = new IntersectionObserver(entries => {
-      root.classList.toggle('cya-interaccion-planilla', !frame.hidden && entries[entries.length - 1].isIntersecting);
-    });
-    active.observe(frame);
-  }
   function expand() {
     root.classList.add('cya-uso-planilla');
     frame.hidden = false;
@@ -27,7 +21,7 @@
     if (frame.hidden) expand();
     else {
       frame.hidden = true;
-      root.classList.remove('cya-uso-planilla','cya-interaccion-planilla');
+      root.classList.remove('cya-uso-planilla');
       button.setAttribute('aria-expanded','false');
       button.textContent = 'Volver a la planilla';
     }

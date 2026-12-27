@@ -26,7 +26,7 @@
     <link rel="stylesheet" href="/assets/css/site.css?v=20260831-14">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <meta name="twitter:title" content="Artículos de Derecho de Familia y Sucesiones"><meta name="twitter:description" content="Guías jurídicas sobre alimentos, divorcio, régimen de comunicación, cuidado personal, violencia familiar, filiación, capacidad, viajes y sucesiones."><meta name="twitter:image" content="https://www.cardenasyasociados.com.ar/assets/img/site/portada.webp"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","@id":"https://www.cardenasyasociados.com.ar/articulos/#webpage","url":"https://www.cardenasyasociados.com.ar/articulos/","name":"Artículos de Derecho de Familia y Sucesiones | Cárdenas & Asociados","description":"Guías jurídicas sobre alimentos, divorcio, régimen de comunicación, cuidado personal, violencia familiar, filiación, capacidad, viajes y sucesiones.","inLanguage":"es-AR","image":"https://www.cardenasyasociados.com.ar/assets/img/site/portada.webp","breadcrumb":{"@id":"https://www.cardenasyasociados.com.ar/articulos/#breadcrumb"}},{"@type":"BreadcrumbList","@id":"https://www.cardenasyasociados.com.ar/articulos/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://www.cardenasyasociados.com.ar/"},{"@type":"ListItem","position":2,"name":"Artículos","item":"https://www.cardenasyasociados.com.ar/articulos/"}]}]}</script>
-<link rel="stylesheet" href="/assets/css/biblioteca.css?v=261226"><script defer src="/assets/js/biblioteca.js?v=261227"></script></head>
+<link rel="stylesheet" href="/assets/css/biblioteca.css?v=20261227-familia"><script defer src="/assets/js/biblioteca.js?v=20261227-familia"></script><link rel="stylesheet" href="/assets/css/lectura.css?v=20261227-familia"></head>
   <body class="content-page">
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <header class="site-header">
@@ -49,10 +49,6 @@
           <div class="eyebrow">Información jurídica</div>
           <h1>Artículos de Derecho de Familia y Sucesiones</h1>
           <div class="gold-rule"></div>
-          <p class="lead">
-            Guías sobre problemas concretos, organizadas por área y conectadas
-            con el servicio jurídico correspondiente.
-          </p>
           <div class="article-filters" aria-label="Filtrar artículos por tema">
             <button class="article-filter is-active" type="button" data-article-filter="todos" aria-pressed="true">Todos</button>
             <a class="article-filter" href="/historias/">Historias en video</a>
@@ -72,21 +68,19 @@
       </section>
       <section class="section">
         <div class="container">
-          <div class="eyebrow">Contenido principal</div>
-          <h2>Guías orientadas a consultas reales</h2>
           <div class="cya-library" data-current="FAM">
-  <div class="cya-lookup" role="search" aria-label="Buscar en artículos y trámites" hidden>
+  <form class="cya-lookup" role="search" autocomplete="off" aria-label="Buscar en artículos y trámites" hidden>
    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"></circle><path d="m15.5 15.5 5.3 5.3"></path></svg>
-   <input type="search" maxlength="180" autocomplete="off" spellcheck="false" aria-label="Buscar en artículos y trámites" placeholder="Buscar por tema o código" aria-controls="cya-results">
+   <input type="search" id="q-fam" name="q" inputmode="search" enterkeyhint="search" autocapitalize="none" autocorrect="off" maxlength="180" autocomplete="off" spellcheck="false" aria-label="Buscar en artículos y trámites" placeholder="Buscar por tema" aria-controls="cya-results">
    <button type="button" class="cya-clear" aria-label="Borrar búsqueda" hidden><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M4 4l12 12M4 16L16 4"></path></svg></button>
-  </div>
+  </form>
   <details class="cya-topics">
-   <summary>Otras áreas y guías</summary>
-   <nav aria-label="Otras áreas y guías"><a href="/patrimonial/articulos/" hreflang="es-AR" data-area="PATR">Contratos e inmuebles</a><a href="/laboral-empleadores/articulos/" hreflang="es-AR" data-area="LAB">Trabajo · Empleadores</a><a href="/laboral-trabajadores/articulos/" hreflang="es-AR" data-area="TRAB">Trabajo · Trabajadores</a><a href="/accidentes-laborales/articulos/" hreflang="es-AR" data-area="ART">Accidentes laborales y ART</a><a href="/accidentes-transito/articulos/" hreflang="es-AR" data-area="TRANS">Accidentes de tránsito</a><a href="/defensa-consumidor/articulos/" hreflang="es-AR" data-area="CONS">Consumo y seguros</a><a href="/penal/articulos/" hreflang="es-AR" data-area="PENAL">Derecho penal</a><a href="/amparos-de-salud/articulos/" hreflang="es-AR" data-area="SALUD">Amparos de salud</a><a href="/previsional/articulos/" hreflang="es-AR" data-area="PREV">Jubilaciones y pensiones</a><a href="/ejecuciones-fiscales-arca/articulos/" hreflang="es-AR" data-area="ARCA">Ejecuciones fiscales de ARCA</a><a href="/concursos-y-quiebras/articulos/" hreflang="es-AR" data-area="CONC">Concursos y quiebras</a><a href="/tramites/" hreflang="es-AR" data-area="TRAM">Trámites paso a paso</a><a href="/historias/" hreflang="es-AR" data-area="HIS">Historias jurídicas en video</a><a href="/en/articles/" hreflang="en" data-area="EN">Articles in English</a></nav>
+   <summary class="article-filter">Otras áreas y guías</summary>
+   <nav class="article-filters" aria-label="Otras áreas y guías"><a class="article-filter" href="/patrimonial/articulos/" hreflang="es-AR" data-area="PATR">Contratos e inmuebles</a><a class="article-filter" href="/laboral-empleadores/articulos/" hreflang="es-AR" data-area="LAB">Trabajo · Empleadores</a><a class="article-filter" href="/laboral-trabajadores/articulos/" hreflang="es-AR" data-area="TRAB">Trabajo · Trabajadores</a><a class="article-filter" href="/accidentes-laborales/articulos/" hreflang="es-AR" data-area="ART">Accidentes laborales y ART</a><a class="article-filter" href="/accidentes-transito/articulos/" hreflang="es-AR" data-area="TRANS">Accidentes de tránsito</a><a class="article-filter" href="/defensa-consumidor/articulos/" hreflang="es-AR" data-area="CONS">Consumo y seguros</a><a class="article-filter" href="/penal/articulos/" hreflang="es-AR" data-area="PENAL">Derecho penal</a><a class="article-filter" href="/amparos-de-salud/articulos/" hreflang="es-AR" data-area="SALUD">Amparos de salud</a><a class="article-filter" href="/previsional/articulos/" hreflang="es-AR" data-area="PREV">Jubilaciones y pensiones</a><a class="article-filter" href="/ejecuciones-fiscales-arca/articulos/" hreflang="es-AR" data-area="ARCA">Ejecuciones fiscales de ARCA</a><a class="article-filter" href="/concursos-y-quiebras/articulos/" hreflang="es-AR" data-area="CONC">Concursos y quiebras</a><a class="article-filter" href="/tramites/" hreflang="es-AR" data-area="TRAM">Trámites paso a paso</a><a class="article-filter" href="/historias/" hreflang="es-AR" data-area="HIS">Historias jurídicas en video</a><a class="article-filter" href="/en/articles/" hreflang="en" data-area="EN">Articles in English</a></nav>
   </details>
   <div id="cya-results" hidden>
-   <p role="status" aria-live="polite"></p><ul></ul>
-   <button class="cya-more" type="button" hidden>Más resultados</button>
+   <p role="status" aria-live="polite"></p><ul class="article-filters"></ul>
+   <button class="cya-more article-filter" type="button" hidden>Más resultados</button>
   </div>
 </div>
 <div class="article-grid" data-article-archive>

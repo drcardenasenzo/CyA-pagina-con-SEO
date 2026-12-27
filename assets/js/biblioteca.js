@@ -79,12 +79,10 @@
     let first;
     for (const row of output.slice(shown, shown+chunk)) {
       const item = document.createElement('li'), a = document.createElement('a');
-      const id = document.createElement('small');
+      a.className = 'article-filter';
       a.href = row.path;
       a.textContent = row.label;
       a.hreflang = a.lang = row.area === 'EN' ? 'en' : 'es-AR';
-      id.textContent = row.code;
-      a.append(id);
       item.append(a);
       list.append(item);
       if (!first) first = a;
@@ -127,14 +125,28 @@
       }
     },120);
   }
-  function reset() { field.value = ''; refresh(); field.focus(); }
-  field.addEventListener('input',refresh);
+  // El buscador no comparte formulario con el PIN. Se conserva únicamente lo
+  // escrito en esta página, incluso al volver desde un artículo.
+  let query = '';
+  function restore() { if (field.value !== query) field.value = query; }
+  function reset() { query = ''; restore(); refresh(); field.focus(); }
+  region.addEventListener('submit', event => event.preventDefault());
+  field.addEventListener('focus', restore);
+  field.addEventListener('input', () => {
+    if (document.activeElement !== field || field.matches(':is(:autofill, :-webkit-autofill)')) {
+      restore();
+      return;
+    }
+    query = field.value;
+    refresh();
+  });
   field.addEventListener('keydown', e => {
     if (e.key === 'Escape' && field.value) { e.preventDefault(); reset(); }
     if (e.key === 'Enter') { e.preventDefault(); list.querySelector('a')?.focus(); }
   });
   clear.addEventListener('click',reset);
   more.addEventListener('click',() => append(true));
-  window.addEventListener('pageshow',() => { if (field.value) refresh(); });
+  window.addEventListener('pageshow', restore);
+  restore();
   region.hidden = false;
 })();
