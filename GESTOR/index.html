@@ -5760,8 +5760,8 @@ SOFTWARE.
   <script src="./honorarios-pdf.js?v=hc17r1"></script>
   <script src="./calculadora.js?v=hc17r1"></script>
   <script src="./borradores.js?v=br1r1"></script>
-  <script src="./turnera-modelo.js?v=tu32"></script>
-  <script src="./turnera.js?v=tu32"></script>
+  <script src="./turnera-modelo.js?v=tu33"></script>
+  <script src="./turnera.js?v=tu33"></script>
   <script src="./vendor/purify-3.5.2.min.js"></script>
   <script src="./correo-modelo.js?v=co4"></script>
   <script src="./correo.js?v=co5"></script>
@@ -5983,7 +5983,8 @@ SOFTWARE.
         history.go(-steps);
         return;
       }
-      if(steps<0&&!el("back-client").hidden){
+      const toTurnera=steps===-1&&route.page==="turnera"&&openRecord?.fromTurnera;
+      if(steps<0&&!el("back-client").hidden&&!toTurnera){
         history.go(-steps);
         el("back-client").click();
         return;
@@ -6031,15 +6032,34 @@ SOFTWARE.
     }
     // Los tres datos se normalizan dentro de la sesión del estudio. Una sola
     // huella por cliente apto. No sale de aquí la lista de documentos ni de correos.
-    function turnClientKeys(){
-      return state.contacts.filter(c=>!c.archived&&c.group==="current").map(c=>CyATurneraModelo.clientIdentity(c.name,c.dni,c.email));
-    }
+    const activeTurnClients=()=>state.contacts.filter(c=>!c.archived&&c.group==="current");
+    const turnClientKey=c=>CyATurneraModelo.clientIdentity(c.name,c.dni,c.email);
     function turnClientStats(){
-      const all=turnClientKeys(),valid=all.filter(Boolean);
-      return {count:new Set(valid).size,missing:all.length-valid.length};
+      const valid=new Set(),review=[];
+      for(const c of activeTurnClients()){
+        const key=turnClientKey(c);
+        if(key){valid.add(key);continue}
+        const fields=[],doc=String(c.dni??"").replace(/[.\s-]/g,""),email=String(c.email??"").trim();
+        if(!/^\d{6,8}$/.test(doc)||!Number(doc))fields.push("DNI");
+        const validEmail=email.length<=128&&/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email);
+        if(!validEmail)fields.push("correo");
+        const validName=CyATurneraModelo.clientPerson(c.name,validEmail?email:"validar@example.invalid");
+        if(!validName)fields.push("nombre completo");
+        review.push({id:c.id,name:c.name,fields:fields.join(" · ")});
+      }
+      return {count:valid.size,missing:review.length,review};
+    }
+    function openTurnClient(id){
+      if(locked||!state.ready||stale)return showToast("Actualizá el gestor para revisar la ficha.","error");
+      if(writing||state.view!=="turnera")return;
+      const person=activeTurnClients().find(c=>String(c.id)===id);
+      if(!person||turnClientKey(person))return showToast("La ficha cambió. Volvé a abrir la lista.");
+      setView("current");showContact(person,false,true);
+      const title=area().querySelector(".identity h2");
+      if(title){title.tabIndex=-1;title.focus({preventScroll:true})}
     }
     async function turnDirectory(){
-      const values=Array.from(new Set(turnClientKeys().filter(Boolean)));
+      const values=Array.from(new Set(activeTurnClients().map(turnClientKey).filter(Boolean)));
       const encoder=new TextEncoder(),result=[];
       for(let i=0;i<values.length;i+=100){
         const keys=await Promise.all(values.slice(i,i+100).map(async v=>bytes64(new Uint8Array(await crypto.subtle.digest("SHA-256",encoder.encode(v))))));
@@ -6127,7 +6147,7 @@ SOFTWARE.
       const host=el("turnera-view");
       try{
         turnera??=window.mountCyATurnera(host,{
-          load:()=>state.turnera,clientStats:turnClientStats,
+          load:()=>state.turnera,clientStats:turnClientStats,showClient:openTurnClient,
           async save(settings){
             if(locked||!state.ready||writing||stale)return false;
             let done=false;
@@ -7585,7 +7605,6 @@ SOFTWARE.
     function clientScreen(title,content,tools="",detail=false){
       openRecord=null;
       periodMenu(false);
-      dirtyClient=false;
       updateCounters();
       el("page-title").textContent=title;
       el("back-client").hidden=!detail;
@@ -7599,6 +7618,8 @@ SOFTWARE.
       </div>`;
       const inCash=Object.hasOwn(cashViews,state.view);
       area().innerHTML=(storageError?'<p class="form-alert">No se pudo leer el registro local. Se muestra la versión inicial en modo de consulta.</p>':"")+(detail?"":inCash?cashMobileMenu():menu)+content;
+      // Al retirar el formulario se puede disparar el último change del campo enfocado.
+      dirtyClient=false;
       if(!detail)el(inCash?"cash-section":"client-group").onchange=e=>setView(e.target.value);
       if(detail&&!matchMedia("(prefers-reduced-motion: reduce)").matches)area().animate([{opacity:.3,transform:"translateY(4px)"},{opacity:1,transform:"none"}],{duration:210});
       canvas.scrollTo(0,0);
@@ -7613,7 +7634,7 @@ SOFTWARE.
         if(row)return planDetail(row);
       }else if(record?.client){
         const contact=state.contacts.find(c=>c.id===record.client);
-        if(contact)return showContact(contact);
+        if(contact)return showContact(contact,false,record.fromTurnera);
       }
       clientsHome();
     }
@@ -8176,7 +8197,7 @@ SOFTWARE.
         e.preventDefault();rows[next].focus();
       };
     }
-    function showContact(c,editing=false){
+    function showContact(c,editing=false,fromTurnera=false){
       const matters=casesFor(c);
       const details=personFields.filter(([key])=>c[key]).map(([key,label])=>{
         const text=htmlText(showValue(key,c[key]))+(key==="birth"?` <small data-born="${htmlText(c[key])}">${ageText(c[key])}</small>`:"");
@@ -8225,8 +8246,9 @@ SOFTWARE.
         <footer class="client-footer"><button class="plain" id="archive-client">${icon(c.archived?"back":"archive")}${c.archived?"Restaurar":"Archivar"}</button>
           <button class="plain" id="delete-client">${icon("trash")}Eliminar ${c.group==="support"?"contacto":"cliente"}</button></footer>`,
         '<button type="button" id="client-edit" class="icon" aria-label="Editar ficha"></button>',true);
-      openRecord={client:c.id};
+      openRecord={client:c.id,fromTurnera};
       el("back-client").onclick=()=>leaveClient(()=>{
+        if(fromTurnera)return history.back();
         const prior=namePosition(area().querySelector(".identity h2"));
         clientsHome();
         const row=Array.from(area().querySelectorAll("#directory button")).find(b=>b.clientRecordId===c.id);
@@ -8242,7 +8264,7 @@ SOFTWARE.
         try{await navigator.clipboard.writeText(b.hasAttribute("data-note-copy")?c.notes[b.dataset.noteCopy].text:showValue(b.dataset.copy,source[b.dataset.copy]));showToast("Dato copiado.")}
         catch{showToast("Seleccioná el dato para copiarlo.","error")}
       });
-      const refresh=(person=c,y=canvas.scrollTop,mode=editing)=>{showContact(person,mode);canvas.scrollTo(0,y)};
+      const refresh=(person=c,y=canvas.scrollTop,mode=editing)=>{showContact(person,mode,fromTurnera);canvas.scrollTo(0,y)};
       function openEditor(host,fields,values,apply,label,remove,removeLabel="registro",question="",removeAction="Eliminar"){
         if(el("inline-edit")){
           el("inline-edit").scrollIntoView({block:"center"});

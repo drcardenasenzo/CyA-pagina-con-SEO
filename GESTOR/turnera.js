@@ -2,7 +2,7 @@
 window.mountCyATurnera=function(host,services){
 
 const light=host.shadowRoot||host.attachShadow({mode:'open'});
-light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu32"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
+light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu33"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
 const M=CyATurneraModelo, $=s=>light.querySelector(s), $$=s=>[...light.querySelectorAll(s)];
 const root=$('#turnera-root'), abort=new AbortController();
 const syncTheme=()=>root.dataset.theme=document.documentElement.dataset.theme;
@@ -763,7 +763,7 @@ function clientCard(){
  return `<section class="card client-fees">
  <header><h2>Clientes del estudio</h2></header>
  <p class="info">«Ya soy cliente» verifica nombre completo, DNI y correo en una misma ficha activa. Se envía un código al correo registrado.</p>
- ${stats?`<div class="member-sync"><span role="status" id="member-status">${stats.count===1?'1 ficha lista':stats.count+' fichas listas'}${stats.missing?' · '+stats.missing+' con datos por revisar':''}</span>${button('syncClients','Sincronizar fichas','text')}</div>`:''}
+ ${stats?`<div class="member-sync"><span role="status" id="member-status">${stats.count===1?'1 ficha lista':stats.count+' fichas listas'}${stats.missing?' · '+stats.missing+' con datos por revisar':''}</span>${stats.review?.length?button('reviewClients','Revisar fichas','text'):''}${button('syncClients','Sincronizar fichas','text')}</div>`:''}
  <p class="info">Los beneficios se aplican a todos los temas. Se respeta el precio más bajo. La vista previa usa ${esc(feeScope||'los honorarios generales')}.</p>
  ${pricing.formats.map(f=>{
     const r=pricing.clients[f.key],key=f.key;
@@ -777,6 +777,13 @@ function clientCard(){
  <p id="brief-note" class="info"></p></div>
  ${button('saveFees','Guardar cambios','primary wide spaced')}
  </section>`;
+}
+function reviewClientRecords(){
+ const list=services.clientStats().review;
+ if(!list?.length){draw();toast('Todas las fichas activas tienen los datos necesarios.');return}
+ modal('Fichas por revisar','<p class="info">Revisá los datos indicados con la persona antes de corregirlos. Al guardar la ficha, la turnera la vuelve a verificar.</p>'+
+   list.map(c=>button('reviewClient','<span><b>'+esc(c.name||'Sin nombre')+'</b><small>Revisar '+esc(c.fields)+'</small></span>'+icon('next',16),'topic found','data-key="'+esc(c.id)+'"')).join('')+
+   button('close','Volver a honorarios','soft wide spaced'),'booking-search');
 }
 async function refreshClients(btn){
  const status=$('#member-status');
@@ -1020,6 +1027,8 @@ function actions(act,k,btn){
  case 'reopen':state.closed.splice(Number(k),1);draw();return;
  case 'onFormat':btn.setAttribute('aria-checked',String(btn.getAttribute('aria-checked')!=='true'));recalc();return;
  case 'fullCredit':$('#credit-bps').value='100';$('#credit-bps').focus();return;
+ case 'reviewClients':reviewClientRecords();return;
+ case 'reviewClient':dismiss();services.showClient(k);return;
  case 'syncClients':refreshClients(btn);return;
  case 'saveFees':saveFees();return;
  case 'keepFees':feeConflicts.clear();draw();return;
