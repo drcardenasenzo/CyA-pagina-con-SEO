@@ -29,7 +29,23 @@ const CyATurneraModelo=(()=>{
    return !!before&&!!after&&after.id===before.id&&after.state==='confirmed'&&!after.blocked&&!after.moving&&!after.calendarReview&&
      after.kind===before.kind&&after.day===day&&after.start===start&&after.end===start+before.end-before.start&&after.revision===before.revision+1;
  }
- const validReferral=bps=>Number.isInteger(bps)&&bps>=0&&bps<10000;
+ // Una identidad corresponde siempre a una única ficha. Nunca mezclar campos
+ // de dos personas con el mismo apellido o con un correo familiar compartido.
+ function clientPerson(name,email){
+   const who=String(name??'').normalize('NFC').toLocaleLowerCase('es-AR').replace(/[áàäâ]/g,'a').replace(/[éèëê]/g,'e')
+    .replace(/[íìïî]/g,'i').replace(/[óòöô]/g,'o').replace(/[úùüû]/g,'u').replace(/[.,'’\-‐–]/g,' ').trim().split(/\s+/).sort();
+   const addr=String(email??'').trim().toLowerCase();
+   if(who.length<2||who.join(' ').length>120||!who.every(t=>/^\p{L}[\p{L}\p{M}]*$/u.test(t))||
+     addr.length>128||!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(addr))return null;
+   return [who,addr];
+ }
+ function clientIdentity(name,dni,email){
+   const doc=String(dni??'').replace(/[.\s-]/g,'');
+   const person=clientPerson(name,email);
+   if(!person||!/^\d{6,8}$/.test(doc)||!Number(doc))return null;
+   return JSON.stringify(['cya-client-1',String(Number(doc)),...person]);
+ }
+ const validReferral=bps=>Number.isInteger(bps)&&bps>=0&&bps<=10000;
  // Sobre el total de la modalidad y el tema elegidos. Redondear una sola
  // vez el descuento y recalcular el neto a cobrar, todo en centavos.
  function discounted(payment,bps){
@@ -37,6 +53,7 @@ const CyATurneraModelo=(()=>{
    if(!bps)return payment;
    const original=payment.total,discount=Math.round(original*bps/10000);
    const total=original-discount;
+   if(bps===10000)return {...payment,original,discount:original,referralBps:bps,total:0,net:0,cost:0,fee:0,vat:0};
    if(!discount||total<1)return null;
    const cost=Math.round(total*payment.effective/10000);
    if(cost>=total)return null;
@@ -57,12 +74,49 @@ const CyATurneraModelo=(()=>{
    while(total>1 && breakdown(total-1).net>=net)total--;
    return breakdown(total);
  };
+ // Cada modalidad usa la tarifa habitual, un descuento sobre el total,
+ // un importe final exacto o gratuidad. La llamada corta es una opción aparte.
+ const defaultClients=()=>({call:{mode:'standard',value:0},video:{mode:'standard',value:0},office:{mode:'standard',value:0},brief:0});
+ const validClients=r=>!!r&&typeof r==='object'&&!Array.isArray(r)&&Object.keys(r).every(k=>['call','video','office','brief'].includes(k))&&
+   Number.isInteger(r.brief)&&(r.brief===0||r.brief>=5&&r.brief<=60)&&['call','video','office'].every(key=>{
+     const v=r[key];return v&&Number.isSafeInteger(v.value)&&Object.keys(v).every(k=>k==='mode'||k==='value')&&
+       (v.mode==='standard'||v.mode==='free'?v.value===0:v.mode==='discount'?v.value>0&&v.value<10000:v.mode==='fixed'&&v.value>=100&&v.value<=1e9);
+   });
+ function clientFee(s,f,topic){
+   const p=fee(s,f,topic),r=s.clients[f.key];
+   if(f.brief||r.mode==='free')return {...discounted(p,10000),referralBps:0,clientBps:10000,client:true,brief:!!f.brief};
+   if(r.mode==='standard')return p;
+   if(r.mode==='discount'){
+     const reduced=discounted(p,r.value);
+     return reduced?{...reduced,client:true,referralBps:0,clientBps:r.value}:p;
+   }
+   // Nunca sustituir una tarifa por tema más baja por una tarifa de cliente mayor.
+   const total=Math.min(p.total,r.value);
+   if(total>=p.total)return p;
+   const cost=Math.round(total*p.effective/10000),commission=Math.round(cost*10000/(10000+p.iva));
+   return {...p,client:true,original:p.total,discount:p.total-total,total,net:total-cost,cost,fee:commission,vat:cost-commission};
+ }
+ function clientFormats(s){
+   const regular=s.formats.filter(f=>f.active);
+   const call=regular.find(f=>f.key==='call');
+   if(call&&s.clients.brief)regular.unshift({...call,title:'Llamada breve',duration:s.clients.brief,brief:true});
+   return regular;
+ }
+ function memberFormat(s,f){
+   const payment=clientFee(s,f),totalsByArea={},normalByArea={};
+   for(const topic of topics){
+     if(s.disabled.includes(topic)||!feeSource(s,f.key,topic))continue;
+     totalsByArea[topic]=clientFee(s,f,topic).total;
+     normalByArea[topic]=fee(s,f,topic).total;
+   }
+   return {...f,key:f.brief?'brief':f.key,payment,totalsByArea,normalByArea,normal:fee(s,f).total};
+ }
  const zone='America/Argentina/Buenos_Aires';
  const argentina=new Intl.DateTimeFormat('sv-SE',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
  const now=()=>argentina.format(new Date());
  const defaults=(today=now().slice(0,10))=>({
    live:true,from:today.slice(0,7)+'-01',until:plus(shift(today,13)+'-01',-1),buffer:120,notice:24,step:30,term:0,bps:amounts[0].bps,iva:2100,
-   disabled:[],feesByArea:{},referralBps:0,formats:[
+   disabled:[],feesByArea:{},referralBps:0,clients:defaultClients(),formats:[
     {key:'call',title:'Llamada',via:'Por teléfono',icon:'phone',duration:30,net:3000000,active:true},
     {key:'video',title:'Videollamada',via:'Google Meet',icon:'video',duration:30,net:5000000,active:true},
     {key:'office',title:'Presencial',via:'En el estudio',icon:'building',duration:50,net:8000000,active:true}
@@ -73,8 +127,8 @@ const CyATurneraModelo=(()=>{
  });
  // Mantener separados los ajustes permanentes, los eventos de Google y las pruebas del cliente.
  const preferences=state=>{
-   const {live,buffer,notice,step,term,bps,iva,disabled,formats,rules,closed,custom,overrides,feesByArea,referralBps}=state;
-   return structuredClone({live,buffer,notice,step,term,bps,iva,disabled,formats,rules,closed,custom,overrides,feesByArea,referralBps});
+   const {live,buffer,notice,step,term,bps,iva,disabled,formats,rules,closed,custom,overrides,feesByArea,referralBps,clients}=state;
+   return structuredClone({live,buffer,notice,step,term,bps,iva,disabled,formats,rules,closed,custom,overrides,feesByArea,referralBps,clients});
  };
  function restore(saved,today){
    const state=defaults(today);
@@ -87,6 +141,7 @@ const CyATurneraModelo=(()=>{
    if(!Number.isInteger(state.notice)||state.notice<0||state.notice>8760)state.notice=24;
    if(![10,15,20,30,45,60].includes(state.step))state.step=30;
    if(!validReferral(state.referralBps))state.referralBps=0;
+   if(!validClients(state.clients))state.clients=defaultClients();
    return state;
  }
  // Cada tema conserva el nombre que se guarda en la consulta. Los grupos
@@ -205,6 +260,6 @@ const CyATurneraModelo=(()=>{
      day:b.day,start:b.start,end:b.end,guest:b.person.email};
  }
  return {confirmedChange,amounts,areas,names,months,pad,plus,week,shift,fullMonth,longDay,monthDays,time,minutes,money,price,fee,now,restore,preferences,agendaRows,defaults,makeBooking,intervals,nearby,slots,first,invitation,
-   feeGroups,branches,parentFor,feeScopes,validFees,feeSource,netFor,publicFormat,validReferral,discounted};
+   feeGroups,branches,parentFor,feeScopes,validFees,feeSource,netFor,publicFormat,validReferral,discounted,clientIdentity,clientPerson,defaultClients,validClients,clientFee,clientFormats,memberFormat};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=CyATurneraModelo;

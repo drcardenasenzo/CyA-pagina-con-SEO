@@ -5760,8 +5760,8 @@ SOFTWARE.
   <script src="./honorarios-pdf.js?v=hc17r1"></script>
   <script src="./calculadora.js?v=hc17r1"></script>
   <script src="./borradores.js?v=br1r1"></script>
-  <script src="./turnera-modelo.js?v=tu31"></script>
-  <script src="./turnera.js?v=tu31"></script>
+  <script src="./turnera-modelo.js?v=tu32"></script>
+  <script src="./turnera.js?v=tu32"></script>
   <script src="./vendor/purify-3.5.2.min.js"></script>
   <script src="./correo-modelo.js?v=co4"></script>
   <script src="./correo.js?v=co5"></script>
@@ -6029,12 +6029,49 @@ SOFTWARE.
       });
       return [...local,...lists.flat()];
     }
+    // Los tres datos se normalizan dentro de la sesión del estudio. Una sola
+    // huella por cliente apto. No sale de aquí la lista de documentos ni de correos.
+    function turnClientKeys(){
+      return state.contacts.filter(c=>!c.archived&&c.group==="current").map(c=>CyATurneraModelo.clientIdentity(c.name,c.dni,c.email));
+    }
+    function turnClientStats(){
+      const all=turnClientKeys(),valid=all.filter(Boolean);
+      return {count:new Set(valid).size,missing:all.length-valid.length};
+    }
+    async function turnDirectory(){
+      const values=Array.from(new Set(turnClientKeys().filter(Boolean)));
+      const encoder=new TextEncoder(),result=[];
+      for(let i=0;i<values.length;i+=100){
+        const keys=await Promise.all(values.slice(i,i+100).map(async v=>bytes64(new Uint8Array(await crypto.subtle.digest("SHA-256",encoder.encode(v))))));
+        result.push(...keys);
+      }
+      return result.sort();
+    }
+    let clientSyncTimer,clientSyncGeneration=0;
+    function publishClientKeys(attempt=0){
+      clearTimeout(clientSyncTimer);
+      const token=++clientSyncGeneration;
+      if(!state.ready||locked||stale)return;
+      clientSyncTimer=setTimeout(async()=>{
+        if(token!==clientSyncGeneration||!state.ready||locked||stale)return;
+        try{await turneraOnline("clientes")}
+        catch{
+          if(token!==clientSyncGeneration||!state.ready||locked||stale)return;
+          if(attempt<3)publishClientKeys(attempt+1);
+          else showToast("No se actualizaron las fichas en Turnera. Reintentá desde Honorarios.","error");
+        }
+      },[300,3000,12000,45000][attempt]);
+    }
+    window.addEventListener("online",()=>publishClientKeys());
     // Compartir solo las franjas del calendario local. Los títulos y notas quedan en el gestor.
     async function turneraOnline(op,body={}){
       if(!state.ready||locked||stale)throw Error("Vuelva a abrir el gestor.");
       const url="https://turnos.cardenasyasociados.com.ar/privado/"+op;
-      if(op==="sync"||op==="link"){
-        const revision=bookRevision,settings=CyATurneraModelo.preferences(CyATurneraModelo.restore(state.turnera));
+      const revision=bookRevision;
+      if(op==="clientes"){
+        body={bookRevision:revision,directory:await turnDirectory()};
+      }else if(op==="sync"||op==="link"){
+        const settings=CyATurneraModelo.preferences(CyATurneraModelo.restore(state.turnera));
         const marks={};
         for(const [id,face] of Object.entries(settings.overrides)){
           const bytes=new TextEncoder().encode(id);
@@ -6048,8 +6085,9 @@ SOFTWARE.
           return {day:e.date,start,end:e.time?start+60:1440,face};
         });
         if(revision!==bookRevision||stale)throw Error("Cambió el registro. Vuelva a sincronizar.");
-        body={local,settings,bookRevision:revision};
+        body={local,settings,bookRevision:revision,directory:await turnDirectory()};
       }
+      if(locked||stale||!state.ready||body.directory&&revision!==bookRevision)throw Error("Cambió el registro. Vuelva a sincronizar.");
       const r=await fetch(url,{method:"POST",credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",redirect:"error",
         headers:{"Content-Type":"application/json","Authorization":"Bearer "+await Cloud.token()},
         body:JSON.stringify(body),signal:AbortSignal.timeout(56000)});
@@ -6089,7 +6127,7 @@ SOFTWARE.
       const host=el("turnera-view");
       try{
         turnera??=window.mountCyATurnera(host,{
-          load:()=>state.turnera,
+          load:()=>state.turnera,clientStats:turnClientStats,
           async save(settings){
             if(locked||!state.ready||writing||stale)return false;
             let done=false;
@@ -7510,7 +7548,9 @@ SOFTWARE.
         await unpackBook(next);await Cloud.write(next,undefined,media);bookRevision++;
         savedBook=next;
         const syncLocal=state.events!==value.events&&JSON.stringify(state.events)!==JSON.stringify(value.events);
+        const syncClients=state.contacts!==value.contacts;
         applyBook(value);
+        if(syncClients)publishClientKeys();
         if(syncLocal)turneraOnline("sync").catch(()=>showToast("Actualice la disponibilidad desde Turnera.","error"));
       }catch(error){
         if(error.message==="DNI_CHANGED")return showToast("Quitá las imágenes del DNI antes de cambiar su número.","error");
@@ -9967,6 +10007,7 @@ SOFTWARE.
       try{preferences=Cloud.preferences(sessionUid,storageKey,applyPreference,preferenceStatus)}
       catch{preferenceStatus("error")}
       state.ready=true;
+      publishClientKeys();
       trustStatus();rememberDashboard();
       setupCalendars();
       try{
@@ -9988,7 +10029,7 @@ SOFTWARE.
       try{
         const newer=await unpackBook(data.cipher);
         if(editing()||writing)throw Error();
-        if(!accept())return;bookRevision=data.revision??0;savedBook=data.cipher;applyBook(newer);
+        if(!accept())return;bookRevision=data.revision??0;savedBook=data.cipher;applyBook(newer);publishClientKeys();
         if(Object.hasOwn(financeTitles,state.view))renderAll();
         else if(["calendar","today"].includes(state.view))renderCalendar();
         else if(state.view==="turnera")turnera?.update();

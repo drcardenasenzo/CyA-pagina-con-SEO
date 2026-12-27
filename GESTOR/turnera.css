@@ -522,3 +522,18 @@ dialog[open]{animation:arrive .25s var(--curve)}dialog::backdrop{background:#101
 .bill .row span{min-width:0}
 .bill .row.total,.service .row{flex-wrap:wrap}
 .bill .row strong,.service .row strong{margin-left:auto;max-width:100%}
+
+/* Honorarios para clientes y beneficios individuales. */
+.benefit-rule,.member-sync{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end;padding:14px 0;border-bottom:1px solid var(--line)}
+.benefit-rule .field{flex:1.4 1 185px;min-width:0;margin:0}
+.benefit-rule .field+.field{flex:1 1 137px}
+.benefit-rule .field span{overflow-wrap:anywhere}
+.benefit-final{flex-basis:100%;font-size:.88rem;color:var(--sub);font-weight:530;overflow-wrap:anywhere}
+.benefit-final.error{color:var(--warning)}
+.benefit-check{display:flex;gap:11px;align-items:center;line-height:1.4;font-weight:530;cursor:pointer;padding:14px 0 5px}
+.benefit-check input[type=checkbox]{appearance:auto;flex:0 0 20px;width:20px;height:20px;min-height:20px;accent-color:var(--accent);padding:0;margin:0}
+.member-sync{font-size:.86rem;color:var(--sub);align-items:center;justify-content:space-between;gap:3px 12px;padding:8px 0}
+.member-sync button{min-height:36px;padding:3px 0;font-size:.87rem;color:var(--accent)}
+.member-sync+.info,#brief-length .field{margin-top:12px}
+#client-min{max-width:10em}
+#credit-email,.benefit-check{margin-bottom:8px}
