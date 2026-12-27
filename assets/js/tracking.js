@@ -73,15 +73,23 @@
   let channel = incoming || params.has('gbraid') || params.has('wbraid') ? 'Ads' :
     external && /(^|\.)google\.(com(\.ar)?|es)$/.test(from.hostname) ? 'Google' : '';
   try {
-    // Si se llegó desde una guía, identificarla también en la consulta del artículo sugerido.
-    const fromGuide = from && !external && from.pathname.startsWith('/tramites/') && code !== 'TRAM';
-    const prev = JSON.parse(sessionStorage.getItem(fromGuide ? 'cya_entry_TRAM' : visitKey) || 'null');
+    // Si cambia el área, tomar el canal de la página de origen real.
+    // Conservar la separación entre los contenedores y los códigos de cada área.
+    const fromPath = from && !external ? from.pathname : '';
+    const fromCode = fromPath.startsWith('/laboral-empleadores/') ? 'LAB' :
+      fromPath.startsWith('/en/') ? 'EN' :
+      areas.find(([path]) => fromPath.startsWith(path))?.[1] || 'FAM';
+    const fromGuide = fromPath && fromCode === 'TRAM' && code !== 'TRAM';
+    const differentArea = fromPath && fromCode !== code;
+    const fromKey = differentArea ? 'cya_entry_' + fromCode : visitKey;
+    const prev = JSON.parse(sessionStorage.getItem(fromKey) || 'null');
     const nav = performance.getEntriesByType?.('navigation')?.[0]?.type;
     const continuing = (from && !external) || (!from && ['reload', 'back_forward'].includes(nav));
     if (continuing && !incoming && !channel && prev && now - prev.at < 1800000 &&
         now - prev.at >= 0 && (!prev.entry || /^[A-Z]+-\d{3,5}$/.test(prev.entry)) &&
         ['', 'Ads', 'Google'].includes(prev.channel)) {
-      entry = code === 'TRAM' ? ownRef : prev.entry || '';
+      // Una entrada directa por un servicio no debe borrar la primera nota leída.
+      entry = code === 'TRAM' || (differentArea && !fromGuide) ? ownRef : prev.entry || ownRef;
       channel = prev.channel;
     }
     sessionStorage.setItem(visitKey, JSON.stringify({entry,channel,at:now.getTime()}));
@@ -162,7 +170,7 @@
     try {
       const data = Object.create(null);
       if (refs.some(ref => !ref.startsWith('NOTICIAS-'))) {
-        dictionary ||= fetch('/assets/js/article-refs.json?v=20261226-lectura').then(response => {
+        dictionary ||= fetch('/assets/js/article-refs.json?v=20261227-seo').then(response => {
           if (!response.ok) throw new Error('refs');
           return response.json();
         });

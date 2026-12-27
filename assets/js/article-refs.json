@@ -41,7 +41,7 @@
  ],
  "FAM-011": [
   "/articulos/que-incluye-cuota-alimentaria/",
-  "¿Qué incluye la cuota alimentaria y qué se paga aparte?"
+  "¿Qué gastos incluye la cuota alimentaria y cuáles se pagan aparte?"
  ],
  "FAM-012": [
   "/articulos/divorcio-express-argentina/",
@@ -49,15 +49,15 @@
  ],
  "FAM-013": [
   "/articulos/divorcio-unilateral-conyuge-no-quiere/",
-  "¿Puedo divorciarme si mi cónyuge no quiere firmar?"
+  "Divorcio unilateral. ¿Puedo divorciarme si mi cónyuge no quiere firmar?"
  ],
  "FAM-014": [
   "/articulos/como-iniciar-divorcio-caba/",
-  "¿Cómo iniciar un divorcio en CABA de común acuerdo o unilateral?"
+  "¿Cómo inicio un divorcio en CABA, en conjunto o por mi cuenta?"
  ],
  "FAM-015": [
   "/articulos/cuanto-cuesta-divorcio-caba/",
-  "¿Cuánto cuesta un divorcio en CABA y qué incluye el trámite?"
+  "¿Cuánto cuesta un divorcio en CABA y qué incluye el presupuesto?"
  ],
  "FAM-016": [
   "/articulos/division-bienes-divorcio/",
@@ -65,7 +65,7 @@
  ],
  "FAM-017": [
   "/articulos/quien-se-queda-casa-divorcio-separacion/",
-  "¿Quién se queda en la casa después de una separación o divorcio?"
+  "¿Quién puede quedarse en la vivienda después de una separación o divorcio?"
  ],
  "FAM-018": [
   "/articulos/no-me-dejan-ver-a-mi-hijo/",
@@ -93,7 +93,7 @@
  ],
  "FAM-024": [
   "/articulos/cuidado-personal-hijos/",
-  "Cuidado personal de los hijos: qué es y qué tipos existen"
+  "¿Qué cambia entre el cuidado personal compartido indistinto, alternado y unilateral?"
  ],
  "FAM-025": [
   "/articulos/cuando-pedir-cuidado-personal-unilateral/",
@@ -185,7 +185,7 @@
  ],
  "FAM-047": [
   "/articulos/como-iniciar-sucesion-caba/",
-  "Cómo iniciar una sucesión en CABA: documentos y pasos"
+  "¿Cómo se inicia una sucesión en CABA y qué documentos necesito?"
  ],
  "FAM-048": [
   "/articulos/cuanto-tarda-sucesion-caba/",
@@ -197,7 +197,7 @@
  ],
  "FAM-050": [
   "/articulos/declaratoria-herederos-inscribir-vender-inmueble/",
-  "¿Puedo vender con la declaratoria de herederos sin inscribir antes?"
+  "Ya salió la declaratoria de herederos. ¿Qué sigue para inscribir, repartir o vender?"
  ],
  "FAM-051": [
   "/articulos/matrimonio-vs-union-convivencial/",
@@ -241,7 +241,7 @@
  ],
  "FAM-061": [
   "/articulos/como-demostrar-gastos-hijo-juicio-alimentos/",
-  "Cómo demostrar los gastos de un hijo en un juicio de alimentos"
+  "¿Cómo demuestro los gastos de mi hijo si no guardé todas las facturas?"
  ],
  "FAM-062": [
   "/articulos/cuota-alimentaria-pagos-efectivo-comprobantes/",
@@ -1125,7 +1125,7 @@
  ],
  "CONC-003": [
   "/concursos-y-quiebras/articulos/cesacion-de-pagos-que-significa-en-la-ley-de-concursos-y-quiebras/",
-  "Cesación de pagos: qué significa en la Ley de Concursos y Quiebras"
+  "¿Qué es la cesación de pagos y cómo se demuestra?"
  ],
  "CONC-004": [
   "/concursos-y-quiebras/articulos/diferencia-entre-falta-de-liquidez-y-cesacion-de-pagos/",
@@ -1177,7 +1177,7 @@
  ],
  "CONC-016": [
   "/concursos-y-quiebras/articulos/periodo-de-exclusividad-que-debe-conseguir-la-empresa-concursada/",
-  "Período de exclusividad: qué debe conseguir la empresa concursada"
+  "¿Cuánto dura el período de exclusividad en el concurso preventivo?"
  ],
  "CONC-017": [
   "/concursos-y-quiebras/articulos/homologacion-del-acuerdo-preventivo-efectos-para-la-empresa/",
@@ -1225,7 +1225,7 @@
  ],
  "CONC-028": [
   "/concursos-y-quiebras/articulos/un-solo-acreedor-puede-pedir-la-quiebra-de-una-empresa/",
-  "¿Un solo acreedor puede pedir la quiebra de una empresa?"
+  "¿Puede un solo acreedor pedir la quiebra de una empresa?"
  ],
  "CONC-029": [
   "/concursos-y-quiebras/articulos/pedido-de-quiebra-utilizado-como-mecanismo-de-cobro/",
@@ -1265,7 +1265,7 @@
  ],
  "CONC-038": [
   "/concursos-y-quiebras/articulos/que-efectos-produce-la-sentencia-que-declara-la-quiebra/",
-  "Qué efectos produce la sentencia que declara la quiebra"
+  "¿Qué efectos tiene la sentencia de quiebra sobre bienes, cobros y contratos?"
  ],
  "CONC-039": [
   "/concursos-y-quiebras/articulos/como-cobrar-si-el-deudor-se-presento-en-concurso-preventivo/",
@@ -1277,7 +1277,7 @@
  ],
  "CONC-041": [
   "/concursos-y-quiebras/articulos/verificacion-tempestiva-y-verificacion-tardia-diferencias-importantes/",
-  "Verificación tempestiva y verificación tardía: diferencias importantes"
+  "¿Qué diferencia hay entre verificación tempestiva y tardía de créditos?"
  ],
  "CONC-042": [
   "/concursos-y-quiebras/articulos/que-significa-verificar-la-causa-el-monto-y-el-privilegio-de-un-credito/",
@@ -1317,7 +1317,7 @@
  ],
  "CONC-051": [
   "/concursos-y-quiebras/articulos/verificacion-tardia-despues-de-vencer-el-plazo/",
-  "Verificación tardía después de vencer el plazo"
+  "Venció el plazo para verificar mi crédito. ¿Hasta cuándo puedo reclamar?"
  ],
  "CONC-052": [
   "/concursos-y-quiebras/articulos/privilegios-concursales-por-que-algunos-acreedores-cobran-antes/",
@@ -1325,7 +1325,7 @@
  ],
  "CONC-053": [
   "/concursos-y-quiebras/articulos/distribucion-de-fondos-en-una-quiebra-cuando-cobra-el-acreedor/",
-  "Distribución de fondos en una quiebra: cuándo cobra el acreedor"
+  "Se remataron los bienes de la quiebra. ¿Cuándo y cómo cobra el acreedor?"
  ],
  "CONC-054": [
   "/concursos-y-quiebras/articulos/acreedor-extranjero-en-un-concurso-o-quiebra-argentina/",
@@ -1333,11 +1333,11 @@
  ],
  "CONC-055": [
   "/concursos-y-quiebras/articulos/quiebra-de-una-persona-humana-en-argentina-efectos-principales/",
-  "Quiebra de una persona humana en Argentina: efectos principales"
+  "Quiebra personal en Argentina. ¿Qué pasa con mi sueldo, mis bienes y mis deudas?"
  ],
  "CONC-056": [
   "/concursos-y-quiebras/articulos/quiebra-propia-cuando-puede-solicitarla-una-persona/",
-  "Quiebra propia: cuándo puede solicitarla una persona"
+  "¿Cómo se pide la quiebra personal y qué requisitos hay que acreditar?"
  ],
  "CONC-057": [
   "/concursos-y-quiebras/articulos/que-bienes-quedan-alcanzados-por-una-quiebra/",
@@ -1357,7 +1357,7 @@
  ],
  "CONC-061": [
   "/concursos-y-quiebras/articulos/inhabilitacion-despues-de-una-quiebra/",
-  "Inhabilitación después de una quiebra"
+  "¿Cuánto dura la inhabilitación por quiebra y cuándo puedo volver a ejercer el comercio?"
  ],
  "CONC-062": [
   "/concursos-y-quiebras/articulos/la-quiebra-elimina-todas-las-deudas/",
@@ -1365,7 +1365,7 @@
  ],
  "CONC-063": [
   "/concursos-y-quiebras/articulos/avenimiento-como-forma-de-concluir-la-quiebra/",
-  "Avenimiento como forma de concluir la quiebra"
+  "¿Qué es el avenimiento en la quiebra y hasta cuándo se puede pedir?"
  ],
  "CONC-064": [
   "/concursos-y-quiebras/articulos/conclusion-de-la-quiebra-por-pago-total/",
@@ -1373,7 +1373,7 @@
  ],
  "CONC-065": [
   "/concursos-y-quiebras/articulos/quiebra-de-una-sociedad-y-responsabilidad-de-sus-socios/",
-  "Quiebra de una sociedad y responsabilidad de sus socios"
+  "¿Qué pasa con los socios cuando quiebra una SRL o una SA?"
  ],
  "CONC-066": [
   "/concursos-y-quiebras/articulos/responsabilidad-de-directores-ante-la-insolvencia-empresarial/",
@@ -1381,7 +1381,7 @@
  ],
  "CONC-067": [
   "/concursos-y-quiebras/articulos/extension-de-la-quiebra-cuando-puede-alcanzar-a-otra-persona/",
-  "Extensión de la quiebra: cuándo puede alcanzar a otra persona"
+  "¿Cuándo puede extenderse la quiebra a un socio o a otra empresa del grupo?"
  ],
  "CONC-068": [
   "/concursos-y-quiebras/articulos/garantias-personales-de-socios-frente-al-concurso-de-la-empresa/",
@@ -1417,7 +1417,7 @@
  ],
  "TRAB-004": [
   "/laboral-trabajadores/articulos/preaviso-integracion-mes-despido-trabajador/",
-  "Preaviso e integración del mes de despido: diferencias que afectan la liquidación"
+  "¿Cómo se calculan la integración del mes de despido y el preaviso?"
  ],
  "TRAB-005": [
   "/laboral-trabajadores/articulos/despido-con-causa-impugnar/",
@@ -6878,5 +6878,33 @@
  "FAM-430": [
   "/articulos/autorizacion-vender-inmueble-hijo-menor-comprar-otro/",
   "Para mudarnos tenemos que vender la parte de mi hijo menor y comprar otra vivienda"
+ ],
+ "CONC-081": [
+  "/concursos-y-quiebras/articulos/quiebra-personal-sin-bienes/",
+  "¿Qué pasa si me declaro en quiebra y no tengo bienes?"
+ ],
+ "CONC-082": [
+  "/concursos-y-quiebras/articulos/no-puedo-pagar-tarjetas-prestamos-refinanciar/",
+  "No puedo pagar las tarjetas y los préstamos juntos. ¿Qué reviso antes de refinanciar?"
+ ],
+ "CONC-083": [
+  "/concursos-y-quiebras/articulos/cerrar-srl-con-deudas-liquidacion-o-quiebra/",
+  "Cerramos el local y la SRL sigue con deudas. ¿Qué tienen que hacer los socios?"
+ ],
+ "CONC-084": [
+  "/concursos-y-quiebras/articulos/veraz-central-deudores-despues-quiebra/",
+  "Terminó mi inhabilitación por quiebra. ¿Por qué sigo en Veraz o en la Central de Deudores?"
+ ],
+ "FAM-431": [
+  "/articulos/inscripcion-declaratoria-herederos-inmueble-caba/",
+  "¿Cómo se inscribe la declaratoria de herederos en el Registro de la Propiedad de CABA?"
+ ],
+ "FAM-432": [
+  "/articulos/hijo-unico-necesito-hacer-sucesion/",
+  "Soy hijo único. ¿Tengo que hacer la sucesión para vender la casa de mi mamá o de mi papá?"
+ ],
+ "FAM-433": [
+  "/articulos/heredar-acciones-bonos-cuenta-comitente/",
+  "Heredé acciones y bonos de una cuenta comitente. ¿Cómo se transfieren a mi nombre?"
  ]
 }

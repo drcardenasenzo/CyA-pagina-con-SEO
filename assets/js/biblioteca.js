@@ -11,11 +11,28 @@
     .replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
   const ignore = new Set((english ? 'the a for or and in is how what when do to can i my'
     : 'en de del por con es son si los que para como puedo hay las el la al una un mi me se tu su y o a mis').split(' '));
+  // Variantes de búsqueda locales para preguntas habituales y contenidos de la guía.
+  const variants = {
+    'FAM-001': 'planilla presupuesto gastos hijos cuota alimentaria por hijo porcentaje uno dos tres',
+    'FAM-061': 'tickets recibos comprobantes prueba gastos',
+    'FAM-050': 'despues declaratoria herederos que sigue tracto abreviado',
+    'FAM-431': 'inscripcion declaratoria herederos inmueble rpi capital federal',
+    'FAM-432': 'hacer sucesion unico heredero',
+    'FAM-433': 'acciones bonos herencia broker cuenta comitente caja valores',
+    'CONC-041': 'plazo verificar credito verificacion tempestiva tardia',
+    'CONC-055': 'declararse quiebra consecuencias persona humana',
+    'CONC-056': 'presentar propia quiebra requisitos documentos papeles',
+    'CONC-081': 'quiebra personal sin bienes falta activo clausura',
+    'CONC-082': 'deudas tarjeta credito refinanciar sobreendeudamiento',
+    'CONC-083': 'cerrar empresa srl deudas disolucion liquidacion',
+    'CONC-084': 'veraz central deudores bcra rectificacion informe crediticio',
+    'TRAB-004': 'integracion mes despido calculo ejemplo preaviso'
+  };
   const chunk = 8;
   let lazy, timer, output = [], revision = 0, shown = 0;
   // Solo se descarga el índice público. Las palabras ingresadas se comparan en la página.
   function dictionary() {
-    if (!lazy) lazy = fetch('/assets/js/article-refs.json?v=20261226-lectura').then(r => {
+    if (!lazy) lazy = fetch('/assets/js/article-refs.json?v=20261227-seo').then(r => {
       if (!r.ok) throw new Error('index');
       return r.json();
     }).then(data => Object.entries(data).flatMap(([code, record]) => {
@@ -23,7 +40,7 @@
       const [path, label] = record, area = code.split('-')[0];
       if (typeof label !== 'string' || !/^\/(?!\/)[a-z0-9/-]+\/$/.test(path)) return [];
       const name = nrm(label);
-      return [{code, path, label, area, name, words:name.split(' ')}];
+      return [{code, path, label, area, name, words:(name+' '+(variants[code] || '')).split(' ')}];
     })).catch(error => { lazy = null; throw error; });
     return lazy;
   }
