@@ -67,8 +67,7 @@
     $('meta[property="og:type"]').content = story ? 'article' : 'website';
     $('meta[property="og:title"]').content = title;
     $('meta[property="og:description"]').content = description;
-    const picture = 'https://www.cardenasyasociados.com.ar' +
-      (story ? story.shareImage : stories[0].image);
+    const picture = new URL(story ? story.shareImage : stories[0].image, homeGraph['@graph'][0].url).href;
     const alt = story ? (story.ldName || plain(story.title)) : rootTitle;
     const setEntry = (prop, key, value) => {
       let entry = document.head.querySelector('meta['+prop+'="'+key+'"]');
@@ -159,7 +158,7 @@
 
   // La portada conserva la búsqueda y la posición al volver de un episodio.
   const topics = ['Alimentos','Divorcio','Crianza','Comunicación','Violencia','Sucesiones','Laboral',
-    'Filiación','Patrimonio','Viajes','Consumo','Salud','Privacidad','ARCA']
+    'Filiación','Patrimonio','Viajes','Consumo','Salud','Privacidad','ARCA','Contravenciones']
     .filter(name => stories.some(s => s.category === name));
   const subjects = $('.subjects'), query = $('#query');
   subjects.innerHTML = ['', ...topics.slice(0,7)].map(name =>
@@ -843,6 +842,31 @@
       } catch { /* Se mantiene disponible la descarga directa en navegadores sin Web Share. */ }
     }
   }
+  // Los navegadores ignoran download si la URL pertenece a otro origen.
+  $('#download').addEventListener('click', async event => {
+    const link = event.currentTarget;
+    if (new URL(link.href).origin === location.origin) return;
+    event.preventDefault();
+    if (link.dataset.busy) return;
+    const {href, download} = link;
+    link.dataset.busy = '1';
+    try {
+      const response = await fetch(href);
+      if (!response.ok) throw Error(response.status);
+      const file = URL.createObjectURL(await response.blob());
+      const local = document.createElement('a');
+      local.href = file;
+      local.download = download;
+      document.body.append(local);
+      local.click();
+      local.remove();
+      setTimeout(() => URL.revokeObjectURL(file), 60000);
+    } catch {
+      message('No se pudo descargar el video. Volvé a intentarlo.');
+    } finally {
+      delete link.dataset.busy;
+    }
+  });
   $('#native').onclick = async () => {
     try { await navigator.share({files:[preparedFile],title:plain(active.title)}); }
     catch (err) { if (err.name !== 'AbortError') message('Puede descargar el video y compartirlo como archivo.'); }
