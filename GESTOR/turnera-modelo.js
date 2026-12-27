@@ -29,6 +29,20 @@ const CyATurneraModelo=(()=>{
    return !!before&&!!after&&after.id===before.id&&after.state==='confirmed'&&!after.blocked&&!after.moving&&!after.calendarReview&&
      after.kind===before.kind&&after.day===day&&after.start===start&&after.end===start+before.end-before.start&&after.revision===before.revision+1;
  }
+ const validReferral=bps=>Number.isInteger(bps)&&bps>=0&&bps<10000;
+ // Sobre el total de la modalidad y el tema elegidos. Redondear una sola
+ // vez el descuento y recalcular el neto a cobrar, todo en centavos.
+ function discounted(payment,bps){
+   if(!validReferral(bps))throw Error('Porcentaje inválido.');
+   if(!bps)return payment;
+   const original=payment.total,discount=Math.round(original*bps/10000);
+   const total=original-discount;
+   if(!discount||total<1)return null;
+   const cost=Math.round(total*payment.effective/10000);
+   if(cost>=total)return null;
+   const fee=Math.round(cost*10000/(10000+payment.iva));
+   return {...payment,original,discount,referralBps:bps,total,net:total-cost,cost,fee,vat:cost-fee};
+ }
  const price=(net,bps,iva)=>{
    if(!Number.isSafeInteger(net)||net<=0||![bps,iva].every(v=>Number.isSafeInteger(v)&&v>=0&&v<=5000))throw Error('Importe o porcentaje fuera de rango.');
    // El simulador de Checkout redondea primero la tasa con IVA a dos decimales.
@@ -48,7 +62,7 @@ const CyATurneraModelo=(()=>{
  const now=()=>argentina.format(new Date());
  const defaults=(today=now().slice(0,10))=>({
    live:true,from:today.slice(0,7)+'-01',until:plus(shift(today,13)+'-01',-1),buffer:120,notice:24,step:30,term:0,bps:amounts[0].bps,iva:2100,
-   disabled:[],feesByArea:{},formats:[
+   disabled:[],feesByArea:{},referralBps:0,formats:[
     {key:'call',title:'Llamada',via:'Por teléfono',icon:'phone',duration:30,net:3000000,active:true},
     {key:'video',title:'Videollamada',via:'Google Meet',icon:'video',duration:30,net:5000000,active:true},
     {key:'office',title:'Presencial',via:'En el estudio',icon:'building',duration:50,net:8000000,active:true}
@@ -59,8 +73,8 @@ const CyATurneraModelo=(()=>{
  });
  // Mantener separados los ajustes permanentes, los eventos de Google y las pruebas del cliente.
  const preferences=state=>{
-   const {live,buffer,notice,step,term,bps,iva,disabled,formats,rules,closed,custom,overrides,feesByArea}=state;
-   return structuredClone({live,buffer,notice,step,term,bps,iva,disabled,formats,rules,closed,custom,overrides,feesByArea});
+   const {live,buffer,notice,step,term,bps,iva,disabled,formats,rules,closed,custom,overrides,feesByArea,referralBps}=state;
+   return structuredClone({live,buffer,notice,step,term,bps,iva,disabled,formats,rules,closed,custom,overrides,feesByArea,referralBps});
  };
  function restore(saved,today){
    const state=defaults(today);
@@ -72,6 +86,7 @@ const CyATurneraModelo=(()=>{
    if(amounts[state.term]&&state.bps===oldRates[state.term])state.bps=amounts[state.term].bps;
    if(!Number.isInteger(state.notice)||state.notice<0||state.notice>8760)state.notice=24;
    if(![10,15,20,30,45,60].includes(state.step))state.step=30;
+   if(!validReferral(state.referralBps))state.referralBps=0;
    return state;
  }
  // Cada tema conserva el nombre que se guarda en la consulta. Los grupos
@@ -190,6 +205,6 @@ const CyATurneraModelo=(()=>{
      day:b.day,start:b.start,end:b.end,guest:b.person.email};
  }
  return {confirmedChange,amounts,areas,names,months,pad,plus,week,shift,fullMonth,longDay,monthDays,time,minutes,money,price,fee,now,restore,preferences,agendaRows,defaults,makeBooking,intervals,nearby,slots,first,invitation,
-   feeGroups,branches,parentFor,feeScopes,validFees,feeSource,netFor,publicFormat};
+   feeGroups,branches,parentFor,feeScopes,validFees,feeSource,netFor,publicFormat,validReferral,discounted};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=CyATurneraModelo;

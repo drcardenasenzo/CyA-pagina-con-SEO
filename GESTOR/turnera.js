@@ -2,7 +2,7 @@
 window.mountCyATurnera=function(host,services){
 
 const light=host.shadowRoot||host.attachShadow({mode:'open'});
-light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu30"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
+light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu31"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
 const M=CyATurneraModelo, $=s=>light.querySelector(s), $$=s=>[...light.querySelectorAll(s)];
 const root=$('#turnera-root'), abort=new AbortController();
 const syncTheme=()=>root.dataset.theme=document.documentElement.dataset.theme;
@@ -409,6 +409,19 @@ async function openBooking(id){
    activeTurn=b;bookingDetail(b);
  }catch(e){if(sheet.open&&seq===dialogSeq)modal('Turno','<p class="error">'+esc(e.message)+'</p>')}
 }
+function creditPanel(b){
+ const c=b.credit;
+ if(!c&&(!b.canAssign||!state.referralBps))return '';
+ const label={available:'Disponible',held:'En una reserva',blocked:'En revisión',used:'Utilizado'};
+ if(!c)return '<section class="service"><h3>Descuento por referido</h3><p class="info">Este pago permite asignar un '+pct(state.referralBps)+' a quien recomendó la consulta.</p>'+
+   actButton('creditForm','Asignar descuento')+'</section>';
+ const available=c.state==='available';
+ return '<section class="service credit"><h3>Descuento por referido</h3>'+row(label[c.state]||'Revisar',pct(c.bps))+
+   '<p class="info">'+esc(c.email)+'</p>'+
+   (available?textinput('credit-code','Código de un solo uso','readonly value="'+esc(c.code.match(/.{1,5}/g).join('-'))+'"')+
+    actButton('copyCredit','Copiar código')+'<p class="info">Compartilo solo con la persona indicada. No se envió ningún correo.</p>':'')+
+   (available||c.state==='blocked'?actButton('confirmRevoke','Anular código','text'):'')+'</section>';
+}
 function bookingDetail(b){
  const p=b.customer,l=b.ledger;
  const drift=alerts.find(a=>a.booking===b.id&&a.calendarDrift);
@@ -430,7 +443,7 @@ function bookingDetail(b){
  '<p class="info">'+(p?esc(bookingStatus(b))+' · ':'')+esc(b.format)+' · '+asDMY(b.day)+' · '+time(b.start)+' a '+time(b.end)+' h</p>'+issue+
  (p?'<div class="small-card">'+row('WhatsApp',esc(p.phone))+row('Correo',esc(p.email))+row('Residencia',esc(p.region==='CABA'?'Capital Federal':p.town+' · PBA'))+row('Tema',esc(p.area))+'</div><p class="story">'+esc(p.summary)+'</p>':'')+
  (b.meet&&!blocked&&!calendarIssue?'<a class="join-video" href="'+esc(b.meet)+'" rel="noreferrer noopener" target="_blank">Abrir Google Meet</a>':'')+
- '<section class="service">'+row('Importe del turno',money(b.cents))+
+ '<section class="service">'+(b.discount?row('Precio original',money(b.cents+b.discount))+row('Descuento · '+pct(b.discountBps),'−'+money(b.discount)):'')+row('Importe del turno',money(b.cents))+
  (Number.isSafeInteger(b.expectedNet)?row('Neto esperado',money(b.expectedNet)):'')+
  (l?row('Descuentos de Mercado Pago',money(l.gross-l.net))+row('Neto acreditado',money(l.net))+
    (delta?row('Diferencia con el neto esperado',(delta>0?'+':'−')+money(Math.abs(delta))):'')+
@@ -438,7 +451,7 @@ function bookingDetail(b){
  (b.pid?'<small class="ref-pay">Mercado Pago · '+esc(l?.payment||b.pid)+'</small>':'')+
  (b.deadline?row('Fecha original',asDMY(b.original))+row('Última fecha disponible',asDMY(b.deadline)):'')+'</section>'+
  (b.terms?'<section class="service"><a href="'+publicURL+'terminos/'+encodeURIComponent(b.terms.version)+'" target="_blank" rel="noopener noreferrer">Términos aceptados</a><p class="info">'+esc(instantAR(b.terms.accepted))+' h · Argentina</p></section>':'')+
- actions.join('')+(lastQuery?button('backSearch','Volver a los resultados','soft wide spaced'):'')+button('close','Cerrar','text wide spaced'));
+ creditPanel(b)+actions.join('')+(lastQuery?button('backSearch','Volver a los resultados','soft wide spaced'):'')+button('close','Cerrar','text wide spaced'));
 }
 function leadSheet(){
  const hours=[0,12,24,48,72];
@@ -494,6 +507,21 @@ async function operation(k){
  const current=()=>sheet.open&&activeTurn===b&&!abort.signal.aborted&&!host.hidden;
  try{
   if(k==='detail')return await openBooking(b.id);
+  if(k==='creditForm'){
+    modal('Asignar descuento','<p class="info">Para quien recomendó la consulta. Se aplicará un '+pct(state.referralBps)+' al precio final de una sola asesoría. El código se vincula al correo que ingreses.</p>'+
+      textinput('credit-email','Correo de quien recomendó','type="email" required autocapitalize="off" autocomplete="off" maxlength="128"')+
+      '<p class="info">Verificá que sea otra persona. Debe usar un correo y un teléfono distintos de los de este turno.</p>'+
+      actButton('assignCredit','Generar código','primary')+actButton('detail','Volver al turno','text'));return;
+  }
+  if(k==='copyCredit'){
+    const field=$('#credit-code');
+    try{await navigator.clipboard.writeText(field.value);if(current())toast('Código copiado.')}
+    catch{if(current()){field.select();toast('Seleccioná y copiá el código.')}}return;
+  }
+  if(k==='confirmRevoke'){
+    modal('Anular código','<p class="info">El código de '+esc(b.credit.email)+' dejará de funcionar. Podrás asignar otro para este pago.</p>'+
+      actButton('revokeCredit','Anular código','primary')+actButton('detail','Volver al turno','text'));return;
+  }
   if(k==='select')return await opMonth([M.now().slice(0,7),b.day.slice(0,7)].sort().pop());
   if(k==='opNext'||k==='opPrev')return await opMonth(shift(changing.ym,k==='opNext'?1:-1));
   if(k==='confirmMail'){
@@ -505,6 +533,14 @@ async function operation(k){
     modal('Ampliar plazo','<p class="info">El consultante recibirá el nuevo vencimiento por correo.</p>'+textinput('newDeadline','Nueva fecha límite','type="date" required min="'+min+'" max="'+state.until+'" value="'+proposed+'"')+actButton('extend','Guardar plazo','primary')+actButton('detail','Volver al turno','text'));return;
   }
   const args={id:b.id,revision:b.revision};
+  if(k==='assignCredit'){
+    const input=$('#credit-email');
+    args.email=input.value.trim();args.bps=state.referralBps;
+    if(!input.checkValidity()||!/^\S+@\S+\.\S+$/.test(args.email)||args.email.toLowerCase()===b.customer.email.trim().toLowerCase()){
+      input.focus();return toast('Ingresá el correo de otra persona.');
+    }
+  }
+  if(k==='revokeCredit')args.issued=b.credit.issued;
   if(k==='move')Object.assign(args,{day:changing.day,start:changing.start});
   if(k==='extend'){
     const input=$('#newDeadline');
@@ -527,7 +563,7 @@ async function operation(k){
   refreshMonth(true);services.refreshCash?.();services.refreshNotices?.();
  }catch(e){
   if(!current())return;
-  if(k==='move'||k==='extend'){
+  if(['move','extend','assignCredit','revokeCredit'].includes(k)){
     await openBooking(b.id);
     refreshMonth(true);
     if(!sheet.open||activeTurn?.id!==b.id)return;
@@ -617,8 +653,8 @@ function config(){
 let feeScope='',demoMode=1;
 const generalLabel='Honorarios generales';
 function draft(source=state){
- const {term,bps,iva,formats,feesByArea}=source;
- return structuredClone({term,bps,iva,formats,feesByArea});
+ const {term,bps,iva,formats,feesByArea,referralBps}=source;
+ return structuredClone({term,bps,iva,formats,feesByArea,referralBps});
 }
 const invalidFees=new Map(),feeConflicts=new Map();
 const feeKey=(id,scope=feeScope)=>scope&&id.startsWith('net-')?scope+'|'+id:id;
@@ -643,6 +679,7 @@ function mergeFees(fresh,useRemote=false){
    next.term=pricing.term;next.bps=pricing.bps;
  }
  if(keep('vat','IVA',state.iva,pricing.iva,fresh.iva,pct))next.iva=pricing.iva;
+ if(keep('referral','Descuento por referido',state.referralBps,pricing.referralBps,fresh.referralBps,pct))next.referralBps=pricing.referralBps;
  next.formats.forEach((f,i)=>{
    const base=state.formats[i],mine=pricing.formats[i];
    if(keep('net-'+i,f.title,base.net,mine.net,f.net,money))f.net=mine.net;
@@ -723,7 +760,12 @@ function charges(){
  ${pricing.formats.map(feeField).join('')}
  ${feeScope?button('clearScope',parent?'Usar los valores de la rama':'Usar los honorarios generales','text wide','id="reset-scope"'):''}
  <div class="dialog-actions">${button('areas','Temas de consulta','soft')}${button('saveFees','Guardar cambios','primary save-top')}</div></div>
- <div class="column"><div class="card"><h2>Mercado Pago</h2>
+ <div class="column"><div class="card referral"><h2>Descuento por referido</h2>
+ ${textinput('referral','Descuento sobre el total (%)',`inputmode="decimal" autocomplete="off" maxlength="6" aria-describedby="referral-help referral-error" value="${String(pricing.referralBps/100).replace('.',',')}"`)}
+ <p class="error" aria-live="polite" id="referral-error" hidden>Ingresá de 0 a 99,99 % con hasta dos decimales.</p>
+ <p class="info" id="referral-help">Cuando se acredite el pago de la persona referida, abrí su turno para asignar un código a quien la recomendó. Con 0 % se suspende la emisión y se respetan los códigos vigentes.</p>
+ <div id="referral-example" aria-live="polite"></div></div>
+ <div class="card"><h2>Mercado Pago</h2>
  <label class="field"><span>Plazo de acreditación</span><select id="term">${M.amounts.map((x,i)=>`<option value="${i}"${selected(pricing.term===i)}>${x.label} · ${pct(x.bps)} + IVA</option>`).join('')}<option value="4"${selected(pricing.term===4)}>Tarifa personalizada</option></select></label>
  <div class="pair ratepair">${textinput('rate','Comisión (%)',`inputmode="decimal" value="${String(pricing.bps/100).replace('.',',')}"`)}${textinput('vat','IVA (%)',`inputmode="decimal" value="${String(pricing.iva/100).replace('.',',')}"`)}</div>
  <p class="info">La comisión se aplica a todas las ramas. El cálculo excluye retenciones y financiación. Cambiar el plazo aquí solo ajusta el precio de la consulta.</p></div>
@@ -751,7 +793,12 @@ function recalc(){
  if(rateOK)temp.bps=bps;
  if(vatOK)temp.iva=iva;
  const ratesOK=rateOK&&vatOK;
- let valid=ratesOK;
+ const discountText=$('#referral').value.trim();
+ const referral=Math.round(Number(discountText.replace(',','.'))*100);
+ const referralOK=validate($('#referral'),/^\d{1,2}([.,]\d{1,2})?$/.test(discountText)&&M.validReferral(referral));
+ $('#referral-error').hidden=referralOK;
+ if(referralOK)temp.referralBps=referral;
+ let valid=ratesOK&&referralOK;
  demoMode=Number($('#demoFormat').value);
  const special={...temp.feesByArea[feeScope]};
  if(feeScope)temp.feesByArea[feeScope]=special;
@@ -779,7 +826,15 @@ function recalc(){
    }else if(feeScope){
      output.innerHTML='<small>'+esc(!inherit?'Importe propio':source?'Usa la tarifa de '+source:'Usa el honorario general')+'</small>';
    }else output.innerHTML=row('Precio final',money(p.total));
-   if(i===demoMode)$('#simBill').innerHTML=ok?costRows(p,true):'';
+   if(i===demoMode){
+     $('#simBill').innerHTML=ok?costRows(p,true):'';
+     const show=ok&&referralOK&&referral>0;
+     const example=show&&M.discounted(p,referral);
+     $('#referral-example').innerHTML=!show?'':example?
+       '<div class="bill">'+row(esc(f.title),money(p.total))+row('Ahorro · '+pct(referral),'−'+money(example.discount))+
+        row('Total con descuento',money(example.total),'total')+row('Neto estimado',money(example.net))+'</div>':
+       '<p class="error">El descuento no se puede aplicar a este importe.</p>';
+   }
  });
  if(feeScope){
    if(!Object.keys(special).length)delete temp.feesByArea[feeScope];

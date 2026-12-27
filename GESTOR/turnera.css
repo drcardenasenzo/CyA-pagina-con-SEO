@@ -111,8 +111,8 @@ details p{padding:0 0 20px;color:var(--sub);line-height:1.55}
 .ticket-face p{font-size:.95rem;margin:5px 0 0;color:var(--muted)}
 .ticket-date{font-weight:510;letter-spacing:-.023em;margin-top:16px;line-height:1.44}
 .perforation{margin:0 17px;border-top:1.5px dashed var(--rim);position:relative}
-.perforation:before,.perforation:after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:var(--hole);top:-12px;left:-28px}
-.perforation:after{left:auto;right:-28px}
+.perforation:before,.perforation:after{content:"";position:absolute;width:11px;height:22px;border-radius:0 11px 11px 0;background:var(--hole);top:-12px;left:-17px}
+.perforation:after{left:auto;right:-17px;border-radius:11px 0 0 11px}
 .row{align-items:baseline;gap:15px;padding:7px 0;color:var(--sub);font-size:.96rem;letter-spacing:-.021em}
 .row strong{color:var(--ink);font-weight:540;text-align:right;font-variant-numeric:tabular-nums}
 .row span small{display:block;margin-top:2px}
@@ -189,7 +189,7 @@ details p{padding:0 0 20px;color:var(--sub);line-height:1.55}
 /* Hojas de detalle y selectores */
 dialog{position:fixed;background:var(--surface);color:var(--ink);border:none;padding:0;border-radius:26px;max-height:87dvh;max-width:none;width:min(478px,calc(100% - 34px));outline:0;box-shadow:0 15px 70px #0003;overscroll-behavior:contain;overflow:auto}
 dialog[open]{animation:arrive .25s var(--curve)}dialog::backdrop{background:#10101252;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
-.modal-head{position:sticky;top:0;z-index:1;min-height:66px;display:flex;justify-content:space-between;align-items:center;gap:18px;padding:19px 22px 10px 26px;background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.modal-head{position:sticky;top:0;z-index:1;min-height:66px;display:flex;justify-content:space-between;align-items:center;gap:18px;padding:19px 22px 10px 26px;background:var(--surface)}
 .modal-head h2{font-size:1.37rem;letter-spacing:-.038em}
 .modal-head .tool{background:var(--soft);width:35px;height:35px}.modal-body{padding:6px 26px 26px}
 .modal-body>.field:first-child,.modal-body>.info:first-child{margin-top:5px}.modal-body .info{margin:9px 0 17px}
@@ -511,3 +511,14 @@ dialog[open]{animation:arrive .25s var(--curve)}dialog::backdrop{background:#101
  .charges .scope-total small{margin:0}
  .charges .scope-total strong{min-height:30px}
 }
+.referral .field,.referral .bill,.credit .info{margin-top:12px}
+.referral .error{margin:8px 0 0}
+.referral .field:has(input[aria-invalid=true]) input{border-color:var(--warning)}
+.referral .bill{padding-top:8px;border-top:1px solid var(--line)}
+.referral .bill .total strong{font-size:1.23rem}
+.credit{overflow-wrap:anywhere}
+.credit input{font-variant-numeric:tabular-nums;font-size:.96rem}
+.bill .row,.service .row{row-gap:4px;overflow-wrap:anywhere}
+.bill .row span{min-width:0}
+.bill .row.total,.service .row{flex-wrap:wrap}
+.bill .row strong,.service .row strong{margin-left:auto;max-width:100%}
