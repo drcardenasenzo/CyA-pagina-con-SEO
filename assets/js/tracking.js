@@ -16,6 +16,7 @@
   }
   const areas=[
     ['/tramites/','TRAM'],
+    ['/noticias/','NOTICIAS'],
     ['/amparos-de-salud/','SALUD'],
     ['/ejecuciones-fiscales-arca/','ARCA'],
     ['/laboral-trabajadores/','TRAB'],
@@ -31,6 +32,9 @@
     ['/','FAM'];
   const code = en ? 'EN' : lab ? 'LAB' : area[1];
   const ownRef = document.querySelector('meta[name="cya-ref"]')?.content || '';
+  // Noticias crea su propio enlace una vez que se confirma el arancel y la zona.
+  // Se identifica solo la página actual, sin reutilizar códigos ni datos de visitas anteriores.
+  if (code === 'NOTICIAS') return;
   const now = new Date();
   const pad = n => String(n).padStart(2,'0');
   const formatted = [now.getFullYear(),pad(now.getMonth()+1),pad(now.getDate())].join('-') +
@@ -138,7 +142,7 @@
   output.setAttribute('aria-live','polite');
   output.hidden = true;
   input.after(output);
-  let dictionary, version = 0;
+  let dictionary, newsIndex, version = 0;
   function clear() {
     ++version;
     output.replaceChildren();
@@ -153,14 +157,29 @@
   async function resolveRefs() {
     clear();
     const request = version;
-    const refs = [...new Set(input.value.toUpperCase().match(/\b(?:FAM|SALUD|ARCA|TRAB|CONC|CONS|PATR|PENAL|PREV|ART|TRANS|EN|LAB|TRAM)-\d{3,5}\b/g) || [])].slice(0,2);
+    const refs = [...new Set(input.value.toUpperCase().match(/\b(?:FAM|SALUD|ARCA|TRAB|CONC|CONS|PATR|PENAL|PREV|ART|TRANS|EN|LAB|TRAM|NOTICIAS)-\d{3,5}\b/g) || [])].slice(0,2);
     if (!refs.length) return;
     try {
-      dictionary ||= fetch('/assets/js/article-refs.json?v=20261226-lectura').then(response => {
-        if (!response.ok) throw new Error('refs');
-        return response.json();
-      });
-      const data = await dictionary;
+      const data = Object.create(null);
+      if (refs.some(ref => !ref.startsWith('NOTICIAS-'))) {
+        dictionary ||= fetch('/assets/js/article-refs.json?v=20261226-lectura').then(response => {
+          if (!response.ok) throw new Error('refs');
+          return response.json();
+        });
+        Object.assign(data, await dictionary);
+      }
+      if (refs.some(ref => ref.startsWith('NOTICIAS-'))) {
+        data['NOTICIAS-000'] = ['/noticias/', 'Qué Cambia · Portada o sección'];
+        try {
+          newsIndex ||= fetch('/noticias/assets/indice.json').then(response => {
+            if (!response.ok) throw new Error('noticias');
+            return response.json();
+          });
+          for (const [id, url, title] of await newsIndex) {
+            if (/^\/noticias\/[a-z0-9-]+\/$/.test(url)) data['NOTICIAS-' + id] = [url, title];
+          }
+        } catch (_) { newsIndex = null; }
+      }
       if (request !== version) return;
       for (const ref of refs) {
         if (!data[ref]) continue;
