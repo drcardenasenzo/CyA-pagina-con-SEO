@@ -11164,13 +11164,12 @@ SOFTWARE.
   }
   // Los centros y las zonas de clic permanecen fijos. Sólo se amplían los símbolos.
   const hoverable=matchMedia("(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)");
-  let hoverFrame=0,mouseX=0,hoverTarget=null;
+  let hoverFrame=0,pointerRatio=0,hoverTarget=null;
   function followCursor(){
     hoverFrame=0;
-    const box=strip.getBoundingClientRect();
-    if(!box.width)return;
-    // La isla puede estar recuperando su escala al cerrar la búsqueda.
-    const x=(mouseX-box.left)*strip.offsetWidth/box.width;
+    const width=strip.offsetWidth;
+    if(!width)return endHover();
+    const x=pointerRatio*width;
     // Medir en distancias entre centros mantiene la misma ampliación aunque
     // «Presupuestos» sea más ancho que «Caja». Los botones nunca cambian de lugar.
     const centers=desktopButtons.map(b=>b.offsetLeft+b.offsetWidth/2);
@@ -11192,11 +11191,23 @@ SOFTWARE.
     for(const b of desktopButtons)b.style.removeProperty("--proximity");
     alignLens();
   }
-  strip.addEventListener("pointermove",e=>{
+  function trackDesktopPointer(e){
     if(!hoverable.matches||e.pointerType==="touch"||app.classList.contains("finding"))return;
-    mouseX=e.clientX;
-    if(!hoverFrame)hoverFrame=requestAnimationFrame(followCursor);
-  },{passive:true});
+    const button=e.target.closest("button[data-module]");
+    const entered=button&&button!==hoverTarget;
+    if(e.type==="pointerover"&&!entered)return;
+    // El menú y el buscador pueden mover o escalar la barra antes del
+    // siguiente cuadro. Guardar la posición relativa al recibir el evento.
+    const box=strip.getBoundingClientRect();
+    if(!box.width)return;
+    pointerRatio=(e.clientX-box.left)/box.width;
+    if(!hoverTarget||entered){
+      if(hoverFrame)cancelAnimationFrame(hoverFrame);
+      followCursor();
+    }else if(!hoverFrame)hoverFrame=requestAnimationFrame(followCursor);
+  }
+  strip.addEventListener("pointerover",trackDesktopPointer,{passive:true});
+  strip.addEventListener("pointermove",trackDesktopPointer,{passive:true});
   strip.addEventListener("pointerleave",endHover);
   strip.addEventListener("pointercancel",endHover);
   strip.addEventListener("focusin",()=>alignLens());
