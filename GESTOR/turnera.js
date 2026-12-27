@@ -2,7 +2,7 @@
 window.mountCyATurnera=function(host,services){
 
 const light=host.shadowRoot||host.attachShadow({mode:'open'});
-light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu33"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
+light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu34"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
 const M=CyATurneraModelo, $=s=>light.querySelector(s), $$=s=>[...light.querySelectorAll(s)];
 const root=$('#turnera-root'), abort=new AbortController();
 const syncTheme=()=>root.dataset.theme=document.documentElement.dataset.theme;
@@ -57,7 +57,11 @@ const bookingStates={
  hold:'En espera de pago',paid:'Pago aprobado',creating:'Enviando invitación',review:'Horario a revisar',
  expired:'Reserva vencida',cancelled:'Reserva liberada'
 };
-const bookingStatus=b=>b.blocked?'Pago en revisión':bookingStates[b.state]||'Revisar turno';
+function bookingStatus(b){
+ if(b.blocked)return 'Pago en revisión';
+ if(b.state==='hold'&&(b.free||b.cents===0))return 'Por confirmar · Sin cargo';
+ return bookingStates[b.state]||'Revisar turno';
+}
 function updateBusy(){
  state.busy=raw.map(e=>({...e,face:state.overrides[e.id]??e.face}));
 }
@@ -581,8 +585,8 @@ async function operation(k){
 const duration=m=>!m?'Sin margen':m%60?m+' min':m/60+' h';
 const spans=rs=>rs.length?rs.map(r=>'<i>'+r.map(time).join(' – ')+'</i>').join(' '):'Sin atención';
 const asDMY=d=>d.split('-').reverse().join('/');
-const closingInfo='Las reservas provisorias fuera de los nuevos horarios ya no podrán pagarse. Si se acredita un pago en curso, se ofrecerá elegir otro horario sin cargo.';
-const liveInfo=()=>state.live?'Al pausar se dejan de aceptar reservas nuevas. Los turnos abonados se podrán reprogramar.':'Reservas nuevas en pausa. Los turnos abonados admiten cambios de horario.';
+const closingInfo='Las reservas provisorias fuera de los nuevos horarios ya no podrán confirmarse. Si se acredita un pago en curso, se ofrecerá elegir otro horario sin cargo.';
+const liveInfo=()=>state.live?'Al pausar se dejan de aceptar reservas nuevas. Los turnos confirmados se podrán reprogramar.':'Reservas nuevas en pausa. Los turnos confirmados admiten cambios de horario.';
 function availability(){
  return `<div class="desk-grid settings"><div class="card"><header><h2>Semana habitual</h2>${tool('rules','sliders','Configurar intervalos y margen')}</header>
  <p class="info">Seleccione un día para ajustar sus franjas horarias.</p><div class="settings-list">
@@ -998,7 +1002,7 @@ function actions(act,k,btn){
  case 'checkFormat':preferred=k;draw();return;
  case 'live':
    if(state.live){
-     modal('Pausar reservas','<p class="info">Se mantienen los turnos confirmados y la reprogramación sin cargo. Las reservas provisorias ya no podrán pagarse. Si se acredita un pago en curso, se ofrecerá elegir otro horario.</p>'+
+     modal('Pausar reservas','<p class="info">Se mantienen los turnos confirmados y la reprogramación sin cargo. Las reservas provisorias ya no podrán confirmarse. Si se acredita un pago en curso, se ofrecerá elegir otro horario.</p>'+
        '<div class="dialog-actions">'+button('close','Volver','soft')+button('pause','Pausar reservas','primary')+'</div>');
      return;
    }
