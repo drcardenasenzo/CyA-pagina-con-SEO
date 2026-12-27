@@ -10111,6 +10111,7 @@ SOFTWARE.
         if(seq===c.seq){
           c.loading=false;c.last=Date.now();syncLabel();
           if(agendaVisible())renderCalendar();
+          if(state.ready&&!locked&&finder.open)refreshFinderAgenda();
         }
       }
     }
@@ -10565,6 +10566,21 @@ SOFTWARE.
       query.setAttribute("aria-activedescendant",active.id);
       if(scroll)active.scrollIntoView({block:"nearest"});
     }
+    function refreshFinderAgenda(){
+      // El buscador puede abrirse mientras Google todavía está cargando el mes.
+      const prior=results[highlight],top=matches.scrollTop;
+      sources=searchCatalog();
+      if(!query.value.trim())return;
+      paintMatches();
+      if(prior){
+        const index=results.findIndex(item=>item.glyph===prior.glyph&&item.title===prior.title&&
+          item.detail===prior.detail&&item.haystack===prior.haystack);
+        if(index>=0){
+          selectMatch(index,false);
+          matches.scrollTop=top;
+        }
+      }
+    }
     function paintMatches(){
       const q=normClient(query.value).trim().replace(/[^a-z0-9]+/g," ").trim();
       const parts=q.split(" ").filter(Boolean),digits=/^[0-9 ]+$/.test(q)?q.replaceAll(" ",""):"";
@@ -10579,7 +10595,10 @@ SOFTWARE.
       highlight=-1;
       matches.scrollTop=0;
       appendMatches(36);
-      if(!total)matches.append(create("p","empty","Sin coincidencias. Probá con otro nombre o concepto."));
+      if(!total){
+        const pending=calendars.some(c=>c.loading);
+        matches.append(create("p","empty",pending?"Sincronizando agendas…":"Sin coincidencias. Probá con otro nombre o concepto."));
+      }
       selectMatch(0,false);
     }
     function appendMatches(limit){
