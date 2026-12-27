@@ -3123,8 +3123,9 @@ html[data-theme] #app-container #canvas .wrap .page-head :is(#appearance,.period
 }
 html[data-theme] #app-container #canvas .wrap .page-head :is(.period,#file-add,#back-client,#menu):is(:hover,[aria-expanded=true]):not(#menu:not(:hover)){background-color:var(--lq-surface)}
 html[data-theme] #app-container #canvas.scrolled .wrap .page-head{
- background:linear-gradient(180deg,var(--lq-surface),var(--lq-window));
- -webkit-backdrop-filter:blur(22px) saturate(1.18);backdrop-filter:blur(22px) saturate(1.18);
+ /* El título sigue legible aunque el navegador omita el desenfoque. */
+ background:linear-gradient(180deg,var(--lq-surface),var(--lq-window)),rgb(var(--v3-base));
+ -webkit-backdrop-filter:none;backdrop-filter:none;
  box-shadow:0 .7px .5px var(--line),0 1px 12px var(--lq-shadow2)
 }
 html[data-theme] #app-container #canvas .page-head #appearance .icon{border-radius:50%}
@@ -3921,8 +3922,8 @@ html[data-theme] #app-container #mobile-tabs.tracking button.aimed .ic.v3-symbol
     -webkit-backdrop-filter:blur(27px) saturate(0);backdrop-filter:blur(27px) saturate(0)
   }
   html[data-theme]:not([data-opaque]) #app-container #mobile-dock :is(#mobile-tabs,#mobile-lookup){
-    background:var(--lq-glaze),var(--lq-surface);box-shadow:var(--lq-bead),var(--v3-depth);
-    -webkit-backdrop-filter:blur(25px) saturate(0);backdrop-filter:blur(25px) saturate(0);
+    background:var(--lq-glaze),rgb(var(--v3-plate));box-shadow:var(--lq-bead),var(--v3-depth);
+    -webkit-backdrop-filter:none;backdrop-filter:none;
   }
   html[data-theme] #mobile-dock:before{height:calc(var(--m-height) + var(--m-lift) + 20px);opacity:.83}
   html[data-theme] #mobile-dock #mobile-tabs button{font-size:clamp(10.8px,2.88vw,12px);font-weight:525}
