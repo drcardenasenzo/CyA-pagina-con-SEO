@@ -1,42 +1,73 @@
 // Solo la interfaz y los iconos del gestor. No se interceptan otras rutas.
-const cacheName="cya-gestor-shell-v59";
+const cacheName="cya-gestor-shell-v60";
 const files=["index.html","honorarios.js?v=hc16","honorarios-pdf.js?v=hc17r1","calculadora.js?v=hc17r1","borradores.js?v=br1r1","calculadora.css?v=hc16","cloud.js?v=ar1","manifest.webmanifest?v=ca13","icon-192.png?v=ca13","icon-512.png?v=ca13","icon-maskable.png?v=ca13","favicon-32.png?v=ca13","favicon-64.png?v=ca13","apple-touch-icon.png?v=ca13","montana-bacf7da47a.png"]
   .concat(["turnera.js?v=tu34","turnera-modelo.js?v=tu34","turnera.css?v=tu34","arca-pdf.js?v=arcf1","arca.js?v=arcf1","facturacion.js?v=arcf1","facturacion.css?v=arcf1","notificaciones.js?v=nt5turnos","notificaciones.css?v=nt4"])
   .concat(["vendor/purify-3.5.2.min.js","correo-modelo.js?v=co4","correo.js?v=co5","correo.css?v=co5"])
   .concat(["correo/puente-01.png","correo/avenida-01.png","correo/portico-01.png"])
   .concat(["inicio.js?v=in4"])
   .map(path=>new URL(path,self.registration.scope).href);
-self.addEventListener("install",event=>{
-  // Instalar el conjunto completo antes de servir la nueva versión.
-  event.waitUntil(caches.open(cacheName)
-    .then(cache=>cache.addAll(files.map(url=>new Request(url,{cache:"reload"}))))
-    .then(()=>self.skipWaiting()));
-});
+async function readPage(response){
+  if(!response||response.status!==200||response.redirected||response.type!=="basic"||
+     !response.headers.get("content-type")?.includes("text/html"))return "";
+  // Una conexión puede cortarse después de recibir las cabeceras.
+  const html=await response.text();
+  return html.includes('id="app-container"')&&html.includes("</html>")?html:"";
+}
+async function installShell(){
+  const cache=await caches.open(cacheName);
+  await cache.addAll(files.map(url=>new Request(url,{cache:"reload"})));
+  // Un portal de acceso o una copia anterior del HTML no deben desplazar
+  // la última instalación completa durante un cambio de versión.
+  const html=await readPage(await cache.match(files[0]));
+  const scripts=files.filter(url=>/\/turnera(-modelo)?\.js\?/.test(url));
+  if(!html||!scripts.every(url=>html.includes(url.slice(self.registration.scope.length)))){
+    throw Error("La interfaz y los archivos de Turnera no coinciden.");
+  }
+  await self.skipWaiting();
+}
+self.addEventListener("install",event=>event.waitUntil(installShell()));
 self.addEventListener("activate",event=>{
   event.waitUntil(caches.keys().then(names=>Promise.all([self.clients.claim(),
     ...names.filter(name=>/^cya-gestor-shell-v[0-9]+$/.test(name)&&name!==cacheName)
       .map(name=>caches.delete(name))])));
 });
+// El HTML elige qué versión de la Turnera se carga. Con conexión hay que
+// leerlo antes de mostrar el gestor, sin recargar pestañas que están en uso.
+async function openPage(request,cached){
+  const controller=new AbortController();
+  const online=fetch(request,{cache:"no-cache",signal:controller.signal}).then(async response=>{
+    return await readPage(response.clone())?response:null;
+  }).catch(()=>null);
+  const hit=await cached;
+  if(!hit)return (await online)||Response.error();
+  let timer;
+  try{
+    const timeout=new Promise(resolve=>{
+      timer=setTimeout(()=>{controller.abort();resolve(null)},2500);
+    });
+    // Conservar la copia instalada con sus scripts y estilos hasta que se
+    // haya instalado el siguiente conjunto completo.
+    return (await Promise.race([online,timeout]))||hit;
+  }finally{clearTimeout(timer)}
+}
 self.addEventListener("fetch",event=>{
-  const request=event.request;
-  const url=request.url===self.registration.scope?files[0]:request.url;
+  const request=event.request,scope=self.registration.scope;
+  const url=request.url===scope||request.url===scope+"?actualizar=1"?files[0]:request.url;
   if(request.method!=="GET"||!files.includes(url))return;
   const cached=caches.open(cacheName).then(cache=>cache.match(url)).catch(()=>null);
-  const page=url===files[0];
-  // Controlar las actualizaciones del HTML en segundo plano. Los recursos
-  // versionados se renuevan con la instalación, sin demorar cada apertura.
-  const network=cached.then(async hit=>{
-    if(hit&&!page)return;
+  if(url===files[0]){
+    event.respondWith(openPage(request,cached));
+    return;
+  }
+  event.respondWith(cached.then(async hit=>{
+    if(hit)return hit;
     const response=await fetch(request,{cache:"no-cache"});
-    if(response.ok&&!response.redirected&&response.type==="basic"&&
-       (!page||response.headers.get("content-type")?.includes("text/html"))){
+    if(response.ok&&!response.redirected&&response.type==="basic"){
       try{
         const cache=await caches.open(cacheName);
         await cache.put(url,response.clone());
       }catch{}
     }
     return response;
-  });
-  event.waitUntil(network.catch(()=>{}));
-  event.respondWith(cached.then(hit=>hit||network));
+  }));
 });
