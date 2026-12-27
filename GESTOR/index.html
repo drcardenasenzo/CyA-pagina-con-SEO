@@ -5760,15 +5760,15 @@ SOFTWARE.
   <script src="./honorarios-pdf.js?v=hc17r1"></script>
   <script src="./calculadora.js?v=hc17r1"></script>
   <script src="./borradores.js?v=br1r1"></script>
-  <script src="./turnera-modelo.js?v=tu34"></script>
-  <script src="./turnera.js?v=tu34"></script>
+  <script src="./turnera-modelo.js?v=tu35"></script>
+  <script src="./turnera.js?v=tu35"></script>
   <script src="./vendor/purify-3.5.2.min.js"></script>
   <script src="./correo-modelo.js?v=co4"></script>
   <script src="./correo.js?v=co5"></script>
   <script src="./arca-pdf.js?v=arcf1"></script>
   <script src="./arca.js?v=arcf1"></script>
   <script src="./facturacion.js?v=arcf1"></script>
-  <script src="./notificaciones.js?v=nt5turnos"></script>
+  <script src="./notificaciones.js?v=nt6turnos"></script>
   <script src="./inicio.js?v=in4"></script>
   <script>
   (() => {
@@ -6030,42 +6030,72 @@ SOFTWARE.
       });
       return [...local,...lists.flat()];
     }
-    // Los tres datos se normalizan dentro de la sesión del estudio. Una sola
-    // huella por cliente apto. No sale de aquí la lista de documentos ni de correos.
+    // Las huellas se calculan en este dispositivo. Solo se incluyen los datos
+    // del titular de cada ficha actual. La correspondencia local nunca se envía.
     const activeTurnClients=()=>state.contacts.filter(c=>!c.archived&&c.group==="current");
-    const turnClientKey=c=>CyATurneraModelo.clientIdentity(c.name,c.dni,c.email);
     function turnClientStats(){
-      const valid=new Set(),review=[];
+      const M=CyATurneraModelo,review=[];
+      let count=0,noMail=0,missing=0;
       for(const c of activeTurnClients()){
-        const key=turnClientKey(c);
-        if(key){valid.add(key);continue}
-        const fields=[],doc=String(c.dni??"").replace(/[.\s-]/g,""),email=String(c.email??"").trim();
-        if(!/^\d{6,8}$/.test(doc)||!Number(doc))fields.push("DNI");
-        const validEmail=email.length<=128&&/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email);
-        if(!validEmail)fields.push("correo");
-        const validName=CyATurneraModelo.clientPerson(c.name,validEmail?email:"validar@example.invalid");
-        if(!validName)fields.push("nombre completo");
-        review.push({id:c.id,name:c.name,fields:fields.join(" · ")});
+        const key=M.clientIndex(c);
+        if(key)count++;else missing++;
+        if(key?.[4])continue;
+        if(key)noMail++;
+        const fields=key?(String(c.email||"").trim()?"correo no válido":"correo para recibir el código"):"nombre completo, DNI, CUIT/CUIL o correo";
+        review.push({id:c.id,name:c.name,fields});
       }
-      return {count:valid.size,missing:review.length,review};
+      return {count,noMail,missing,review};
     }
     function openTurnClient(id){
       if(locked||!state.ready||stale)return showToast("Actualizá el gestor para revisar la ficha.","error");
       if(writing||state.view!=="turnera")return;
       const person=activeTurnClients().find(c=>String(c.id)===id);
-      if(!person||turnClientKey(person))return showToast("La ficha cambió. Volvé a abrir la lista.");
+      if(!person||CyATurneraModelo.clientValue("email",person.email))return showToast("La ficha cambió. Volvé a abrir la lista.");
       setView("current");showContact(person,false,true);
       const title=area().querySelector(".identity h2");
       if(title){title.tabIndex=-1;title.focus({preventScroll:true})}
     }
+    async function turnIndex(){
+      const encoder=new TextEncoder();
+      return CyATurneraModelo.clientDirectory(activeTurnClients(),async value=>bytes64(new Uint8Array(await crypto.subtle.digest("SHA-256",encoder.encode(value)))));
+    }
     async function turnDirectory(){
-      const values=Array.from(new Set(activeTurnClients().map(turnClientKey).filter(Boolean)));
-      const encoder=new TextEncoder(),result=[];
-      for(let i=0;i<values.length;i+=100){
-        const keys=await Promise.all(values.slice(i,i+100).map(async v=>bytes64(new Uint8Array(await crypto.subtle.digest("SHA-256",encoder.encode(v))))));
-        result.push(...keys);
+      const {directory,records}=await turnIndex();
+      return {directory,records};
+    }
+    async function turnRequests(op="list",entry){
+      const M=CyATurneraModelo,revision=bookRevision;
+      const fresh=()=>!locked&&state.ready&&!stale&&!writing&&revision===bookRevision;
+      const changed="La ficha cambió. Actualizá las solicitudes antes de continuar.";
+      if(!fresh())throw Error(changed);
+      if(op==="list"){
+        const [result,{byKey}]=await Promise.all([turneraOnline("solicitudes",{op}),turnIndex()]);
+        if(!fresh())throw Error(changed);
+        const rows=result.rows.map(row=>{
+          const person=byKey.get(row.target);
+          const reference=person&&(M.clientValue("dni",person.dni)||M.clientValue("tax",person.tax));
+          return {...row,name:person?.name||"Ficha sin nombre",suffix:reference?reference.slice(-4):"",
+            canSave:!!person&&!String(person.email||"").trim(),found:!!person};
+        });
+        return {...result,rows};
       }
-      return result.sort();
+      const ask=action=>turneraOnline("solicitudes",{op:action,id:entry.id,target:entry.target});
+      if(op==="dismiss")return ask(op);
+      if(op!=="approve"||!entry?.canSave)throw Error(changed);
+      const {email}=await ask("claim");
+      let saved=false;
+      try{
+        const {byKey}=await turnIndex(),person=byKey.get(entry.target);
+        if(!fresh()||!person||!state.contacts.includes(person)||String(person.email||"").trim()||
+          !email||email!==entry.email||M.clientValue("email",email)!==email)throw Error(changed);
+        if(activeTurnClients().some(c=>M.clientValue("email",c.email)===email))throw Error("El correo ya figura en otra ficha. Revisá los datos antes de continuar.");
+        await commitBook({...book(),contacts:state.contacts.map(c=>c===person?{...c,email}:c)},()=>{saved=true});
+        if(!saved)throw Error("No se guardó el correo. Revisá el estado de la ficha.");
+      }finally{
+        if(!saved)await ask("release").catch(()=>{});
+      }
+      try{await turneraOnline("clientes");return {saved:true,synced:true}}
+      catch{return {saved:true,synced:false}}
     }
     let clientSyncTimer,clientSyncGeneration=0;
     function publishClientKeys(attempt=0){
@@ -6089,7 +6119,7 @@ SOFTWARE.
       const url="https://turnos.cardenasyasociados.com.ar/privado/"+op;
       const revision=bookRevision;
       if(op==="clientes"){
-        body={bookRevision:revision,directory:await turnDirectory()};
+        body={bookRevision:revision,...await turnDirectory()};
       }else if(op==="sync"||op==="link"){
         const settings=CyATurneraModelo.preferences(CyATurneraModelo.restore(state.turnera));
         const marks={};
@@ -6105,7 +6135,7 @@ SOFTWARE.
           return {day:e.date,start,end:e.time?start+60:1440,face};
         });
         if(revision!==bookRevision||stale)throw Error("Cambió el registro. Vuelva a sincronizar.");
-        body={local,settings,bookRevision:revision,directory:await turnDirectory()};
+        body={local,settings,bookRevision:revision,...await turnDirectory()};
       }
       if(locked||stale||!state.ready||body.directory&&revision!==bookRevision)throw Error("Cambió el registro. Vuelva a sincronizar.");
       const r=await fetch(url,{method:"POST",credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",redirect:"error",
@@ -6147,7 +6177,7 @@ SOFTWARE.
       const host=el("turnera-view");
       try{
         turnera??=window.mountCyATurnera(host,{
-          load:()=>state.turnera,clientStats:turnClientStats,showClient:openTurnClient,
+          load:()=>state.turnera,clientStats:turnClientStats,showClient:openTurnClient,clientRequests:turnRequests,
           async save(settings){
             if(locked||!state.ready||writing||stale)return false;
             let done=false;
@@ -9647,6 +9677,7 @@ SOFTWARE.
           }else{
             if(state.view!=="turnera")setView("turnera");
             if(item.booking)turnera?.openBooking(item.booking);
+            else if(item.clientRequests)turnera?.openRequests();
             else turnera?.openConnections();
           }
         });

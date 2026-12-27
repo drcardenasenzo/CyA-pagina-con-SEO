@@ -31,19 +31,64 @@ const CyATurneraModelo=(()=>{
  }
  // Una identidad corresponde siempre a una única ficha. Nunca mezclar campos
  // de dos personas con el mismo apellido o con un correo familiar compartido.
- function clientPerson(name,email){
+ function clientName(name){
    const who=String(name??'').normalize('NFC').toLocaleLowerCase('es-AR').replace(/[áàäâ]/g,'a').replace(/[éèëê]/g,'e')
     .replace(/[íìïî]/g,'i').replace(/[óòöô]/g,'o').replace(/[úùüû]/g,'u').replace(/[.,'’\-‐–]/g,' ').trim().split(/\s+/).sort();
-   const addr=String(email??'').trim().toLowerCase();
-   if(who.length<2||who.join(' ').length>120||!who.every(t=>/^\p{L}[\p{L}\p{M}]*$/u.test(t))||
-     addr.length>128||!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(addr))return null;
-   return [who,addr];
+   if(who.length<2||who.join(' ').length>120||!who.every(t=>/^\p{L}[\p{L}\p{M}]*$/u.test(t)))return null;
+   return who;
+ }
+ function clientPerson(name,email){
+   const who=clientName(name),addr=clientValue('email',email);
+   return who&&addr?[who,addr]:null;
  }
  function clientIdentity(name,dni,email){
    const doc=String(dni??'').replace(/[.\s-]/g,'');
    const person=clientPerson(name,email);
    if(!person||!/^\d{6,8}$/.test(doc)||!Number(doc))return null;
    return JSON.stringify(['cya-client-1',String(Number(doc)),...person]);
+ }
+ // La ficha del titular se compara por un solo dato a elección. No se
+ // completan documentos a partir de otros números ni se incluyen familiares.
+ const clientFields=['name','dni','tax','email'];
+ function clientValue(field,value){
+   const text=String(value??'').trim();
+   if(field==='name')return clientName(text)?.join(' ')||'';
+   if(field==='email'){
+     const mail=text.toLowerCase();
+     return mail.length<=128&&/^[^\s@,;<>\x00-\x1f\x7f]+@[^\s@,;<>\x00-\x1f\x7f]+\.[^\s@,;<>\x00-\x1f\x7f]+$/.test(mail)?mail:'';
+   }
+   const digits=text.replace(/[.\s-]/g,'');
+   if(field==='dni'&&/^\d{6,8}$/.test(digits)&&Number(digits))return String(Number(digits));
+   if(field==='tax'&&/^\d{11}$/.test(digits)&&Number(digits))return digits;
+   return '';
+ }
+ function clientKey(field,value){
+   const normal=clientValue(field,value);
+   return normal?JSON.stringify(['cya-dato-2',field,normal]):'';
+ }
+ function clientIndex(contact){
+   const fields=clientFields.map(field=>clientKey(field,contact[field]));
+   if(!fields.some(Boolean))return null;
+   return [JSON.stringify(['cya-ficha-2',String(contact.id),...fields]),...fields,
+    clientIdentity(contact.name,contact.dni,contact.email)||''];
+ }
+ async function clientDirectory(contacts,hash){
+   const records=[],byKey=new Map();
+   for(let i=0;i<contacts.length;i+=32){
+     const rows=await Promise.all(contacts.slice(i,i+32).map(async contact=>{
+       if(contact.archived||contact.group!=='current')return;
+       const index=clientIndex(contact);
+       if(!index)return;
+       return [contact,await Promise.all(index.map(value=>value?hash(value):''))];
+     }));
+     for(const row of rows){
+       if(!row)continue;
+       const [contact,keys]=row;
+       records.push(keys);byKey.set(keys[0],contact);
+     }
+   }
+   records.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
+   return {byKey,records,directory:[...new Set(records.map(r=>r[5]).filter(Boolean))].sort()};
  }
  const validReferral=bps=>Number.isInteger(bps)&&bps>=0&&bps<=10000;
  // Sobre el total de la modalidad y el tema elegidos. Redondear una sola
@@ -260,6 +305,6 @@ const CyATurneraModelo=(()=>{
      day:b.day,start:b.start,end:b.end,guest:b.person.email};
  }
  return {confirmedChange,amounts,areas,names,months,pad,plus,week,shift,fullMonth,longDay,monthDays,time,minutes,money,price,fee,now,restore,preferences,agendaRows,defaults,makeBooking,intervals,nearby,slots,first,invitation,
-   feeGroups,branches,parentFor,feeScopes,validFees,feeSource,netFor,publicFormat,validReferral,discounted,clientIdentity,clientPerson,defaultClients,validClients,clientFee,clientFormats,memberFormat};
+   feeGroups,branches,parentFor,feeScopes,validFees,feeSource,netFor,publicFormat,validReferral,discounted,clientIdentity,clientPerson,clientValue,clientKey,clientFields,clientIndex,clientDirectory,defaultClients,validClients,clientFee,clientFormats,memberFormat};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=CyATurneraModelo;

@@ -2,7 +2,7 @@
 window.mountCyATurnera=function(host,services){
 
 const light=host.shadowRoot||host.attachShadow({mode:'open'});
-light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu34"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
+light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu35"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
 const M=CyATurneraModelo, $=s=>light.querySelector(s), $$=s=>[...light.querySelectorAll(s)];
 const root=$('#turnera-root'), abort=new AbortController();
 const syncTheme=()=>root.dataset.theme=document.documentElement.dataset.theme;
@@ -263,6 +263,8 @@ function publicationInfo(){
  return '';
 }
 function connectionLabel(){
+ const requests=app.querySelector('[data-act="clientRequests"]');
+ if(requests)requests.textContent=requestsLabel();
  const b=$('[data-act="connections"]');
  if(b){b.textContent=statusLabel();b.classList.toggle('active',healthy())}
  const notice=$('#publication');
@@ -762,12 +764,82 @@ function feeField(f,i){
  <div class="outcome" id="result-${i}"></div></section>`;
 }
 const memberModes={standard:'Tarifa habitual',discount:'Descuento (%)',fixed:'Precio final ($)',free:'Sin cargo'};
+function clientCount(stats,synced){
+ const count=synced??stats.count;
+ const title=count===1?(synced!=null?'1 ficha sincronizada':'1 ficha lista'):count+(synced!=null?' fichas sincronizadas':' fichas listas');
+ return [title,stats.noMail!=null?(count-stats.noMail)+' con correo':'',stats.noMail?stats.noMail+' sin correo':'',
+  stats.missing?stats.missing+(stats.noMail==null?' con datos por revisar':' sin identificador'):''].filter(Boolean).join(' · ');
+}
+function requestsLabel(){
+ const n=connection?.clientRequests?.count;
+ return 'Solicitudes de correo'+(n?' ('+n+')':'');
+}
+function refreshClientCount(){
+ const stats=services.clientStats?.(),status=$('#member-status'),review=$('[data-act="reviewClients"]');
+ if(status&&stats)status.textContent=clientCount(stats);
+ if(review&&!stats?.review?.length)review.remove();
+}
+async function openRequests(note=''){
+ if(!services.clientRequests||abort.signal.aborted)return;
+ modal('Solicitudes de correo','<div id="client-inbox" aria-live="polite"><p class="info">Consultando solicitudes…</p></div>','request-sheet');
+ const inbox=$('#client-inbox'),active=()=>sheet.open&&!abort.signal.aborted&&inbox===$('#client-inbox');
+ const retry=message=>{
+   if(active())inbox.innerHTML='<p role="alert" class="info">'+esc(message)+'</p>'+button('clientRequests','Actualizar solicitudes','soft wide');
+ };
+ let result;
+ try{result=await services.clientRequests('list')}
+ catch{return retry('No se pudieron leer las solicitudes. Revisá la conexión y volvé a intentar.')}
+ if(!active())return;
+ const {rows,count,last}=result;
+ connection={...connection,clientRequests:{count,last}};connectionLabel();
+ const types={tax:'CUIT/CUIL',dni:'DNI',name:'nombre completo'};
+ const status=note?'<p class="info" role="status">'+esc(note)+'</p>':'';
+ inbox.innerHTML=status+(rows.length?
+   '<p class="info">Antes de guardar, comprobá la identidad con la persona por un medio que ya conozcas. Cada solicitud vence a los 7 días. El cliente tendrá que volver a pedir el código.</p>'+
+   (count>rows.length?'<p class="info">Se muestran las primeras '+rows.length+' de '+count+' pendientes.</p>':'')+
+   rows.map((r,i)=>`<section class="client-proposal">
+    <h3>${esc(r.name)}${r.suffix?' · …'+esc(r.suffix):''}</h3>
+    <p>Por ${esc(types[r.method])} · ${esc(new Date(r.created).toLocaleDateString('es-AR',{timeZone:'America/Argentina/Buenos_Aires'}))}</p>
+    <strong>${esc(r.email)}</strong>
+    ${r.canSave?`<label class="benefit-check"><input type="checkbox" data-confirm="${i}">Confirmé la identidad y que este correo le pertenece.</label>
+    ${button('approveClient','Guardar correo en ficha','primary wide','data-key="'+i+'" disabled')}`:
+    '<p class="info">'+(r.found?'La ficha ya tiene un dato en el campo de correo. Revisalo en Clientes.':'La ficha cambió o falta sincronizarla. Actualizá el gestor.')+'</p>'}
+    ${button('dismissClient','Descartar solicitud','text wide','data-key="'+i+'"')}
+   </section>`).join(''):
+   '<p class="info">No hay solicitudes pendientes. Cuando alguien se identifique con una ficha sin correo, vas a poder revisar su solicitud acá.</p>')+
+   button('clientRequests','Actualizar solicitudes','soft wide spaced');
+ let busy=false;
+ inbox.addEventListener('change',e=>{
+   if(e.target.matches('[data-confirm]')&&!busy){
+     const submit=e.target.closest('section').querySelector('[data-act=approveClient]');
+     submit.disabled=!e.target.checked;
+   }
+ });
+ inbox.addEventListener('click',async e=>{
+   const b=e.target.closest('button[data-key]');
+   if(!b||busy||b.disabled||!active()||saving)return;
+   const i=b.dataset.key,row=rows[i],approve=b.dataset.act==='approveClient';
+   if(!row||(approve?(!row.canSave||!b.closest('section').querySelector('input:checked')):b.dataset.act!=='dismissClient'))return;
+   busy=true;inbox.inert=true;b.textContent=approve?'Guardando…':'Descartando…';
+   try{
+     const response=await services.clientRequests(approve?'approve':'dismiss',row);
+     if(abort.signal.aborted)return;
+     services.refreshNotices?.();refreshClientCount();
+     const message=!approve?'Solicitud descartada.':response.synced?'Correo guardado. Ya puede pedir su código en la turnera.':
+      'Correo guardado. Falta sincronizar las fichas desde Honorarios.';
+     if(active())openRequests(message);
+   }catch(error){
+     const detail=error?.message;
+     retry(detail&&detail.length<180?detail:'No se pudo confirmar la operación. Revisá la ficha y actualizá las solicitudes.');
+   }finally{if(active())inbox.inert=false}
+ });
+}
 function clientCard(){
  const stats=services.clientStats?.(),minutes=pricing.clients.brief;
  return `<section class="card client-fees">
  <header><h2>Clientes del estudio</h2></header>
- <p class="info">«Ya soy cliente» verifica nombre completo, DNI y correo en una misma ficha activa. Se envía un código al correo registrado.</p>
- ${stats?`<div class="member-sync"><span role="status" id="member-status">${stats.count===1?'1 ficha lista':stats.count+' fichas listas'}${stats.missing?' · '+stats.missing+' con datos por revisar':''}</span>${stats.review?.length?button('reviewClients','Revisar fichas','text'):''}${button('syncClients','Sincronizar fichas','text')}</div>`:''}
+ <p class="info">«Ya soy cliente» busca por correo, DNI, CUIT/CUIL o nombre completo. El cliente recibe un código en su correo registrado. Si no tiene correo en la ficha, revisá su solicitud antes de habilitar el acceso.</p>
+ ${stats?`<div class="member-sync"><span role="status" id="member-status">${clientCount(stats)}</span>${stats.review?.length?button('reviewClients','Revisar fichas','text'):''}${button('syncClients','Sincronizar fichas','text')}${services.clientRequests?button('clientRequests',requestsLabel(),'text'):''}</div>`:''}
  <p class="info">Los beneficios se aplican a todos los temas. Se respeta el precio más bajo. La vista previa usa ${esc(feeScope||'los honorarios generales')}.</p>
  ${pricing.formats.map(f=>{
     const r=pricing.clients[f.key],key=f.key;
@@ -795,8 +867,7 @@ async function refreshClients(btn){
  try{
    const {synced}=await services.online('clientes',{});
    if(!Number.isSafeInteger(synced))throw Error();
-   const missing=services.clientStats().missing;
-   status.textContent=(synced===1?'1 ficha sincronizada':synced+' fichas sincronizadas')+(missing?' · '+missing+' con datos por revisar':'');
+   status.textContent=clientCount(services.clientStats(),synced);
  }catch{status.textContent='No se pudo sincronizar. Actualizá el gestor y volvé a intentar.'}
  finally{btn.disabled=false}
 }
@@ -1031,6 +1102,7 @@ function actions(act,k,btn){
  case 'reopen':state.closed.splice(Number(k),1);draw();return;
  case 'onFormat':btn.setAttribute('aria-checked',String(btn.getAttribute('aria-checked')!=='true'));recalc();return;
  case 'fullCredit':$('#credit-bps').value='100';$('#credit-bps').focus();return;
+ case 'clientRequests':openRequests();return;
  case 'reviewClients':reviewClientRecords();return;
  case 'reviewClient':dismiss();services.showClient(k);return;
  case 'syncClients':refreshClients(btn);return;
@@ -1096,6 +1168,7 @@ for(const [target,name] of [[window,'online'],[window,'focus'],[document,'visibi
 return {
  openBooking,
  openConnections:connections,
+ openRequests,
  show(){restore();draw();connect();refreshMonth(true)},
  hide(){
    linkRequest++;clearTimeout(linkTimer);

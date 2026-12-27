@@ -66,6 +66,12 @@
       items.push({key,group:0,order:-since,source:'turnera',glyph:'incident',booking,
         title:issues[code]||'Revisar la Turnera',detail:booking?'Turno · '+booking.slice(0,8).toUpperCase():'Conexiones de la Turnera',when:'Revisar'});
     }
+    if(feed.requests?.count>0){
+      const {count,last}=feed.requests;
+      items.push({key:'requests|'+last+'|'+count,group:0,order:-last,source:'turnera',glyph:'turnera',clientRequests:true,
+        title:count===1?'Un cliente pidió registrar su correo':count+' solicitudes de correo de clientes',
+        detail:'Ya soy cliente · Confirmar identidad en Turnera',when:'Revisar'});
+    }
     for(const b of feed.turns){
       if(b.day<today||b.day===today&&b.end<=M.minutes(now.slice(11,16))||seen.has(b.id))continue;
       seen.add(b.id);

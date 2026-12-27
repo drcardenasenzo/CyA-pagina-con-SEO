@@ -537,3 +537,11 @@ dialog[open]{animation:arrive .25s var(--curve)}dialog::backdrop{background:#101
 .member-sync+.info,#brief-length .field{margin-top:12px}
 #client-min{max-width:10em}
 #credit-email,.benefit-check{margin-bottom:8px}
+
+#turnera-root .client-proposal{border-top:1px solid var(--line);padding:16px 0;min-width:0;overflow-wrap:anywhere}
+#turnera-root .client-proposal h3{font-size:1.04rem;line-height:1.4;margin:0}
+#turnera-root .client-proposal p{font-size:.9rem;color:var(--sub);margin:4px 0 10px}
+#turnera-root .client-proposal .benefit-check{margin-bottom:12px;align-items:flex-start;font-size:.94rem}
+#turnera-root .client-proposal button{min-height:44px;height:auto;white-space:normal;line-height:1.35;padding-block:10px}
+#turnera-root .client-proposal button:disabled{opacity:.65;cursor:default}
+#turnera-root .member-sync span{flex:1 0 100%;min-width:0;overflow-wrap:anywhere}
