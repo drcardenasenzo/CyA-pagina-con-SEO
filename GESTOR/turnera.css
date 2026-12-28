@@ -568,3 +568,31 @@ dialog[open]{animation:arrive .25s var(--curve)}dialog::backdrop{background:#101
  .big-grid .cell .num{height:25px;min-width:25px}
  .big-grid .dots i{width:5px;height:5px}
 }
+/* Los nombres de los días comparten siete columnas, aun al ampliar la letra. */
+@container turnera (max-width:930px){
+ .desk .big-grid{container-type:inline-size}
+ .desk .big-grid>b{font-size:min(.88rem,5.8cqi)}
+ .desk .big-grid .cell .num{font-size:min(.9rem,7.6cqi,22px);min-height:1.4em;aspect-ratio:1}
+}
+@container turnera (max-width:540px){
+ .desk .desk-tabs button{font-size:min(.88rem,4.8cqi)}
+ .desk .format-tabs button{font-size:min(.85rem,4.8cqi)}
+}
+@container turnera (max-width:350px){
+ .desk .desk-tabs button,.desk .format-tabs button{font-size:min(.792rem,4.8cqi)}
+}
+/* Si no queda espacio, la acción pasa debajo del texto sin salir de la tarjeta. */
+.desk .exception,.charges .service header{flex-wrap:wrap}
+.desk .exception>div,.charges .service header h3{min-width:0;overflow-wrap:anywhere}
+.desk .exception>button,.charges .service header>:last-child{margin-left:auto}
+.desk .slotlist .timeslots{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(60px,3.4rem)),1fr))}
+@container turnera (max-width:540px){
+ .desk .setting:is([data-act="weekday"],[data-act="custom"]){position:relative;flex-wrap:wrap;justify-content:flex-start;padding-right:23px}
+ .desk .setting:is([data-act="weekday"],[data-act="custom"]) span{max-width:100%}
+ .desk .setting:is([data-act="weekday"],[data-act="custom"]) svg{position:absolute;right:1px;top:50%;transform:translateY(-50%)}
+}
+/* Al aumentar el texto, dar una fila completa a cada importe y duración. */
+.charges .charge-fields{container:campos-honorarios / inline-size;font-size:1rem}
+@container campos-honorarios (max-width:15.6em){
+ .charges .charge-fields>*{grid-column:1/-1}
+}
