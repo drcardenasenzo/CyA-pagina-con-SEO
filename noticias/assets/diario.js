@@ -7,6 +7,56 @@
   const go = one('[data-wa-final]', popup);
   const hint = one('#hint', popup);
   const initialHint = hint.textContent;
+  // Desplegable nativo. La fila de secciones funciona aun sin JavaScript.
+  const menu = one('.sections-menu');
+  const trigger = one('summary', menu);
+  function dismiss(ev) {
+    if (menu.open && !menu.contains(ev.target)) menu.open = false;
+  }
+  trigger.addEventListener('keydown', ev => {
+    if (!['ArrowDown','ArrowUp'].includes(ev.key)) return;
+    ev.preventDefault();
+    menu.open = true;
+    one(ev.key === 'ArrowDown' ? 'nav a:first-child' : 'nav a:last-child', menu).focus();
+  });
+  document.addEventListener('click', dismiss);
+  document.addEventListener('focusin', dismiss);
+  document.addEventListener('keydown', ev => {
+    if (ev.key === 'Escape' && menu.open) {
+      menu.open = false;
+      trigger.focus({ preventScroll:true });
+    }
+  });
+  menu.addEventListener('click', ev => {
+    if (ev.target.closest('a')) menu.open = false;
+  });
+  // La preferencia del dispositivo prevalece sobre la de esta publicación.
+  const root = document.documentElement;
+  const motion = one('[data-motion]');
+  const key = 'noticias.pausarEfectos';
+  function displayEffects(paused) {
+    root.toggleAttribute('data-static', paused);
+    motion.textContent = paused ? 'Activar efectos' : 'Pausar efectos';
+  }
+  function readEffects() {
+    try { displayEffects(localStorage.getItem(key) === '1'); } catch { /* sesión privada */ }
+  }
+  readEffects();
+  motion.hidden = false;
+  motion.addEventListener('click', () => {
+    const paused = !root.hasAttribute('data-static');
+    displayEffects(paused);
+    try { localStorage.setItem(key, paused ? '1':'0'); } catch { /* solo esta página */ }
+  });
+  window.addEventListener('storage', ev => { if (ev.key === key) readEffects(); });
+  const ads = document.querySelectorAll('.ad-face');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries)
+        entry.target.classList.toggle('in-view', entry.isIntersecting && entry.intersectionRatio >= .12);
+    }, {threshold:[0,.12]});
+    ads.forEach(ad => observer.observe(ad));
+  } else ads.forEach(ad => ad.classList.add('in-view'));
   let origin;
   function refresh() {
     const zone = form.elements.zona.value;
@@ -33,6 +83,7 @@
     window.dataLayer?.push({event:'noticias_whatsapp_click', noticia:current, ubicacion:origin});
   });
   function open(d) {
+    menu.open = false;
     d.showModal();
     d.scrollTop = 0;
   }
@@ -46,11 +97,12 @@
     });
   });
   window.addEventListener('pagehide', () => {
+    menu.open = false;
     document.querySelectorAll('dialog[open]').forEach(d => d.close());
     form.reset();
     refresh();
   });
-  window.addEventListener('pageshow', () => { if (!popup.open) { form.reset(); refresh(); } });
+  window.addEventListener('pageshow', () => { readEffects(); if (!popup.open) { form.reset(); refresh(); } });
   document.querySelectorAll('dialog').forEach(d => {
     one('[data-close]',d).addEventListener('click', () => d.close());
     d.addEventListener('click', e => { if (e.target === d) d.close(); });
@@ -62,7 +114,7 @@
   function lookup() {
     if (!catalog) return;
     const term = norm(query.value);
-    const ref = term.match(/^(?:noticias? )?(\d{1,3}|0\d{3,4})$/);
+    const ref = term.match(/\bnoticias? (\d{3,5})\b/) || term.match(/^(?:noticias? )?(\d{1,3}|0\d{3,4})$/);
     const words = term.split(' ').filter(word => !['la','el','las','los','de','del','y','en'].includes(word));
     const hits = catalog.filter(item => ref ? +item.id === +ref[1] : words.every(word => item.index.includes(word)));
     status.textContent = !term ? 'Todas las noticias' : hits.length ? hits.length+(hits.length===1?' resultado':' resultados') : 'No encontramos noticias. Probá con otra palabra.';
@@ -82,11 +134,11 @@
     if (!catalog) {
       status.textContent='Cargando la edición…';
       try {
-        loading ||= fetch('/noticias/assets/indice.json').then(r => {
+        loading ||= fetch('/noticias/assets/indice.json?v=4').then(r => {
           if (!r.ok) throw new Error();
           return r.json();
         });
-        catalog=(await loading).map(([id,path,title,section,...meta]) =>
+        catalog=(await loading).slice().sort((a,b) => Math.floor((+b[0]-1)/100)-Math.floor((+a[0]-1)/100)).map(([id,path,title,section,...meta]) =>
           ({id,path,title,section,index:norm([title,section,...meta].join(' '))}));
       } catch {
         loading=null;
