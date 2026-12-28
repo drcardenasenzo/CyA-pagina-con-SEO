@@ -134,7 +134,7 @@
     if (!catalog) {
       status.textContent='Cargando la edición…';
       try {
-        loading ||= fetch('/noticias/assets/indice.json?v=4').then(r => {
+        loading ||= fetch('/noticias/assets/indice.json?v=5').then(r => {
           if (!r.ok) throw new Error();
           return r.json();
         });

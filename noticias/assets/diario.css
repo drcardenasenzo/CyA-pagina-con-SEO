@@ -119,6 +119,16 @@ figure img{width:100%}
 figcaption,.num{font-size:.72rem;color:#686868;margin:6px 0 0}
 .body{font:1.25rem/1.62 Georgia,'Times New Roman',serif;color:#212224;margin:27px auto}
 .body h2,.links h2,.closing h2{font:620 1.8rem/1.17 var(--serif);margin:1.2em 0 .6em;letter-spacing:-.034em}
+/* El texto editorial se justifica a cualquier ancho. La última línea conserva su largo natural. */
+main p:not([role="status"]),.body li,.body .tip,footer p{
+ text-align:justify;
+ text-align-last:start;
+ text-justify:inter-word;
+ -webkit-hyphens:auto;
+ hyphens:auto;
+ hyphenate-limit-chars:6 3 3;
+ overflow-wrap:break-word
+}
 .body p,.body ul{margin:0 0 .94em}
 .body ul{padding-left:1.2em}
 .body li{margin-bottom:.43em}
