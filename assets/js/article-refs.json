@@ -7110,5 +7110,209 @@
  "ALERTA-050": [
   "/alertas/agencia-cobranzas-llama-companeros-trabajo/",
   "Una agencia de cobranzas está llamando a mis compañeros de trabajo"
+ ],
+ "SIGUE-000": [
+  "/que-sigue/",
+  "¿Qué sigue? · Portada"
+ ],
+ "SIGUE-001": [
+  "/que-sigue/declaratoria-casa-mama-antes-de-vender/",
+  "Ya salió la declaratoria. ¿Cómo seguimos con la casa de mamá?"
+ ],
+ "SIGUE-002": [
+  "/que-sigue/sucesion-edictos-publicados-falta-declaratoria/",
+  "Ya se publicaron los edictos. ¿Por qué todavía no sale la declaratoria?"
+ ],
+ "SIGUE-003": [
+  "/que-sigue/administrador-sucesion-rindio-alquileres-conformidad/",
+  "El administrador presentó las cuentas. ¿Por qué repartió menos alquiler?"
+ ],
+ "SIGUE-004": [
+  "/que-sigue/registro-observo-inscripcion-herencia-caba/",
+  "Presentamos la declaratoria y el Registro hizo una observación. ¿Quién la corrige?"
+ ],
+ "SIGUE-005": [
+  "/que-sigue/caja-seguridad-abierta-inventario-sucesion/",
+  "Ya abrieron la caja de seguridad de papá. ¿Qué hacemos con lo que encontraron?"
+ ],
+ "SIGUE-006": [
+  "/que-sigue/vendimos-casa-heredada-reparto-dinero-gastos/",
+  "Vendimos la casa de la familia. ¿Qué plata podemos repartir ahora?"
+ ],
+ "SIGUE-007": [
+  "/que-sigue/mediacion-alimentos-caba-termino-acta/",
+  "Volví de la mediación por alimentos. ¿Ya puedo pedir una cuota para mi hija?"
+ ],
+ "SIGUE-008": [
+  "/que-sigue/primer-deposito-alimentos-empleador-mes-incompleto/",
+  "La empresa hizo el primer depósito de alimentos y llegó menos de lo esperado"
+ ],
+ "SIGUE-009": [
+  "/que-sigue/aprobaron-liquidacion-alimentos-todavia-no-cobre/",
+  "El juzgado aprobó la deuda de alimentos. ¿Cuándo voy a cobrar?"
+ ],
+ "SIGUE-010": [
+  "/que-sigue/primeras-noches-hijo-desde-acuerdo-comunicacion/",
+  "Empezaron las noches en casa de papá y a mi hijo le cuesta quedarse"
+ ],
+ "SIGUE-011": [
+  "/que-sigue/cambio-vuelo-permiso-judicial-viaje-hijo/",
+  "El juez autorizó el viaje con mi hijo y la aerolínea cambió el vuelo"
+ ],
+ "SIGUE-012": [
+  "/que-sigue/sentencia-filiacion-partida-hija-apellido/",
+  "Terminó el juicio de filiación. ¿Qué apellido va a figurar en la partida de mi hija?"
+ ],
+ "SIGUE-013": [
+  "/que-sigue/sentencia-divorcio-aprobo-parte-convenio/",
+  "Ya salió el divorcio, pero el juez solo aprobó parte del convenio"
+ ],
+ "SIGUE-014": [
+  "/que-sigue/hijo-cumplio-21-sigue-retencion-sueldo/",
+  "Mi hijo ya cumplió 21 años y todavía me descuentan la cuota del sueldo"
+ ],
+ "SIGUE-015": [
+  "/que-sigue/cambio-turno-colegio-acuerdo-retiros/",
+  "El colegio pasó a mi hijo al turno tarde. ¿Cómo seguimos con los retiros?"
+ ],
+ "SIGUE-016": [
+  "/que-sigue/seclo-primera-cuota-no-llego/",
+  "Firmé un acuerdo en el SECLO. ¿Por qué no llegó la primera cuota?"
+ ],
+ "SIGUE-017": [
+  "/que-sigue/empresa-falto-audiencia-seclo-acta-cierre/",
+  "La empresa no vino a la audiencia del SECLO. ¿Espero otra fecha o se cerró el reclamo?"
+ ],
+ "SIGUE-018": [
+  "/que-sigue/vuelta-licencia-horario-lactancia-trabajo/",
+  "Volví a trabajar y todavía no me confirmaron cómo usar los descansos por lactancia"
+ ],
+ "SIGUE-019": [
+  "/que-sigue/corrigieron-jornada-recibo-faltan-meses/",
+  "Me corrigieron las horas del recibo. ¿Qué pasa con los meses que trabajé de más?"
+ ],
+ "SIGUE-020": [
+  "/que-sigue/respuesta-telegrama-sueldos-pago-parcial/",
+  "Reclamé dos sueldos por telegrama. La empresa contestó y pagó solo una parte"
+ ],
+ "SIGUE-021": [
+  "/que-sigue/liquidacion-final-vacaciones-tomadas-enero/",
+  "Me fui de la empresa en abril. ¿Por qué dicen que ya gasté las vacaciones en enero?"
+ ],
+ "SIGUE-022": [
+  "/que-sigue/art-turno-lejos-traslado-rehabilitacion/",
+  "La ART autorizó la rehabilitación, pero no tengo cómo llegar al centro"
+ ],
+ "SIGUE-023": [
+  "/que-sigue/comision-medica-pidio-estudio-expediente/",
+  "La comisión médica pidió otro estudio. ¿Cómo sé si llegó al expediente?"
+ ],
+ "SIGUE-024": [
+  "/que-sigue/art-reingreso-tratamiento-sesiones/",
+  "Pedí volver a kinesiología por el mismo accidente. ¿Qué hago con la respuesta de la ART?"
+ ],
+ "SIGUE-025": [
+  "/que-sigue/entregue-llaves-expensas-llegaron-despues/",
+  "Ya entregué las llaves. ¿Por qué me cobran las expensas del mes siguiente?"
+ ],
+ "SIGUE-026": [
+  "/que-sigue/cambio-garante-alquiler-liberacion-anterior/",
+  "El dueño aceptó un nuevo garante. ¿Mi hermana ya puede salir de la garantía?"
+ ],
+ "SIGUE-027": [
+  "/que-sigue/arreglaron-filtracion-faltan-danos-interiores/",
+  "Arreglaron la pérdida de agua, pero quedaron el techo manchado y el placard hinchado"
+ ],
+ "SIGUE-028": [
+  "/que-sigue/cambiamos-administrador-consorcio-faltan-libros/",
+  "La asamblea cambió al administrador. ¿Qué hacemos si todavía no entregó todo?"
+ ],
+ "SIGUE-029": [
+  "/que-sigue/compra-en-pozo-nueva-fecha-entrega-anexo/",
+  "La constructora mandó una fecha nueva para entregar el departamento. ¿Firmo el anexo?"
+ ],
+ "SIGUE-030": [
+  "/que-sigue/reserva-aceptada-banco-presta-menos-hipoteca/",
+  "Aceptaron mi reserva, pero el crédito hipotecario quedó corto. ¿Qué puedo hacer?"
+ ],
+ "SIGUE-031": [
+  "/que-sigue/devolvi-compra-online-seguimiento-sin-reembolso/",
+  "Ya despaché el paquete de vuelta. ¿Quién tiene que confirmar el reembolso?"
+ ],
+ "SIGUE-032": [
+  "/que-sigue/lavarropas-volvio-service-misma-falla/",
+  "Me trajeron el lavarropas del service y en el primer lavado volvió a fallar"
+ ],
+ "SIGUE-033": [
+  "/que-sigue/impugne-resumen-tarjeta-banco-respondio/",
+  "Desconocí una compra y el banco me mandó un comprobante. ¿Tengo que responder?"
+ ],
+ "SIGUE-034": [
+  "/que-sigue/valija-llego-tarde-cabotaje-pir-gastos/",
+  "Hice el reclamo en el aeropuerto y me trajeron la valija tres días después"
+ ],
+ "SIGUE-035": [
+  "/que-sigue/banco-reintegro-parte-operaciones-fraude/",
+  "Denuncié varias operaciones y el banco devolvió una sola. ¿Cómo sigo con las demás?"
+ ],
+ "SIGUE-036": [
+  "/que-sigue/entrega-cero-kilometro-acta-conformidad/",
+  "Llegó el día de retirar el 0 km. ¿Qué pasa si el acta dice que recibí todo?"
+ ],
+ "SIGUE-037": [
+  "/que-sigue/farmacia-no-valida-medicacion-autorizada/",
+  "La obra social autorizó el medicamento. ¿Por qué la farmacia no lo puede entregar?"
+ ],
+ "SIGUE-038": [
+  "/que-sigue/cuidados-domiciliarios-aprobados-sin-fecha-inicio/",
+  "Autorizaron los cuidados de mi mamá en casa. ¿Quién confirma cuándo empiezan?"
+ ],
+ "SIGUE-039": [
+  "/que-sigue/ortesis-autorizada-no-calza-reemplazo/",
+  "Llegó la órtesis de mi hijo y ya no le calza. ¿A quién le pido que la adapten?"
+ ],
+ "SIGUE-040": [
+  "/que-sigue/reintegro-terapias-pagaron-un-mes-faltan-otros/",
+  "Presenté tres meses de terapias de mi hijo y me reintegraron uno solo"
+ ],
+ "SIGUE-041": [
+  "/que-sigue/derivacion-autorizada-clinica-solo-consulta/",
+  "La prepaga me derivó para una práctica y en la clínica figura solo una consulta"
+ ],
+ "SIGUE-042": [
+  "/que-sigue/denuncia-superintendencia-salud-numero-expediente/",
+  "Denuncié a mi obra social y tengo número de expediente. ¿Cómo sé si tengo que hacer algo?"
+ ],
+ "SIGUE-043": [
+  "/que-sigue/seguro-inspecciono-auto-autorizacion-taller/",
+  "El inspector ya vio mi auto. ¿Qué falta para que el taller empiece el arreglo?"
+ ],
+ "SIGUE-044": [
+  "/que-sigue/choque-bicicleta-presupuesto-reemplazo/",
+  "Después del choque me pidieron otro presupuesto para la bici. ¿Y si no se puede reparar?"
+ ],
+ "SIGUE-045": [
+  "/que-sigue/caida-colectivo-reclamo-falta-interno/",
+  "Hice el reclamo por la caída en el colectivo. ¿Cómo sigo si no anoté el interno?"
+ ],
+ "SIGUE-046": [
+  "/que-sigue/mediacion-choque-cerrada-oferta-posterior/",
+  "Terminó la mediación por el choque y ahora el seguro ofrece pagar"
+ ],
+ "SIGUE-047": [
+  "/que-sigue/libre-deuda-sigo-central-deudores-bcra/",
+  "Me dieron el libre deuda y sigo figurando en la Central de Deudores. ¿Qué reviso?"
+ ],
+ "SIGUE-048": [
+  "/que-sigue/levantaron-inhibicion-sigue-informe-escribania/",
+  "El juez levantó mi inhibición, pero el informe de la escribanía todavía la muestra"
+ ],
+ "SIGUE-049": [
+  "/que-sigue/embargo-levantado-plata-no-volvio-cuenta/",
+  "El banco desbloqueó mi cuenta. ¿Dónde quedó la plata que me habían retenido?"
+ ],
+ "SIGUE-050": [
+  "/que-sigue/cancele-prestamo-antes-de-tiempo-otra-cuota/",
+  "Pagué para cancelar el préstamo. ¿Por qué me debitaron una cuota más?"
  ]
 }
