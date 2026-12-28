@@ -14,6 +14,7 @@
   <link rel="apple-touch-icon" id="touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=ca13">
   <link rel="manifest" href="./manifest.webmanifest?v=ca13">
   <script src="./cloud.js?v=ar1" id="cloud-client" async fetchpriority="high"></script>
+  <link rel="preconnect" href="https://apis.google.com">
   <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
   <meta name="application-name" content="Gestor CyA">
@@ -1727,7 +1728,7 @@ html[data-theme] body dialog#file-choices{overflow:hidden;width:min(430px,calc(1
 #file-choices section+section{border-top:1px solid var(--line);margin-top:9px;padding-top:10px}
 #file-choices .file-choice{display:flex;border-radius:9px;justify-content:flex-start;width:100%;min-height:37px;text-align:left;padding:8px 12px;letter-spacing:-.012em}
 #file-choices .file-choice:hover,#file-choices .file-choice:focus-visible{background:var(--pressed)}
-#canvas #options{-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--start,0px),#000 calc(100% - var(--end,0px)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--start,0px),#000 calc(100% - var(--end,0px)),transparent)}
+#canvas #options{-webkit-mask-image:linear-gradient(90deg,transparent calc(var(--start,0px)*.6),#000 var(--start,0px),#000 calc(100% - var(--end,0px)),transparent calc(100% - var(--end,0px)*.6));mask-image:linear-gradient(90deg,transparent calc(var(--start,0px)*.6),#000 var(--start,0px),#000 calc(100% - var(--end,0px)),transparent calc(100% - var(--end,0px)*.6))}
 @media(max-width:880px){
  html[data-theme] #side #modules button{min-height:43px}
  html[data-theme] #canvas[data-page=home] .mountain:before{background-position:69% top}
@@ -5245,16 +5246,30 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
   html[data-titlebar] #app-container #side{max-height:calc(100dvh - var(--window-row) - 16px)}
 }
 </style>
-  <link rel="stylesheet" href="./calculadora.css?v=hc16">
   <style>
     /* Ocultar el paisaje únicamente mientras está abierta la Turnera. */
     html[data-theme] #app-container main#canvas[data-page=turnera]{background-image:none}
     #canvas[data-page=turnera] .mountain,body:has(#app-container:not(.hidden) #canvas[data-page=turnera]) #wallpaper{display:none}
     #turnera-view{min-width:0}
+    .module-loading{color:var(--muted);padding:24px 0}
+    #canvas .options-frame{position:relative;display:flow-root;flex:none}
+    #canvas .options-frame:has(#options[hidden]){display:none}
+    #canvas .options-edge{
+      width:40px;height:42px;position:absolute;top:3px;z-index:2;color:var(--ink);
+      border-radius:50%;display:grid;place-items:center;isolation:isolate
+    }
+    #canvas .options-edge::before{
+      content:"";position:absolute;z-index:-1;inset:6px 5px;background:var(--paper);border-radius:50%;
+      box-shadow:0 1px 5px #0002,inset 0 0 0 .5px var(--line)
+    }
+    html[data-theme=dark] #canvas .options-edge::before{background:#333}
+    #canvas .options-edge .ic{width:18px;height:18px}
+    #options-prev{left:0}#options-next{right:0}
+    @media(max-width:880px){
+      #options-prev{left:calc(-1 * var(--pad))}#options-next{right:calc(-1 * var(--pad))}
+    }
     body:has(#canvas:is([data-page=turnera],[data-page=notifications],[data-page=billing],[data-page=correo])) #desktop-tabs:not(.tracking):not(:focus-within) .desktop-lens{visibility:hidden}
   </style>
-  <link rel="stylesheet" href="./correo.css?v=co5">
-  <link rel="stylesheet" href="./facturacion.css?v=arcf1">
   <link rel="stylesheet" href="./notificaciones.css?v=nt4">
 </head>
 <body>
@@ -5467,7 +5482,11 @@ SOFTWARE.
        </div>
        </div>
      </div>
-     <nav id="options" aria-label="Opciones de la sección"></nav>
+     <div class="options-frame">
+       <button type="button" class="options-edge" id="options-prev" aria-label="Ver opciones anteriores" aria-controls="options" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+       <nav id="options" aria-label="Opciones de la sección"></nav>
+       <button type="button" class="options-edge" id="options-next" aria-label="Ver más opciones" aria-controls="options" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+     </div>
         <section class="panel" id="feed-status" role="status" hidden>
           <svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-cloud"/></svg>
           <div class="feed-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
@@ -5756,18 +5775,7 @@ SOFTWARE.
     <form method="dialog" class="tools"><button class="secondary" value="cancel">Cancelar</button><button class="primary" value="yes">Eliminar</button></form>
   </dialog>
   <div id="toast-container" aria-live="polite"></div>
-  <script src="./honorarios.js?v=hc16"></script>
-  <script src="./honorarios-pdf.js?v=hc17r1"></script>
-  <script src="./calculadora.js?v=hc17r1"></script>
-  <script src="./borradores.js?v=br1r1"></script>
   <script src="./turnera-modelo.js?v=tu35"></script>
-  <script src="./turnera.js?v=tu35"></script>
-  <script src="./vendor/purify-3.5.2.min.js"></script>
-  <script src="./correo-modelo.js?v=co4"></script>
-  <script src="./correo.js?v=co5"></script>
-  <script src="./arca-pdf.js?v=arcf1"></script>
-  <script src="./arca.js?v=arcf1"></script>
-  <script src="./facturacion.js?v=arcf1"></script>
   <script src="./notificaciones.js?v=nt6turnos"></script>
   <script src="./inicio.js?v=in4"></script>
   <script>
@@ -5868,6 +5876,20 @@ SOFTWARE.
     }
     const port=button("Exportar registros","export",()=>{drawer(false);el("record-export").showModal()});
     port.id="open-export";el("reports-nav").append(port);
+    const optionStrip=el("options"),earlier=el("options-prev"),later=el("options-next");
+    function optionEdges(){
+      const left=optionStrip.scrollLeft>3,right=optionStrip.scrollWidth>optionStrip.clientWidth+optionStrip.scrollLeft+3;
+      earlier.hidden=!left;later.hidden=!right;
+      optionStrip.style.setProperty("--start",left?"56px":"0px");
+      optionStrip.style.setProperty("--end",right?"56px":"0px");
+    }
+    optionStrip.addEventListener("scroll",optionEdges,{passive:true});
+    for(const [edge,direction] of [[earlier,-1],[later,1]])edge.onclick=()=>{
+      optionStrip.scrollBy({left:direction*Math.max(100,optionStrip.clientWidth-90),
+        behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+    };
+    if(window.ResizeObserver)new ResizeObserver(optionEdges).observe(optionStrip);
+    else window.addEventListener("resize",optionEdges);
     function setNavigation(page,key,groups){
       canvas.dataset.page=page;canvas.dataset.section=key;
       canvas.classList.remove("subpage");
@@ -5888,14 +5910,10 @@ SOFTWARE.
           }
           options.append(item);
         }
-        options.onscroll=()=>{
-          options.style.setProperty("--start",options.scrollLeft>3?"24px":"0px");
-          options.style.setProperty("--end",options.scrollWidth>options.clientWidth+options.scrollLeft+3?"24px":"0px");
-        };
         requestAnimationFrame(()=>{
           const active=options.querySelector("[aria-current]");
-          if(active)options.scrollLeft=active.offsetLeft-(options.clientWidth-active.offsetWidth)/2;
-          options.onscroll?.();
+          if(active)options.scrollLeft+=active.getBoundingClientRect().left-options.getBoundingClientRect().left-(options.clientWidth-active.offsetWidth)/2;
+          optionEdges();
         });
       }
       profile(false);
@@ -6003,16 +6021,73 @@ SOFTWARE.
       const key=moduleFor(page);
       if(key)leaveClient(()=>showView(page,kind,key));
     }
-    let feeCalculator,turnera;
-    async function turneraAgenda(month){
+    // Descargar los componentes de cada vista en paralelo y ejecutar en orden de dependencia.
+    const bundles={
+      session:["./correo.css?v=co5","./honorarios.js?v=hc16","./borradores.js?v=br1r1","./vendor/purify-3.5.2.min.js","./correo-modelo.js?v=co4","./correo.js?v=co5"],
+      calculator:["./calculadora.css?v=hc16","./honorarios-pdf.js?v=hc17r1","./calculadora.js?v=hc17r1"],
+      billing:["./facturacion.css?v=arcf1","./arca-pdf.js?v=arcf1","./arca.js?v=arcf1","./facturacion.js?v=arcf1"],
+      turnera:["./turnera.js?v=tu36"]
+    };
+    const loaded=new Map();
+    function loadBundle(key){
+      if(!loaded.has(key)){
+        const pending=bundles[key].map(file=>new Promise((resolve,reject)=>{
+          const css=file.includes(".css?"),node=document.createElement(css?"link":"script");
+          node.onload=()=>resolve();
+          node.onerror=()=>{node.remove();reject(Error("No se pudo cargar "+key))};
+          if(css){node.rel="stylesheet";node.href=file}
+          else{node.async=false;node.src=file}
+          document.head.append(node);
+        }));
+        loaded.set(key,Promise.all(pending).catch(error=>{loaded.delete(key);throw error}));
+      }
+      return loaded.get(key);
+    }
+    let feeCalculator,turnera,billing,correo,pendingTurn,viewLoad=0;
+    async function openSection(key){
+      const host=el(key+"-view"),seq=++viewLoad;
+      const current=()=>seq===viewLoad&&state.ready&&!locked&&state.view===key;
+      const ready=key==="turnera"?turnera:key==="billing"?billing:feeCalculator;
+      try{
+        if(!ready){
+          const busy=create("p","module-loading","Cargando "+modules[key][0]+"…");
+          busy.setAttribute("role","status");host.replaceChildren(busy);
+          await loadBundle(key);
+          if(!current())return;
+          busy.remove();
+        }
+        if(key==="turnera"){
+          openTurnera();
+          const action=pendingTurn;pendingTurn=null;
+          if(turnera)action?.(turnera);
+        }else if(key==="calculator")openFeeCalculator();
+        else{
+          billing??=mountBilling();
+          billing.show();
+        }
+      }catch{
+        if(!current())return;
+        host.replaceChildren(create("p","module-loading","No se pudo cargar "+modules[key][0]+"."),
+          button("Reintentar","",()=>openSection(key),"secondary"));
+      }
+    }
+    function viewTurn(action){
+      if(state.view==="turnera"&&turnera){action(turnera);return}
+      leaveClient(()=>{
+        pendingTurn=action;
+        if(state.view!=="turnera")showView("turnera","all","turnera");
+        else openSection("turnera");
+      });
+    }
+    async function turneraAgenda(month,signal){
       if(!state.ready||locked||calendars.length<2)throw Error("Agenda no disponible");
       const from=CyATurneraModelo.plus(month+"-01",-1),until=addMonths(month,1)+"-01";
       const lists=await Promise.all(calendars.map(async c=>{
         const events=[];
         let page;
         do{
-          const data=await requestCalendar(c,{op:"list",from:from+"T00:00:00-03:00",to:CyATurneraModelo.plus(until,1)+"T00:00:00-03:00",page});
-          if(locked||state.view!=="turnera")throw Error("Vista cerrada");
+          const data=await requestCalendar(c,{op:"list",from:from+"T00:00:00-03:00",to:CyATurneraModelo.plus(until,1)+"T00:00:00-03:00",page},signal);
+          if(locked||signal?.aborted||state.view!=="turnera")throw Error("Vista cerrada");
           for(const {id,iCalUID,summary,status,transparency,attendees,start,end} of data.items||[]){
             if(c.index===0&&/^c1b[0-9a-f]{32}$/.test(id))continue;
             if(attendees?.some(x=>x.self&&x.responseStatus==="declined"))continue;
@@ -6114,7 +6189,11 @@ SOFTWARE.
     }
     window.addEventListener("online",()=>publishClientKeys());
     // Compartir solo las franjas del calendario local. Los títulos y notas quedan en el gestor.
-    async function turneraOnline(op,body={}){
+    function requestDeadline(ms,signal){
+      const timeout=AbortSignal.timeout(ms);
+      return signal&&AbortSignal.any?AbortSignal.any([signal,timeout]):timeout;
+    }
+    async function turneraOnline(op,body={},signal){
       if(!state.ready||locked||stale)throw Error("Vuelva a abrir el gestor.");
       const url="https://turnos.cardenasyasociados.com.ar/privado/"+op;
       const revision=bookRevision;
@@ -6140,7 +6219,7 @@ SOFTWARE.
       if(locked||stale||!state.ready||body.directory&&revision!==bookRevision)throw Error("Cambió el registro. Vuelva a sincronizar.");
       const r=await fetch(url,{method:"POST",credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",redirect:"error",
         headers:{"Content-Type":"application/json","Authorization":"Bearer "+await Cloud.token()},
-        body:JSON.stringify(body),signal:AbortSignal.timeout(56000)});
+        body:JSON.stringify(body),signal:requestDeadline(56000,signal)});
       const result=await r.json();
       if(locked)throw Error("Gestor bloqueado.");
       if(!r.ok)throw Error(result.error||"No se pudo actualizar la turnera.");
@@ -6150,8 +6229,7 @@ SOFTWARE.
     let turnCash=[],checkingTurnCash=false,turnCashLast=0,turnCashFailed=false;
     const cashEntries=()=>state.cash.entries.concat(turnCash);
     function viewPaidTurn(id){
-      setView("turnera");
-      turnera?.openBooking(id);
+      viewTurn(panel=>panel.openBooking(id));
     }
     async function refreshTurnCash(force=false){
       if(locked||!state.ready||stale||checkingTurnCash||document.hidden||(!force&&Date.now()-turnCashLast<60000))return;
@@ -6186,7 +6264,7 @@ SOFTWARE.
           },
           agenda:turneraAgenda,online:turneraOnline,refreshCash:()=>refreshTurnCash(true),
           refreshNotices:()=>notices?.refreshTurns(),
-          showDay(day){setView("calendar");calendarDay(day,true)},
+          showDay(day){showView("calendar","all","calendar",undefined,day)},
           scrollTop:()=>canvas.scrollTo(0,0)
         });
         turnera.show();
@@ -6241,7 +6319,7 @@ SOFTWARE.
       el("page-title").textContent=financeTitles[page]||title;
       displayFinance(page);
       inicio?.view(page==="home"&&state.ready);
-      if(was==="turnera"&&key!=="turnera")turnera?.hide();
+      if(was==="turnera"&&key!=="turnera"){pendingTurn=null;turnera?.hide()}
       for(const area of ["clients","budgets","calculator","links","calendar","turnera","correo","billing","notifications"])el(area+"-view").hidden=key!==area;
       el("records-search").value=saved?.search||"";
       el("kind").value=kind;syncKind();
@@ -6267,9 +6345,7 @@ SOFTWARE.
         if(targetDay)calendarDay(targetDay,true);
         else renderCalendar();
       }
-      if(key==="calculator")openFeeCalculator();
-      if(key==="turnera")openTurnera();
-      if(key==="billing")billing?.show();
+      if(["turnera","calculator","billing"].includes(key))openSection(key);
       if(key==="correo")correo.show();
       if(key==="notifications")notices?.show(saved?.filter);
       if(key==="links")renderSiteLinks();
@@ -7622,7 +7698,7 @@ SOFTWARE.
       feeCalculator?.rememberRate();
       commitBudgetRate();
       if(budgetDrafts?.unsaved)budgetDrafts.flush();
-      if(writing||dirtyClient||correo?.unsaved||preferences?.saving||budgetDrafts?.pending||workspace?.saving||editingBudgetRate){event.preventDefault();event.returnValue=""}
+      if(writing||dirtyClient||correo?.unsaved||turnera?.unsaved||preferences?.saving||budgetDrafts?.pending||workspace?.saving||editingBudgetRate){event.preventDefault();event.returnValue=""}
     });
     function leaveClient(action){
       if(writing)return;
@@ -9586,7 +9662,7 @@ SOFTWARE.
       }while(page);
       return rows;
     }
-    const correo=window.CyACorreo.mount(el("correo-view"),{
+    const mountMail=()=>window.CyACorreo.mount(el("correo-view"),{
       picker:budgetPicker,
       icon,toast:showToast,confirm:showConfirmModal,top:()=>canvas.scrollTo(0,0),
       contacts:()=>state.contacts,account:()=>accounts?.[1]||"",
@@ -9600,7 +9676,7 @@ SOFTWARE.
         if(contact){setView("current");showContact(contact)}
       }
     });
-    const billing=window.CyAFacturacion?.mount(el("billing-view"),{
+    const mountBilling=()=>window.CyAFacturacion.mount(el("billing-view"),{
       create,icon,toast:showToast,monthName,
       read:()=>state.billing,masked:()=>state.masked,
       ready:()=>state.ready&&!locked,
@@ -9675,10 +9751,11 @@ SOFTWARE.
           }else if(item.source==="agenda"){
             showView("calendar","all","calendar",undefined,item.day);
           }else{
-            if(state.view!=="turnera")setView("turnera");
-            if(item.booking)turnera?.openBooking(item.booking);
-            else if(item.clientRequests)turnera?.openRequests();
-            else turnera?.openConnections();
+            viewTurn(panel=>{
+              if(item.booking)panel.openBooking(item.booking);
+              else if(item.clientRequests)panel.openRequests();
+              else panel.openConnections();
+            });
           }
         });
       }
@@ -9906,6 +9983,7 @@ SOFTWARE.
       workspace?.close();workspace=null;receiptHistory=[];manualRate="";editingBudgetRate=false;
       viewMemory.clear();openRecord=null;
       hideBudgetMenu();feeCalculator?.reset();feeCalculator=null;
+      pendingTurn=null;viewLoad++;
       turnCash=[];turnCashLast=0;turnCashFailed=false;turnera?.reset();turnera=null;state.turnera=undefined;
       stopWatching?.();stopWatching=null;
       preferences?.close();preferences=null;clearTimeout(preferenceTimer);
@@ -9920,11 +9998,13 @@ SOFTWARE.
       hideBook();
       location.reload();
     }
-    async function logout(discard=false){
+    async function logout(discard=false,discardFees=false){
       if(signingOut)return;
       if(correo?.sending)return showToast("Esperá a que termine el envío de correos.","error");
       if(discard!==true&&correo?.unsaved)return showConfirmModal("Se cerrará el correo en edición y se quitarán los adjuntos de esta sesión.",
         ()=>{correo.reset();logout(false)},"¿Cerrar el correo y salir?","Continuar");
+      if(!discardFees&&turnera?.unsaved)return showConfirmModal("Tenés cambios de Turnera sin guardar. Si cerrás la sesión, se perderán.",
+        ()=>logout(discard,true),"¿Salir sin guardar los cambios de Turnera?","Salir sin guardar");
       signingOut=true;
       feeCalculator?.rememberRate();commitBudgetRate();
       if(discard!==true&&budgetDrafts?.unsaved){
@@ -9932,7 +10012,7 @@ SOFTWARE.
         if(!done||budgetDrafts?.unsaved){
           signingOut=false;
           if(!locked)showConfirmModal("Quedaron cambios del presupuesto sin sincronizar. Si cerrás la sesión ahora, podés perderlos.",
-            ()=>logout(true),"¿Salir sin guardar el borrador?","Salir sin guardar");
+            ()=>logout(true,true),"¿Salir sin guardar el borrador?","Salir sin guardar");
           return;
         }
       }
@@ -9992,6 +10072,7 @@ SOFTWARE.
       }
       const restore=sessionUid===undefined;
       sessionUid=uid;
+      if(restore)setTimeout(installInterface,uid?1800:400);
       if(!uid){
         quick?.forget().catch(()=>{});
         return accessPanel("Iniciar sesión","Acceso privado del estudio","login");
@@ -9999,16 +10080,17 @@ SOFTWARE.
       warmHome();waitForAccess();
       try{
         let keyReady;
-        const result=await Cloud.openSession(uid,restore,(user,raw)=>{
+        const [result]=await Promise.all([Cloud.openSession(uid,restore,(user,raw)=>{
           if(locked||sessionUid!==user.uid)return;
           identity=user;
           if(raw){
             keyReady=importStorage(decode64(raw));
             keyReady.then(key=>readDevice(user,key)).catch(()=>{});
           }
-        });
+        }),loadBundle("session")]);
         if(locked)return;
         if(!stillHere(result.session))throw Error("session changed");
+        correo??=mountMail();
         const current=result.current;
         activeEmail=result.session.email;accounts=result.accounts;routes=result.routes;
         cloudCipher=current.cipher;bookRevision=current.revision??0;
@@ -10094,12 +10176,12 @@ SOFTWARE.
     function setupCalendars(){
       accounts.forEach((email,index)=>calendars.push({email,index,name:index?"Estudio":"Personal",events:[],key:null,seq:0}));
     }
-    async function requestCalendar(c,query){
+    async function requestCalendar(c,query,signal){
       const route=routes[c.index];
       if(!/^AKfy[\w-]+$/.test(route)||locked)throw Error();
       const r=await fetch("https://script.google.com/macros/s/"+route+"/exec",{
         method:"POST",credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",
-        body:JSON.stringify({...query,token:await Cloud.token()}),signal:AbortSignal.timeout(35000)});
+        body:JSON.stringify({...query,token:await Cloud.token()}),signal:requestDeadline(35000,signal)});
       const {status,data}=await r.json();
       if(![200,201,204].includes(status))throw Error(String(status));
       return data;
@@ -10277,11 +10359,18 @@ SOFTWARE.
       el("install-dismiss").textContent=usePrompt?"Cancelar":"Entendido";
       el("install-dismiss").className=usePrompt?"secondary":"primary";
     }
-    if(installableOrigin&&"serviceWorker" in navigator){
-      navigator.serviceWorker.register("./sw.js",{scope:"./",updateViaCache:"none"}).catch(()=>{
-        showToast("No se pudo habilitar el inicio sin conexión.","error");
-      });
+    // La instalación en segundo plano no debe competir con el primer acceso de Google.
+    let installingInterface=false;
+    function installInterface(){
+      if(installingInterface)return;
+      if(installableOrigin&&"serviceWorker" in navigator){
+        installingInterface=true;
+        navigator.serviceWorker.register("./sw.js",{scope:"./",updateViaCache:"none"}).catch(()=>{
+          showToast("No se pudo habilitar el inicio sin conexión.","error");
+        });
+      }
     }
+    setTimeout(installInterface,7000);
     window.addEventListener("beforeinstallprompt",e=>{
       e.preventDefault();installRequest=e;installedThisSession=false;renderInstall();
     });
@@ -10547,7 +10636,7 @@ SOFTWARE.
       for(const event of [...state.events,...events.values()]){
         const when=[shortCashDate(event.date),event.time].filter(Boolean).join(" · ");
         add(event.title,"Agenda · "+when,"calendar",[event.date,event.notes,event.calendar?.name],()=>{
-          selectedDay=event.date;showView("calendar","all","calendar");calendarDay(event.date,true);
+          showView("calendar","all","calendar",undefined,event.date);
         });
       }
       for(const item of cashEntries()){

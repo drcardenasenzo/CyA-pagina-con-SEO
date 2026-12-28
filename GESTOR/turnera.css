@@ -545,3 +545,26 @@ dialog[open]{animation:arrive .25s var(--curve)}dialog::backdrop{background:#101
 #turnera-root .client-proposal button{min-height:44px;height:auto;white-space:normal;line-height:1.35;padding-block:10px}
 #turnera-root .client-proposal button:disabled{opacity:.65;cursor:default}
 #turnera-root .member-sync span{flex:1 0 100%;min-width:0;overflow-wrap:anywhere}
+
+/* Panel de Turnera */
+.format-tabs:has(button:nth-child(4)){display:grid;grid-template-columns:1fr 1fr;border-radius:18px;gap:3px}
+.format-tabs:has(button:nth-child(4)) button{min-width:0;padding:5px 3px}
+.fee-summary{list-style:none;margin:10px 0 0;padding:0}
+.fee-summary li{padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.fee-summary b,.fee-summary span{display:block;font-size:.95rem}
+.fee-summary b{font-weight:560}
+.fee-summary span{margin-top:4px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.charges .dialog-actions button{white-space:normal}
+@container turnera (max-width:440px){
+ .charges .dialog-actions{flex-direction:column-reverse;align-items:stretch}
+}
+@media(max-height:650px) and (max-width:880px){
+ .desk{margin-top:0}
+ .desk-head{gap:6px;margin-bottom:8px}
+ .card.month{padding-block:9px}
+ .big-grid{margin-top:2px}
+ .big-grid>b{padding-block:4px}
+ .big-grid .cell{min-height:clamp(37px,calc(16.67dvh - 56px),50px);padding:2px 0;gap:1px}
+ .big-grid .cell .num{height:25px;min-width:25px}
+ .big-grid .dots i{width:5px;height:5px}
+}

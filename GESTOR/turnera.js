@@ -2,7 +2,7 @@
 window.mountCyATurnera=function(host,services){
 
 const light=host.shadowRoot||host.attachShadow({mode:'open'});
-light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu35"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
+light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu36"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
 const M=CyATurneraModelo, $=s=>light.querySelector(s), $$=s=>[...light.querySelectorAll(s)];
 const root=$('#turnera-root'), abort=new AbortController();
 const syncTheme=()=>root.dataset.theme=document.documentElement.dataset.theme;
@@ -51,6 +51,7 @@ const row=(left,right,more='')=>`<div class="row ${more}"><span>${left}</span><s
 
 let state=M.restore(services.load()),day=M.now().slice(0,10),page='agenda',toastTimer,pricing=null,scheduleEdit=null,chosenAreas=[],saving=false;
 let monthKey='',requested=0,refreshed=0,loading=false,failure=false,raw=[],preferred='call',alerts=[];
+let monthRequest,undoBlock=null,feeReview='';
 let committed=JSON.stringify(M.preferences(state));
 const bookingStates={
  confirmed:'Confirmado',pending:'Pago en revisión',checking:'Verificando el pago',blocked:'Pago bloqueado',
@@ -109,12 +110,14 @@ async function refreshMonth(force=false){
  }
  const month=day.slice(0,7);
  if(month===monthKey&&(loading||!force&&Date.now()-refreshed<60000))return;
- const token=++requested;
+ monthRequest?.abort();
+ monthRequest=new AbortController();
+ const token=++requested,{signal}=monthRequest;
  if(month!==monthKey||failure){state.loaded='';state.busy=[];raw=[];alerts=[]}
  loading=true;failure=false;monthKey=month;
  if(!state.loaded)draw();
  try{
-   const [rows,web]=await Promise.all([services.agenda(month),services.online('bookings',{month})]);
+   const [rows,web]=await Promise.all([services.agenda(month,signal),services.online('bookings',{month},signal)]);
    if(token!==requested||abort.signal.aborted)return;
    raw=calendarEvents(month,rows,web);
    state.edges=web.edges||[];
@@ -142,6 +145,7 @@ function restore(){
  const snapshot=JSON.stringify(M.preferences(fresh));
  if(snapshot===committed)return false;
  if(pricing)mergeFees(fresh);
+ if(JSON.stringify(fresh.closed)!==JSON.stringify(state.closed))undoBlock=null;
  state=fresh;committed=snapshot;monthKey='';
  dismiss();
  return true;
@@ -222,12 +226,14 @@ function agenda(){
    const dots=list.slice(0,3).map(x=>x.occupies===false?'<i class="note"></i>':'<i></i>').join('');
    return button('day',`<span class="num">${i+1}</span><div class="snips">${items}${list.length>2?`<small>+${list.length-2} más</small>`:''}</div><div class="dots">${dots}</div>`,'cell'+(closed?' closed':''),`data-key="${d}" ${d===today?'aria-current="date"':''} aria-pressed="${d===day}" aria-label="${longDay(d)} · ${list.length} eventos${closed?' · cerrado':''}"`);
  }).join('');
- const f=state.formats.find(x=>x.key===preferred&&x.active)||state.formats.find(x=>x.active);
+ const formats=M.clientFormats(state).map(x=>x.brief?{...x,key:'brief'}:x);
+ const f=formats.find(x=>x.key===preferred)||formats.find(x=>!x.brief);
  const free=slots(state,day,f);
  const open=state.loaded===ym&&!closed&&state.live;
  const status=closed?'Sin atención':!state.live?'Disponibilidad en pausa':intervals(state,day).map(r=>r.map(time).join(' a ')+' h').join(' · ');
  const bookings=open?`<div class="slotlist"><h3>Horarios disponibles</h3>
- <div class="seg format-tabs">${state.formats.filter(x=>x.active).map(x=>button('checkFormat',x.title,'',`data-key="${x.key}" aria-pressed="${f===x}"`)).join('')}</div>
+ <div class="seg format-tabs">${formats.map(x=>button('checkFormat',x.title,'',`data-key="${x.key}" aria-pressed="${f===x}"`)).join('')}</div>
+ ${f?.brief?'<p class="info">Solo para clientes verificados · '+duration(f.duration)+' sin cargo</p>':''}
  ${free.length?`<div class="timeslots">${free.map(t=>`<span title="${time(t)} a ${time(t+f.duration)}">${time(t)}</span>`).join('')}</div><small>${duration(f.duration)} por consulta</small>`:'<p class="info">Sin horarios libres para este día.</p>'}</div>`:'';
  return `<div class="desk-grid"><div class="card month"><div class="agenda-nav">${button('today','Hoy','soft')}${monthNav(ym,'agenda')}</div>
  <div class="big-grid">${M.names.map(n=>`<b>${n.slice(0,3)}</b>`).join('')}${'<div class="cell"></div>'.repeat(week(days[0]))}${grid}${'<div class="cell"></div>'.repeat(6-week(days.at(-1)))}</div>
@@ -590,6 +596,7 @@ const asDMY=d=>d.split('-').reverse().join('/');
 const closingInfo='Las reservas provisorias fuera de los nuevos horarios ya no podrán confirmarse. Si se acredita un pago en curso, se ofrecerá elegir otro horario sin cargo.';
 const liveInfo=()=>state.live?'Al pausar se dejan de aceptar reservas nuevas. Los turnos confirmados se podrán reprogramar.':'Reservas nuevas en pausa. Los turnos confirmados admiten cambios de horario.';
 function availability(){
+ if(undoBlock&&undoBlock.after!==JSON.stringify(state.closed))undoBlock=null;
  return `<div class="desk-grid settings"><div class="card"><header><h2>Semana habitual</h2>${tool('rules','sliders','Configurar intervalos y margen')}</header>
  <p class="info">Seleccione un día para ajustar sus franjas horarias.</p><div class="settings-list">
  ${state.rules.map((r,i)=>button('weekday',`<b>${M.names[i]}</b><span class="${r.length?'':'muted'}">${spans(r)}</span>${icon('edit',16)}`,'setting',`data-key="${i}"`)).join('')}</div>
@@ -601,11 +608,39 @@ function availability(){
  ${row('Inicio de turnos','Cada '+duration(state.step))}
  ${row('Antes y después de presenciales',duration(state.buffer))}</div>
  <div class="card"><header><h2>Fechas sin atención</h2>${tool('block','plus','Bloquear fechas')}</header>
+ ${undoBlock?'<div class="exception" role="status"><div><b>Bloqueo quitado</b><small>'+esc(undoBlock.label)+'</small></div>'+button('undoReopen','Deshacer','soft')+'</div>':''}
  <div class="settings-list">${state.closed.map(({a,b},i)=>`<div class="exception"><div><b>${a===b?asDMY(a):a.endsWith('-01')&&a.slice(0,7)===b.slice(0,7)&&b===monthDays(a.slice(0,7)).at(-1)?fullMonth(a):asDMY(a)+' – '+asDMY(b)}</b><small>${a===b?'Día completo':asDMY(a)+' al '+asDMY(b)}</small></div>${button('reopen','Habilitar','text',`data-key="${i}"`)}</div>`).join('')||'<p class="info">Sin fechas bloqueadas.</p>'}</div>
  ${button('block','Bloquear fechas','soft wide')}</div>
  <div class="card"><header><h2>Horarios especiales</h2>${tool('special','plus','Agregar horario especial')}</header>
  ${Object.keys(state.custom).sort().map(d=>button('custom',`<b>${asDMY(d)}</b><span>${spans(state.custom[d])}</span>${icon('edit',16)}`,'setting',`data-key="${d}"`)).join('')||'<p class="info">Puede abrir o cerrar un día puntual desde el calendario.</p>'}</div>
  </div></div>`;
+}
+function reopenSheet(i){
+ const range=state.closed[i];
+ if(!range)return;
+ const {a,b}=range,single=a===b;
+ modal('Quitar bloqueo',`
+ <h3>${single?asDMY(a):asDMY(a)+' al '+asDMY(b)}</h3>
+ <p class="info">Se volverán a aplicar los horarios habituales y especiales. Se respetan los turnos ya asignados.</p>
+ ${single?'':textinput('reopen-day','Elegir un solo día',`type="date" required min="${a}" max="${b}" value="${a}"`)+
+ button('reopenDay','Habilitar solo este día','primary wide spaced',`data-key="${i}"`)}
+ ${button('reopenRange',single?'Habilitar el '+asDMY(a):'Habilitar todo el período',(single?'primary':'soft')+' wide spaced',`data-key="${i}"`)}
+ ${button('close','Cancelar','text wide spaced')}`);
+}
+function reopen(i,oneDay){
+ if(restore()){draw();return toast('Las fechas cambiaron. Revise el bloqueo de nuevo.')}
+ const range=state.closed[i];
+ if(!range||!sheet.open)return;
+ const {a,b}=range,field=$('#reopen-day');
+ if(oneDay&&(!field?.checkValidity()||field.value<a||field.value>b)){
+   field?.focus();return toast('Elija una fecha dentro del período bloqueado.');
+ }
+ const d=oneDay?field.value:a,last=oneDay?d:b;
+ const before=state.closed;
+ state.closed=before.slice();
+ state.closed.splice(i,1,...(d>a?[{a,b:M.plus(d,-1)}]:[]),...(last<b?[{a:M.plus(last,1),b}]:[]));
+ undoBlock={before,after:JSON.stringify(state.closed),label:d===last?asDMY(d):asDMY(d)+' al '+asDMY(last)};
+ dismiss();draw();
 }
 function startSchedule(key,custom=false){
 
@@ -851,7 +886,7 @@ function clientCard(){
  <label class="benefit-check"><input id="client-brief" type="checkbox" ${minutes?'checked':''}>Ofrecer una llamada breve sin cargo</label>
  <div id="brief-length" hidden>${textinput('client-min','Duración en minutos',`type="number" inputmode="numeric" min="5" max="60" step="1" value="${minutes||10}"`)}
  <p id="brief-note" class="info"></p></div>
- ${button('saveFees','Guardar cambios','primary wide spaced')}
+ ${button('saveFees','Guardar todos los cambios','primary wide spaced')}
  </section>`;
 }
 function reviewClientRecords(){
@@ -885,7 +920,7 @@ function charges(){
  ${members?`<details class="fee-members"><summary>Temas incluidos${icon('down',15)}</summary><p>${members.slice(1).map(esc).join(' · ')}</p></details>`:''}
  ${pricing.formats.map(feeField).join('')}
  ${feeScope?button('clearScope',parent?'Usar los valores de la rama':'Usar los honorarios generales','text wide','id="reset-scope"'):''}
- <div class="dialog-actions">${button('areas','Temas de consulta','soft')}${button('saveFees','Guardar cambios','primary save-top')}</div></div>
+ <div class="dialog-actions">${button('areas','Temas de consulta','soft')}${button('saveFees','Guardar todos los cambios','primary save-top')}</div></div>
  <div class="column">${clientCard()}<div class="card referral"><h2>Descuento por referido</h2>
  ${textinput('referral','Porcentaje sugerido (%)',`inputmode="decimal" autocomplete="off" maxlength="6" aria-describedby="referral-help referral-error" value="${String(pricing.referralBps/100).replace('.',',')}"`)}
  <p class="error" aria-live="polite" id="referral-error" hidden>Ingresá de 0 a 100 % con hasta dos decimales.</p>
@@ -896,7 +931,7 @@ function charges(){
  <div class="pair ratepair">${textinput('rate','Comisión (%)',`inputmode="decimal" value="${String(pricing.bps/100).replace('.',',')}"`)}${textinput('vat','IVA (%)',`inputmode="decimal" value="${String(pricing.iva/100).replace('.',',')}"`)}</div>
  <p class="info">La comisión se aplica a todas las ramas. El cálculo excluye retenciones y financiación. Cambiar el plazo aquí solo ajusta el precio de la consulta.</p></div>
  <div class="card receipt-preview"><h2>Detalle del cobro</h2><p class="info">${esc(feeScope||generalLabel)}</p><label class="field"><span>Modalidad</span><select id="demoFormat">${pricing.formats.map((f,i)=>`<option value="${i}"${selected(i===demoMode)}>${f.title}</option>`).join('')}</select></label>
- <div id="simBill"></div><p class="info">Mismo precio final con tarjeta en un pago o dinero en cuenta.</p></div>${button('saveFees','Guardar cambios','primary wide save-bottom')}</div>
+ <div id="simBill"></div><p class="info">Mismo precio final con tarjeta en un pago o dinero en cuenta.</p></div>${button('saveFees','Guardar todos los cambios','primary wide save-bottom')}</div>
  </div>`;
 }
 function parseValue(text){
@@ -986,16 +1021,53 @@ function recalc(){
    $('#reset-scope').hidden=!temp.feesByArea[feeScope]&&valid;
  }
  pricing=temp;
- $('#fee-dirty').hidden=valid&&JSON.stringify(pricing)===JSON.stringify(draft());
+ $('#fee-dirty').hidden=valid&&!pendingFees();
  return valid;
 }
-function saveFees(){
- if(!recalc()){
+function pendingFees(){
+ return !!(invalidFees.size||feeConflicts.size||pricing&&JSON.stringify(pricing)!==JSON.stringify(draft()));
+}
+function feeSummary(){
+ const changes=[];
+ const compare=(label,before,after,format=String)=>{
+   if(before!==after)changes.push('<li><b>'+esc(label)+'</b><span>'+esc(format(before))+' → '+esc(format(after))+'</span></li>');
+ };
+ const mode=v=>v.mode==='discount'?pct(v.value)+' de descuento':v.mode==='fixed'?money(v.value)+' fijo':memberModes[v.mode];
+ const net=n=>n==null?'Heredado':money(n);
+ compare('Plazo de acreditación',state.term,pricing.term,n=>M.amounts[n]?.label||'Personalizado');
+ compare('Comisión',state.bps,pricing.bps,pct);
+ compare('IVA',state.iva,pricing.iva,pct);
+ compare('Descuento por referido',state.referralBps,pricing.referralBps,pct);
+ compare('Llamada breve para clientes',state.clients.brief,pricing.clients.brief,n=>n?duration(n):'Desactivada');
+ pricing.formats.forEach((f,i)=>{
+   const base=state.formats[i],k=f.key;
+   compare(f.title,base.active,f.active,v=>v?'Activa':'Desactivada');
+   compare(f.title+' · Duración',base.duration,f.duration,duration);
+   compare(f.title+' · Neto general',base.net,f.net,money);
+   compare(f.title+' · Precio final general',fee(state,base).total,fee(pricing,f).total,money);
+   compare(f.title+' · Clientes',mode(state.clients[k]),mode(pricing.clients[k]));
+   for(const scope of M.feeScopes){
+     const before=state.feesByArea[scope]?.[k],after=pricing.feesByArea[scope]?.[k];
+     if(before==null&&after==null)continue;
+     compare(scope+' · '+f.title+' · Neto',before,after,net);
+     compare(scope+' · '+f.title+' · Precio final',fee(state,base,scope).total,fee(pricing,f,scope).total,money);
+   }
+ });
+ return changes.join('');
+}
+function saveFees(confirm=false){
+ if(!recalc()||invalidFees.size){
+   if(confirm)dismiss();
+   if(!$('.charges input[aria-invalid=true]')){
+     const key=invalidFees.keys().next().value;
+     feeScope=key?.includes('|')?key.split('|')[0]:'';
+     draw();
+   }
    const field=$('.charges input[aria-invalid=true]');
    field?.focus();field?.scrollIntoView({block:'center'});
    return toast('Revise los valores marcados.');
  }
- if(restore())draw();
+ if(restore()){draw();confirm=false}
  if(feeConflicts.size){
    $('.charges [role="alert"]').scrollIntoView({block:'nearest'});
    return toast('Revise antes los cambios recibidos de otro dispositivo.');
@@ -1007,7 +1079,14 @@ function saveFees(){
  }
  if(!M.validClients(pricing.clients))return toast('Revisá las tarifas de clientes.');
  if(!M.validFees(pricing.feesByArea))return toast('Revise los importes de las ramas.');
- const changed=JSON.stringify(pricing)!==JSON.stringify(draft());
+ const summary=feeSummary(),changed=!!summary;
+ if(changed&&(!confirm||!sheet.open||feeReview!==summary)){
+   feeReview=summary;
+   return modal('Revisar honorarios','<p class="info">Se guardarán juntos todos los cambios de Honorarios. Las tarifas heredadas se actualizan con su rama o con el importe general.</p>'+
+     '<ul class="fee-summary">'+summary+'</ul>'+
+     button('confirmFees','Confirmar y guardar','primary wide spaced')+button('close','Seguir editando','text wide spaced'));
+ }
+ dismiss();feeReview='';
  Object.assign(state,pricing);
  pricing=null;draw();
  if(!changed){
@@ -1099,7 +1178,13 @@ function actions(act,k,btn){
  case 'block':case 'special':enterBlock(act==='special');return;
  case 'chooseDate':if(!$('#from').value||!$('#from').checkValidity())return toast('Seleccione una fecha dentro del período disponible.');startSchedule($('#from').value,true);return;
  case 'blockSave':makeBlock();return;
- case 'reopen':state.closed.splice(Number(k),1);draw();return;
+ case 'reopen':reopenSheet(Number(k));return;
+ case 'reopenDay':case 'reopenRange':reopen(Number(k),act==='reopenDay');return;
+ case 'undoReopen':{
+   restore();
+   if(!undoBlock||undoBlock.after!==JSON.stringify(state.closed)){draw();return toast('Las fechas ya cambiaron. Revise los bloqueos.')}
+   state.closed=undoBlock.before;undoBlock=null;draw();return;
+ }
  case 'onFormat':btn.setAttribute('aria-checked',String(btn.getAttribute('aria-checked')!=='true'));recalc();return;
  case 'fullCredit':$('#credit-bps').value='100';$('#credit-bps').focus();return;
  case 'clientRequests':openRequests();return;
@@ -1107,6 +1192,7 @@ function actions(act,k,btn){
  case 'reviewClient':dismiss();services.showClient(k);return;
  case 'syncClients':refreshClients(btn);return;
  case 'saveFees':saveFees();return;
+ case 'confirmFees':saveFees(true);return;
  case 'keepFees':feeConflicts.clear();draw();return;
  case 'useFees':mergeFees(state,true);draw();return;
  case 'chooseFee':feePicker();return;
@@ -1175,7 +1261,7 @@ return {
    const link=$('[data-act="link"]');if(link)link.innerHTML=icon('link');
    dialogSeq++;searchSeq++;clearTimeout(searchTimer);lastQuery='';activeTurn=null;changing=null;dismiss();clearTimeout(toastTimer);root.append($('#notice'));
    app.replaceChildren();sheet.replaceChildren();
-   requested++;monthKey='';loading=false;state.loaded='';state.busy=[];raw=[];
+   monthRequest?.abort();requested++;monthKey='';loading=false;state.loaded='';state.busy=[];raw=[];
  },
  update(){
    const field=light.activeElement;
@@ -1198,6 +1284,7 @@ return {
    }
    connect();refreshMonth(true);
  },
+ get unsaved(){return saving||pendingFees()},
  editing(){return sheet.open||saving},
  closeTop(){
    if(sheet.open){dismiss();return true}
