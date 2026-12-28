@@ -16,9 +16,13 @@ const config={
 const app=initializeApp(config);
 // El registro y su clave se leen del servidor incluso en equipos de confianza.
 const started=Math.floor(Date.now()/1000);
+// Chrome en Android puede abrir Google a pedido. Conservar la preparación
+// anticipada del SDK en Safari, iOS y navegadores integrados.
+const ua=globalThis.navigator?.userAgent||'';
+const lazyPopup=/Android/i.test(ua)&&/Chrome\//.test(ua)&&!/; wv\)/i.test(ua);
 const options={
  persistence:[indexedDBLocalPersistence,browserLocalPersistence,inMemoryPersistence],
- popupRedirectResolver:browserPopupRedirectResolver
+ ...(lazyPopup?{}:{popupRedirectResolver:browserPopupRedirectResolver})
 };
 const auth=initializeAuth(app,options);
 
@@ -28,7 +32,7 @@ let revision=0;
 export async function login(){
  const provider=new GoogleAuthProvider();
  provider.setCustomParameters({prompt:"select_account"});
- await signInWithPopup(auth,provider);
+ await signInWithPopup(auth,provider,browserPopupRedirectResolver);
 }
 export function logout(){
  return signOut(auth);

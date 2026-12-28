@@ -1,6 +1,6 @@
 // Solo la interfaz y los iconos del gestor. No se interceptan otras rutas.
-const cacheName="cya-gestor-shell-v63";
-const files=["index.html","honorarios.js?v=hc16","honorarios-pdf.js?v=hc17r1","calculadora.js?v=hc17r1","borradores.js?v=br1r1","calculadora.css?v=hc16","cloud.js?v=ar1","manifest.webmanifest?v=ca13","icon-192.png?v=ca13","icon-512.png?v=ca13","icon-maskable.png?v=ca13","favicon-32.png?v=ca13","favicon-64.png?v=ca13","apple-touch-icon.png?v=ca13"]
+const cacheName="cya-gestor-shell-v64";
+const files=["index.html","honorarios.js?v=hc16","honorarios-pdf.js?v=hc17r1","calculadora.js?v=hc17r1","borradores.js?v=br1r1","calculadora.css?v=hc16","cloud.js?v=ar2","manifest.webmanifest?v=ca13","icon-192.png?v=ca13","icon-512.png?v=ca13","icon-maskable.png?v=ca13","favicon-32.png?v=ca13","favicon-64.png?v=ca13","apple-touch-icon.png?v=ca13"]
   .concat(["turnera.js?v=tu36","turnera-modelo.js?v=tu35","turnera.css?v=tu36","arca-pdf.js?v=arcf1","arca.js?v=arcf1","facturacion.js?v=arcf1","facturacion.css?v=arcf1","notificaciones.js?v=nt6turnos","notificaciones.css?v=nt4"])
   .concat(["vendor/purify-3.5.2.min.js","correo-modelo.js?v=co4","correo.js?v=co5","correo.css?v=co5"])
   .concat(["correo/puente-01.png","correo/avenida-01.png","correo/portico-01.png"])
@@ -27,9 +27,9 @@ async function installShell(){
   // Un portal de acceso o una copia anterior del HTML no deben desplazar
   // la última instalación completa durante un cambio de versión.
   const html=await readPage(await cache.match(files[0]));
-  const scripts=files.filter(url=>/\/(?:turnera(-modelo)?\.js|links\.(?:js|css))\?/.test(url));
+  const scripts=files.filter(url=>/\/(?:cloud\.js|turnera(-modelo)?\.js|links\.(?:js|css))\?/.test(url));
   if(!html||!scripts.every(url=>html.includes(url.slice(self.registration.scope.length)))){
-    throw Error("La interfaz y los archivos de Turnera o Enlaces no coinciden.");
+    throw Error("La interfaz y los archivos del Gestor no coinciden.");
   }
   await self.skipWaiting();
 }

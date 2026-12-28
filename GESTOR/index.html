@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="64x64" id="brand-icon" href="./favicon-64.png?v=ca13">
   <link rel="apple-touch-icon" id="touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=ca13">
   <link rel="manifest" href="./manifest.webmanifest?v=ca13">
-  <script src="./cloud.js?v=ar1" id="cloud-client" async fetchpriority="high"></script>
+  <script src="./cloud.js?v=ar2" id="cloud-client" async fetchpriority="high"></script>
   <link rel="preconnect" href="https://apis.google.com">
   <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -9987,12 +9987,13 @@ SOFTWARE.
     let routes=[];
     const importStorage=raw=>crypto.subtle.importKey("raw",raw,"AES-GCM",false,["encrypt","decrypt"]);
     el("google").onclick=async()=>{
-      el("google").disabled=true;loginError("");
+      const google=el("google"),label=google.textContent;
+      google.disabled=true;google.textContent="Abriendo Google…";loginError("");
       try{await Cloud.login()}
       catch(e){
         if(!sessionUid&&e.code!=="auth/popup-closed-by-user")
-          loginError("No se completó el acceso. Revisá tu conexión y las ventanas emergentes.");
-      }finally{el("google").disabled=false}
+          loginError(e.code==="auth/popup-blocked"?"El navegador bloqueó la ventana de Google. Permití las ventanas emergentes para el Gestor y volvé a intentar.":"No se completó el acceso. Revisá tu conexión y las ventanas emergentes.");
+      }finally{google.textContent=label;google.disabled=false}
     };
     // El primer aviso restaura la sesión. Los siguientes incluyen cambios en otras pestañas.
     async function sessionChanged(uid){
