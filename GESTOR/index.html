@@ -245,11 +245,8 @@
     .data-row span:last-child{font-weight:650}
     .data-head,.table-label{background:#f9f9f9;color:var(--muted);font-size:12px;font-weight:500}
     .data-row.current{background:var(--paper)}
-    #site-links-list,.pair{display:grid}
-    #site-links-list,.pair{grid-template-columns:1fr 1fr;gap:14px}
-    .site{display:flex;padding:10px 14px;align-items:center}
-    .site a{display:flex;align-items:center;gap:12px;padding:8px 0;flex:1;color:var(--blue);font-weight:550;text-decoration:none}
-    .site .icon{color:var(--muted)}
+    .pair{display:grid}
+    .pair{grid-template-columns:1fr 1fr;gap:14px}
     #days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;padding:0 20px 20px}
     #days>*{padding:12px 0;color:var(--muted)}
     #days div{border-top:1px solid var(--line);min-height:76px;color:var(--navy)}
@@ -446,8 +443,7 @@
       .client-row{grid-template-columns:1fr auto;padding:15px;gap:10px}
       .tag{font-size:10px;padding:4px 7px}
       #client-group{font-size:14px}
-      #site-links-list,.pair{grid-template-columns:1fr}
-      #site-links-list{gap:10px}
+      .pair{grid-template-columns:1fr}
       .quote-page .actions,#preview .actions{flex-wrap:wrap;gap:8px}
       .actions .primary,.actions .secondary{flex:auto;font-size:12px;padding:10px}
       #preview .primary{width:100%}
@@ -984,12 +980,9 @@
     .plan-options,#plan-documents,#plan-tools{min-width:0}
     #plan-documents button,#plan-tools button{width:100%;min-width:0;white-space:normal;text-align:left;overflow-wrap:anywhere;line-height:1.35;padding-inline:12px}
     #plan-documents .ic,#plan-tools .ic{flex:none}
-    .bill-person b,.site a{border-radius:12px;transition:background .18s,color .18s,box-shadow .18s}
+    .bill-person b{border-radius:12px;transition:background .18s,color .18s,box-shadow .18s}
     button.bill-person b{justify-self:start;padding:6px 10px;margin:-4px 0 -2px -10px}
-    button.bill-person:is(:hover,:focus-visible) b,.site a:is(:hover,:focus-visible){color:var(--navy);background:#ededed;box-shadow:inset 0 0 0 1px #dddddd}
-    .site a{flex:0 1 auto;padding:10px 12px;overflow-wrap:anywhere}
-    .site .icon{margin-left:auto;flex:none}
-    .site a .ic{flex:none}
+    button.bill-person:is(:hover,:focus-visible) b{color:var(--navy);background:#ededed;box-shadow:inset 0 0 0 1px #dddddd}
     .quote-choice{display:flex;justify-content:space-between;align-items:center;width:100%;gap:10px;margin-top:6px;min-height:46px;border:1px solid #dedede;border-radius:11px;padding:10px 13px;background:white;text-align:left;font-size:14px;color:var(--navy);line-height:1.35}
     .quote-choice i{width:7px;height:7px;flex:none;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 4px 3px}
     .quote-choice[aria-expanded=true]{border-color:#8c8c8c;box-shadow:0 0 0 3px #8f8f8f1a}
@@ -1095,7 +1088,7 @@
     [data-theme="dark"] :is(.segmented [aria-pressed=true],.choice-set input:checked+span,#period-months button[aria-pressed=true]){
       color:#e0e0e0;background:#434343;box-shadow:inset 0 0 0 1px #636363
     }
-    [data-theme="dark"] :is(.quote-choices [aria-selected=true],button.bill-person:is(:hover,:focus-visible) b,.site a:is(:hover,:focus-visible),.archive-tag){
+    [data-theme="dark"] :is(.quote-choices [aria-selected=true],button.bill-person:is(:hover,:focus-visible) b,.archive-tag){
       background:var(--selected);color:var(--light);box-shadow:inset 0 0 0 1px #5f5f5f
     }
     [data-theme="dark"] .quote-choices [aria-selected=true]:after{color:var(--gold)}
@@ -1464,7 +1457,7 @@ html[data-theme] body #query{font:430 17px var(--sans);border:none;box-shadow:no
 #canvas[data-page=home] #report-view{margin-top:4px;border-top:1px solid var(--line);padding-top:30px}
 #canvas .data-row,#canvas .client-row{border-color:var(--line);padding-inline:10px;font-size:13.5px;letter-spacing:-.011em}
 #canvas :is(.data-head,.table-label){text-transform:none;background:none;color:var(--muted);letter-spacing:0;font-size:12px;font-weight:460;padding-block:12px;border:none}
-#canvas :is(.data-row,.client-row):not(.data-head,.table-label):hover,#canvas :is(.select-plan,.bill-row,.site):hover{background:var(--soft)}
+#canvas :is(.data-row,.client-row):not(.data-head,.table-label):hover,#canvas :is(.select-plan,.bill-row):hover{background:var(--soft)}
 #canvas :is(.data-row.current){background:var(--faint)}
 #canvas .data-row span:last-child{font-weight:570}
 #canvas .report-view header>span{font-size:12px}
@@ -1505,8 +1498,7 @@ html[data-theme] body #query{font:430 17px var(--sans);border:none;box-shadow:no
 @media(hover:hover) and (pointer:fine){
  #canvas :is(.detail-line,.agenda-item,.note-row,.cash-record) button.icon,
  #canvas .client-grid :is(.row-between,.tools) .icon,
- #canvas .site .icon{opacity:0;transition:opacity .16s}
- #canvas :is(.detail-line,.agenda-item,.note-row,.cash-record,.site,.row-between,.tools):is(:hover,:focus-within) button.icon,
+ #canvas :is(.detail-line,.agenda-item,.note-row,.cash-record,.row-between,.tools):is(:hover,:focus-within) button.icon,
  #canvas .client-grid :is(.row-between,.tools):is(:hover,:focus-within) .icon{opacity:1}
 }
 /* Caja */
@@ -1562,12 +1554,6 @@ html[data-theme] #canvas button.pay-btn.settled{background:var(--ink);color:var(
 html[data-theme] #canvas .budget-preview{color:#262626;background:#fff;border-color:#eee;border-radius:5px;box-shadow:0 10px 46px #0001}
 #canvas .budget-preview-head{background:#fff;color:#191919;padding-left:0}
 #canvas .budget-preview-head h3{font-size:23px;color:#222}
-#canvas #site-links-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--gutter)}
-html[data-theme] #canvas .site{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;border-top:1px solid var(--line);border-radius:0}
-#canvas .site a{font-size:14px;font-weight:475;padding:14px 4px;flex:1;line-height:1.5;color:var(--ink);gap:12px}
-#canvas .site:hover{background:var(--soft)}
-#canvas .site a svg{width:16px;opacity:.68}
-#canvas .site .icon{color:var(--sub)}
 #canvas button,#canvas input,#canvas textarea,#canvas .field{min-width:0}
 #canvas .page-head #menu,#canvas .page-head .icon{flex:none}
 #canvas .field input{font-size:14px}
@@ -1612,7 +1598,6 @@ html[data-theme] #canvas .site{display:flex;align-items:center;justify-content:s
  #canvas #commitments .balance{gap:21px}
  #canvas #commitments h2{margin-bottom:19px}
  #canvas .overview header{margin-bottom:11px}
- #canvas #site-links-list{grid-template-columns:1fr}
  #canvas #days div,#canvas #days .agenda-day{min-height:57px;align-items:center;padding:7px 0}
  #canvas #days .agenda-day .day-description{height:5px;width:5px;padding:0;border-radius:50%;color:transparent;background:var(--muted)}
  #canvas #days .agenda-day .day-count{display:none}
@@ -1751,14 +1736,12 @@ html[data-theme] body dialog#file-choices{overflow:hidden;width:min(430px,calc(1
 
 #canvas #commitments .balance{align-items:stretch}
 #canvas #commitments .balance .net small:empty{display:none}
-#canvas .site a svg,#canvas #cash-owner-button i{display:none}
-#canvas .site a{padding-left:0}
+#canvas #cash-owner-button i{display:none}
 #canvas #picker:after,#canvas .month-button:after{content:none}
 #canvas #picker{white-space:nowrap}
 #canvas .budget-preview-head{text-align:left}
 #canvas .budget-preview-head h3{letter-spacing:-.03em}
 #canvas .overview .appointment{min-width:0}
-html[data-theme] body #app-container #canvas .site:hover{background:var(--faint)}
 html[data-theme] body #app-container #canvas .panel .field input{background:transparent}
 html[data-theme] body #app-container #side #account button{align-items:center;border-radius:9px;padding-inline:12px}
 #canvas #chart .tip{top:0;min-width:124px}
@@ -2226,21 +2209,7 @@ html[data-theme] body #app-container #side #account button{align-items:center;bo
   #canvas #history-chart .bar:hover i+i{background:var(--muted)}
   #canvas #history-chart .bar:is(:hover,:focus-visible) small{color:var(--ink)}
   #canvas #history-chart .bar small{font-size:11px;letter-spacing:-.006em}
-  html[data-theme] #canvas #site-links-list .site{padding:5px 10px;border:none;border-radius:12px;position:relative}
-  html[data-theme] #canvas #site-links-list .site:after{
-    content:"";position:absolute;bottom:0;inset-inline:10px;height:1px;background:var(--line);pointer-events:none;
-  }
-  html[data-theme] #canvas #site-links-list .site a{
-    flex:1;letter-spacing:-.015em;font-size:14px;line-height:1.45;font-weight:505;
-    padding:14px 4px 14px 0;overflow-wrap:anywhere;
-  }
-  html[data-theme] #app-container #canvas #site-links-list .site:is(:hover,:focus-within){background:var(--soft)}
-  #canvas #site-links-list .site a:is(:hover,:focus-visible){
-    color:var(--ink);box-shadow:none;background:none;text-decoration:underline;text-decoration-color:var(--muted);
-  }
-  #canvas #site-links-list .site .icon{color:var(--sub)}
-  #canvas #site-links-list .site .icon:has(use[href="#i-copy-done"]){opacity:1;color:var(--ink)}
-  #canvas #site-links-list .site .icon:hover{background:var(--pressed)}
+
 }
 
 /* El ancho importante es el de la hoja: también se adapta al ocultar la barra lateral. */
@@ -2312,7 +2281,7 @@ html[data-theme] body #app-container #side #account button{align-items:center;bo
     }
   }
   @media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
-    #canvas :is(.client-row,.data-row,.bill-row,.cash-record,.agenda-item,.site,.field,.agenda-day),
+    #canvas :is(.client-row,.data-row,.bill-row,.cash-record,.agenda-item,.field,.agenda-day),
     #canvas #directory .person-name:before,
     #canvas :is(.field,input,textarea,select,.quote-choice) {
       transition:background-color .16s var(--curve),color .16s var(--curve),box-shadow .2s var(--curve),border-color .16s var(--curve);
@@ -2822,11 +2791,11 @@ html[data-theme=dark] #canvas #home-view .cya-greeting{text-shadow:0 1px 7px #0b
   #canvas .client-tools input::placeholder{font-size:15px}
   html[data-theme] #canvas :is(.primary,.secondary):not(.icon),
   html[data-theme] body dialog:not(#finder) :is(.primary,.secondary),
-  #canvas :is(#cal-next,#cal-prev),#canvas :is(.site,.calendar,.agenda-item) button.icon,
+  #canvas :is(#cal-next,#cal-prev),#canvas :is(.calendar,.agenda-item) button.icon,
   #file-choices .file-choice,body dialog:not(#finder) button.icon{
     min-height:44px;
   }
-  #canvas :is(.site,.calendar,.agenda-item) button.icon,body dialog:not(#finder) button.icon{width:44px}
+  #canvas :is(.calendar,.agenda-item) button.icon,body dialog:not(#finder) button.icon{width:44px}
   html[data-theme] body #period-panel :is(#prev-year,#next-year,.period-links button,#period-months button){min-height:44px;font-size:14px}
   html[data-theme] body #period-panel{border-radius:23px}
   html[data-theme] body #period-panel #period-months{gap:3px;margin-block:6px}
@@ -2857,8 +2826,6 @@ html[data-theme=dark] #canvas #home-view .cya-greeting{text-shadow:0 1px 7px #0b
   #canvas #bill-list .cash-list-heading{padding:0;margin:18px 0 10px;font-size:18px;font-weight:610}
   html[data-theme] #canvas button.pay-btn{position:relative;width:31px;height:31px}
   html[data-theme] #canvas button.pay-btn:after{position:absolute;content:"";inset:-7px;border-radius:50%}
-  #canvas .site{padding-inline:0}
-  #canvas .site a{font-size:15px}
   #canvas .calendar header .tools{gap:7px}
   #canvas #agenda-panel .agenda-item{grid-template-columns:minmax(0,1fr) 44px 44px;gap:2px;padding:12px 0}
 }
@@ -3213,10 +3180,10 @@ html[data-theme] body #app-container #canvas :is(.segmented button,.choice-set l
 html[data-theme] body #app-container #canvas :is(.segmented button[aria-pressed=true],.choice-set input:checked+span,#options button[aria-current]){font-weight:605}
 html[data-theme] #canvas .icon:has(use:is([href="#i-edit"],[href="#i-trash"],[href="#i-copy"],[href="#i-copy-done"],[href="#i-clear"])){color:var(--sub);border-radius:50%;background:none}
 html[data-theme] #canvas .icon:has(use:is([href="#i-edit"],[href="#i-trash"],[href="#i-copy"],[href="#i-copy-done"],[href="#i-clear"])) .ic{width:17px;height:17px;stroke-width:1.76}
-html[data-theme] #canvas :is(.cash-record,.site,.agenda-item) .icon:is(:hover,:focus-visible){color:var(--ink);background:var(--lq-glass);box-shadow:var(--lq-bead)}
-html[data-theme] #canvas :is(.site,.cash-record,.agenda-item) button.icon:active{background:var(--pressed)}
-html[data-theme] #canvas :is(.plan-actions,.agenda-item,.cash-record,.site) button.icon:has(use[href="#i-trash"]):is(:hover,:focus-visible,:active){color:#cf3a32;background:color-mix(in srgb,#cf3a32 7%,var(--base))}
-html[data-theme=dark] #canvas :is(.plan-actions,.agenda-item,.cash-record,.site) button.icon:has(use[href="#i-trash"]):is(:hover,:focus-visible,:active){color:#ff8277}
+html[data-theme] #canvas :is(.cash-record,.agenda-item) .icon:is(:hover,:focus-visible){color:var(--ink);background:var(--lq-glass);box-shadow:var(--lq-bead)}
+html[data-theme] #canvas :is(.cash-record,.agenda-item) button.icon:active{background:var(--pressed)}
+html[data-theme] #canvas :is(.plan-actions,.agenda-item,.cash-record) button.icon:has(use[href="#i-trash"]):is(:hover,:focus-visible,:active){color:#cf3a32;background:color-mix(in srgb,#cf3a32 7%,var(--base))}
+html[data-theme=dark] #canvas :is(.plan-actions,.agenda-item,.cash-record) button.icon:has(use[href="#i-trash"]):is(:hover,:focus-visible,:active){color:#ff8277}
 html[data-theme] #canvas button.pay-btn{border:0;box-shadow:inset 0 0 0 1.4px var(--rim);background:transparent}
 html[data-theme] #canvas button.pay-btn.settled{box-shadow:inset 0 1px #ffffff4a,0 1px 2.5px var(--lq-shadow);background:var(--lq-hot);color:var(--lq-on)}
 html[data-theme] #canvas button.pay-btn:is(:hover,:focus-visible){box-shadow:inset 0 0 0 1.5px var(--dim),0 0 0 4px var(--soft)}
@@ -3315,12 +3282,12 @@ html[data-theme] body dialog .form-alert[role]{color:var(--ink);border-radius:16
  html[data-theme] #canvas #home-view>.balance.lead button.metric:after,
  html[data-theme] #canvas #home-view>.balance.lead .sign,
  html[data-theme] #canvas :is(button.quote-choice,#cash-owner-button)>i{transition:transform .23s var(--lq-snap),translate .24s var(--lq-snap),opacity .19s,background-color .2s,color .2s}
- html[data-theme] body :is(button:not(.plotpoint,.plan-link,[disabled]),.site a,.choice-set label span):not([hidden]){
+ html[data-theme] body :is(button:not(.plotpoint,.plan-link,[disabled]),.choice-set label span):not([hidden]){
   transition-property:background-color,color,border-color,transform,scale,box-shadow,opacity,filter;
   transition-duration:.19s,.16s,.18s,.23s,.23s,.21s,.15s,.18s;
   transition-timing-function:var(--lq-snap)
  }
- html[data-theme] body :is(button:not(.plotpoint,.plan-link,[disabled]),.site a,.choice-set label span):active{
+ html[data-theme] body :is(button:not(.plotpoint,.plan-link,[disabled]),.choice-set label span):active{
    scale:.977;transition-duration:.075s
  }
  html[data-theme] body button:is(.icon,.pay-btn):not(:disabled):active{scale:.925}
@@ -3836,7 +3803,7 @@ html[data-theme] #app-container #canvas :is(.label,.hint,small){letter-spacing:-
 html[data-theme] #app-container #canvas :is(.detail-line,.bill-row,.cash-record,.agenda-item) .icon{border-radius:50%}
 html[data-theme] body :is(.icon,.pay-btn):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 html[data-theme] body :is(#side,#mobile-dock) button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
-html[data-theme] body #app-container #canvas :is(.plan-actions,.agenda-item,.cash-record,.site) button.icon:has(use[href="#i-trash"]):is(:hover,:focus-visible,:active){
+html[data-theme] body #app-container #canvas :is(.plan-actions,.agenda-item,.cash-record) button.icon:has(use[href="#i-trash"]):is(:hover,:focus-visible,:active){
   background:var(--ink);color:var(--base);
 }
 
@@ -4644,7 +4611,7 @@ html[data-theme] #agenda-dialog #agenda-form #event-name{background:none;box-sha
 #canvas .client-row.table-label{min-height:34px}
 #canvas #client-actions #client-secondary .ic{display:block}
 @media(max-width:880px),(pointer:coarse){
-  #canvas :is(.detail-line,.note-row,.cash-record,.site,.client-grid,.agenda-item) button.icon{opacity:.84}
+  #canvas :is(.detail-line,.note-row,.cash-record,.client-grid,.agenda-item) button.icon{opacity:.84}
   #canvas #clients-view #client-profile :is(.detail-line,.row-between) button.icon{opacity:.84}
   html[data-theme] #app-container #canvas.subpage .wrap .page-head:has(#client-more) #page-title{
     order:0;flex:1 1 auto;font-size:16px;line-height:1.2;margin:0;min-width:0
@@ -5346,6 +5313,7 @@ SOFTWARE.
     <g id="i-fees"><rect x="4.5" y="2" width="15" height="20" rx="3"/><rect x="7.8" y="5.3" width="8.4" height="3.5" rx="1"/><path d="M8 12.2h.1m3.9 0h.1m3.9 0h.1M8 15.4h.1m3.9 0h.1m3.9 0v3.2m-8 0h.1m3.9 0h.1"/></g>
     <g id="i-layout"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></g>
     <g id="i-search"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></g>
+    <g id="i-external"><path d="M13 4h7v7M20 4 10 14M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></g>
     <g id="i-logout"><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></g>
     <g id="i-calendar"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></g>
     <g id="i-receipt"><path d="M5 3h14v18l-3.5-2.3L12 21l-3.5-2.3L5 21zM9 8h6M9 12h4"/></g>
@@ -5563,9 +5531,7 @@ SOFTWARE.
           </header>
           <div id="records-list"></div>
         </section>
-        <section id="links-view" hidden>
-          <div id="site-links-list"></div>
-        </section>
+        <section id="links-view" aria-label="Enlaces del estudio" hidden></section>
 
         <section id="clients-view" hidden></section>
 
@@ -5794,6 +5760,28 @@ SOFTWARE.
     const monthName = (key, long = true) => cap(parseMonth(key).toLocaleDateString("es-AR", { month: long ? "long" : "short", year: "numeric" }));
     const create = (tag, className, text) => { const node = document.createElement(tag); if (className) node.className = className; if (text !== undefined) node.textContent = text; return node; };
     const clear = (node) => { node.replaceChildren(); };
+    // Páginas públicas y rutas internas del directorio. Los artículos se leen al entrar.
+    const linkSections = [
+      ["noticias","Noticias","/noticias/","file"],
+      ["historias","Historias","/historias/","book"],
+      ["tramites","Trámites","/tramites/","list"],
+      ["articulos","Todos los artículos"],
+      ["familia","Familia","/servicios/derecho-de-familia/"],
+      ["laboral","Laboral"],
+      ["sucesiones","Sucesiones","/servicios/sucesiones/"],
+      ["previsional","Previsional","/previsional/"],
+      ["accidentes-laborales","Accidentes laborales y ART","/accidentes-laborales/"],
+      ["accidentes-transito","Accidentes de tránsito","/accidentes-transito/"],
+      ["amparos-de-salud","Amparos de salud","/amparos-de-salud/"],
+      ["concursos-y-quiebras","Concursos y quiebras","/concursos-y-quiebras/"],
+      ["defensa-consumidor","Defensa del consumidor","/defensa-consumidor/"],
+      ["penal","Derecho penal","/penal/"],
+      ["ejecuciones-fiscales-arca","Ejecuciones fiscales ARCA","/ejecuciones-fiscales-arca/"],
+      ["patrimonial","Patrimonial, contratos y desalojos","/patrimonial/"],
+      ["en","Casos internacionales (inglés)","/en/"]
+    ].map(([id,title,path,glyph])=>({id,title,path,glyph,page:"links-"+id}));
+    const laborSites=[["Trabajadores","/laboral-trabajadores/"],["Empleadores","/laboral-empleadores/"]];
+    const studySites=[["Inicio del estudio","/"],["Servicios","/servicios/"],["Contacto","/contacto/"]];
     // Navegación. Cada sección define sus opciones laterales.
     const modules = {
       finance: ["Inicio", "layout", "home", {
@@ -5831,7 +5819,8 @@ SOFTWARE.
         "Notificaciones": [["notifications","bell","Avisos de agenda y turnera"]]
       }],
       links: ["Enlaces","link","links",{
-        "Sitio del estudio": [["links","link","Todos los enlaces"]]
+        "Sitio del estudio": [["links","link","Todos los enlaces"],
+          ...linkSections.map(({page,glyph,title})=>[page,glyph||"link",title])]
       }]
     };
     const financeTitles={home:"Resumen",month:"Movimientos del mes",projection:"Proyección",history:"Historial mensual"};
@@ -5964,6 +5953,7 @@ SOFTWARE.
       if(state.view==="month")saved.search=el("records-search").value;
       if(state.view==="calendar")Object.assign(saved,{selectedDay,dayChosen});
       if(state.view==="notifications")saved.filter=notices?.filter;
+      if(!el("links-view").hidden)saved.links=siteLinks?.snapshot();
       if(!el("clients-view").hidden)saved.directory={clientQuery,clientScroll,billText,billFilter,archivedPlans,openRecord};
       viewMemory.set(viewIndex,saved);
       if(viewMemory.size>50)viewMemory.delete(viewMemory.keys().next().value);
@@ -6026,6 +6016,7 @@ SOFTWARE.
       session:["./correo.css?v=co5","./honorarios.js?v=hc16","./borradores.js?v=br1r1","./vendor/purify-3.5.2.min.js","./correo-modelo.js?v=co4","./correo.js?v=co5"],
       calculator:["./calculadora.css?v=hc16","./honorarios-pdf.js?v=hc17r1","./calculadora.js?v=hc17r1"],
       billing:["./facturacion.css?v=arcf1","./arca-pdf.js?v=arcf1","./arca.js?v=arcf1","./facturacion.js?v=arcf1"],
+      links:["./links.css?v=ln1","./links.js?v=ln1"],
       turnera:["./turnera.js?v=tu36"]
     };
     const loaded=new Map();
@@ -6043,11 +6034,11 @@ SOFTWARE.
       }
       return loaded.get(key);
     }
-    let feeCalculator,turnera,billing,correo,pendingTurn,viewLoad=0;
-    async function openSection(key){
+    let feeCalculator,turnera,billing,correo,siteLinks,pendingTurn,viewLoad=0;
+    async function openSection(key,page=key,saved){
       const host=el(key+"-view"),seq=++viewLoad;
-      const current=()=>seq===viewLoad&&state.ready&&!locked&&state.view===key;
-      const ready=key==="turnera"?turnera:key==="billing"?billing:feeCalculator;
+      const current=()=>seq===viewLoad&&state.ready&&!locked&&state.view===page;
+      const ready={turnera,billing,calculator:feeCalculator,links:siteLinks}[key];
       try{
         if(!ready){
           const busy=create("p","module-loading","Cargando "+modules[key][0]+"…");
@@ -6060,6 +6051,12 @@ SOFTWARE.
           openTurnera();
           const action=pendingTurn;pendingTurn=null;
           if(turnera)action?.(turnera);
+        }else if(key==="links"){
+          siteLinks??=window.CyAEnlaces.mount(host,{
+            canvas,create,button,icon,notify:showToast,navigate:setView,linkSections,laborSites,studySites,
+            back:()=>viewMemory.get(viewIndex-1)?.links?.page==="links"?history.back():setView("links")
+          });
+          siteLinks.show(page,saved?.links);
         }else if(key==="calculator")openFeeCalculator();
         else{
           billing??=mountBilling();
@@ -6068,7 +6065,7 @@ SOFTWARE.
       }catch{
         if(!current())return;
         host.replaceChildren(create("p","module-loading","No se pudo cargar "+modules[key][0]+"."),
-          button("Reintentar","",()=>openSection(key),"secondary"));
+          button("Reintentar","",()=>openSection(key,page,saved),"secondary"));
       }
     }
     function viewTurn(action){
@@ -6345,10 +6342,9 @@ SOFTWARE.
         if(targetDay)calendarDay(targetDay,true);
         else renderCalendar();
       }
-      if(["turnera","calculator","billing"].includes(key))openSection(key);
+      if(["turnera","calculator","billing","links"].includes(key))openSection(key,page,saved);
       if(key==="correo")correo.show();
       if(key==="notifications")notices?.show(saved?.filter);
-      if(key==="links")renderSiteLinks();
       if(key==="finance")renderAll();
       el("privacy").hidden=key!=="finance"&&key!=="billing";
       el("privacy").setAttribute("aria-pressed",String(state.masked));
@@ -7013,70 +7009,6 @@ SOFTWARE.
       dialog.showModal();
       if(!compact.matches&&matchMedia("(pointer:fine)").matches)el("event-name").focus();
     }
-    const PUBLIC_SITE = "https://www.cardenasyasociados.com.ar";
-    const SITE_LINKS = [
-      ["Inicio · Derecho de familia", "/"],
-      ["Servicios de familia", "/servicios/derecho-de-familia/"],
-      ["Sucesiones", "/servicios/sucesiones/"],
-      ["Casos internacionales (inglés)", "/en/"],
-      ["Contratos, desalojos y trámites", "/patrimonial/"],
-      ["Amparos de salud", "/amparos-de-salud/"],
-      ["Laboral · empleadores", "/laboral-empleadores/"],
-      ["Laboral · trabajadores", "/laboral-trabajadores/"],
-      ["Concursos y quiebras", "/concursos-y-quiebras/"],
-      ["Defensa del consumidor", "/defensa-consumidor/"],
-      ["Derecho penal", "/penal/"],
-      ["Ejecuciones fiscales ARCA", "/ejecuciones-fiscales-arca/"],
-      ["Derecho previsional", "/previsional/"],
-      ["Accidentes laborales y ART", "/accidentes-laborales/"],
-      ["Accidentes de tránsito", "/accidentes-transito/"]
-    ];
-
-    function renderSiteLinks() {
-      const list = el("site-links-list");
-      list.replaceChildren();
-      SITE_LINKS.forEach(([label,path])=>{
-        const url=PUBLIC_SITE+path;
-        const card=create("div","panel site");
-        const anchor=create("a");
-        anchor.innerHTML=icon("link");
-        anchor.append(label);
-        anchor.href=url;
-        anchor.target="_blank";
-        anchor.rel="noopener noreferrer";
-        const copy=button("Copiar enlace de "+label,"copy",null,"icon");
-        const glyph=copy.querySelector("use");
-        let restoreCopy,sequence=0;
-        copy.addEventListener("click", async () => {
-          const request=++sequence;
-          clearTimeout(restoreCopy);
-          glyph.setAttribute("href","#i-copy");
-          try {
-            if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(url);
-            else {
-              const temporary = document.createElement("textarea");
-              temporary.value = url;
-              temporary.style.position = "fixed";
-              temporary.style.opacity = "0";
-              document.body.append(temporary);
-              temporary.select();
-              const copied = document.execCommand("copy");
-              temporary.remove();
-              if (!copied) throw new Error("clipboard unavailable");
-            }
-            if (request!==sequence || !copy.isConnected) return;
-            glyph.setAttribute("href","#i-copy-done");
-            restoreCopy=setTimeout(()=>glyph.setAttribute("href","#i-copy"),1500);
-            showToast("Enlace copiado.", "success");
-          } catch {
-            if(request===sequence)showToast("No se pudo copiar. Mantené presionado el enlace para compartirlo.", "error");
-          }
-        });
-        card.append(anchor, copy);
-        list.append(card);
-      });
-    }
-
     const budgetPesos = (value) => new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", minimumFractionDigits: Number(value) % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(Number(value) || 0);
     const budgetUma = (value) => new Intl.NumberFormat("es-AR", { maximumFractionDigits: 3 }).format(Number(value) || 0) + " UMA";
     const budgetDate = (date) => `${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}/${date.getFullYear()}`;
@@ -10588,7 +10520,7 @@ SOFTWARE.
         turnera:"turnos consultas disponibilidad reservas horarios asesorías mercado pago",
         notifications:"avisos alertas campana audiencias mediaciones vencimientos sin leer",
         current:"directorio fichas personas causas",collections:"cobros cuotas pagos honorarios",
-        calendar:"agenda citas eventos",budgets:"honorarios cotización",calculator:"honorarios ley 27423 27 423 escala alimentos sucesiones UMA regulación arancel acuerdos mediación extrajudicial homologación pretensión",links:"sitio web",
+        calendar:"agenda citas eventos",budgets:"honorarios cotización",calculator:"honorarios ley 27423 27 423 escala alimentos sucesiones UMA regulación arancel acuerdos mediación extrajudicial homologación pretensión",links:"links sitio web publicaciones artículos",
         month:"registros ingresos egresos",past:"inactivos",filed:"archivados",today:"agenda hoy"
       };
       const quick=["current","collections","calendar","budgets","calculator","month","links"];
@@ -10597,8 +10529,10 @@ SOFTWARE.
           if(["pdf","excel","download","install"].includes(page))continue;
           const root=page===first;
           const title=root?label:page==="clients"?"Todos los contactos":caption;
+          const terms=section==="links"?["links sitio web",linkSections.find(x=>x.page===page)?.path,
+            page==="links-laboral"?"trabajadores empleadores":page==="links-familia"?"servicios de familia":page==="links-previsional"?"derecho previsional":""]:[];
           add(title,root?(title===caption?"Directorio":caption):label,glyph,
-            [defaults[page],label,caption],()=>showView(page,"all",section),quick.includes(page)?8-quick.indexOf(page):1);
+            [defaults[page],label,caption,...terms],()=>showView(page,"all",section),quick.includes(page)?8-quick.indexOf(page):1);
         }
       }
       add("Ingresos","Movimientos del mes","plus",["cobros"],()=>showView("month","income","finance"));
@@ -10665,8 +10599,9 @@ SOFTWARE.
           showView("cash-expenses","all","till");revealSearchItem(el("cash-recurrent").children[i]);
         });
       }
-      SITE_LINKS.forEach(([title,path],i)=>add(title,"Enlaces del estudio","link",[path],()=>{
-        showView("links","all","links");revealSearchItem(el("site-links-list").children[i]?.querySelector("a"));
+      studySites.forEach(([title,path])=>add(title,"Enlaces del estudio","link",[path],()=>{
+        showView("links","all","links");
+        loadBundle("links").then(()=>{if(state.view==="links")siteLinks?.focusSite(path)}).catch(()=>{});
       }));
       return items;
     }
