@@ -6906,5 +6906,209 @@
  "FAM-433": [
   "/articulos/heredar-acciones-bonos-cuenta-comitente/",
   "Heredé acciones y bonos de una cuenta comitente. ¿Cómo se transfieren a mi nombre?"
+ ],
+ "ALERTA-000": [
+  "/alertas/",
+  "Alertas legales · Portada"
+ ],
+ "ALERTA-001": [
+  "/alertas/cuota-alimentaria-transferencia-y-descuento-del-sueldo/",
+  "Ya pagué la cuota y también me la descontaron del sueldo"
+ ],
+ "ALERTA-002": [
+  "/alertas/permiso-viaje-ex-no-entrega-pasaporte-hijo/",
+  "Viajamos en pocos días y mi ex no me entrega el pasaporte de mi hijo"
+ ],
+ "ALERTA-003": [
+  "/alertas/cuota-alimentaria-pagar-alias-de-otra-persona/",
+  "Me cambiaron el alias de la cuota y aparece un nombre que no conozco"
+ ],
+ "ALERTA-004": [
+  "/alertas/salida-escuela-hijo-solo-padres-desacuerdo/",
+  "Mi ex autorizó que nuestro hijo vuelva solo del colegio y yo no estoy de acuerdo"
+ ],
+ "ALERTA-005": [
+  "/alertas/cuota-alimentaria-guarderia-termino-empieza-jardin/",
+  "Mi hija empezó el jardín y su papá descontó la guardería de la cuota"
+ ],
+ "ALERTA-006": [
+  "/alertas/mi-ex-usa-auto-a-mi-nombre-llegan-multas/",
+  "Nos separamos, mi ex se quedó con el auto y las multas llegan a mi nombre"
+ ],
+ "ALERTA-007": [
+  "/alertas/computadora-obligatoria-colegio-cuota-alimentaria/",
+  "El colegio exige una computadora. ¿Puedo reclamar la mitad además de la cuota?"
+ ],
+ "ALERTA-008": [
+  "/alertas/recibo-deuda-alimentos-nada-mas-que-reclamar/",
+  "Me ofrecieron dos cuotas atrasadas si firmo que no queda nada por reclamar"
+ ],
+ "ALERTA-009": [
+  "/alertas/mi-ex-anoto-chicos-club-dias-que-estan-conmigo/",
+  "Mi ex anotó a los chicos en el club justo los días que están conmigo"
+ ],
+ "ALERTA-010": [
+  "/alertas/arca-baja-sigo-trabajando/",
+  "Me dieron de baja en ARCA y sigo trabajando"
+ ],
+ "ALERTA-011": [
+  "/alertas/renunciar-para-pasar-a-otra-empresa/",
+  "«Renunciá el viernes y el lunes te toma la otra empresa»"
+ ],
+ "ALERTA-012": [
+  "/alertas/control-medico-domicilio-equivocado/",
+  "El médico de la empresa fue a mi casa, pero yo hacía reposo en otro lado"
+ ],
+ "ALERTA-013": [
+  "/alertas/descuentan-herramienta-rota-del-sueldo/",
+  "Se rompió una herramienta en el trabajo y quieren cobrármela"
+ ],
+ "ALERTA-014": [
+  "/alertas/adelanto-en-recibo-que-no-cobre/",
+  "Me descontaron un adelanto de sueldo que nunca pedí"
+ ],
+ "ALERTA-015": [
+  "/alertas/vacaciones-aprobadas-canceladas-pasajes/",
+  "Me cancelaron las vacaciones y ya había comprado los pasajes"
+ ],
+ "ALERTA-016": [
+  "/alertas/accidente-haciendo-encargo-para-empresa/",
+  "La ART puso «camino al trabajo», pero salí a hacer una entrega"
+ ],
+ "ALERTA-017": [
+  "/alertas/suspension-disciplinaria-sin-copia/",
+  "Me hicieron firmar una suspensión y se quedaron con la única copia"
+ ],
+ "ALERTA-018": [
+  "/alertas/llegue-a-trabajar-local-cerrado/",
+  "Llegué a trabajar y encontré la persiana baja"
+ ],
+ "ALERTA-019": [
+  "/alertas/saldo-billetera-virtual-familiar-fallecido/",
+  "Mi papá tenía plata en una billetera virtual. ¿Cómo la ubicamos?"
+ ],
+ "ALERTA-020": [
+  "/alertas/murio-dueno-dos-hijos-cobran-alquiler/",
+  "Murió el dueño del departamento y sus dos hijos me quieren cobrar"
+ ],
+ "ALERTA-021": [
+  "/alertas/poder-usado-despues-fallecimiento/",
+  "Usaron un poder de mi papá después de que murió"
+ ],
+ "ALERTA-022": [
+  "/alertas/juicio-expensas-antes-declaratoria-herederos/",
+  "Llegó una cédula por expensas y todavía no tenemos la declaratoria"
+ ],
+ "ALERTA-023": [
+  "/alertas/hermano-retira-muebles-casa-fallecido/",
+  "Mi hermano se está llevando los muebles de la casa de mamá"
+ ],
+ "ALERTA-024": [
+  "/alertas/fallecio-comprador-casa-boleto-cuotas-pendientes/",
+  "Mi papá compró una casa por boleto y murió cuando faltaban tres cuotas"
+ ],
+ "ALERTA-025": [
+  "/alertas/alquiler-cambio-cbu-por-whatsapp/",
+  "«Este mes depositá el alquiler en este otro CBU»"
+ ],
+ "ALERTA-026": [
+  "/alertas/inmobiliaria-quiere-entrar-cuando-no-estoy/",
+  "La inmobiliaria quiere entrar con su llave mientras estoy trabajando"
+ ],
+ "ALERTA-027": [
+  "/alertas/primer-aumento-alquiler-calculo-no-coincide/",
+  "Me pasaron el primer aumento del alquiler y la cuenta no me da"
+ ],
+ "ALERTA-028": [
+  "/alertas/multa-consorcio-perro-en-expensas/",
+  "En las expensas apareció una multa por mi perro"
+ ],
+ "ALERTA-029": [
+  "/alertas/reserva-departamento-sin-aceptacion-del-dueno/",
+  "Venció la reserva del departamento y nunca vi la aceptación del dueño"
+ ],
+ "ALERTA-030": [
+  "/alertas/consorcio-quiere-romper-pared-bano-perdida/",
+  "El vecino tiene una gotera y quieren abrir la pared de mi baño"
+ ],
+ "ALERTA-031": [
+  "/alertas/cajero-retuvo-deposito-sin-acreditar/",
+  "El cajero se quedó con los billetes y el depósito no aparece"
+ ],
+ "ALERTA-032": [
+  "/alertas/paquete-entregado-caja-vacia/",
+  "La compra figura como entregada, pero adentro no había nada"
+ ],
+ "ALERTA-033": [
+  "/alertas/compra-anulada-siguen-cuotas-tarjeta/",
+  "Anulé la compra y las cuotas siguen apareciendo en la tarjeta"
+ ],
+ "ALERTA-034": [
+  "/alertas/servicio-tecnico-cambio-piezas-sin-avisar/",
+  "Llevé la cafetera para un presupuesto y me quieren cobrar el arreglo"
+ ],
+ "ALERTA-035": [
+  "/alertas/transferencia-por-error-piden-devolver-otra-cuenta/",
+  "Me llegó plata por error y me piden devolverla a otra cuenta"
+ ],
+ "ALERTA-036": [
+  "/alertas/concesionaria-bajo-tasacion-usado-despues-reserva/",
+  "Después de reservar el 0 km me ofrecen menos por mi usado"
+ ],
+ "ALERTA-037": [
+  "/alertas/autorizacion-vence-antes-primer-turno/",
+  "Me autorizaron el estudio, pero el primer turno es después del vencimiento"
+ ],
+ "ALERTA-038": [
+  "/alertas/informe-sin-imagenes-resonancia/",
+  "Me dieron el informe de la resonancia, pero no las imágenes"
+ ],
+ "ALERTA-039": [
+  "/alertas/fin-empleo-prepaga-ofrece-plan-sin-pareja/",
+  "Dejé la empresa y la prepaga me pasó un precio solo para mí"
+ ],
+ "ALERTA-040": [
+  "/alertas/farmacia-entrega-parcial-medicamento-figura-completo/",
+  "Me dieron una caja y el sistema dice que ya retiré las dos"
+ ],
+ "ALERTA-041": [
+  "/alertas/transporte-discapacidad-reconocen-menos-kilometros/",
+  "Aprobaron el transporte a terapia, pero faltan kilómetros"
+ ],
+ "ALERTA-042": [
+  "/alertas/prepaga-demora-alta-bebe-por-diagnostico/",
+  "La prepaga dejó pendiente el alta de mi bebé después del diagnóstico"
+ ],
+ "ALERTA-043": [
+  "/alertas/me-choco-auto-prestado-dueno-no-denuncia/",
+  "Me chocó alguien con un auto prestado y el dueño no hace la denuncia"
+ ],
+ "ALERTA-044": [
+  "/alertas/choque-taller-encuentra-mas-danos-al-desarmar/",
+  "El seguro tasó el paragolpes y al desarmar apareció otro daño"
+ ],
+ "ALERTA-045": [
+  "/alertas/auto-golpeado-cochera-paga-camaras/",
+  "Encontré el auto golpeado en la cochera y me dicen que el video se borra"
+ ],
+ "ALERTA-046": [
+  "/alertas/accidente-colectivo-pasaje-pagado-por-otra-persona/",
+  "Me caí al bajar del colectivo y el pasaje lo pagó mi amiga"
+ ],
+ "ALERTA-047": [
+  "/alertas/dos-bancos-embargaron-mismo-expediente/",
+  "Me embargaron en dos bancos por el mismo expediente"
+ ],
+ "ALERTA-048": [
+  "/alertas/cobran-deuda-homonimo-otro-dni/",
+  "Me llegó una deuda con mi nombre y el DNI de otra persona"
+ ],
+ "ALERTA-049": [
+  "/alertas/pague-deuda-otro-estudio-vuelve-a-cobrar/",
+  "Pagué el acuerdo y otro estudio me vuelve a cobrar"
+ ],
+ "ALERTA-050": [
+  "/alertas/agencia-cobranzas-llama-companeros-trabajo/",
+  "Una agencia de cobranzas está llamando a mis compañeros de trabajo"
  ]
 }
