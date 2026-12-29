@@ -160,7 +160,7 @@
 
   // La portada conserva la búsqueda y la posición al volver de un episodio.
   const topics = ['Alimentos','Divorcio','Crianza','Comunicación','Violencia','Sucesiones','Laboral',
-    'Filiación','Patrimonio','Viajes','Consumo','Salud','Privacidad','ARCA','Contravenciones']
+    'Filiación','Patrimonio','Viajes','Consumo','Salud','Privacidad','ARCA','Contravenciones','Concursos y quiebras']
     .filter(name => stories.some(s => s.category === name));
   const subjects = $('.subjects'), query = $('#query');
   subjects.innerHTML = ['', ...topics.slice(0,7)].map(name =>

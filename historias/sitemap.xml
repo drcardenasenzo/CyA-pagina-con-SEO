@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1" xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <!-- Historias en video -->
-  <url><loc>https://www.cardenasyasociados.com.ar/historias/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://www.cardenasyasociados.com.ar/historias/</loc><lastmod>2026-12-29</lastmod></url>
   <url>
     <loc>https://www.cardenasyasociados.com.ar/historias/vivienda-y-divorcio/</loc><lastmod>2026-12-26</lastmod><image:image><image:loc>https://www.cardenasyasociados.com.ar/historias/assets/compartir/historia-051.jpg</image:loc></image:image>
     <video:video>
@@ -4136,6 +4136,897 @@
       <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/378.mp4</video:content_loc>
       <video:duration>26</video:duration>
       <video:publication_date>2026-12-27T14:23:11-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/la-quiebra-se-lleva-todo-el-sueldo/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-379.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/379.webp</video:thumbnail_loc>
+      <video:title>¿La quiebra se lleva todo el sueldo?</video:title>
+      <video:description>Podés seguir trabajando en relación de dependencia durante la quiebra. La parte inembargable del sueldo queda fuera del alcance de la liquidación.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/379.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/embargo-del-sueldo-y-del-aguinaldo-por-un-prestamo/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-380.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/380.webp</video:thumbnail_loc>
+      <video:title>Un solo depósito, ¿un solo embargo?</video:title>
+      <video:description>Para calcular el embargo por una deuda común, el sueldo mensual y cada cuota del aguinaldo tienen por separado un monto protegido.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/380.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/podes-cambiar-de-trabajo-si-quebraste/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-381.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/381.webp</video:thumbnail_loc>
+      <video:title>¿Podés cambiar de trabajo si quebraste?</video:title>
+      <video:description>Podés aceptar un empleo en relación de dependencia. Durante la inhabilitación por quiebra, la ley te impide asumir la gerencia de una sociedad.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/381.mp4</video:content_loc>
+      <video:duration>24</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/herramientas-de-trabajo-en-la-quiebra/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-382.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/382.webp</video:thumbnail_loc>
+      <video:title>¿Qué herramientas conservás si quebrás?</video:title>
+      <video:description>En la justicia nacional, los instrumentos necesarios para ejercer tu oficio son inembargables y quedan excluidos del desapoderamiento por quiebra.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/382.mp4</video:content_loc>
+      <video:duration>25</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/puedo-pedir-la-quiebra-si-no-tengo-bienes/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-383.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/383.webp</video:thumbnail_loc>
+      <video:title>¿Puedo pedir la quiebra si no tengo bienes?</video:title>
+      <video:description>Aunque no tengas bienes registrados a tu nombre, hay que evaluar la cesación de pagos y declarar también los créditos que tengas a tu favor.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/383.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/cuota-vencida-y-cesacion-de-pagos/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-384.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/384.webp</video:thumbnail_loc>
+      <video:title>¿Una cuota vencida significa que quebraste?</video:title>
+      <video:description>La mora puede revelar una cesación de pagos. La cuestión es si podés cumplir regularmente tus obligaciones, incluso cuando venís pagando en fecha.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/384.mp4</video:content_loc>
+      <video:duration>25</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/podes-salir-del-pais-si-quebraste/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-385.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/385.webp</video:thumbnail_loc>
+      <video:title>¿Podés salir del país si quebraste?</video:title>
+      <video:description>Hasta que la sindicatura presenta el informe general de la quiebra, la persona que quebró necesita autorización judicial para cada salida del país.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/385.mp4</video:content_loc>
+      <video:duration>25</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/puedo-vender-mi-auto-si-me-declararon-en-quiebra/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-386.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/386.webp</video:thumbnail_loc>
+      <video:title>El auto sigue a mi nombre, ¿puedo venderlo?</video:title>
+      <video:description>Si el auto está alcanzado por la quiebra, perdés la facultad de venderlo por tu cuenta desde la sentencia, aunque sigas figurando como titular.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/386.mp4</video:content_loc>
+      <video:duration>25</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/avenimiento-en-la-quiebra-si-falta-una-firma/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-387.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/387.webp</video:thumbnail_loc>
+      <video:title>¿Alcanzan nueve firmas para cerrar la quiebra?</video:title>
+      <video:description>Para concluir la quiebra por avenimiento se necesita la conformidad de todos los acreedores verificados. También debe aceptar quien tiene el crédito más chico.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/387.mp4</video:content_loc>
+      <video:duration>25</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/avenimiento-si-no-encuentro-a-un-acreedor/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-388.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/388.webp</video:thumbnail_loc>
+      <video:title>¿Y si no ubicás a un acreedor de la quiebra?</video:title>
+      <video:description>Si un acreedor verificado no puede ser hallado tras una búsqueda razonable, el juez puede exigir un depósito para cubrir su crédito en el avenimiento.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/388.mp4</video:content_loc>
+      <video:duration>25</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/avenimiento-si-ya-empezo-el-remate/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-389.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/389.webp</video:thumbnail_loc>
+      <video:title>¿Hay tiempo de acordar si empezó el remate?</video:title>
+      <video:description>El avenimiento puede pedirse después de la verificación y hasta la última venta de bienes del activo, sin contar los créditos por cobrar.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/389.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/garantia-de-gastos-y-costas-para-cerrar-la-quiebra/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-390.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/390.webp</video:thumbnail_loc>
+      <video:title>¿Termina la quiebra con la última firma?</video:title>
+      <video:description>Al concluir la quiebra por avenimiento, el juez fija una garantía para gastos y costas. Si vence el plazo sin constituirla, el trámite sigue.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/390.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/mi-cliente-entro-en-concurso-como-cobro/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-391.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/391.webp</video:thumbnail_loc>
+      <video:title>Mi cliente entró en concurso, ¿cómo cobro?</video:title>
+      <video:description>Si el crédito tiene causa o título anterior a la presentación en concurso, en principio debés pedir su verificación ante la sindicatura dentro del plazo fijado.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/391.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/verificacion-tardia-del-credito-en-el-concurso/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-392.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/392.webp</video:thumbnail_loc>
+      <video:title>Se pasó la fecha, ¿perdiste el crédito?</video:title>
+      <video:description>Puede quedar la verificación tardía. El plazo general es de dos años desde la presentación en concurso, salvo que rija una prescripción menor.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/392.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/seis-firmas-y-mayorias-en-el-concurso-preventivo/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-393.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/393.webp</video:thumbnail_loc>
+      <video:title>¿Hay acuerdo con seis de diez acreedores?</video:title>
+      <video:description>La regla general exige en cada categoría de acreedores sin privilegio una mayoría absoluta de personas que reúna dos tercios del capital computable.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/393.mp4</video:content_loc>
+      <video:duration>25</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/me-llego-una-citacion-por-un-pedido-de-quiebra/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-394.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/394.webp</video:thumbnail_loc>
+      <video:title>Recibí un pedido de quiebra, ¿ya quebré?</video:title>
+      <video:description>El pedido de quiebra no es una sentencia. Desde la notificación de la citación tenés hasta el quinto día hábil judicial para alegar y probar tu defensa.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/394.mp4</video:content_loc>
+      <video:duration>27</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/cuota-por-dos-hijos-cuando-uno-cumple-21/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-395.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/395.webp</video:thumbnail_loc>
+      <video:title>Uno cumplió 21, ¿la cuota se divide en dos?</video:title>
+      <video:description>Si la sentencia fijó una sola suma por los dos hijos, cumplir 21 años no convierte automáticamente esa cuota en dos mitades iguales.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/395.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/la-cuota-baja-si-te-descuentan-un-prestamo/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-396.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/396.webp</video:thumbnail_loc>
+      <video:title>¿La cuota baja si te descuentan un préstamo?</video:title>
+      <video:description>Si el acuerdo alimentario permite descontar solo los aportes de ley, el préstamo personal no reduce la base sobre la que se aplica el porcentaje.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/396.mp4</video:content_loc>
+      <video:duration>24</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/cuando-se-deposita-la-cuota-sobre-el-aguinaldo/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-397.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/397.webp</video:thumbnail_loc>
+      <video:title>¿Cuándo llega la parte del aguinaldo?</video:title>
+      <video:description>Si el acuerdo incluye el aguinaldo al cobrarlo, la parte de la cuota correspondiente a ese concepto puede aparecer en un depósito separado.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/397.mp4</video:content_loc>
+      <video:duration>25</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/cuota-alimentaria-sobre-comisiones-por-ventas/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-398.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/398.webp</video:thumbnail_loc>
+      <video:title>Aumentaron las comisiones, ¿también la cuota?</video:title>
+      <video:description>Cuando el acuerdo aplica un porcentaje al básico y a las comisiones cobradas, la transferencia fija puede dejar una diferencia pendiente.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/398.mp4</video:content_loc>
+      <video:duration>24</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/por-tres-hijos-se-paga-el-triple-de-cuota/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-399.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/399.webp</video:thumbnail_loc>
+      <video:title>¿Por tres hijos se paga el triple de cuota?</video:title>
+      <video:description>No hay un multiplicador fijo por hijo. La cuota depende de las necesidades de cada uno, los recursos de sus progenitores y los cuidados que aportan.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/399.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/tickets-anteriores-al-juicio-de-alimentos/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-400.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/400.webp</video:thumbnail_loc>
+      <video:title>¿Sirven los tickets anteriores al juicio?</video:title>
+      <video:description>Por el período previo al que cubre la cuota, quien asumió el cuidado puede pedir el reembolso de la parte que correspondía al progenitor no conviviente.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/400.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/me-retienen-alimentos-pero-no-llega-el-deposito/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-401.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/401.webp</video:thumbnail_loc>
+      <video:title>Me descuentan la cuota, pero no llega</video:title>
+      <video:description>Quien incumple la orden judicial de depositar la suma que debía descontar responde solidariamente por la deuda alimentaria alcanzada por esa orden.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/401.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/me-despidieron-y-tengo-una-cuota-alimentaria-fija/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-402.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/402.webp</video:thumbnail_loc>
+      <video:title>Me despidieron, ¿sigo pagando la cuota?</video:title>
+      <video:description>El despido no suspende una cuota alimentaria fijada en una suma mensual. Si cambió tu capacidad para pagar, podés pedir que se revise el monto.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/402.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/cuota-directa-a-mi-hija-de-18-anos/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-403.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/403.webp</video:thumbnail_loc>
+      <video:title>Cumplió 18, ¿le deposito a ella la cuota?</video:title>
+      <video:description>Cumplir 18 años no cambia por sí solo la forma de pago. Se puede acordar o pedir al juez que la hija reciba una suma directamente para sus gastos.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/403.mp4</video:content_loc>
+      <video:duration>28</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/cuando-se-puede-reclamar-a-los-abuelos/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-404.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/404.webp</video:thumbnail_loc>
+      <video:title>¿Cuándo se puede reclamar a los abuelos?</video:title>
+      <video:description>El reclamo a los abuelos puede tramitar en el mismo proceso que el dirigido al progenitor. Hay que mostrar de manera verosímil las dificultades para cobrarle.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/404.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/pedir-alimentos-durante-el-embarazo/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-405.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/405.webp</video:thumbnail_loc>
+      <video:title>¿Hay que esperar al parto para pedir alimentos?</video:title>
+      <video:description>Durante el embarazo podés reclamar alimentos al presunto progenitor. Para eso tenés que aportar elementos que hagan verosímil la filiación que invocás.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/405.mp4</video:content_loc>
+      <video:duration>24</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/alimentos-provisorios-antes-de-la-audiencia/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-406.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/406.webp</video:thumbnail_loc>
+      <video:title>El jardín vence antes de la audiencia, ¿quién paga?</video:title>
+      <video:description>Podés pedir alimentos provisorios desde el inicio de la causa o durante el trámite. El juez puede fijarlos antes de resolver el monto definitivo.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/406.mp4</video:content_loc>
+      <video:duration>25</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/intereses-por-seis-cuotas-alimentarias-atrasadas/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-407.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/407.webp</video:thumbnail_loc>
+      <video:title>Pagaron las seis cuotas, ¿quedó un saldo?</video:title>
+      <video:description>Las cuotas alimentarias que se pagan fuera de término generan intereses. El total de los depósitos puede coincidir con el capital y todavía quedar deuda.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/407.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/apelar-la-sentencia-de-alimentos-y-empezar-a-pagar/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-408.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/408.webp</video:thumbnail_loc>
+      <video:title>Apelé la cuota, ¿cuándo empiezo a pagar?</video:title>
+      <video:description>La apelación de una sentencia que concede alimentos no suspende el pago. Mientras la Cámara revisa el monto, hay que cumplir lo ordenado.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/408.mp4</video:content_loc>
+      <video:duration>24</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/puedo-reclamar-la-filiacion-si-mi-papa-murio/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-409.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/409.webp</video:thumbnail_loc>
+      <video:title>¿Puedo reclamar la filiación si mi papá murió?</video:title>
+      <video:description>Si falleció el presunto padre, el hijo puede reclamar la filiación contra sus herederos. El juez puede evaluar una prueba genética con ambos abuelos paternos.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/409.mp4</video:content_loc>
+      <video:duration>24</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/filiacion-despues-de-repartir-la-herencia/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-410.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/410.webp</video:thumbnail_loc>
+      <video:title>¿Puedo reclamar si ya repartieron la herencia?</video:title>
+      <video:description>Como hija podés reclamar tu filiación en cualquier momento. Para recuperar bienes de la herencia hay que revisar quién los posee y con qué título.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/410.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/dos-sueldos-y-una-sola-retencion-de-alimentos/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-411.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/411.webp</video:thumbnail_loc>
+      <video:title>Tengo dos sueldos, ¿una retención alcanza?</video:title>
+      <video:description>Si el porcentaje pactado alcanza a ambos sueldos, la retención practicada en uno de los empleos puede cubrir solo una parte de la cuota.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/411.mp4</video:content_loc>
+      <video:duration>25</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/mas-noches-en-una-casa-cuidado-compartido/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-412.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/412.webp</video:thumbnail_loc>
+      <video:title>Más noches en una casa, ¿cuidado compartido?</video:title>
+      <video:description>En el cuidado compartido indistinto el hijo vive principalmente en una casa. Ambos progenitores comparten decisiones y se reparten las tareas equitativamente.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/412.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/encuentros-incumplidos-en-el-regimen-de-comunicacion/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-413.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/413.webp</video:thumbnail_loc>
+      <video:title>¿Qué hago si los encuentros no se cumplen?</video:title>
+      <video:description>Ante incumplimientos reiterados de un régimen fijado por sentencia o convenio homologado, el juez puede disponer medidas razonables para que se cumpla.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/413.mp4</video:content_loc>
+      <video:duration>25</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/cambiar-el-plan-de-crianza-al-empezar-la-secundaria/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-414.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/414.webp</video:thumbnail_loc>
+      <video:title>¿El plan de crianza dura hasta los 18?</video:title>
+      <video:description>El plan de parentalidad puede cambiar junto con las necesidades de los hijos. La adolescente tiene derecho a participar y a que se considere su opinión.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/414.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/propuesta-de-divorcio-sin-la-firma-de-mi-pareja/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-415.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/415.webp</video:thumbnail_loc>
+      <video:title>¿Qué propongo si mi pareja no firma el divorcio?</video:title>
+      <video:description>Podés pedir el divorcio sin la firma de tu cónyuge. Para que el juez le dé trámite, tenés que presentar una propuesta sobre sus efectos.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/415.mp4</video:content_loc>
+      <video:duration>28</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/hay-que-vender-la-casa-para-divorciarse/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-416.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/416.webp</video:thumbnail_loc>
+      <video:title>¿Hay que vender la casa para divorciarse?</video:title>
+      <video:description>El juez puede dictar el divorcio aunque siga pendiente qué hacer con la casa. El uso de la vivienda y el reparto de los bienes se pueden resolver por separado.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/416.mp4</video:content_loc>
+      <video:duration>27</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/alquiler-a-nombre-de-mi-ex-despues-del-divorcio/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-417.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/417.webp</video:thumbnail_loc>
+      <video:title>Mi ex firmó el alquiler, ¿tengo que irme?</video:title>
+      <video:description>Si te atribuyeron el uso de la vivienda alquilada, podés continuar en la locación hasta el vencimiento del contrato mientras subsista esa atribución.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/417.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/credito-hipotecario-a-nombre-de-los-dos-tras-el-divorcio/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-418.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/418.webp</video:thumbnail_loc>
+      <video:title>Mi ex paga la casa, ¿sigo debiendo al banco?</video:title>
+      <video:description>El convenio de divorcio por sí solo no te libera del préstamo hipotecario frente al banco. Para salir como deudor, verificá si el acreedor aceptó liberarte.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/418.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/el-auto-aparecio-en-venta-en-pleno-divorcio/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-419.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/419.webp</video:thumbnail_loc>
+      <video:title>El auto apareció en venta en pleno divorcio</video:title>
+      <video:description>Si la venta pone en riesgo tus derechos patrimoniales, podés pedir medidas judiciales de protección durante el divorcio e incluso antes, si hay urgencia.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/419.mp4</video:content_loc>
+      <video:duration>28</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/puede-firmar-mi-apoyo-en-el-banco/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-420.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/420.webp</video:thumbnail_loc>
+      <video:title>¿Mi persona de apoyo puede firmar por mí?</video:title>
+      <video:description>El apoyo designado por el juez solo puede firmar en tu representación si la sentencia le atribuye esa función para el acto que vas a realizar.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/420.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/informar-el-domicilio-de-mi-hermano-en-la-sucesion/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-421.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/421.webp</video:thumbnail_loc>
+      <video:title>¿Tengo que declarar a mi hermano en la sucesión?</video:title>
+      <video:description>Podés iniciar la sucesión sin la firma de tu hermano. En la justicia nacional, si no hay testamento, debés informar los herederos conocidos y sus domicilios.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/421.mp4</video:content_loc>
+      <video:duration>25</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/puedo-renunciar-despues-de-iniciar-la-sucesion/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-422.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/422.webp</video:thumbnail_loc>
+      <video:title>¿Puedo renunciar después de iniciar la sucesión?</video:title>
+      <video:description>Iniciar la sucesión como heredero implica aceptar la herencia. Después de un acto de aceptación, ya no podés optar por renunciar.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/422.mp4</video:content_loc>
+      <video:duration>25</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/puedo-renunciar-en-favor-de-mi-hermana/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-423.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/423.webp</video:thumbnail_loc>
+      <video:title>¿Puedo renunciar en favor de mi hermana?</video:title>
+      <video:description>Dirigir tu parte a una hermana en particular implica aceptar la herencia, aunque lo hagas gratis. En la renuncia simple no elegís quién recibe tu porción.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/423.mp4</video:content_loc>
+      <video:duration>25</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/cesion-de-una-cochera-antes-de-la-particion/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-424.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/424.webp</video:thumbnail_loc>
+      <video:title>Me ceden una cochera en sucesión, ¿ya es mía?</video:title>
+      <video:description>Si un heredero te cede derechos sobre una cochera determinada, la eficacia de esa operación depende de que se la adjudiquen a él en la partición.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/424.mp4</video:content_loc>
+      <video:duration>27</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/aparecio-un-testamento-manuscrito-que-hago/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-425.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/425.webp</video:thumbnail_loc>
+      <video:title>Apareció un testamento manuscrito, ¿qué hago?</video:title>
+      <video:description>El testamento de puño y letra debe presentarse al juzgado. Aunque la familia reconozca la letra, la escritura y la firma se verifican por pericia caligráfica.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/425.mp4</video:content_loc>
+      <video:duration>25</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/cuando-debe-rendir-cuentas-el-administrador-de-la-herencia/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-426.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/426.webp</video:thumbnail_loc>
+      <video:title>¿Cuándo debe rendir cuentas mi hermano?</video:title>
+      <video:description>El administrador de la herencia debe rendir cuentas en principio cada tres meses. La mayoría de los copropietarios o el juez pueden fijar otra periodicidad.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/426.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/el-hermano-mayor-administra-la-herencia/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-427.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/427.webp</video:thumbnail_loc>
+      <video:title>¿El hermano mayor administra la herencia?</video:title>
+      <video:description>La edad de los hermanos no decide quién administra. Si falta una mayoría para designar administrador, cualquiera de las partes puede pedir que lo haga el juez.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/427.mp4</video:content_loc>
+      <video:duration>25</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/puede-un-heredero-obligar-a-vender-los-dos-locales/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-428.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/428.webp</video:thumbnail_loc>
+      <video:title>¿Un heredero puede obligar a vender todo?</video:title>
+      <video:description>Si es posible dividir y adjudicar los bienes en especie, un heredero no puede exigir su venta por el solo hecho de que prefiera recibir dinero.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/428.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/licitacion-entre-herederos-por-el-piano-de-la-abuela/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-429.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/429.webp</video:thumbnail_loc>
+      <video:title>Las dos queremos el piano, ¿quién se lo queda?</video:title>
+      <video:description>Podés pedir una licitación entre herederos para ofrecer más que el valor de tasación. El pedido tiene un límite de 30 días desde la aprobación de esa tasación.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/429.mp4</video:content_loc>
+      <video:duration>27</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/particion-parcial-del-auto-con-un-terreno-en-juicio/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-430.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/430.webp</video:thumbnail_loc>
+      <video:title>¿Podemos repartir el auto y esperar por el terreno?</video:title>
+      <video:description>Cuando una parte de la herencia todavía no puede dividirse, se puede pedir la partición parcial de los bienes que ya están en condiciones de repartirse.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/430.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/tasacion-desactualizada-antes-de-repartir-la-herencia/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-431.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/431.webp</video:thumbnail_loc>
+      <video:title>¿Se reparte la casa con una tasación vieja?</video:title>
+      <video:description>El valor debe fijarse lo más cerca posible de la partición. Si la tasación quedó desactualizada, hay que comprobar la diferencia y revisar la etapa del trámite.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/431.mp4</video:content_loc>
+      <video:duration>24</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/mi-papa-murio-sin-aceptar-la-herencia-del-abuelo/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-432.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/432.webp</video:thumbnail_loc>
+      <video:title>Mi papá murió sin aceptar la herencia del abuelo</video:title>
+      <video:description>Si tu papá murió cuando aún podía optar y no había aceptado ni renunciado a la herencia de tu abuelo, ese derecho de opción pasa a sus herederos.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/432.mp4</video:content_loc>
+      <video:duration>27</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/cobrar-un-trabajo-en-la-sucesion-de-mi-cliente/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-433.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/433.webp</video:thumbnail_loc>
+      <video:title>Mi cliente murió, ¿cómo cobro el trabajo?</video:title>
+      <video:description>Si tu crédito no tiene garantía real, debés presentarlo en la sucesión. Para el legítimo abono se necesita el reconocimiento expreso de todos los herederos.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/433.mp4</video:content_loc>
+      <video:duration>27</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/devolver-el-uniforme-y-cobrar-el-preaviso/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-434.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/434.webp</video:thumbnail_loc>
+      <video:title>Me pidieron el uniforme, ¿cobro el preaviso?</video:title>
+      <video:description>Si la empresa te libera de prestar tareas durante el preaviso que te dio, debe abonarte los salarios correspondientes a ese período.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/434.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/se-suspende-el-preaviso-si-me-enfermo/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-435.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/435.webp</video:thumbnail_loc>
+      <video:title>¿Se suspende el preaviso si me enfermo?</video:title>
+      <video:description>Si la enfermedad suspende la prestación de tareas después de notificado el preaviso, el plazo se detiene hasta que cese la causa de suspensión.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/435.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/comisiones-durante-la-licencia-por-enfermedad/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-436.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/436.webp</video:thumbnail_loc>
+      <video:title>¿Pierdo las comisiones por estar de licencia?</video:title>
+      <video:description>Durante la licencia paga por enfermedad común, la parte variable del salario se liquida según el promedio de lo percibido en el último semestre de trabajo.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/436.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/aumento-de-convenio-durante-la-licencia-medica/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-437.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/437.webp</video:thumbnail_loc>
+      <video:title>Estoy de licencia, ¿me toca el aumento?</video:title>
+      <video:description>Durante la licencia paga por enfermedad común corresponden los aumentos otorgados a tu categoría por ley, convenio colectivo o decisión del empleador.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/437.mp4</video:content_loc>
+      <video:duration>27</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/despido-sin-causa-antes-del-alta-medica/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-438.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/438.webp</video:thumbnail_loc>
+      <video:title>Me despidieron antes del alta, ¿qué cobro?</video:title>
+      <video:description>Si te despiden sin causa durante una licencia paga por enfermedad, pueden corresponder salarios hasta el alta o el fin del período pago, lo que ocurra antes.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/438.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/dos-ausencias-e-intimacion-por-abandono-de-trabajo/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-439.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/439.webp</video:thumbnail_loc>
+      <video:title>Dos ausencias, ¿qué debe hacer el empleador?</video:title>
+      <video:description>Para invocar abandono de trabajo hay que intimar previamente de forma fehaciente al reintegro y dar un plazo adecuado a las circunstancias.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/439.mp4</video:content_loc>
+      <video:duration>25</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/reingreso-y-descuento-de-la-indemnizacion-anterior/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-440.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/440.webp</video:thumbnail_loc>
+      <video:title>Volví a la empresa, ¿qué me pueden descontar?</video:title>
+      <video:description>Al reingresar al mismo empleador al cabo de un año, se computa el servicio anterior. La deducción tiene un piso que protege la última etapa trabajada.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/440.mp4</video:content_loc>
+      <video:duration>25</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/baja-de-ventas-y-despido-con-indemnizacion-reducida/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-441.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/441.webp</video:thumbnail_loc>
+      <video:title>Bajaron las ventas, ¿me pueden pagar la mitad?</video:title>
+      <video:description>Para aplicar la reducción por falta o disminución de trabajo, el empleador tiene que justificar fehacientemente la causa y demostrar que no le es imputable.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/441.mp4</video:content_loc>
+      <video:duration>25</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/adicional-de-cinco-meses-y-base-de-la-indemnizacion/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-442.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/442.webp</video:thumbnail_loc>
+      <video:title>Cobré un plus cinco meses, ¿entra en el despido?</video:title>
+      <video:description>Según el artículo 245 vigente, un concepto debe devengarse al menos seis meses en el último año calendario para considerarse habitual. Cinco meses no alcanzan.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/442.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/el-mandamiento-de-arca-no-lo-firmo-un-juez/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-443.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/443.webp</video:thumbnail_loc>
+      <video:title>El mandamiento de ARCA no lo firmó un juez</video:title>
+      <video:description>En una ejecución fiscal nacional, el representante del Fisco puede librar y firmar el mandamiento de intimación de pago una vez cumplidos los recaudos legales.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/443.mp4</video:content_loc>
+      <video:duration>25</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/pague-dos-veces-y-arca-ejecuta-otro-periodo/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-444.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/444.webp</video:thumbnail_loc>
+      <video:title>Pagué abril dos veces y ARCA me reclama mayo</video:title>
+      <video:description>El pago mal imputado tiene reglas propias en la ejecución fiscal. Al acreditarlo en el juicio puede corresponder reducir el monto reclamado o archivar la causa.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/444.mp4</video:content_loc>
+      <video:duration>25</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/arca-pidio-una-inhibicion-perdi-el-auto/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-445.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/445.webp</video:thumbnail_loc>
+      <video:title>ARCA pidió una inhibición, ¿perdí el auto?</video:title>
+      <video:description>Una inhibición general anotada puede impedirte transferir bienes registrables. La medida por sí sola no transfiere el dominio ni ordena el remate.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/445.mp4</video:content_loc>
+      <video:duration>24</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/mandamiento-que-no-aparece-en-el-domicilio-fiscal-electronico/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-446.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/446.webp</video:thumbnail_loc>
+      <video:title>No está en el buzón de ARCA, ¿hay juicio?</video:title>
+      <video:description>El artículo 92 exceptúa al mandamiento de intimación de pago de la autorización para notificar en el domicilio fiscal electrónico durante la ejecución fiscal.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/446.mp4</video:content_loc>
+      <video:duration>25</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/puedo-esperar-al-contador-si-arca-me-intimo-judicialmente/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-447.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/447.webp</video:thumbnail_loc>
+      <video:title>Llegó la intimación, ¿espero al contador?</video:title>
+      <video:description>En la ejecución fiscal nacional el plazo para oponer excepciones es de cinco días hábiles judiciales. La fecha de una reunión con el contador no lo modifica.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/447.mp4</video:content_loc>
+      <video:duration>27</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/cantidad-anual-de-sensores-de-glucosa/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-448.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/448.webp</video:thumbnail_loc>
+      <video:title>¿Alcanzan los sensores para todo el año?</video:title>
+      <video:description>Con el monitoreo continuo ya aprobado, la cantidad anual de sensores se calcula según los días de uso autorizados por ANMAT para ese modelo.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/448.mp4</video:content_loc>
+      <video:duration>29</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/tiras-reactivas-con-sensor-de-glucosa-en-diabetes-tipo-1/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-449.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/449.webp</video:thumbnail_loc>
+      <video:title>¿Con el sensor me sacan todas las tiras?</video:title>
+      <video:description>La norma nacional prevé que las personas con diabetes tipo 1 que reciben monitoreo continuo mantengan la cobertura de tiras reactivas para automonitoreo.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/449.mp4</video:content_loc>
+      <video:duration>29</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/cobertura-del-anestesista-en-odontologia-por-discapacidad/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-450.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/450.webp</video:thumbnail_loc>
+      <video:title>Autorizaron el tratamiento, ¿y el anestesista?</video:title>
+      <video:description>La Ley 24.901 incluye la cobertura del anestesista en la atención odontológica de la persona con discapacidad cuando su intervención resulta necesaria.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/450.mp4</video:content_loc>
+      <video:duration>28</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/apoyo-escolar-autorizado-fuera-de-horario/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-451.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/451.webp</video:thumbnail_loc>
+      <video:title>El apoyo escolar empieza cuando mi hijo sale</video:title>
+      <video:description>Para evaluar si la prestación autorizada responde a las necesidades del chico, hay que comparar la función del apoyo y el horario en que debe intervenir.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/451.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/amparo-de-salud-cuantos-reclamos-necesito/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-452.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/452.webp</video:thumbnail_loc>
+      <video:title>Siete reclamos, ¿ya puedo pedir un amparo?</video:title>
+      <video:description>No hay una cantidad fija de reclamos que habilite el amparo de salud. Importa demostrar qué se pidió, qué respuesta faltó y qué riesgo genera la demora.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/452.mp4</video:content_loc>
+      <video:duration>30</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/ya-denuncie-el-choque-aviso-de-la-demanda/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-453.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/453.webp</video:thumbnail_loc>
+      <video:title>Ya denuncié el choque, ¿aviso de la demanda?</video:title>
+      <video:description>Aunque ya hayas denunciado el choque, tenés que avisarle de inmediato a tu aseguradora cuando el tercero hace valer judicialmente su reclamo.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/453.mp4</video:content_loc>
+      <video:duration>25</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/los-treinta-dias-del-seguro-y-la-factura-del-equipo/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-454.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/454.webp</video:thumbnail_loc>
+      <video:title>¿Desde cuándo corren los 30 días del seguro?</video:title>
+      <video:description>Si correspondía pedir información complementaria para verificar el siniestro, los 30 días para pronunciarse se cuentan desde que la aseguradora la recibe.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/454.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/la-poliza-del-auto-no-coincide-con-la-propuesta/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-455.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/455.webp</video:thumbnail_loc>
+      <video:title>¿Qué hago si la póliza dice otra cosa?</video:title>
+      <video:description>La Ley de Seguros prevé un mes desde la recepción de la póliza para reclamar diferencias con la propuesta. También importa qué advertencia figura en el frente.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/455.mp4</video:content_loc>
+      <video:duration>25</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/perdida-de-agua-antes-de-la-inspeccion-del-seguro/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-456.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/456.webp</video:thumbnail_loc>
+      <video:title>¿Arreglo la pérdida de agua antes de la inspección?</video:title>
+      <video:description>El asegurado debe procurar que el daño no aumente dentro de sus posibilidades. Puede hacer los cambios necesarios para reducirlo y debe avisar al seguro.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/456.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/dos-perfiles-y-hostigamiento-digital-en-caba/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-457.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/457.webp</video:thumbnail_loc>
+      <video:title>¿Dos perfiles prueban que me hostigan dos personas?</video:title>
+      <video:description>Dos perfiles no prueban por sí solos que actuaron dos personas. En CABA, la participación de dos o más personas puede agravar el hostigamiento digital.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/457.mp4</video:content_loc>
+      <video:duration>28</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/denunciar-maltrato-y-ser-querellante-en-caba/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-458.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/458.webp</video:thumbnail_loc>
+      <video:title>¿Al denunciar ya soy querellante?</video:title>
+      <video:description>Denunciar una contravención en CABA no te convierte automáticamente en parte. Como persona damnificada podés aportar pruebas a través de la fiscalía.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/458.mp4</video:content_loc>
+      <video:duration>28</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.cardenasyasociados.com.ar/historias/hostigamiento-en-el-edificio-y-aviso-al-consorcio/</loc><lastmod>2026-12-29</lastmod><image:image><image:loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/compartir/historia-459.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/459.webp</video:thumbnail_loc>
+      <video:title>¿Alcanza con avisar al consorcio?</video:title>
+      <video:description>La nota al administrador puede documentar lo ocurrido, pero no reemplaza la denuncia ante la fiscalía. Si hay peligro inmediato en la Ciudad, llamá al 911.</video:description>
+      <video:content_loc>https://drcardenasenzo.github.io/cya-historias-medios/assets/459.mp4</video:content_loc>
+      <video:duration>28</video:duration>
+      <video:publication_date>2026-12-29T00:28:24-03:00</video:publication_date>
     </video:video>
   </url>
 </urlset>
