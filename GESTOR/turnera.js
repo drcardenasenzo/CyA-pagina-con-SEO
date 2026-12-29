@@ -225,7 +225,12 @@ function agenda(){
    const list=diary(d),closed=!intervals(state,d).length;
    const items=list.slice(0,2).map(x=>`<span class="snippet ${x.occupies===false?'held':'busy'}" title="${esc(x.origin)}">${x.all?'Todo el día':time(x.start)}<span class="source"> ${esc(x.origin)}</span></span>`).join('');
    const dots=list.slice(0,3).map(x=>x.occupies===false?'<i class="note"></i>':'<i></i>').join('');
-   return button('day',`<span class="num">${i+1}</span><div class="snips">${items}${list.length>2?`<small>+${list.length-2} más</small>`:''}</div><div class="dots">${dots}</div>`,'cell'+(closed?' closed':''),`data-key="${d}" ${d===today?'aria-current="date"':''} aria-pressed="${d===day}" aria-label="${longDay(d)} · ${list.length} eventos${closed?' · cerrado':''}"`);
+   // Los horarios visibles forman parte del nombre del botón. La fecha completa
+   // y el estado del día se anuncian en la descripción si hay compromisos.
+   const summary=longDay(d)+' · '+list.length+(list.length===1?' evento':' eventos')+(closed?' · cerrado':'');
+   const hint=list.length?'<span hidden id="calendar-info-'+d+'">'+esc(summary)+'</span>':'';
+   const accessible=list.length?'aria-describedby="calendar-info-'+d+'"':'aria-label="'+esc(summary)+'"';
+   return button('day',`<span class="num">${i+1}</span><div class="snips">${items}${list.length>2?`<small>+${list.length-2} más</small>`:''}</div><div class="dots">${dots}</div>${hint}`,'cell'+(closed?' closed':''),`data-key="${d}" ${d===today?'aria-current="date"':''} aria-pressed="${d===day}" ${accessible}`);
  }).join('');
  const formats=M.clientFormats(state).map(x=>x.brief?{...x,key:'brief'}:x);
  const f=formats.find(x=>x.key===preferred)||formats.find(x=>!x.brief);
