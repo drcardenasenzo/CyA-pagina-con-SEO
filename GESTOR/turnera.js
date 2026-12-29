@@ -345,7 +345,7 @@ function connections(){
  <section class="service"><h3>Mercado Pago</h3><p class="info">${mp?'Cuenta de cobro conectada.':'Conecte Checkout Pro para recibir pagos.'}</p>
  ${button('mpSettings',mp?'Actualizar credenciales':'Conectar Mercado Pago','soft wide spaced')}</section>
  <section class="service"><h3>Correos automáticos</h3>
- <p class="info">${connection?.reminders?'Envío activo · 24 horas y 1 hora antes.':'No se ha podido verificar el envío de recordatorios.'}</p>
+ <p class="info">${connection?.reminders?'Envío activo · Confirmación y recordatorios de 24 h y 1 h.':'No se ha podido verificar el envío de recordatorios.'}</p>
  ${actButton('texts','Ver textos de los correos')}</section>
  <section class="service"><h3>Control automático</h3>
  <p class="info">${watch?.ok?'Controles al día':watch?.issues?.length?'Hay problemas que requieren atención':'Verificación pendiente'}${watch?.last?' · '+esc(instantAR(watch.last))+' h':''}</p>
@@ -524,7 +524,7 @@ async function showTexts(btn){
  btn.disabled=true;btn.textContent='Consultando correos…';
  try{
    const {texts,calendarReminders}=await serviceTask('texts');
-   if(current())modal('Correos al cliente','<p class="info">Google Calendar envía la invitación. El estudio envía los recordatorios y los códigos por correo.</p>'+(calendarReminders?'<p class="info">Sus avisos de Calendar · 1 día, 1 hora y 10 minutos antes en ambas cuentas. El cliente controla sus propios avisos.</p>':'')+texts.map(m=>'<section class="service"><h3>'+esc(m.subject)+'</h3><p class="story">'+esc(m.body)+'</p></section>').join(''));
+   if(current())modal('Correos al cliente','<p class="info">Además de la invitación automática de Google Calendar, el estudio envía la confirmación y dos recordatorios, 24 horas y 1 hora antes, si la reserva se hizo con suficiente anticipación. Los códigos y los avisos por falta de disponibilidad se envían solo cuando corresponde.</p>'+(calendarReminders?'<p class="info">Sus avisos de Calendar · 1 día, 1 hora y 10 minutos antes en ambas cuentas. El cliente controla sus propios avisos.</p>':'')+texts.map(m=>'<section class="service"><h3>'+esc(m.subject)+'</h3><p class="story">'+esc(m.body)+'</p></section>').join(''));
  }catch(e){
    if(!current())return;
    btn.disabled=false;btn.textContent='Volver a consultar los correos';
@@ -565,7 +565,7 @@ async function operation(k){
   if(k==='longer'){
     const min=[M.plus(b.deadline,1),M.now().slice(0,10)].sort().pop();
     const proposed=[state.until,[min,M.plus(b.deadline,7)].sort().pop()].sort()[0];
-    modal('Ampliar plazo','<p class="info">El consultante recibirá el nuevo vencimiento por correo.</p>'+textinput('newDeadline','Nueva fecha límite','type="date" required min="'+min+'" max="'+state.until+'" value="'+proposed+'"')+actButton('extend','Guardar plazo','primary')+actButton('detail','Volver al turno','text'));return;
+    modal('Ampliar plazo','<p class="info">'+(b.state==='confirmed'&&b.clientCutoffPassed?'El plazo de cambio en línea ya venció. Ampliar la fecha límite no lo reabre ni envía un aviso al consultante.':'El consultante recibirá el nuevo vencimiento por correo.')+'</p>'+textinput('newDeadline','Nueva fecha límite','type="date" required min="'+min+'" max="'+state.until+'" value="'+proposed+'"')+actButton('extend','Guardar plazo','primary')+actButton('detail','Volver al turno','text'));return;
   }
   const args={id:b.id,revision:b.revision};
   if(k==='assignCredit'){
