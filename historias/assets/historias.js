@@ -118,7 +118,9 @@
   const state = new Map();
   let saved = new Set(), active = null, index = -1, list = stories, sections = [];
   let onlySaved = false, topic = '', limit = 12, matches = [], lastGrid = gallery.dataset.initial, gridY = 0;
-  let noticeTimer, frame, sourceVersion = 0, playAttempt = 0, position = 0;
+  let noticeTimer, frame, sourceVersion = 0, playAttempt = 0;
+  const minVisible = .8, swipePixels = 5;
+  let changingStory = false, lastTop = 0, touchStart = null, dragged = false;
   try {
     saved = new Set(JSON.parse(localStorage.getItem(storageKey) || '[]').filter(s => bySlug.has(s)));
   } catch { /* El almacenamiento puede no estar disponible en una vista privada. */ }
@@ -131,10 +133,10 @@
     noticeTimer = setTimeout(() => { el.textContent = ''; }, 2450);
   }
 
-  function markSaved() {
+  function markSaved(root = document) {
     $('.saved-count').hidden = !saved.size;
     $('.saved-count').textContent = saved.size;
-    $$('.save').forEach(btn => {
+    $$('.save',root).forEach(btn => {
       const s = bySlug.get(btn.dataset.slug);
       const selected = saved.has(s.slug);
       btn.setAttribute('aria-pressed',selected);
@@ -293,7 +295,6 @@
     sections = [];
     active = null;
     index = -1;
-    position = 0;
     feed.hidden = true;
     home.hidden = false;
     $('#position').textContent = '';
@@ -330,6 +331,7 @@
       section.className = 'story';
       section.setAttribute('aria-labelledby','story-' + s.id);
       section.inert = true;
+      section.setAttribute('aria-hidden','true');
       return section;
     });
     // Al abrir una URL compartida, mantener en su sitio el video que ya empezó a cargar.
@@ -424,7 +426,7 @@
   document.addEventListener('visibilitychange',()=>{ if(document.hidden) clearAhead(); });
 
   function canPlay() {
-    return active && !document.hidden && !consult.open && !share.open && (!reader.open || desktop.matches);
+    return active && !changingStory && !document.hidden && !consult.open && !share.open && (!reader.open || desktop.matches);
   }
   const playback = () => state.get(active);
   function progress() {
@@ -471,6 +473,18 @@
     ++playAttempt;
     film.pause();
     cancelAnimationFrame(frame);
+  }
+  // Una pausa por desplazamiento no cambia la pausa elegida por el usuario.
+  function pauseForScroll() {
+    if (changingStory) return;
+    changingStory = true;
+    film.muted = true;
+    suspend();
+  }
+  function resumeAfterScroll() {
+    if (!changingStory) return;
+    changingStory = false;
+    sync();
   }
   function sync() {
     if (!canPlay()) return suspend();
@@ -521,16 +535,21 @@
     player.hidden = true;
     document.body.append(player);
   }
-  function select(n,read) {
+  function select(n) {
     if (!list[n]) return;
-    if (active) release();
+    if (active) {
+      release();
+      sections[index].inert = true;
+      sections[index].setAttribute('aria-hidden','true');
+      // Solo estas tres secciones podían estar montadas antes del cambio.
+      for (const j of [index-1,index,index+1]) {
+        if (Math.abs(n-j) > 1) sections[j]?.replaceChildren();
+      }
+    }
     active = list[n];
     index = n;
-    sections.forEach((el,j) => {
-      el.inert = j !== n;
-      el.setAttribute('aria-hidden',j !== n);
-      if (Math.abs(n-j) > 1 && el.childElementCount) el.replaceChildren();
-    });
+    sections[n].inert = false;
+    sections[n].setAttribute('aria-hidden','false');
     [n,n-1,n+1].forEach(j => {
       mount(j);
       if (!sections[j]) return;
@@ -572,8 +591,7 @@
       }).catch(()=>{});
     },240);
     $('#position').textContent = `Historia ${n+1} de ${list.length}. ${plain(active.title)}`;
-    if (!read) sync();
-    markSaved();
+    markSaved(feed);
   }
 
   // El lector ocupa la segunda columna en escritorio y es una hoja modal en celular.
@@ -630,8 +648,9 @@
 
   function align() {
     if (!active || !feed.clientHeight) return;
-    position = sections[index].offsetTop;
-    feed.scrollTop = position;
+    feed.scrollTop = sections[index].offsetTop;
+    lastTop = feed.scrollTop;
+    resumeAfterScroll();
   }
   desktop.addEventListener('change',() => {
     if (reader.open && !$('.prompt[open]')) placeReader();
@@ -703,6 +722,8 @@
 
   function route(reset = false) {
     closeTopics();
+    changingStory = false;
+    touchStart = null;
     let slug = location.pathname.slice(base.length).split('/')[0];
     const [legacy, previous] = location.hash.slice(1).split('/');
     if (!slug && bySlug.has(legacy)) {
@@ -725,7 +746,7 @@
     }
     feed.hidden = false;
     if (target !== active) {
-      select(list.indexOf(target),reading);
+      select(list.indexOf(target));
       feed.focus({preventScroll:true});
     }
     align();
@@ -754,19 +775,64 @@
   window.addEventListener('popstate',()=>route());
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
-  feed.addEventListener('scroll',() => {
-    if (!active || reader.open || !feed.clientHeight) return;
-    const top = feed.scrollTop;
-    if (Math.abs(top - position) < .5) return;
-    const next = Math.min(list.length-1,Math.max(0,Math.round(top/feed.clientHeight)));
-    if (index !== next) {
-      select(next,false);
-      position = sections[index].offsetTop;
-      history.replaceState(null,'',pathFor(active));
+  // Detectar la intención de deslizar antes de que el navegador empiece a mover la página.
+  feed.addEventListener('touchstart',e => {
+    dragged = false;
+    const point = e.touches[0];
+    touchStart = !reader.open && e.touches.length === 1 ? {x:point.clientX,y:point.clientY} : null;
+  },{passive:true});
+  function trackSwipe(point) {
+    if (!touchStart || !point) return;
+    const dy = touchStart.y - point.clientY;
+    if (Math.abs(dy) < swipePixels || Math.abs(dy) <= Math.abs(touchStart.x - point.clientX)) return;
+    touchStart = null;
+    dragged = true;
+    if (sections[index + Math.sign(dy)]) pauseForScroll();
+  }
+  feed.addEventListener('pointermove',e => { if (e.pointerType === 'touch') trackSwipe(e); },{passive:true});
+  feed.addEventListener('touchmove',e => trackSwipe(e.touches[0]),{passive:true});
+  function finishSwipe() {
+    touchStart = null;
+    // El gesto puede haber sido demasiado corto para producir un evento de scroll.
+    if (changingStory && Math.abs(feed.scrollTop - sections[index].offsetTop) <= 1) resumeAfterScroll();
+  }
+  feed.addEventListener('touchend',finishSwipe,{passive:true});
+  feed.addEventListener('touchcancel',finishSwipe,{passive:true});
+  // Un arrastre corto puede generar también un clic, que invertiría la pausa al soltar.
+  feed.addEventListener('pointerdown',() => { dragged = false; },{passive:true});
+  feed.addEventListener('click',e => {
+    if (dragged && e.detail) {
+      e.preventDefault();
+      e.stopPropagation();
     }
+  },true);
+
+  feed.addEventListener('scroll',() => {
+    if (!active || reader.open) return;
+    const height = feed.getBoundingClientRect().height;
+    if (!height) return;
+    const top = Math.max(0,Math.min(feed.scrollTop,(list.length-1)*height));
+    const delta = top - lastTop;
+    const wasAway = Math.abs(lastTop - index * height) > 1;
+    lastTop = top;
+    const offset = top - index * height;
+    if (Math.abs(offset) <= 1) {
+      if (wasAway) resumeAfterScroll();
+      return;
+    }
+    // Silenciar al salir, pero dejar que la historia entrante termine de encajar con audio.
+    if (offset * delta > 0) pauseForScroll();
+    const next = Math.round(top / height);
+    const distance = top - next * height;
+    if (next === index || height - Math.abs(distance) < minVisible * height) return;
+    select(next);
+    history.replaceState(null,'',pathFor(active));
+    // En un salto rápido se puede haber pasado ya el centro de otra historia.
+    if (Math.abs(distance) <= 1 || distance * delta < 0) resumeAfterScroll();
   },{passive:true});
   function go(n) {
-    if (!sections[n]) return;
+    if (!sections[n] || n === index) return;
+    pauseForScroll();
     feed.scrollTo({top:sections[n].offsetTop,behavior:reduced.matches || Math.abs(index-n)>1 ? 'instant' : 'smooth'});
   }
 
