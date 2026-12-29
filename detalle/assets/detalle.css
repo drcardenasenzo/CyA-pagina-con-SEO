@@ -214,8 +214,8 @@ mark{position:relative;background:linear-gradient(transparent 13%,var(--lima) 13
 .bases p,.argumento .aclaracion{font-size:15.5px;line-height:1.55;color:var(--suave);margin:16px 0 20px}
 .argumento .aclaracion{margin:25px 0 0}
 .argumento .ampliar{margin:32px 0;text-align:left}
-.ampliar>span{display:block;font:640 15px/1.4 var(--sans);color:var(--marca);margin-bottom:10px}
-.ampliar a{font:490 clamp(22px,1.9vw,30px)/1.28 var(--serif);letter-spacing:-.02em}
+.ampliar a>span{display:block;font:640 15px/1.4 var(--sans);color:var(--marca);margin-bottom:10px}
+.ampliar a{display:block;min-height:44px;font:490 clamp(22px,1.9vw,30px)/1.28 var(--serif);letter-spacing:-.02em}
 .otras{padding-block:91px 119px}
 .otras ul{display:grid;grid-template-columns:1fr 1fr;gap:6%;margin-top:35px}
 .otras li a{display:grid;grid-template-columns:29% 1fr;gap:24px;align-items:center}

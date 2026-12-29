@@ -723,9 +723,9 @@ dialog small{display:block;text-align:center;min-height:1.7em;font-size:.841rem;
 }
 
 
-.ampliar{margin-top:25px;display:grid;gap:.58em}
-.ampliar span{font-size:.84rem;color:#46675e}
-.ampliar a{font-size:clamp(1.1rem,1.5vw,1.36rem);font-weight:620;line-height:1.25;letter-spacing:-.034em;color:#0f6355}
+.ampliar{margin-top:25px}
+.ampliar span{display:block;font:400 .84rem/1.5 var(--cuerpo);letter-spacing:normal;margin-bottom:9px;color:#46675e}
+.ampliar a{display:block;min-height:44px;font-size:clamp(1.1rem,1.5vw,1.36rem);font-weight:620;line-height:1.25;letter-spacing:-.034em;color:#0f6355}
 .ampliar a:hover{color:var(--tinta)}
 
 
