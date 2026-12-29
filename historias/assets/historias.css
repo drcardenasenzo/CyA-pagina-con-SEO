@@ -372,6 +372,59 @@ body:has(dialog[open]) .feed { overflow: hidden }
 }
 .big-play [href="#Play"] { fill: white; stroke: none }
 .big-play:has(span:empty) { padding: 18px }
+.story-sound, .swipe-hint {
+  --inset: max(12px, 3cqh);
+  position: absolute; bottom: var(--inset); color: white;
+  touch-action: pan-y pinch-zoom; outline-color: var(--sun);
+}
+.story-sound {
+  right: 10px; width: 44px; height: 44px; border-radius: 50%;
+  background: #102528a8; border: 4px solid transparent; background-clip: padding-box;
+}
+.story-sound .icon { width: 20px; height: 20px }
+.story-sound.muted .waves, .story-sound:not(.muted) .cross { display: none }
+.swipe-hint {
+  --lift: -8px; --turn: 0deg;
+  left: 0; right: 0; margin: auto; width: max-content; min-width: 44px; min-height: 46px;
+  max-width: calc(100% - 112px); text-wrap: balance;
+  flex-direction: column; gap: 0; font-size: .78rem; font-weight: 590;
+  text-shadow: 0 1px 4px #092126; isolation: isolate;
+  animation: hint-fade 5s ease both;
+}
+.swipe-hint::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  width: 100cqw; height: 115px; bottom: calc(-1 * var(--inset));
+  background: linear-gradient(transparent, #071e24a6);
+}
+.swipe-hint .icon {
+  width: 26px; height: 26px; stroke-width: 2; transform: rotate(var(--turn));
+  filter: drop-shadow(0 1px 2px #09212680); animation: hint-move 1.45s .4s ease-in-out 3;
+}
+.swipe-hint:focus-visible { animation: none; outline-color: var(--sun); border-radius: 6px }
+.swipe-hint.back { --lift: 8px; --turn: 180deg; flex-direction: column-reverse }
+.swipe-hint .wheel-label { display: none }
+@media (hover: hover) and (pointer: fine) {
+  .swipe-hint { --lift: 8px; --turn: 180deg; flex-direction: column-reverse }
+  .swipe-hint.back { --lift: -8px; --turn: 0deg; flex-direction: column }
+  .swipe-hint .wheel-label { display: inline }
+  .swipe-hint .swipe-label { display: none }
+}
+@container (max-width: 250px) {
+  .swipe-hint .swipe-label, .swipe-hint .wheel-label { display: none }
+  .story-sound { right: 4px }
+}
+@container (max-width: 148px) {
+  .swipe-hint { right: 48px }
+  .swipe-hint::before { margin-left: 48px }
+}
+@keyframes hint-fade {
+  0%, 100% { opacity: 0 }
+  14%, 84% { opacity: 1 }
+}
+@keyframes hint-move {
+  0%, 100% { opacity: .65 }
+  45% { opacity: 1; transform: translateY(var(--lift)) rotate(var(--turn)) }
+}
 .progress {
   height: 3px; position: absolute; bottom: 0; left: 0; right: 0; pointer-events: none;
   background: #14282950; box-shadow: 0 -1px 3px #10262923;
@@ -395,6 +448,7 @@ em.multi::after { display: none }
 @media (min-width: 820px), (orientation: landscape) {
   .copy { grid-column: 2; grid-row: 1; align-self: center }
   .cinema { grid-column: 1; grid-row: 1 }
+  .story-sound, .swipe-hint { --inset: max(20px, 3.6cqh) }
   .copy.long .story-title { font-size: clamp(2rem,min(4.27vw,6.35dvh),3.74rem) }
   .progress { bottom: 10px; left: 20px; right: 20px; border-radius: 4px; overflow: hidden; background: #10262a75 }
   #reader {

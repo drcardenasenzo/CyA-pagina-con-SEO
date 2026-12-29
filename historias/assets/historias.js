@@ -116,6 +116,18 @@
   const home = $('#home'), feed = $('.feed'), gallery = $('#gallery'), reader = $('#reader');
   const consult = $('#consult'), share = $('#share'), form = $('#consult form');
   const player = $('#player'), film = $('video'), tap = $('.surface'), indicator = $('.big-play');
+  const sound = document.createElement('button'), hint = document.createElement('button');
+  sound.className = 'story-sound';
+  sound.innerHTML = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M11 4 5.5 9H2.8v6h2.7l5.5 5z"/>
+    <path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5a9 9 0 0 1 0 14"/>
+    <path class="cross" d="m16 9 5.5 6m0-6L16 15"/></svg>`;
+  hint.className = 'swipe-hint';
+  hint.hidden = true;
+  hint.innerHTML = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="m5 12 7-7 7 7"/><path opacity=".65" d="m5 19 7-7 7 7"/></svg>
+    <span class="swipe-label">Deslizá para ver más</span><span class="wheel-label">Más historias</span>`;
+  player.append(hint,sound);
   const desktop = matchMedia('(min-width: 820px), (orientation: landscape)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const storageKey = 'cya.historias.guardadas.v1';
@@ -125,6 +137,7 @@
   let noticeTimer, frame, sourceVersion = 0, playAttempt = 0;
   const minVisible = .8, swipePixels = 5;
   let changingStory = false, lastTop = 0, touchStart = null, dragged = false;
+  let soundOff = false, hintTimer, hintShown = false;
   try {
     saved = new Set(JSON.parse(localStorage.getItem(storageKey) || '[]').filter(s => bySlug.has(s)));
   } catch { /* El almacenamiento puede no estar disponible en una vista privada. */ }
@@ -421,7 +434,7 @@
     clearTimeout(aheadTimer);
     const current = active;
     const next = list[index+1];
-    if (!next || ahead || !mayPrefetch() || state.get(next)?.ended) return;
+    if (!next || ahead || !mayPrefetch()) return;
     aheadTimer = setTimeout(async function warm() {
       if (active !== current || ahead || !canPlay() || film.paused || !mayPrefetch()) return;
       const buffered = film.buffered;
@@ -459,34 +472,58 @@
   function progress() {
     cancelAnimationFrame(frame);
     const fraction = film.duration ? film.currentTime / film.duration : 0;
-    $('.progress i').style.transform = `scaleX(${playback()?.ended ? 1 : fraction})`;
-    if (!film.paused && !film.ended && active) frame = requestAnimationFrame(progress);
+    $('.progress i').style.transform = `scaleX(${fraction})`;
+    if (!film.paused && active) frame = requestAnimationFrame(progress);
   }
   function surface(action, text = '') {
     tap.setAttribute('aria-label',action);
     indicator.hidden = action === 'Pausar' || action === 'Cargando';
-    $('use',indicator).setAttribute('href',action === 'Volver a reproducir' ? '#RotateCcw' : '#Play');
     $('span',indicator).textContent = text;
   }
-  function ended() {
-    if (!active || !film.ended) return;
-    playback().ended = true;
-    playback().time = film.duration;
-    surface('Volver a reproducir','Volver a reproducir');
-    progress();
+  // La pista se anima sobre el video sin desplazar el contenido ni tocar el audio.
+  function hideHint() {
+    clearTimeout(hintTimer);
+    hint.hidden = true;
   }
-  film.addEventListener('ended',ended);
+  function showHint() {
+    if (hintShown || reader.open || list.length < 2) return;
+    hintShown = true;
+    const back = index === list.length - 1;
+    hint.classList.toggle('back',back);
+    hint.setAttribute('aria-label',back ? 'Ver la historia anterior' : 'Ver la historia siguiente');
+    hint.hidden = false;
+    hintTimer = setTimeout(() => {
+      if (!hint.matches(':focus-visible')) hideHint();
+    },5000);
+  }
+  hint.onblur = hideHint;
+  hint.onclick = () => go(index + (index === list.length - 1 ? -1 : 1));
+
+  // El silencio durante un gesto no modifica la elección de sonido de la visita.
+  function setSoundOff(off) {
+    soundOff = off;
+    film.muted = off;
+    sound.classList.toggle('muted',off);
+    sound.setAttribute('aria-label',off ? 'Activar sonido' : 'Silenciar');
+    sound.title = sound.getAttribute('aria-label');
+  }
+  setSoundOff(false);
+  sound.onclick = () => {
+    if (!canPlay()) return;
+    setSoundOff(!soundOff);
+    if (film.paused && !playback().paused) sync();
+  };
   film.addEventListener('playing',() => {
-    if (!canPlay() || playback().paused || playback().ended) return film.pause();
+    if (!canPlay() || playback().paused) return film.pause();
     surface('Pausar');
+    showHint();
     progress();
     scheduleNext();
   });
   film.addEventListener('pause',() => {
-    if (!active || !film.paused || playback().ended) return;
+    if (!active || !film.paused) return;
     progress();
-    if (film.ended) ended();
-    else if (canPlay() && !film.error) surface('Reanudar');
+    if (canPlay() && !film.error) surface('Reanudar');
   });
   film.addEventListener('error',() => {
     if (!active || !film.error) return;
@@ -498,6 +535,7 @@
   });
   function suspend() {
     ++playAttempt;
+    hideHint();
     film.pause();
     cancelAnimationFrame(frame);
   }
@@ -515,27 +553,27 @@
   }
   function sync() {
     if (!canPlay()) return suspend();
-    if (playback().ended) return surface('Volver a reproducir','Volver a reproducir');
     if (playback().paused) return surface('Reanudar');
-    if (!film.paused) return;
+    if (!film.paused) {
+      if (film.readyState >= 2) showHint();
+      return;
+    }
     const attempt = ++playAttempt;
-    // Si se exige interacción, esperar el toque. Nunca iniciar a volumen cero.
-    film.muted = false;
+    film.muted = soundOff;
     surface('Cargando');
     film.play().catch(err => {
       if (attempt !== playAttempt || !canPlay()) return;
-      if (err.name === 'NotAllowedError') surface('Reproducir con sonido','Tocar para reproducir');
-      else surface('Reintentar','Reintentar video');
+      if (err.name !== 'NotAllowedError') return surface('Reintentar','Reintentar video');
+      // En enlaces directos el navegador puede permitir solo el inicio sin sonido.
+      if (soundOff) return surface('Iniciar video');
+      setSoundOff(true);
+      sync();
     });
   }
   function toggleFilm() {
     if (!canPlay()) return;
     const current = playback();
-    if (film.ended || current.ended) {
-      current.ended = false;
-      current.time = 0;
-      film.currentTime = 0;
-    } else if (!film.paused) {
+    if (!film.paused) {
       current.paused = true;
       suspend();
       return surface('Reanudar');
@@ -552,7 +590,7 @@
   function release() {
     const previous = playback();
     ++sourceVersion;
-    if (film.readyState && !previous.ended) previous.time = film.currentTime;
+    if (film.readyState) previous.time = film.currentTime;
     suspend();
     clearTimeout(textTimer);
     film.onloadedmetadata = null;
@@ -595,7 +633,7 @@
     player.hidden = false;
     if (film.getAttribute('poster') !== active.image) film.poster = active.image;
     film.setAttribute('aria-label',plain(active.title) + ' Video subtitulado.');
-    if (!state.has(active)) state.set(active,{paused:false,ended:false,time:0});
+    if (!state.has(active)) state.set(active,{paused:false,time:0});
     const local = playback(), version = sourceVersion;
     film.onloadedmetadata = () => {
       if (version !== sourceVersion) return;
@@ -604,7 +642,7 @@
     };
     const source = takeSource(active);
     if (film.getAttribute('src') !== source) film.src = source;
-    $('.progress i').style.transform = `scaleX(${local.ended ? 1 : 0})`;
+    $('.progress i').style.transform = 'scaleX(0)';
     surface('Cargando');
     updateMeta(active);
     const story = active;
@@ -625,6 +663,7 @@
   // El lector ocupa la segunda columna en escritorio y es una hoja modal en celular.
   function openReader() {
     if (reader.open) return;
+    hideHint();
     const section = sections[index];
     $('.reader-tools').replaceChildren(toolsFor(active));
     $('#article-head').replaceChildren($('.copy .meta',section).cloneNode(true));
@@ -1027,5 +1066,6 @@
     }
   });
   film.controls = false;
+  film.loop = true;
   route();
 })();
