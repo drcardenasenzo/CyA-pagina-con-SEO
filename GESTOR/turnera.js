@@ -2,7 +2,7 @@
 window.mountCyATurnera=function(host,services){
 
 const light=host.shadowRoot||host.attachShadow({mode:'open'});
-light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu38"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
+light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu39"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
 const M=CyATurneraModelo, $=s=>light.querySelector(s), $$=s=>[...light.querySelectorAll(s)];
 const root=$('#turnera-root'), abort=new AbortController();
 const syncTheme=()=>root.dataset.theme=document.documentElement.dataset.theme;
@@ -187,6 +187,7 @@ function draw(top=false){
  const prev=light.activeElement?.dataset;
  $('#notice').hidden=true;root.dataset.view='gestor';
  app.innerHTML=gestor();
+ if(page==='referrals')filterHistory();
  if(page==='fees'){
    for(const field of $$('.charges input')){
      const key=feeKey(field.id);
@@ -887,7 +888,7 @@ async function loadHistory(tab=historyTab,more=false){
  const seq=++historySeq;
  historyBusy=true;historyError='';draw();
  try{
-   const res=services.turnHistory?await services.turnHistory(tab,historyNext):await serviceTask(tab,{cursor:historyNext});
+   const res=services.turnHistory?await services.turnHistory(tab,historyNext,historyScope):await serviceTask(tab,{cursor:historyNext});
    if(seq!==historySeq||page!=='referrals'||host.hidden||abort.signal.aborted)return;
    if(!Array.isArray(res.rows))throw Error();
    historyRows.push(...res.rows);historyNext=res.next;
@@ -902,42 +903,154 @@ function emailEntry(r){
    esc(states[r.state])+'</b><small>'+esc(r.finished?stampTurn(r.finished):'Verificación correcta')+'</small></div>'+
    (r.state==='conflict'?'<p class="info history-actions">La ficha cambió o el correo ya estaba registrado. Se conservó el dato existente.</p>':'')+'</article>';
 }
+const couponDate=date=>date?date.split('-').reverse().join('/'):'';
+const historyStates={available:'Disponible',partial:'Utilizado parcialmente',used:'Utilizado',expired:'Vencido',cancelled:'Anulado',review:'En revisión'};
+let historyScope={},historyQuery='',historyStatus='';
+function resetHistoryScope(){
+ historyScope={};historyQuery='';historyStatus='';
+}
+function showBenefits(scope={}){
+ dismiss();resetHistoryScope();historyScope=scope;page='referrals';services.scrollTop();
+ loadHistory(scope.kind==='own'?'ownBenefits':'referrals');
+}
+function couponState(r){
+ const used=r.used?.cents||0;
+ if(r.valid===false||!r.active&&!r.expired){
+   return ['dispute','partial'].includes(r.sourceOK?r.phase:r.originPhase||r.phase)?'review':'cancelled';
+ }
+ if(used>=r.cents)return 'used';
+ if(r.expired)return 'expired';
+ return used?'partial':'available';
+}
 function referralEntry(r,i){
- const amount=r.active?r.cents:0,used=r.used?.cents||0;
- const phase=paymentPhase[r.phase]||'Revisar pago';
- const label=!r.active?used?'Revisar crédito aplicado':!r.sourceOK?'Revisar pago de origen':phase:
-   used?(used>=amount?'Aplicado':'Aplicado en parte'):'Disponible';
- const ref=r.id.slice(0,8).toUpperCase();
+ const own=r.kind==='own',used=r.used?.cents||0,stage=couponState(r);
+ const canUse=stage==='available'||stage==='partial',review=['cancelled','review'].includes(stage);
+ const amount=canUse?Math.max(0,r.cents-used):0;
+ const ref=(own?'CYC-':'CYR-')+r.id.slice(0,8).toUpperCase();
  const action=(name,title,cls='soft')=>button(name,title,cls,'data-key="'+i+'"');
- const ownUsed=r.ownUsed?.cents||0;
- return '<article class="history-entry"><div><small>'+esc(stampTurn(r.paidAt))+' · '+esc(ref)+'</small>'+
+ const log=r.used?.log?.length?r.used.log:used?[r.used]:[];
+ const phaseList=(r.events||[]).map(e=>row(esc(stampTurn(e.created)),esc(paymentPhase[e.phase]||'Revisar'))).join('');
+ const movement=log.map(e=>row(esc(e.label||'Cuota inicial')+(e.at?'<small>'+esc(stampTurn(e.at))+'</small>':''),money(e.cents))).join('');
+ return '<article class="history-entry" data-state="'+stage+'"><div><small>'+esc(ref)+' · '+esc(couponDate(r.issued)||stampTurn(r.paidAt))+'</small>'+
    '<h3>'+esc(r.owner.name)+'</h3><p>'+esc(r.owner.email)+'</p>'+
-   '<p class="info">Refirió a '+esc(r.guest)+' · '+(r.betterClientRate?'Tarifa de cliente más conveniente':pct(r.bps)+' de descuento')+'</p></div>'+
-   '<div class="history-amount"><strong>'+money(Math.max(0,amount-used))+'</strong><small>'+esc(label)+'</small></div>'+
-   '<div class="history-actions">'+action('historyDetail','Ver turno')+
-   (r.active&&used<amount?action('coupon','Ver cupón','primary'):'')+'</div>'+
-   '<details><summary>Movimientos</summary>'+row('Total pagado por el referido',money(r.guestTotal))+
-   row(r.betterClientRate?'Descuento de cliente':'Descuento al reservar',money(r.discount||0))+row('Consulta propia sin comisión',money(r.own))+
-   row('Cupón por referido sin comisión',money(amount))+
-   (ownUsed?row('Consulta propia aplicada',money(ownUsed)):'')+
-   (used?row('Referido aplicado a la primera cuota',money(used))+'<small>'+esc(stampTurn(r.used.at))+'</small>':'')+
-   (r.events||[]).map(e=>row(esc(stampTurn(e.created)),esc(paymentPhase[e.phase]||'Revisar'))).join('')+
-   (!r.sourceOK?'<p class="error">Revisá el pago de quien compartió el enlace.</p>':'')+
-   (used&&!r.active?'<p class="error">El beneficio ya se usó. Revisá la cuota en Caja.</p>':'')+
-   button('incident','Ver consulta de origen','text','data-key="'+esc(r.source)+'"')+'</details></article>';
+   '<p class="info">'+(own?'Primera consulta abonada antes de contratar al estudio':'Refirió a '+esc(r.guest)+' · '+(r.betterClientRate?'Tarifa de cliente más conveniente':pct(r.bps)+' de descuento'))+'</p></div>'+
+   '<div class="history-amount"><strong>'+money(amount)+'</strong><small class="coupon-state">'+historyStates[stage]+'</small>'+
+   (r.expires?'<small>'+(stage==='expired'?'Venció el ':canUse?'Vence el ':'Vencimiento ')+esc(couponDate(r.expires))+'</small>':'')+'</div>'+
+   (review&&used?'<p class="error coupon-alert" role="alert">Revisá en Caja los '+money(used)+' ya aplicados. El pago se devolvió o está en revisión. Las cuotas registradas se conservaron.</p>':'')+
+   (canUse&&r.reason?'<p class="info coupon-alert">'+esc(r.reason)+'</p>':'')+
+   '<div class="history-actions">'+(canUse&&!r.reason&&services.prepareTurnUse?action('applyCoupon','Aplicar descuento','primary'):'')+
+   (!own&&canUse?action('coupon','Ver cupón',r.reason?'primary':'soft'):'')+action('historyDetail','Ver turno','text')+'</div>'+
+   '<details><summary>Movimientos</summary>'+
+   (!own?row('Total pagado por el referido',money(r.guestTotal))+row(r.betterClientRate?'Descuento de cliente':'Descuento al reservar',money(r.discount||0)):'')+
+   row(own?'Consulta propia sin comisión':'Cupón por referido sin comisión',money(r.cents))+
+   (r.issued?row('Emisión',esc(couponDate(r.issued)))+row('Válido hasta el día indicado inclusive',esc(couponDate(r.expires))):'')+
+   (used?row('Total utilizado',money(used))+movement:'')+
+   (stage==='expired'?row('Saldo vencido',money(Math.max(0,r.cents-used))):'')+
+   row('Saldo disponible',money(amount))+
+   (phaseList||r.phase==='free'&&row('Reserva confirmada','Sin cargo')||'')+
+   (!own&&r.originEvents?.length>1?r.originEvents.map(e=>row('Origen · '+esc(stampTurn(e.created)),esc(paymentPhase[e.phase]||'Revisar'))).join(''):'')+
+   (!r.sourceOK?'<p class="error">Revisá el pago de '+(own?'la consulta.':'quien compartió el enlace.')+'</p>':'')+
+   (!own?button('incident','Ver consulta de origen','text','data-key="'+esc(r.source)+'"'):'')+'</details></article>';
+}
+function filterHistory(){
+ const input=$('#coupon-search'),select=$('#coupon-status');
+ if(!input||!select)return;
+ historyQuery=input.value;historyStatus=select.value;
+ const clean=t=>t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim();
+ const query=clean(historyQuery);
+ let matches=0;
+ for(const el of $$('.history-entry')){
+   const visible=(!historyStatus||el.dataset.state===historyStatus)&&(!query||clean(el.textContent).includes(query));
+   el.hidden=!visible;if(visible)matches++;
+ }
+ $('#coupon-empty').hidden=!!matches;
 }
 function historyPage(){
- const emails=historyTab==='emailHistory';
+ const emails=historyTab==='emailHistory',own=historyTab==='ownBenefits';
  const part=(id,title)=>button('historyTab',title,'','aria-pressed="'+(historyTab===id)+'" data-key="'+id+'"');
- const empty=emails?'Todavía no se registraron correos verificados para fichas sin correo.':'Acá vas a ver los beneficios cuando se confirmen consultas con enlace de referido.';
+ const empty=emails?'Todavía no se registraron correos verificados para fichas sin correo.':historyScope.email?'No hay beneficios de este tipo para el correo elegido.':
+   own?'Acá vas a ver la primera consulta paga de quienes todavía no eran clientes.':'Acá vas a ver los cupones cuando se confirmen las consultas con enlace de referido.';
+ const filters=emails||!historyRows.length?'':'<div class="coupon-filters"><input id="coupon-search" type="search" aria-label="Buscar en los resultados cargados" placeholder="Nombre, correo o referencia" value="'+esc(historyQuery)+'">'+
+   '<select aria-label="Estado del beneficio" id="coupon-status"><option value="">Todos los estados</option>'+
+   Object.entries(historyStates).map(([k,v])=>'<option value="'+k+'"'+selected(k===historyStatus)+'>'+v+'</option>').join('')+'</select></div>';
+ const scope=historyScope.email||historyScope.booking;
  return '<div class="card history-card"><header><h2>Historial</h2>'+button('historyReload',historyBusy?'Actualizando…':'Actualizar','soft',disabled(historyBusy))+'</header>'+
-   '<div class="seg history-tabs" role="group" aria-label="Historial">'+part('referrals','Beneficios')+part('emailHistory','Correos verificados')+'</div>'+
+   '<div class="seg history-tabs" role="group" aria-label="Historial">'+part('referrals','Cupones')+part('ownBenefits','Consulta propia')+part('emailHistory','Correos')+'</div>'+
    (emails?'<p class="info">Altas automáticas de correo en las fichas de clientes. Nunca se reemplaza un correo existente.</p>':
-    '<div class="history-intro"><p class="info">'+(state.referralBps?'Descuento por enlace · '+pct(state.referralBps):'Enlaces desactivados. Configurá un porcentaje para habilitarlos.')+'</p>'+button('historyFees','Configurar descuento','text')+'</div>'+
-    '<p class="info">Usá el correo de la reserva en la ficha. Cada cupón vale lo que pagó quien recomendó al estudio por su propia consulta, sin comisión. Al crear el plan en pesos se descuentan de la primera cuota la consulta y los cupones.</p>')+
+    (own?'<p class="info">Solo se reconoce la primera consulta paga de quien aún no era cliente. El descuento se aplica al contratar al estudio.</p>':
+     '<div class="history-intro"><p class="info">'+(state.referralBps?'Descuento por enlace · '+pct(state.referralBps):'Enlaces desactivados. Configurá un porcentaje para habilitarlos.')+'</p>'+button('historyFees','Configurar descuento','text')+'</div>')+
+    '<p class="info">Vigencia de dos meses. Aplicá el saldo a una cuota de honorarios en pesos y registrá la diferencia en Caja.</p>'+
+    (scope?'<div class="history-intro"><p class="info">'+esc(historyScope.email||'Descuento para revisar')+'</p>'+button('historyAll','Ver todos','text')+'</div>':'')+filters)+
    '<div aria-live="polite">'+historyRows.map(emails?emailEntry:referralEntry).join('')+
+   (filters?'<p class="info" id="coupon-empty" hidden>No hay coincidencias en los resultados cargados.</p>':'')+
    (historyBusy?'<p class="info">Consultando movimientos…</p>':historyError?'<p class="error" role="alert">'+esc(historyError)+'</p>':!historyRows.length?'<p class="info empty-history">'+empty+'</p>':'')+'</div>'+
    (historyNext&&!historyBusy?button('historyMore','Ver más','soft wide spaced'):'')+'</div>';
+}
+async function openCouponUse(index){
+ const item=historyRows[index],seq=++dialogSeq;
+ if(!item?.active||item.reason||!services.prepareTurnUse)return;
+ const current=()=>seq===dialogSeq&&sheet.open&&!host.hidden&&!abort.signal.aborted;
+ const fail=e=>{
+   if(current())modal('Aplicar descuento','<p class="error" role="alert">'+esc(e?.message||'No se pudo verificar el saldo.')+'</p>'+button('close','Volver','soft wide spaced'));
+ };
+ modal('Aplicar descuento','<p class="info">Verificando el saldo y las cuotas…</p>');
+ try{
+   const data=await services.prepareTurnUse(item);
+   if(!current())return;
+   const label=item.kind==='own'?'Primera consulta':'Cupón por referido';
+   const ref=(item.kind==='own'?'CYC-':'CYR-')+item.id.slice(0,8).toUpperCase();
+   const plans=data.plans,preferred=plans.findIndex(p=>p.id===historyScope.plan);
+   modal('Aplicar descuento','<div class="coupon-target"><strong>'+esc(data.name)+'</strong><small>'+esc(data.email)+'</small>'+
+     '<small>'+label+' · '+esc(ref)+' · Vence el '+esc(couponDate(item.expires))+'</small></div>'+
+     '<label class="field"><span>Plan de honorarios</span><select id="coupon-plan">'+plans.map((p,i)=>
+       '<option value="'+i+'"'+selected(i===Math.max(0,preferred))+'>'+esc((plans.length>1?(i+1)+'. ':'')+p.title)+'</option>').join('')+'</select></label>'+
+     '<label class="field"><span>Cuota pendiente</span><select id="coupon-month"></select></label>'+
+     '<label id="coupon-carry-line" class="benefit-check"><input type="checkbox" id="coupon-carry">Aplicar también el excedente a las cuotas siguientes</label>'+
+     '<div class="bill coupon-projection" id="coupon-preview" aria-live="polite"></div>'+
+     '<p class="info">El cobro de la diferencia se registra en Caja.</p>'+
+     button('confirmCoupon','Confirmar descuento','primary wide')+button('close','Cancelar','text wide spaced'),'coupon-modal');
+   const plan=$('#coupon-plan'),month=$('#coupon-month'),carry=$('#coupon-carry'),line=$('#coupon-carry-line');
+   const projection=$('#coupon-preview'),submit=$('[data-act="confirmCoupon"]');
+   let shown;
+   const picked=()=>plans[Number(plan.value)];
+   function preview(){
+     const choice=picked();
+     const index=choice.slots.findIndex(s=>s.month===month.value);
+     const first=data.preview(choice.id,month.value,false);
+     line.hidden=!(first.remaining&&index>=0&&index<choice.slots.length-1);
+     if(line.hidden)carry.checked=false;
+     const calc=carry.checked?data.preview(choice.id,month.value,true):first;
+     shown={plan:choice.id,month:month.value,carry:carry.checked,calc};
+     const selected=calc.entries[0];
+     const detail=calc.entries.slice(1).map(e=>row(esc(fullMonth(e.month))+'<small>Descuento '+money(e.cents)+'</small>','A transferir '+money(e.due))).join('');
+     projection.innerHTML=row('Saldo disponible',money(calc.available))+row('Cuota elegida',money(selected.before))+
+       row('Descuento en esta cuota','−'+money(selected.cents))+row('A transferir en esta cuota',money(selected.due),'total')+
+       (detail?'<div class="coupon-future">'+detail+'</div>'+row('Total a aplicar',money(calc.cents)):'')+
+       row('Saldo para otras cuotas',money(calc.remaining));
+   }
+   function refresh(){
+     carry.checked=false;
+     month.innerHTML=picked().slots.map(s=>'<option value="'+esc(s.month)+'">'+esc(s.label)+' · '+money(s.cents)+'</option>').join('');
+     preview();
+   }
+   const update=fn=>()=>{try{fn()}catch(e){fail(e)}};
+   refresh();plan.onchange=update(refresh);month.onchange=update(()=>{carry.checked=false;preview()});carry.onchange=update(preview);
+   submit.onclick=async()=>{
+     if(!current()||submit.disabled)return;
+     submit.disabled=plan.disabled=month.disabled=carry.disabled=true;submit.textContent='Guardando…';
+     try{
+       const applied=await data.apply(shown.plan,shown.month,shown.carry,shown.calc,current);
+       if(!current())return;
+       const first=applied.entries[0];
+       modal('Descuento aplicado','<div class="coupon-target"><strong>'+esc(data.name)+'</strong><small>'+esc(ref)+'</small></div>'+
+         '<div class="bill">'+row('Importe utilizado',money(applied.cents))+row('Cuotas alcanzadas',applied.entries.length)+
+         row('Saldo del beneficio',money(applied.remaining))+row('A transferir en '+esc(fullMonth(first.month)),money(first.due),'total')+'</div>'+
+         '<p class="info">'+(first.due?'Cuando recibas la transferencia, marcá el cobro en Caja.':'La cuota elegida quedó cubierta por el descuento. No se registró un ingreso.')+'</p>'+
+         button('close','Listo','primary wide'));
+       services.refreshNotices?.();loadHistory();
+     }catch(e){fail(e)}
+   };
+ }catch(e){fail(e)}
 }
 async function previewCoupon(index){
  const item=historyRows[index],seq=++dialogSeq;
@@ -947,10 +1060,12 @@ async function previewCoupon(index){
    const coupon=await services.coupon(item);
    if(seq!==dialogSeq||!sheet.open||host.hidden||abort.signal.aborted)return;
    modal('Cupón por referido','<div class="history-coupon"><small>CÁRDENAS Y ASOCIADOS</small><h3>'+esc(item.owner.name)+'</h3>'+
-     '<strong>'+money(coupon.original)+'</strong><p>Cupón por referido</p><small>Referencia '+esc(coupon.ref)+'</small></div>'+
-     '<div class="bill">'+row(coupon.applied?'Saldo de la consulta':'Consulta propia',money(coupon.own))+
-     row(coupon.applied?'Saldo del cupón':'Este cupón',money(coupon.cents))+(coupon.others?row('Otros cupones de esta consulta',money(coupon.others)):'')+
-     row(coupon.applied?'Saldo sin aplicar':'Descuento en la primera cuota',money(coupon.total),'total')+'</div>'+
+     '<strong>'+money(coupon.cents)+'</strong><p>'+(coupon.cents===coupon.original?'Cupón por referido':'Saldo del cupón por referido')+'</p><small>Referencia '+esc(coupon.ref)+'</small></div>'+
+     '<div class="bill">'+(coupon.expires?row('Válido hasta',esc(couponDate(coupon.expires))):'')+
+     (coupon.cents!==coupon.original?row('Valor original del cupón',money(coupon.original)):'')+
+     (coupon.own?row('Primera consulta disponible',money(coupon.own)):'')+
+     row(coupon.applied?'Saldo del cupón':'Este cupón',money(coupon.cents))+(coupon.others?row('Otros cupones vigentes',money(coupon.others)):'')+
+     row('Descuento total disponible',money(coupon.total),'total')+'</div>'+
      '<p class="info">Los importes excluyen la comisión de Mercado Pago. El PDF identifica solo a quien recibe el beneficio.</p>'+
      button('couponFile','Descargar PDF','primary wide spaced')+button('couponMail','Preparar correo con PDF','soft wide spaced')+
      (coupon.share?button('couponShare','Compartir PDF','soft wide spaced'):'')+
@@ -1020,7 +1135,7 @@ function charges(){
  <div class="column">${clientCard()}<div class="card referral"><h2>Descuento por referido</h2>
  ${textinput('referral','Descuento para quien recibe el enlace (%)',`inputmode="decimal" autocomplete="off" maxlength="6" aria-describedby="referral-help referral-error" value="${String(pricing.referralBps/100).replace('.',',')}"`)}
  <p class="error" aria-live="polite" id="referral-error" hidden>Ingresá de 0 a 100 % con hasta dos decimales.</p>
- <p class="info" id="referral-help">Con un porcentaje mayor que cero, toda persona que pague puede compartir su enlace. El descuento se muestra antes de pagar. Cuando se acredita el pago del referido, quien compartió el enlace recibe un cupón equivalente a los honorarios de su propia consulta. Ambos descuentos se aplican a la primera cuota si contrata al estudio. Ninguno incluye la comisión de Mercado Pago. Con 0 % se desactivan los enlaces. Los códigos ya emitidos conservan su valor.</p>
+ <p class="info" id="referral-help">Cada persona puede usar el descuento una sola vez. Quien paga una consulta puede compartir su enlace sin límite. Por cada persona que paga o confirma un turno con el 100 % de descuento, recibe un cupón por lo que abonó en su consulta, sin comisión. Los cupones vencen a los dos meses y se aplican desde Referidos. Con 0 % se desactivan los enlaces.</p>
   <div id="referral-example" aria-live="polite"></div>${button('saveFees','Guardar todos los cambios','primary wide spaced')}</div>
  <div class="card"><h2>Mercado Pago</h2>
  <label class="field"><span>Plazo de acreditación</span><select id="term">${M.amounts.map((x,i)=>`<option value="${i}"${selected(pricing.term===i)}>${x.label} · ${pct(x.bps)} + IVA</option>`).join('')}<option value="4"${selected(pricing.term===4)}>Tarifa personalizada</option></select></label>
@@ -1241,15 +1356,19 @@ function actions(act,k,btn){
  case 'close':dismiss();return;
  case 'prev':case 'next':if(k==='change'){operation(act==='prev'?'opPrev':'opNext');return}day=shift(day,act==='next'?1:-1)+'-01';draw();refreshMonth();return;
  case 'page':
-   if(page==='referrals')clearHistory();
+   if(page==='referrals'){clearHistory();resetHistoryScope()}
    page=k;
    if(page==='referrals'){services.scrollTop();loadHistory();return}
    draw(true);refreshMonth();return;
  case 'historyReload':loadHistory();return;
  case 'historyMore':loadHistory(historyTab,true);return;
- case 'historyTab':loadHistory(k);return;
+ case 'historyTab':
+   if(historyScope.booking||k==='emailHistory')resetHistoryScope();
+   historyQuery='';historyStatus='';loadHistory(k);return;
+ case 'historyAll':resetHistoryScope();loadHistory();return;
+ case 'applyCoupon':openCouponUse(Number(k));return;
  case 'historyFees':
-   clearHistory();page='fees';draw();$('#referral').focus();$('#referral').scrollIntoView({block:'center'});return;
+   clearHistory();resetHistoryScope();page='fees';draw();$('#referral').focus();$('#referral').scrollIntoView({block:'center'});return;
  case 'historyDetail':openBooking(historyRows[Number(k)].id);return;
  case 'coupon':previewCoupon(Number(k));return;
  case 'today':{
@@ -1341,6 +1460,7 @@ light.addEventListener('input',e=>{
  if(id==='from'&&$('#until')&&el.value>$('#until').value)$('#until').value=el.value;
  if(id==='lead')$('#lead-extra').hidden=el.value!=='-1';
  if(id==='search-fees')filterFees(el.value);
+ if(id==='coupon-search'||id==='coupon-status')filterHistory();
  if(id==='booking-q')lookupBookings();
  if(id==='term'&&Number(el.value)<4)$('#rate').value=String(M.amounts[Number(el.value)].bps/100).replace('.',',');
  if(id==='rate')$('#term').value=4;
@@ -1365,12 +1485,13 @@ for(const [target,name] of [[window,'online'],[window,'focus'],[document,'visibi
 }
 return {
  openBooking,
+ showBenefits,
  openConnections:connections,
  openRequests,
  show(){restore();draw();connect();if(page==='referrals')loadHistory();else refreshMonth(true)},
  refreshHistory(){if(page==='referrals'&&!host.hidden&&!sheet.open)loadHistory();else if(page==='fees')refreshClientCount()},
  hide(){
-   clearHistory();linkRequest++;clearTimeout(linkTimer);
+   clearHistory();resetHistoryScope();linkRequest++;clearTimeout(linkTimer);
    const link=$('[data-act="link"]');if(link)link.innerHTML=icon('link');
    dialogSeq++;searchSeq++;clearTimeout(searchTimer);lastQuery='';activeTurn=null;changing=null;dismiss();clearTimeout(toastTimer);root.append($('#notice'));
    app.replaceChildren();sheet.replaceChildren();

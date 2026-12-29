@@ -630,3 +630,35 @@ dialog[open]{animation:arrive .25s var(--curve)}dialog::backdrop{background:#101
  .history-actions>*{flex:1 1 108px}
 }
 .desk .charges input,.desk .charges select,.history-card button{scroll-margin-block:96px 114px}
+/* Cupones · mismos controles y paleta que el historial de Turnera. */
+.history-tabs button{flex:1 1 auto}
+.coupon-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(176px,.55fr);gap:10px;margin:18px 0}
+.coupon-filters input,.coupon-filters select,.coupon-modal select{width:100%;max-width:100%;text-overflow:ellipsis}
+.coupon-alert{grid-column:1/-1;margin:0}
+.history-entry .coupon-state{display:inline-flex;align-items:center;justify-content:flex-end;gap:6px;font-weight:560;color:var(--ink)}
+.coupon-state::before{content:"";display:block;width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+[data-state="available"] .coupon-state::before{background:#29955e}
+[data-state="partial"] .coupon-state::before,[data-state="review"] .coupon-state::before{background:#d39825}
+[data-state="used"] .coupon-state::before{background:var(--accent)}
+[data-state="expired"] .coupon-state::before{background:var(--warning)}
+.history-entry .row small{display:block;margin-top:3px}
+.coupon-target{display:grid;gap:3px;overflow-wrap:anywhere;background:var(--faint);border-radius:15px;padding:14px 16px}
+.coupon-target small{color:var(--sub)}
+.coupon-modal .field{margin-top:15px}
+.coupon-modal .benefit-check{font-size:.91rem}
+.coupon-projection{padding-top:12px}
+.coupon-projection .row{padding-block:5px}
+.coupon-projection .total strong{font-size:1.3rem}
+.coupon-future{border-block:1px solid var(--line);margin:9px 0;padding:5px 0;max-height:180px;overflow-y:auto}
+.coupon-future .row,.coupon-future .row strong{font-size:.88rem}
+.coupon-future small{display:block;color:var(--muted);margin-top:2px}
+@media(max-width:560px){
+ .history-tabs{border-radius:19px}
+ .history-tabs button{font-size:.81rem;line-height:1.2;padding:6px 4px;min-height:46px;border-radius:16px}
+ .coupon-filters{grid-template-columns:minmax(0,1fr);gap:8px}
+ .history-actions{gap:7px}
+ .history-actions>*{flex:1 1 116px;white-space:normal}
+ .history-amount small:last-child:not(.coupon-state){flex-basis:100%}
+ .coupon-modal .row{font-size:.9rem}
+ .coupon-modal .bill .total strong{font-size:1.18rem}
+}

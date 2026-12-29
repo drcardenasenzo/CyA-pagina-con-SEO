@@ -66,6 +66,11 @@
       items.push({key,group:0,order:-since,source:'turnera',glyph:'incident',booking,
         title:issues[code]||'Revisar la Turnera',detail:booking?'Turno · '+booking.slice(0,8).toUpperCase():'Conexiones de la Turnera',when:'Revisar'});
     }
+    for(const {id,since} of feed.usedCoupons||[]){
+      const [kind,ref]=id.split('/');
+      items.push({key:'coupon|'+id+'|'+since,group:0,order:-since,source:'turnera',glyph:'incident',coupon:id,
+        title:'Revisar descuento ya utilizado',detail:(kind==='own'?'Consulta propia':'Cupón por referido')+' · '+ref.slice(0,8).toUpperCase()+' · Pago devuelto o en revisión',when:'Revisar'});
+    }
     if(feed.requests?.count>0){
       const {count,last}=feed.requests;
       items.push({key:'requests|'+last+'|'+count,group:0,order:-last,source:'turnera',glyph:'turnera',clientRequests:true,

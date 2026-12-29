@@ -345,41 +345,142 @@ const CyATurneraModelo=(()=>{
    const whole=spell(ars).replace(/veintiún$/,'veintiuno').replace(/\bun$/,'uno');
    return ((ars===1?'un peso':'pesos '+whole)+(rest?' con '+spell(rest)+(rest===1?' centavo':' centavos'):'')).toLocaleUpperCase('es-AR');
  }
- // El mismo enlace puede generar varios cupones. Cada uno acredita el neto
- // original una vez, sin duplicar el valor de la consulta en el saldo total.
- function couponSummary(rows,used,source,booking){
-   const ownId='own/'+source,refId='ref/'+booking;
-   const linked=new Map(rows.filter(r=>r.source===source).map(r=>[r.id,r.cents]));
-   const original=linked.get(ownId);
-   if(!Number.isSafeInteger(original)||original<1||linked.get(refId)!==original)
-     throw Error('El pago cambió. Actualizá el historial para revisar el beneficio.');
-   let own=0,cents=0,others=0,applied=0;
-   for(const [id,amount] of linked){
-     const spent=used?.[id]?.cents??0;
-     if(amount!==original||!Number.isSafeInteger(spent)||spent<0||spent>amount||
-       id!==ownId&&!/^ref\/[a-f0-9]{32}$/.test(id))throw Error('Revisá los importes en el historial.');
-     applied+=spent;
-     if(id===ownId)own=amount-spent;
-     else if(id===refId)cents=amount-spent;
-     else others+=amount-spent;
-   }
-   if(!cents)throw Error('El beneficio ya fue aplicado. Actualizá el historial.');
-   const total=own+cents+others;
-   const words=pesosEnLetras(total),amount=words+' ('+money(total)+')';
-   return {cents,original,own,others,total,amount,applied};
+ // La huella de persona se limita a los beneficios, no cambia el correo
+ // de la ficha ni la dirección a la que se envían códigos de verificación.
+ function couponMailbox(input){
+   const mail=clientValue('email',input);
+   if(!mail)return '';
+   const [user,domain]=mail.split('@'),primary=user.split('+')[0]||user;
+   return ['gmail.com','googlemail.com'].includes(domain)?primary.replaceAll('.','')+'@gmail.com':primary+'@'+domain;
  }
- // Sólo distribuir el crédito disponible sobre la primera cuota. Un cobro
- // puede aparecer de nuevo en el historial, pero su aplicación es única.
+ function couponPhone(input){
+   const digits=String(input??'').replace(/\D/g,'');
+   const local=digits.replace(/^0054(?=9?\d{10}$)/,'54').replace(/^549(?=\d{10}$)|^54(?=\d{10}$)|^0(?=\d{10}$)/,'');
+   if(/^0?[1-9]\d{1,3}15\d{6,8}$/.test(local)&&/^0?\d{12}$/.test(local)){
+     const domestic=local.replace(/^0/,'');
+     return domestic.replace(/^(\d{2,4}?)15(?=\d{6,8}$)/,'$1');
+   }
+   return local;
+ }
+ const couponDay=at=>new Date(at-10800000).toISOString().slice(0,10);
+ // Vigencia inclusiva de dos meses calendario. Si no existe el día, vence
+ // el último día de ese mes. La descarga de un PDF nunca altera la emisión.
+ function couponTerm(at){
+   if(!Number.isSafeInteger(at)||at<=0)throw Error('Revisá la fecha del cupón.');
+   const issued=couponDay(at),month=shift(issued,2);
+   const expires=month+'-'+pad(Math.min(Number(issued.slice(8)),Number(plus(shift(month,1)+'-01',-1).slice(8))));
+   return {issued,expires};
+ }
+ function couponBalance(amount,use){
+   const spent=use?.cents??0;
+   if(!Number.isSafeInteger(amount)||amount<1||!Number.isSafeInteger(spent)||spent<0||spent>amount)
+     throw Error('Revisá los importes en el historial.');
+   return amount-spent;
+ }
+ // Total del titular, sin repetir la consulta propia aunque haya varios enlaces.
+ // Un cliente previo puede generar cupones sin tener crédito por consulta.
+ function couponSummary(rows,used,source,booking){
+   const refId='ref/'+booking,items=new Map(rows.filter(r=>r.active!==false&&!r.expired).map(r=>[r.id,r]));
+   const current=items.get(refId);
+   if(!current||current.source!==source)throw Error('El pago cambió o el cupón venció. Actualizá el historial.');
+   const original=current.cents;
+   let own=0,cents=0,others=0,applied=0,ownCount=0,firstExpiry=current.expires;
+   const nets=new Map();
+   for(const [id,item] of items){
+     if(!/^(own|ref)\/[a-f0-9]{32}$/.test(id)||!item.source||nets.has(item.source)&&nets.get(item.source)!==item.cents)
+       throw Error('Revisá los importes en el historial.');
+     nets.set(item.source,item.cents);
+     const left=couponBalance(item.cents,used?.[id]);
+     applied+=item.cents-left;
+     if(left&&item.expires&&(!firstExpiry||item.expires<firstExpiry))firstExpiry=item.expires;
+     if(id.startsWith('own/')){
+       if(++ownCount>1||id!=='own/'+item.source)throw Error('Revisá el historial de consultas.');
+       own=left;
+     }else if(id===refId)cents=left;
+     else others+=left;
+   }
+   if(!cents)throw Error('El beneficio ya fue utilizado. Actualizá el historial.');
+   const total=own+cents+others;
+   const amount=pesosEnLetras(total)+' ('+money(total)+')';
+   return {cents,original,own,others,total,amount,applied,issued:current.issued,expires:current.expires,firstExpiry};
+ }
+ // Compatibilidad con el primer formato del libro que sólo guardaba la cuota inicial.
+ function turnAllocations(plan){
+   if(!plan)return {};
+   return {...(plan.turnCredit?{[plan.start]:plan.turnCredit}:{}),...plan.turnCredits};
+ }
+ function turnCreditAt(plan,month){
+   return plan?.turnCredits?.[month]??(plan?.start===month?plan?.turnCredit:undefined);
+ }
+ function turnUsage(contacts,stored){
+   const uses={...stored},log=new Map();
+   for(const c of contacts)for(const p of c.plans||[]){
+     for(const [month,credit] of Object.entries(turnAllocations(p)))for(const item of credit.selected||[]){
+       if(!/^(own|ref)\/[a-f0-9]{32}$/.test(item.id)||!Number.isSafeInteger(item.cents)||item.cents<1)continue;
+       if(!log.has(item.id))log.set(item.id,[]);
+       log.get(item.id).push({cents:item.cents,contact:c.id,plan:p.id,month,at:item.at});
+     }
+   }
+   // No liberar un saldo porque se haya archivado o eliminado un plan.
+   for(const [id,list] of log){
+     const cents=list.reduce((s,u)=>s+u.cents,0),last=list.sort((a,b)=>a.at-b.at||a.month.localeCompare(b.month)).at(-1);
+     const prior=uses[id];
+     if(!prior||prior.cents<cents||prior.cents===cents&&!prior.log?.length)
+       uses[id]={...last,cents,log:list};
+   }
+   return uses;
+ }
+ // Un solo beneficio por confirmación del operador. La selección contiene
+ // únicamente cuotas pendientes en pesos, con el saldo real después de otros usos.
+ function planCoupon(benefit,prior,slots,carry){
+   if(!/^(own|ref)\/[a-f0-9]{32}$/.test(benefit?.id)||benefit.active===false||benefit.expired)
+     throw Error('Este beneficio no está disponible.');
+   const available=couponBalance(benefit.cents,prior);
+   let left=available,previous='';
+   const entries=[];
+   for(const slot of slots){
+     if(!left||!carry&&entries.length)break;
+     if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(slot.month)||slot.month<=previous||!Number.isSafeInteger(slot.cents)||slot.cents<1)
+       throw Error('Revisá las cuotas seleccionadas.');
+     const cents=Math.min(left,slot.cents);
+     entries.push({month:slot.month,before:slot.cents,cents,due:slot.cents-cents});
+     left-=cents;previous=slot.month;
+   }
+   if(!entries.length)throw Error('No hay saldo para aplicar a esta cuota.');
+   return {available,cents:available-left,remaining:left,entries};
+ }
+ function applyCoupon(plan,contact,uses,benefit,selection,at,date){
+   const id=benefit.id,prior=uses?.[id];
+   if(prior&&prior.contact!==contact||selection.available!==couponBalance(benefit.cents,prior)||
+     selection.cents<=0||selection.cents>selection.available)throw Error('El saldo cambió. Revisá el historial.');
+   const turnCredits=turnAllocations(plan),paid={...plan.paid};
+   const log=prior?.log?.slice()||(prior?[{cents:prior.cents,at:prior.at,plan:prior.plan,contact:prior.contact,month:prior.month}]:[]);
+   let sum=0;
+   for(const {month,cents,due} of selection.entries){
+     if(paid[month]||!Number.isSafeInteger(cents)||cents<=0||!Number.isSafeInteger(due)||due<0)throw Error('Revisá la cuota.');
+     const prev=turnCredits[month]||{cents:0,own:0,referred:0,selected:[]};
+     const type=id.startsWith('own/')?'own':'referred';
+     turnCredits[month]={...prev,cents:prev.cents+cents,[type]:prev[type]+cents,selected:[...prev.selected,{id,cents,at}]};
+     if(!due)paid[month]={ars:0,uma:0,coveredByTurn:true,recordedOn:date};
+     log.push({cents,contact,plan:plan.id,month,at});sum+=cents;
+   }
+   if(sum!==selection.cents)throw Error('El importe aplicado cambió.');
+   const updated={...plan,paid,turnCredits};
+   delete updated.turnCredit;
+   return {updated,turnUses:{...uses,[id]:{...log.at(-1),cents:(prior?.cents||0)+sum,log}}};
+ }
+ // Distribución resumida para las versiones anteriores del Gestor y reportes.
  function firstInstallment(rows,used,limit){
    if(!Number.isSafeInteger(limit)||limit<0||!Array.isArray(rows))throw Error('Revisá el importe de la primera cuota.');
    const selected=[],seen=new Set();
    let own=0,referred=0,remaining=limit,excess=0;
    for(const row of [...rows].sort((a,b)=>a.id.slice(0,3).localeCompare(b.id.slice(0,3))||a.paidAt-b.paidAt||a.id.localeCompare(b.id))){
      if(!/^(own|ref)\/[a-f0-9]{32}$/.test(row.id)||!Number.isSafeInteger(row.cents)||row.cents<1)throw Error('No se pudo verificar el pago.');
-     if(used?.[row.id]||seen.has(row.id))continue;
+     if(row.active===false||row.expired||seen.has(row.id))continue;
      seen.add(row.id);
-     const cents=Math.min(remaining,row.cents);
-     excess+=row.cents-cents;
+     const balance=couponBalance(row.cents,used?.[row.id]);
+     const cents=Math.min(remaining,balance);
+     excess+=balance-cents;
      if(!cents)continue;
      remaining-=cents;
      if(row.id.startsWith('own/'))own+=cents;else referred+=cents;
@@ -392,6 +493,6 @@ const CyATurneraModelo=(()=>{
      day:b.day,start:b.start,end:b.end,guest:b.person.email};
  }
  return {confirmedChange,amounts,areas,names,months,pad,plus,week,shift,fullMonth,longDay,monthDays,time,minutes,money,price,fee,now,restore,preferences,agendaRows,defaults,makeBooking,intervals,nearby,slots,first,invitation,
-   feeGroups,branches,parentFor,feeScopes,validFees,feeSource,netFor,publicFormat,validReferral,discounted,linkFee,clientIdentity,clientPerson,clientValue,clientKey,clientFields,clientIndex,clientDirectory,defaultClients,validClients,clientFee,clientFormats,memberFormat,firstInstallment,pesosEnLetras,couponSummary};
+   feeGroups,branches,parentFor,feeScopes,validFees,feeSource,netFor,publicFormat,validReferral,discounted,linkFee,clientIdentity,clientPerson,clientValue,clientKey,clientFields,clientIndex,clientDirectory,defaultClients,validClients,clientFee,clientFormats,memberFormat,firstInstallment,pesosEnLetras,couponSummary,couponMailbox,couponPhone,couponDay,couponTerm,couponBalance,turnAllocations,turnCreditAt,turnUsage,planCoupon,applyCoupon};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=CyATurneraModelo;
