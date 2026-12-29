@@ -5337,6 +5337,7 @@ SOFTWARE.
     <g id="i-book"><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></g>
     <g id="i-archive"><rect width="20" height="5" x="2" y="3" rx="1" /><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /><path d="M10 12h4" /></g>
     <g id="i-chart"><path d="M16 7h6v6" /><path d="m22 7-8.5 8.5-5-5L2 17" /></g>
+    <g id="i-globe"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></g>
     <g id="i-clock"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></g>
     <g id="i-file"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></g>
     <g id="i-table"><path d="M3 9h18" /><path d="M9 3v18" /><rect x="3" y="3" width="18" height="18" rx="2" /></g>
@@ -5831,7 +5832,7 @@ SOFTWARE.
         "Notificaciones": [["notifications","bell","Avisos de agenda y turnera"]]
       }],
       links: ["Enlaces","link","links",{
-        "Sitio del estudio": [["links","link","Todos los enlaces"]],
+        "Sitio del estudio": [["links","link","Todos los enlaces"],["links-console","chart","Search Console"]],
         "Publicaciones": linkSections.filter(s=>s.prefix&&!s.guide).map(s=>[s.page,s.glyph,s.title]),
         "Guías jurídicas": linkSections.filter(s=>s.guide).map(s=>[s.page,s.glyph,s.title]),
         "Artículos por área": linkSections.filter(s=>!s.prefix).map(s=>[s.page,"link",s.title])
@@ -5956,7 +5957,7 @@ SOFTWARE.
       return route;
     }
     function startViews(){
-      const route=readView(history.state)||{index:0,page:location.hash==="#enlaces"?"links":location.hash==="#facturacion"?"billing":location.hash==="#correo"?"correo":"home"};
+      const route=readView(history.state)||{index:0,page:location.hash==="#search-console"?"links-console":location.hash==="#enlaces"?"links":location.hash==="#facturacion"?"billing":location.hash==="#correo"?"correo":"home"};
       viewIndex=route.index;
       history.scrollRestoration="manual";
       history.replaceState({cyaView:route},"");
@@ -6030,7 +6031,7 @@ SOFTWARE.
       session:["./correo.css?v=co5","./honorarios.js?v=hc16","./borradores.js?v=br1r1","./vendor/purify-3.5.2.min.js","./correo-modelo.js?v=co4","./correo.js?v=co6"],
       calculator:["./calculadora.css?v=hc16","./honorarios-pdf.js?v=hc17r1","./calculadora.js?v=hc17r1"],
       billing:["./facturacion.css?v=arcf1","./arca-pdf.js?v=arcf1","./arca.js?v=arcf1","./facturacion.js?v=arcf1"],
-      links:["./links.css?v=ln2r1","./links.js?v=ln2"],
+      links:["./links.css?v=ln3","./links.js?v=ln3"],
       turnera:["./turnera.js?v=tu41"]
     };
     const loaded=new Map();
@@ -6068,7 +6069,11 @@ SOFTWARE.
         }else if(key==="links"){
           siteLinks??=window.CyAEnlaces.mount(host,{
             canvas,create,button,icon,notify:showToast,navigate:setView,linkSections,laborSites,studySites,
-            back:()=>viewMemory.get(viewIndex-1)?.links?.page==="links"?history.back():setView("links")
+            back:()=>{
+              const last=viewMemory.get(viewIndex-1)?.links?.page;
+              if(last==="links"||(state.view==="links-console"&&last))history.back();
+              else setView("links");
+            }
           });
           siteLinks.show(page,saved?.links);
         }else if(key==="calculator")openFeeCalculator();
@@ -6402,7 +6407,7 @@ SOFTWARE.
       state.kind=kind;
       const [title,,,groups]=modules[key];
       setNavigation(page,key,groups);
-      el("page-title").textContent=financeTitles[page]||title;
+      el("page-title").textContent=page==="links-console"?"Search Console":financeTitles[page]||title;
       displayFinance(page);
       inicio?.view(page==="home"&&state.ready);
       if(was==="turnera"&&key!=="turnera"){pendingTurn=null;turnera?.hide()}
@@ -10817,6 +10822,7 @@ SOFTWARE.
         notifications:"avisos alertas campana audiencias mediaciones vencimientos sin leer",
         current:"directorio fichas personas causas",collections:"cobros cuotas pagos honorarios",
         calendar:"agenda citas eventos",budgets:"honorarios cotización",calculator:"honorarios ley 27423 27 423 escala alimentos sucesiones UMA regulación arancel acuerdos mediación extrajudicial homologación pretensión",links:"links sitio web publicaciones artículos códigos consultas WhatsApp",
+        "links-console":"google search console rendimiento sitemaps propiedades dominio medición SEO",
         month:"registros ingresos egresos",past:"inactivos",filed:"archivados",today:"agenda hoy"
       };
       const quick=["current","collections","calendar","budgets","calculator","month","links"];
