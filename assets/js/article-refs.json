@@ -7518,5 +7518,209 @@
  "FALLO-050": [
   "/fallos/obra-social-demora-medicacion-esclerosis-multiple/",
   "Mi obra social me deriva a otro especialista y sigo sin la medicación"
+ ],
+ "DETALLE-000": [
+  "/detalle/",
+  "Un detalle cambia todo · Portada"
+ ],
+ "DETALLE-001": [
+  "/detalle/acuerdo-seguro-arreglo-auto-reclamo-lesiones/",
+  "El seguro me paga el arreglo del auto, pero sigo en rehabilitación"
+ ],
+ "DETALLE-002": [
+  "/detalle/oferta-seguro-danos-ocultos-taller/",
+  "Acepté el presupuesto del seguro y al desarmar el auto apareció otro daño"
+ ],
+ "DETALLE-003": [
+  "/detalle/reclamo-choque-auto-inmovilizado-ingresos/",
+  "Uso el auto para trabajar y el seguro solo me ofrece el arreglo"
+ ],
+ "DETALLE-004": [
+  "/detalle/seguro-auto-sustituto-reintegro-alquiler/",
+  "Me prometieron un auto de reemplazo y ahora me piden la factura"
+ ],
+ "DETALLE-005": [
+  "/detalle/denuncia-siniestro-aceptacion-cobertura/",
+  "Me dieron número de siniestro. ¿Ya aceptaron cubrir el choque?"
+ ],
+ "DETALLE-006": [
+  "/detalle/franquicia-seguro-monto-fijo-porcentaje/",
+  "Me cambiaron el monto de la franquicia después del choque"
+ ],
+ "DETALLE-007": [
+  "/detalle/cuota-alimentaria-porcentaje-sueldo-descuentos/",
+  "Acordamos el 25 % del sueldo. ¿Por qué este mes recibí menos?"
+ ],
+ "DETALLE-008": [
+  "/detalle/cuota-alimentaria-colegio-incluido-aparte/",
+  "Mi ex descontó el colegio de la cuota alimentaria"
+ ],
+ "DETALLE-009": [
+  "/detalle/gastos-extraordinarios-hijos-ortodoncia-autorizacion/",
+  "Pagué los brackets de mi hija. ¿Mi ex tiene que cubrir la mitad?"
+ ],
+ "DETALLE-010": [
+  "/detalle/cuidado-compartido-cuota-gastos-fijos-hijos/",
+  "Mi hijo pasa una semana en cada casa. ¿Cómo repartimos los gastos?"
+ ],
+ "DETALLE-011": [
+  "/detalle/regimen-comunicacion-hijos-feriados-fin-semana/",
+  "Mi ex dice que el fin de semana con los chicos incluye el feriado"
+ ],
+ "DETALLE-012": [
+  "/detalle/permiso-viaje-hijo-exterior-mudanza/",
+  "Firmé el permiso para que mi hijo viaje. Ahora dicen que se queda a vivir afuera"
+ ],
+ "DETALLE-013": [
+  "/detalle/mudanza-hijos-dentro-pais-cambio-escuela/",
+  "Acepté el cambio de escuela de mi hija. ¿Eso incluye mudarse a otra ciudad?"
+ ],
+ "DETALLE-014": [
+  "/detalle/casa-divorcio-uso-vivienda-adjudicacion/",
+  "El convenio dice que me quedo en la casa. ¿También pasa a ser mía?"
+ ],
+ "DETALLE-015": [
+  "/detalle/compensacion-economica-divorcio-reparto-bienes/",
+  "Mi ex me ofrece pagar una suma por el auto. ¿Incluye la compensación económica?"
+ ],
+ "DETALLE-016": [
+  "/detalle/fin-convivencia-fecha-separacion-compensacion/",
+  "Mi ex se fue de casa meses antes de separarnos. ¿Desde cuándo cuenta el plazo?"
+ ],
+ "DETALLE-017": [
+  "/detalle/firma-recibo-liquidacion-final-nada-mas-reclamar/",
+  "Ya firmé la liquidación final y decía que no tenía más nada que reclamar"
+ ],
+ "DETALLE-018": [
+  "/detalle/me-piden-renunciar-para-cobrar-acuerdo/",
+  "Me piden que renuncie primero y después me pagan el acuerdo"
+ ],
+ "DETALLE-019": [
+  "/detalle/intimacion-reintegro-despido-abandono/",
+  "Me llegó una carta por abandono de trabajo. ¿Ya me despidieron?"
+ ],
+ "DETALLE-020": [
+  "/detalle/certificado-medico-constancia-atencion-reposo-laboral/",
+  "Fui a la guardia y me descontaron el día aunque presenté un certificado"
+ ],
+ "DETALLE-021": [
+  "/detalle/cambio-turno-trabajo-provisorio-definitivo/",
+  "Acepté cubrir un turno de noche y ahora me lo dejan fijo"
+ ],
+ "DETALLE-022": [
+  "/detalle/reemplazo-encargado-diferencia-categoria-sueldo/",
+  "Reemplacé al encargado y sigo haciendo su trabajo con mi sueldo anterior"
+ ],
+ "DETALLE-023": [
+  "/detalle/vacaciones-solicitud-fechas-aprobadas/",
+  "Pedí vacaciones, compré los pasajes y ahora dicen que no estaban aprobadas"
+ ],
+ "DETALLE-024": [
+  "/detalle/despido-causa-carta-motivo-distinto/",
+  "En la carta de despido dicen una cosa y ahora me acusan de otra"
+ ],
+ "DETALLE-025": [
+  "/detalle/reserva-inmueble-credito-hipotecario-rechazado/",
+  "El banco no me dio el crédito. ¿Pierdo la reserva del departamento?"
+ ],
+ "DETALLE-026": [
+  "/detalle/sena-compra-inmueble-arrepentimiento-devolucion-doble/",
+  "El vendedor se arrepintió. ¿Me tiene que devolver el doble de la seña?"
+ ],
+ "DETALLE-027": [
+  "/detalle/entrega-llaves-alquiler-deuda-pendiente/",
+  "Entregué las llaves y me siguen reclamando alquiler y expensas"
+ ],
+ "DETALLE-028": [
+  "/detalle/inquilino-expensas-ascensor-obra/",
+  "Soy inquilino y me cobran el cambio del ascensor como expensa ordinaria"
+ ],
+ "DETALLE-029": [
+  "/detalle/deposito-alquiler-humedad-pintura-inventario/",
+  "Quieren descontarme la pintura del depósito y la humedad ya estaba"
+ ],
+ "DETALLE-030": [
+  "/detalle/garante-alquiler-firma-prorroga-renovacion/",
+  "Fui garante hace dos años. ¿También respondo por la renovación?"
+ ],
+ "DETALLE-031": [
+  "/detalle/rescindir-alquiler-aviso-fecha-salida/",
+  "Le avisé al dueño que me iba. ¿Desde cuándo calcula la rescisión?"
+ ],
+ "DETALLE-032": [
+  "/detalle/cesion-derechos-hereditarios-solo-casa/",
+  "Quiero ceder mi parte de la casa. ¿Por qué la escritura habla de toda la herencia?"
+ ],
+ "DETALLE-033": [
+  "/detalle/uso-casa-heredada-adjudicacion-definitiva/",
+  "Mis hermanos firmaron que la casa era para mí. ¿Por qué sigue en la sucesión?"
+ ],
+ "DETALLE-034": [
+  "/detalle/hermano-vive-casa-heredada-pedido-canon/",
+  "Mi hermano vive solo en la casa heredada. ¿Desde cuándo puedo pedirle un pago?"
+ ],
+ "DETALLE-035": [
+  "/detalle/alquiler-herencia-administrador-rendicion-cuentas/",
+  "Mi hermana cobra los alquileres de la herencia y solo informa un saldo"
+ ],
+ "DETALLE-036": [
+  "/detalle/renunciar-herencia-pagar-gastos-vender-auto/",
+  "Pagué gastos de mi papá. ¿Todavía puedo renunciar a la herencia?"
+ ],
+ "DETALLE-037": [
+  "/detalle/testamento-casa-manuscrito-impreso-firma/",
+  "Encontré una hoja firmada por mi mamá que dice para quién es la casa"
+ ],
+ "DETALLE-038": [
+  "/detalle/taller-reparacion-adicional-sin-presupuesto/",
+  "Dejé el auto para un arreglo y el taller cambió piezas sin avisarme"
+ ],
+ "DETALLE-039": [
+  "/detalle/garantia-celular-misma-falla-servicio-tecnico/",
+  "El celular volvió del servicio técnico y se apaga igual que antes"
+ ],
+ "DETALLE-040": [
+  "/detalle/desconocer-consumo-tarjeta-bloqueo-resumen/",
+  "Bloqueé la tarjeta y la compra que desconozco sigue en el resumen"
+ ],
+ "DETALLE-041": [
+  "/detalle/financiacion-compra-cuotas-costo-financiero-total/",
+  "Me ofrecieron doce cuotas y la primera vino más cara"
+ ],
+ "DETALLE-042": [
+  "/detalle/compra-online-fecha-despacho-entrega-mueble/",
+  "Compré un sillón online con entrega en diez días y todavía no llegó"
+ ],
+ "DETALLE-043": [
+  "/detalle/compra-online-medida-estandar-arrepentimiento/",
+  "Quise devolver una mesa comprada por internet y me dicen que es a medida"
+ ],
+ "DETALLE-044": [
+  "/detalle/pago-deuda-recibo-cancelacion-total-saldo/",
+  "Pagué lo que me pidió el estudio de cobranzas y ahora me siguen cobrando"
+ ],
+ "DETALLE-045": [
+  "/detalle/prepaga-autorizacion-cirugia-honorarios-equipo/",
+  "La prepaga autorizó la cirugía y el médico me pide honorarios aparte"
+ ],
+ "DETALLE-046": [
+  "/detalle/reintegro-prepaga-porcentaje-tope-arancel/",
+  "La prepaga dice que cubre el 80 % y me devolvió mucho menos"
+ ],
+ "DETALLE-047": [
+  "/detalle/prepaga-autorizacion-sesiones-tratamiento-continuidad/",
+  "Me autorizaron diez sesiones y el tratamiento de mi hijo sigue"
+ ],
+ "DETALLE-048": [
+  "/detalle/prepaga-carencia-prestacion-plan-adicional/",
+  "Me afilié a la prepaga y ahora me piden esperar seis meses"
+ ],
+ "DETALLE-049": [
+  "/detalle/perdi-trabajo-continuar-prepaga-plan-corporativo/",
+  "Dejé la empresa. ¿Puedo seguir con la prepaga sin perder la antigüedad?"
+ ],
+ "DETALLE-050": [
+  "/detalle/pedi-historia-clinica-entregaron-epicrisis/",
+  "Pedí mi historia clínica y solo me dieron el resumen de alta"
  ]
 }

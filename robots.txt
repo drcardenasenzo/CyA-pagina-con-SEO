@@ -9,3 +9,4 @@ Sitemap: https://www.cardenasyasociados.com.ar/noticias/sitemap.xml
 Sitemap: https://www.cardenasyasociados.com.ar/alertas/sitemap.xml
 Sitemap: https://www.cardenasyasociados.com.ar/que-sigue/sitemap.xml
 Sitemap: https://www.cardenasyasociados.com.ar/fallos/sitemap.xml
+Sitemap: https://www.cardenasyasociados.com.ar/detalle/sitemap.xml
