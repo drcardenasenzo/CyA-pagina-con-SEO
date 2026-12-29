@@ -29,32 +29,41 @@
     const data=JSON.parse(text.replace(/^\s*window\.HISTORIAS\s*=\s*/,"").replace(/;\s*$/,""));
     return data.map(({slug,title,category,id})=>({
       id:"historias",path:"/historias/"+slug+"/",title:title.replace(/<\/?em>/g,""),
-      topic:category,code:"Historias-"+String(id).padStart(3,"0")
+      topic:category,code:"HISTORIAS-"+String(id).padStart(3,"0")
     }));
   }
-  function news(text){
+  // Los índices numéricos de Noticias y de las guías comparten el formato.
+  function numbered(text,{id,prefix}){
     return JSON.parse(text).map(([number,path,title,topic,subject])=>({
-      id:"noticias",path,title,topic,subject,code:"NOTICIAS-"+number
-    })).reverse();
+      id,path,title,topic,subject,code:prefix+"-"+String(number).padStart(3,"0")
+    })).filter(row=>/^[A-Z]+-\d{3,5}$/.test(row.code)&&!row.code.endsWith("-000"));
   }
   function references(text){
     return Object.entries(JSON.parse(text)).flatMap(([code,value])=>{
-      if(!Array.isArray(value))return [];
+      if(!Array.isArray(value)||!/^[A-Z]+-\d{3,5}$/.test(code))return [];
       const [path,title]=value;
       if(typeof path!=="string"||typeof title!=="string")return [];
-      if(!/^\/(?:tramites|articulos|en\/articles|[a-z0-9-]+\/articulos)\/[a-z0-9-]+\/$/.test(path))return [];
       return [{code,path,title}];
     });
   }
   function catalog(data,sections,laborSites){
-    const items=new Map();
+    const items=new Map(),codes=new Map();
     function add({id,path,title,topic="",code="",subject=""}){
       if(!title||typeof title!=="string"||typeof path!=="string"||!/^\/(?:[a-z0-9-]+\/)+$/.test(path))return;
-      if(["noticias","historias"].includes(id)&&(!path.startsWith("/"+id+"/")||path.split("/").length!==4))return;
-      const area=id==="compartido"?"Familia y Sucesiones":sections.get(id)?.title||"Artículos";
-      const article=!["noticias","historias","tramites"].includes(id);
+      const section=sections.get(id);
+      const cover=section?.path===path;
+      if(section?.prefix){
+        if(!path.startsWith(section.path)||!code.startsWith(section.prefix+"-")||!/^[A-Z]+-\d{3,5}$/.test(code))return;
+        if(cover?code!==section.prefix+"-000":path.split("/").length!==4||code.endsWith("-000"))return;
+      }else if(!/^\/(?:articulos|en\/articles|[a-z0-9-]+\/articulos)\/[a-z0-9-]+\/$/.test(path))return;
+      // El registro de referencias tiene prioridad si dos índices se actualizan a destiempo.
+      if(code&&codes.has(code)&&codes.get(code).path!==path)return;
+      if(items.has(path)&&items.get(path).code!==code)return;
+      const area=id==="compartido"?"Familia y Sucesiones":section?.title||"Artículos";
       const keywords=fold([title,path,area,topic,subject,code,code.replace("-","")].join(" "));
-      items.set(path,{id,path,title,topic,code,area,keywords,article});
+      const row={id,path,title,topic,code,area,keywords,cover,article:!section?.prefix};
+      items.set(path,row);
+      if(code)codes.set(code,row);
     }
     for(const ref of data.refs||[]){
       const base=ref.path.split("/")[1];
@@ -66,10 +75,45 @@
     for(const [path,card] of data.family||[]){
       if(!items.has(path))add({path,...card});
     }
-    const articles=[...items.values()].sort((a,b)=>compare(a.title,b.title));
+    for(const section of sections.values()){
+      if(!section.guide)continue;
+      for(const row of data[section.id]||[])add(row);
+    }
+    // La portada y las categorías de Noticias envían la misma referencia.
+    if(data.news)add({id:"noticias",path:"/noticias/",title:"Portada o categoría de Noticias",code:"NOTICIAS-000"});
+    const byNumber=new Intl.Collator("es",{numeric:true}).compare;
+    const rows=[...items.values()].filter(row=>!row.cover).sort((a,b)=>{
+      const ag=sections.get(a.id)?.guide,bg=sections.get(b.id)?.guide;
+      if(ag&&bg)return byNumber(a.code,b.code);
+      if(ag||bg)return ag?1:-1;
+      return compare(a.title,b.title);
+    });
     items.clear();
     for(const row of [...(data.news||[]),...(data.stories||[])])add(row);
-    return [...items.values(),...articles];
+    return {rows:[...items.values(),...rows],codes};
+  }
+
+  // Sólo los prefijos editoriales identifican un origen. Un teléfono, un importe,
+  // el identificador de un anuncio y la hora del chat no son números de artículo.
+  function extract(text,prefixes){
+    const clean=text.normalize("NFKC").toUpperCase()
+      .replace(/[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g,"")
+      .replace(/[‐‑‒–—−]/g,"-")
+      .replace(/\*([A-Z]+)[ \t]+(\d{1,3})\*/g,"*$1-$2*")
+      .replace(/\b(?:GCLID|GBRAID|WBRAID)[\s:=]+[^;\s]+|https?:\/\/\S+|(?:^|\s)\S+@\S+/gi," ");
+    const single=/^([A-Z]+)(?:\s*-\s*|\s*)(\d{1,5})$/.exec(clean.trim().replace(/^[*_~]+|[*_~]+$/g,"").trim());
+    const matches=single?[single]:clean.matchAll(/\b([A-Z]+)(?:\s*-\s*|(?=\d{3,5}\b))(\d{1,5})\b/g);
+    const found=new Set();
+    let lastEnd=0,paired=false;
+    for(const match of matches){
+      const prefix=match[1]==="HISTORIA"?"HISTORIAS":match[1]==="NOTICIA"?"NOTICIAS":match[1];
+      if(!prefixes.has(prefix))continue;
+      const code=prefix+"-"+match[2].padStart(3,"0");
+      if(found.size===1&&!found.has(code))paired=/^[*\s]*\/[*\s]*$/.test(clean.slice(lastEnd,match.index));
+      found.add(code);
+      lastEnd=match.index+match[0].length;
+    }
+    return {refs:[...found],pair:paired&&found.size===2};
   }
 
   function belongs(row,id){
@@ -80,14 +124,19 @@
 
   function mount(host,{canvas,create,button,icon,notify,navigate,back,linkSections,laborSites,studySites}){
     const sections=new Map(linkSections.map(section=>[section.id,section]));
+    const guides=linkSections.filter(s=>s.guide);
     const sources=[
       ["refs","artículos y trámites","/assets/js/article-refs.json",references],
       ["family","Familia y Sucesiones","/articulos/",familyCards],
-      ["news","Noticias","/noticias/assets/indice.json",news],
-      ["stories","Historias","/historias/assets/catalogo.js",stories]
+      ["news","Noticias","/noticias/assets/indice.json",text=>numbered(text,sections.get("noticias")).reverse()],
+      ["stories","Historias","/historias/assets/catalogo.js",stories],
+      ...guides.map(s=>[s.id,s.title,s.path+"assets/indice.json",text=>numbered(text,s)])
     ];
     const data={},sourceText=new Map();
-    let rows=[],section,filter="",updating=false,lastCheck=0,focusPage;
+    const prefixes=new Set(linkSections.map(s=>s.prefix).filter(Boolean));
+    // Reconocer también los mensajes que se pegan antes de que llegue el índice.
+    for(const name of "FAM SALUD ARCA TRAB CONC CONS PATR PENAL PREV ART TRANS EN LAB".split(" "))prefixes.add(name);
+    let rows=[],codes=new Map(),section,filter="",updating=false,lastCheck=0,focusPage;
     const toolbar=create("div","links-toolbar");
     const previous=button("Volver a Enlaces","back",back,"icon");
     previous.append(create("span","","Enlaces"));
@@ -95,14 +144,26 @@
     search.type="search";
     search.autocomplete="off";
     search.spellcheck=false;
+    search.setAttribute("autocorrect","off");
+    search.setAttribute("enterkeyhint","search");
+    search.setAttribute("aria-describedby","links-hint");
+    search.setAttribute("aria-controls","links-body");
+    const hint=create("p","links-hint","Podés pegar el mensaje completo de WhatsApp. Se procesa en este dispositivo.");
+    hint.id="links-hint";
+    const paste=button("Pegar mensaje de WhatsApp","paste",pasteMessage,"icon");
+    paste.classList.add("links-paste");
+    paste.append(create("span","","Pegar"));
+    const reset=button("Limpiar búsqueda","clear",clearSearch,"icon");
+    reset.classList.add("links-reset");
     field.innerHTML=icon("search");
-    field.append(search);
+    field.append(search,reset,paste);
     const reload=button("Actualizar enlaces","refresh",()=>refresh(true),"icon");
     const status=create("div","links-status");
     status.setAttribute("role","status");
     const body=create("div","links-body");
+    body.id="links-body";
     toolbar.append(previous,field,reload);
-    host.replaceChildren(toolbar,status,body);
+    host.replaceChildren(toolbar,hint,status,body);
 
     async function refresh(manual=false){
       if(updating)return;
@@ -136,9 +197,10 @@
       host.removeAttribute("aria-busy");
       status.textContent=failures.length?"No se pudo actualizar "+failures.join(", ")+". Se muestran los enlaces disponibles.":"";
       if(changed){
-        rows=catalog(data,sections,laborSites);
+        ({rows,codes}=catalog(data,sections,laborSites));
+        for(const code of codes.keys())prefixes.add(code.split("-")[0]);
         paint();
-      }else if(!rows.length)paint();
+      }else if(!rows.length||search.value)paint();
       if(manual&&!failures.length&&!host.hidden)notify("Enlaces actualizados.","success");
     }
 
@@ -180,7 +242,7 @@
     function publicLink(title,path,compact=false,label=title){
       const pair=create("div","links-public");
       const a=anchor(compact?"":label,path);
-      a.setAttribute("aria-label","Abrir "+title+" en otra pestaña");
+      a.setAttribute("aria-label",(label===title?"Abrir":label)+" "+title+" en otra pestaña");
       a.title="Abrir "+title;
       a.insertAdjacentHTML("beforeend",icon("external"));
       pair.append(a,copy(title,path));
@@ -203,14 +265,19 @@
     }
     function directory(fragment,terms){
       const matching=linkSections.filter(item=>{
-        const name=fold([item.title,item.path,item.id==="laboral"?"trabajadores empleadores":""].join(" "));
+        const name=fold([item.title,item.path,item.prefix,item.id==="laboral"?"trabajadores empleadores":""].join(" "));
         return terms.every(term=>name.includes(term));
       });
-      for(const featured of [true,false]){
-        const group=matching.filter(item=>!!item.glyph===featured&&item.id!=="articulos");
+      const groups=[
+        ["Publicaciones",matching.filter(item=>item.prefix&&!item.guide)],
+        ["Guías jurídicas",matching.filter(item=>item.guide)],
+        ["Artículos por área",matching.filter(item=>!item.prefix&&item.id!=="articulos")]
+      ];
+      for(const [title,group] of groups){
         if(!group.length)continue;
+        const featured=!!group[0].prefix;
         const grid=create("div",featured?"links-featured":"links-areas");
-        const heading=create("h2","",featured?"Publicaciones":"Artículos por área");
+        const heading=create("h2","",title);
         if(!featured){
           const all=sections.get("articulos");
           const action=create("button","links-all","Ver todos");
@@ -230,9 +297,13 @@
         fragment.append(create("h2","","Sitio del estudio"),shortcuts);
       }
     }
+
     function detail(fragment,items){
       const head=create("div","links-heading");
-      head.append(create("h2","",section.title));
+      const heading=create("h2","",section.title);
+      const cover=codes.get(section.prefix+"-000");
+      if(cover)heading.append(create("small","links-cover",(section.id==="noticias"?"Portada y categorías":"Portada")+" · "+cover.code));
+      head.append(heading);
       if(section.path||section.id==="laboral"){
         const sites=create("div","links-sites");
         if(section.path)sites.append(publicLink(section.title,section.path,false,"Abrir sección"));
@@ -276,46 +347,170 @@
       fragment.append(options);
     }
     const topicFor=row=>section?.id==="articulos"?row.area:row.topic;
+    // Un código completo vale en cualquier sección. El número solo se
+    // interpreta dentro de la lista abierta o muestra todas las coincidencias.
+    function origins(fragment,refs,pair,byNumber){
+      const matches=refs.map(code=>codes.get(code));
+      const identified=matches.filter(Boolean);
+      const unknown=refs.filter(code=>!codes.has(code));
+      const plural=identified.length>1;
+      const heading=create("h2","links-identified",byNumber&&plural?"Coincidencias por número":
+        pair?"Recorrido de la consulta":plural?"Referencias encontradas":identified[0]?.cover?"Sección identificada":"Artículo identificado");
+      const summary=create("p","links-total");
+      summary.setAttribute("role","status");
+      const list=create("div","links-results links-origins");
+      if(identified.length)fragment.append(heading);
+      if(byNumber&&plural){
+        summary.textContent="Ese número se repite. Agregá el prefijo del mensaje para identificar el artículo.";
+      }else if(unknown.length&&!updating){
+        summary.textContent="Sin coincidencia para "+unknown.join(", ")+". Verificá el código o actualizá los enlaces.";
+      }else if(byNumber&&!identified.length&&!updating){
+        summary.textContent=section?"No hay publicaciones con ese número en esta lista. Probá con el código completo.":"No hay publicaciones con ese número.";
+      }else if(identified.length){
+        summary.classList.add("links-sr");
+        summary.textContent=heading.textContent+". "+(plural?identified.length+" resultados.":identified[0].area+". "+identified[0].title);
+      }
+      fragment.append(summary);
+      matches.forEach((item,i)=>{
+        const label=pair?(i===0?"Página de consulta":"Página de entrada"):"";
+        if(!item){
+          if(pair&&!updating)list.append(create("p","links-empty",label+" · "+refs[i]+" sin identificar"));
+          return;
+        }
+        const {title,path,code,area,topic,id,cover}=item;
+        const row=create("div","links-publication links-origin");
+        const a=anchor("",path);
+        if(label)a.append(create("span","links-step",label));
+        const meta=create("span","links-meta");
+        meta.append(create("span","links-code",code),create("span","",[area,topic!==area&&topic].filter(Boolean).join(" · ")));
+        const headline=create("span","links-headline",title);
+        a.append(meta,headline);
+        if(cover&&id==="noticias")a.append(create("small","","Varias páginas comparten este código. El enlace abre la portada."));
+        const action=cover?"Abrir portada":id==="historias"?"Ver historia":id==="noticias"?"Abrir noticia":id==="tramites"?"Ver trámite":"Abrir artículo";
+        const open=create("span","links-action",action);
+        open.insertAdjacentHTML("beforeend",icon("external"));
+        a.append(open);
+        row.append(a,copy(title,path));
+        list.append(row);
+      });
+      if(list.childElementCount)fragment.append(list);
+    }
+    function appendRows(list,matches,batch,start=0){
+      const end=Math.min(start+batch,matches.length);
+      for(let i=start;i<end;i++){
+        const {title,path,area,topic,code}=matches[i];
+        const row=create("div","links-publication");
+        const a=anchor(title,path);
+        const meta=[(!section||section.id==="articulos")&&area,topic!==area&&topic].filter(Boolean);
+        const detail=create("small","links-meta");
+        if(code)detail.append(create("span","links-code",code));
+        if(meta.length)detail.append(create("span","",meta.join(" · ")));
+        if(detail.childElementCount)a.append(detail);
+        row.append(a,copy(title,path));
+        list.append(row);
+      }
+      if(end<matches.length)requestAnimationFrame(()=>{
+        if(list.isConnected&&!host.hidden)appendRows(list,matches,batch,end);
+      });
+    }
+    let messageError="",pendingPaste=0;
     function paint(){
       const text=fold(search.value);
       const terms=text.split(" ").filter(Boolean);
-      const code=text.match(/^([a-z]+) ?(\d{1,5})$/);
-      const prefix=code&&code[1].toUpperCase()+"-";
-      const exact=prefix&&rows.some(row=>row.code.toUpperCase().startsWith(prefix))
-        ?prefix+code[2].padStart(3,"0"):"";
+      const {refs,pair}=extract(search.value,prefixes);
+      const number=/^\d{1,5}$/.test(search.value.trim())?search.value.trim().padStart(3,"0"):"";
       const fragment=document.createDocumentFragment();
-      const items=section?rows.filter(row=>belongs(row,section.id)):rows;
-      if(section)detail(fragment,items);
-      else directory(fragment,terms);
-      if(section||terms.length){
-        const matches=items.filter(row=>(!filter||topicFor(row)===filter)&&
-          (exact?row.code.toUpperCase()===exact:terms.every(term=>row.keywords.includes(term))));
-        const summary=create("p","links-total",matches.length+(matches.length===1?" resultado":" resultados"));
-        summary.setAttribute("role","status");
-        const list=create("div","links-results");
-        for(const {title,path,area,topic,code} of matches){
-          const row=create("div","links-publication");
-          const a=anchor(title,path);
-          const meta=[(!section||section.id==="articulos")&&area,topic!==area&&topic,code].filter(Boolean);
-          if(meta.length)a.append(create("small","",meta.join(" · ")));
-          row.append(a,copy(title,path));
-          list.append(row);
+      reset.hidden=!search.value&&!messageError;
+      hint.hidden=!reset.hidden;
+      if(messageError){
+        const notice=create("p","links-empty",messageError);
+        notice.setAttribute("role","status");
+        fragment.append(notice);
+      }else if(refs.length||number){
+        const found=number?[...codes.values()].filter(row=>row.code.endsWith("-"+number)&&(!section||belongs(row,section.id))).map(row=>row.code):refs;
+        origins(fragment,found,pair,!!number);
+      }else{
+        const items=section?rows.filter(row=>belongs(row,section.id)):rows;
+        if(section)detail(fragment,items);
+        else directory(fragment,terms);
+        if(section||text.length>=2){
+          const matches=items.filter(row=>(!filter||topicFor(row)===filter)&&terms.every(term=>row.keywords.includes(term)));
+          const summary=create("p","links-total",matches.length+(matches.length===1?" resultado":" resultados"));
+          summary.setAttribute("role","status");
+          const list=create("div","links-results");
+          // Mientras se escribe, una búsqueda amplia puede tener miles de
+          // resultados. Priorizar la primera pantalla y abandonar la anterior.
+          appendRows(list,matches,terms.length?80:matches.length);
+          if(matches.length)fragment.append(summary,list);
+          else if((section||!fragment.childElementCount)&&(!updating||rows.length))fragment.append(create("p","links-empty",terms.length?
+            "No hay coincidencias. Probá con otro término.":"No hay publicaciones disponibles."));
         }
-        if(matches.length)fragment.append(summary,list);
-        else if((section||!fragment.childElementCount)&&(!updating||rows.length))fragment.append(create("p","links-empty",terms.length?
-          "No hay coincidencias. Probá con otro término.":"No hay publicaciones disponibles."));
       }
       body.replaceChildren(fragment);
     }
-    search.oninput=()=>{canvas.scrollTop=0;paint()};
+    function update(value,pasted=false){
+      pendingPaste++;
+      messageError="";
+      const {refs,pair}=extract(value,prefixes);
+      const input=value.trim();
+      // Nunca conservar una conversación en la búsqueda, el historial o el almacenamiento.
+      if(refs.length&&(pasted||refs.length>1||!/^[a-z]+\s*-?\s*\d{1,5}$/i.test(input))){
+        value=refs.join(pair?" / ":" · ");
+      }else if(!refs.length&&(pasted||/[\r\n]|¡?hola!|\b(?:GCLID|GBRAID|WBRAID)\b/i.test(value))){
+        const term=fold(input);
+        const title=term&&!/[\r\n]/.test(input)&&input.length<250&&
+          (rows.some(row=>fold(row.title).includes(term))||linkSections.some(item=>fold(item.title).includes(term)));
+        if(!/^\d{1,5}$/.test(input)&&!title){
+          value="";
+          messageError="No encontré un código en el mensaje. Probá con el título o con un código como EC-004.";
+        }
+      }
+      if(search.value!==value)search.value=value;
+      if(pasted&&refs.length&&matchMedia("(pointer:coarse)").matches)search.blur();
+      canvas.scrollTop=0;
+      paint();
+    }
+    function clearSearch(){
+      update("");
+      search.focus({preventScroll:true});
+    }
+    async function pasteMessage(){
+      const request=++pendingPaste;
+      try{
+        const value=await navigator.clipboard.readText();
+        if(request!==pendingPaste||host.hidden)return;
+        update(value,true);
+      }catch{
+        if(request!==pendingPaste||host.hidden)return;
+        search.focus({preventScroll:true});
+        search.select();
+        notify("Pegá el mensaje en el buscador con el menú de tu dispositivo o el teclado.");
+      }
+    }
+    search.onpaste=event=>{
+      if(!event.clipboardData)return;
+      event.preventDefault();
+      update(event.clipboardData.getData("text/plain"),true);
+    };
+    search.oninput=event=>{
+      if(!event.isComposing)update(search.value,event.inputType==="insertFromPaste"||event.inputType==="insertFromDrop");
+    };
+    search.onkeydown=event=>{
+      if(event.isComposing)return;
+      if(event.key==="Escape"&&!reset.hidden){event.preventDefault();clearSearch()}
+      if(event.key==="Enter")search.blur();
+    };
+
     function show(page,saved){
+      pendingPaste++;
+      messageError="";
       section=linkSections.find(x=>x.page===page);
       previous.hidden=!section;
       search.value=saved?.query||"";
       filter=saved?.filter||"";
       focusPage=saved?.focusPage;
-      search.placeholder=section?"Buscar en la lista":"Buscar en todo el sitio";
-      search.setAttribute("aria-label",section?"Buscar en "+section.title:"Buscar en todos los enlaces");
+      search.placeholder="Código o título";
+      search.setAttribute("aria-label",(section?"Buscar en "+section.title:"Buscar en todos los enlaces")+" por código, título o mensaje de WhatsApp");
       if((!section&&!saved)||Date.now()-lastCheck>60000)refresh();
       paint();
       if(section)previous.focus({preventScroll:true});

@@ -5345,6 +5345,7 @@ SOFTWARE.
     <g id="i-bank"><path d="M10 18v-7" /><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" /><path d="M14 18v-7" /><path d="M18 18v-7" /><path d="M3 22h18" /><path d="M6 18v-7" /></g>
     <g id="i-trash"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></g>
     <g id="i-cloud"><path d="m17 15-5.5 5.5L9 18" /><path d="M5.516 16.07A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 3.501 7.327" /></g>
+    <g id="i-paste"><rect x="8" y="2.5" width="8" height="4" rx="1.5"/><path d="M8 4.5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-13a2 2 0 0 0-2-2h-2M8.5 11h7m-7 4h5"/></g>
     <g id="i-copy"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></g>
     <g id="i-clients"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></g>
     <g id="i-phone"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" /></g>
@@ -5762,9 +5763,15 @@ SOFTWARE.
     const clear = (node) => { node.replaceChildren(); };
     // Páginas públicas y rutas internas del directorio. Los artículos se leen al entrar.
     const linkSections = [
-      ["noticias","Noticias","/noticias/","file"],
-      ["historias","Historias","/historias/","book"],
-      ["tramites","Trámites","/tramites/","list"],
+      ["noticias","Noticias","/noticias/","file","NOTICIAS"],
+      ["historias","Historias","/historias/","book","HISTORIAS"],
+      ["tramites","Trámites","/tramites/","list","TRAM"],
+      ["alertas","Alertas legales","/alertas/","bell","ALERTA"],
+      ["que-sigue","¿Qué sigue?","/que-sigue/","clock","SIGUE"],
+      ["fallos","Fallos en la vida real","/fallos/","bank","FALLO"],
+      ["detalle","Un detalle cambia todo","/detalle/","review","DETALLE"],
+      ["quien-se-hace-cargo","¿Quién se hace cargo?","/quien-se-hace-cargo/","clients","CARGO"],
+      ["en-claro","En claro","/en-claro/","book","EC"],
       ["articulos","Todos los artículos"],
       ["familia","Familia","/servicios/derecho-de-familia/"],
       ["laboral","Laboral"],
@@ -5779,7 +5786,10 @@ SOFTWARE.
       ["ejecuciones-fiscales-arca","Ejecuciones fiscales ARCA","/ejecuciones-fiscales-arca/"],
       ["patrimonial","Patrimonial, contratos y desalojos","/patrimonial/"],
       ["en","Casos internacionales (inglés)","/en/"]
-    ].map(([id,title,path,glyph])=>({id,title,path,glyph,page:"links-"+id}));
+    ].map(([id,title,path,glyph,prefix])=>({
+      id,title,path,glyph,prefix,page:"links-"+id,
+      guide:!!prefix&&!["noticias","historias","tramites"].includes(id)
+    }));
     const laborSites=[["Trabajadores","/laboral-trabajadores/"],["Empleadores","/laboral-empleadores/"]];
     const studySites=[["Inicio del estudio","/"],["Servicios","/servicios/"],["Contacto","/contacto/"]];
     // Navegación. Cada sección define sus opciones laterales.
@@ -5819,8 +5829,10 @@ SOFTWARE.
         "Notificaciones": [["notifications","bell","Avisos de agenda y turnera"]]
       }],
       links: ["Enlaces","link","links",{
-        "Sitio del estudio": [["links","link","Todos los enlaces"],
-          ...linkSections.map(({page,glyph,title})=>[page,glyph||"link",title])]
+        "Sitio del estudio": [["links","link","Todos los enlaces"]],
+        "Publicaciones": linkSections.filter(s=>s.prefix&&!s.guide).map(s=>[s.page,s.glyph,s.title]),
+        "Guías jurídicas": linkSections.filter(s=>s.guide).map(s=>[s.page,s.glyph,s.title]),
+        "Artículos por área": linkSections.filter(s=>!s.prefix).map(s=>[s.page,"link",s.title])
       }]
     };
     const financeTitles={home:"Resumen",month:"Movimientos del mes",projection:"Proyección",history:"Historial mensual"};
@@ -5942,7 +5954,7 @@ SOFTWARE.
       return route;
     }
     function startViews(){
-      const route=readView(history.state)||{index:0,page:location.hash==="#facturacion"?"billing":location.hash==="#correo"?"correo":"home"};
+      const route=readView(history.state)||{index:0,page:location.hash==="#enlaces"?"links":location.hash==="#facturacion"?"billing":location.hash==="#correo"?"correo":"home"};
       viewIndex=route.index;
       history.scrollRestoration="manual";
       history.replaceState({cyaView:route},"");
@@ -6016,7 +6028,7 @@ SOFTWARE.
       session:["./correo.css?v=co5","./honorarios.js?v=hc16","./borradores.js?v=br1r1","./vendor/purify-3.5.2.min.js","./correo-modelo.js?v=co4","./correo.js?v=co6"],
       calculator:["./calculadora.css?v=hc16","./honorarios-pdf.js?v=hc17r1","./calculadora.js?v=hc17r1"],
       billing:["./facturacion.css?v=arcf1","./arca-pdf.js?v=arcf1","./arca.js?v=arcf1","./facturacion.js?v=arcf1"],
-      links:["./links.css?v=ln1","./links.js?v=ln1"],
+      links:["./links.css?v=ln2","./links.js?v=ln2"],
       turnera:["./turnera.js?v=tu39"]
     };
     const loaded=new Map();
@@ -10802,7 +10814,7 @@ SOFTWARE.
         turnera:"turnos consultas disponibilidad reservas horarios asesorías mercado pago",
         notifications:"avisos alertas campana audiencias mediaciones vencimientos sin leer",
         current:"directorio fichas personas causas",collections:"cobros cuotas pagos honorarios",
-        calendar:"agenda citas eventos",budgets:"honorarios cotización",calculator:"honorarios ley 27423 27 423 escala alimentos sucesiones UMA regulación arancel acuerdos mediación extrajudicial homologación pretensión",links:"links sitio web publicaciones artículos",
+        calendar:"agenda citas eventos",budgets:"honorarios cotización",calculator:"honorarios ley 27423 27 423 escala alimentos sucesiones UMA regulación arancel acuerdos mediación extrajudicial homologación pretensión",links:"links sitio web publicaciones artículos códigos consultas WhatsApp",
         month:"registros ingresos egresos",past:"inactivos",filed:"archivados",today:"agenda hoy"
       };
       const quick=["current","collections","calendar","budgets","calculator","month","links"];
