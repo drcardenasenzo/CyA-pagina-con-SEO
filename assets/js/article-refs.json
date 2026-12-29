@@ -7314,5 +7314,209 @@
  "SIGUE-050": [
   "/que-sigue/cancele-prestamo-antes-de-tiempo-otra-cuota/",
   "Pagué para cancelar el préstamo. ¿Por qué me debitaron una cuota más?"
+ ],
+ "FALLO-000": [
+  "/fallos/",
+  "Fallos en la vida real · Portada"
+ ],
+ "FALLO-001": [
+  "/fallos/reclamo-cuota-alimentaria-abuelos-padre-paga/",
+  "Mi hijo paga la cuota. ¿Por qué también me reclaman a mí como abuela?"
+ ],
+ "FALLO-002": [
+  "/fallos/descuento-jubilacion-abuelo-alimentos-padre-trabaja/",
+  "Ya le descuentan la cuota a mi hijo. ¿Por qué también me la descuentan de la jubilación?"
+ ],
+ "FALLO-003": [
+  "/fallos/pagos-directos-deuda-cuota-alimentaria/",
+  "Pagué el club, la ropa y el celular de mi hija. ¿Cuentan para la deuda de alimentos?"
+ ],
+ "FALLO-004": [
+  "/fallos/matricula-colegio-cuota-alimentaria/",
+  "Llega la matrícula del colegio. ¿Se paga aparte de la cuota alimentaria?"
+ ],
+ "FALLO-005": [
+  "/fallos/alimentos-despues-21-anos-hija-estudia/",
+  "Cumplí 21 y sigo estudiando. ¿Alcanza con el certificado de alumna regular?"
+ ],
+ "FALLO-006": [
+  "/fallos/alquiler-a-mi-ex-por-uso-casa-familiar/",
+  "Me quedé en casa con mi hija. ¿Tengo que pagarle un alquiler a mi ex?"
+ ],
+ "FALLO-007": [
+  "/fallos/ex-se-arrepiente-convenio-divorcio-vivienda/",
+  "Firmamos quién se quedaba en la casa y mi ex se arrepintió. ¿Qué pasa con el acuerdo?"
+ ],
+ "FALLO-008": [
+  "/fallos/plazo-compensacion-economica-fin-convivencia/",
+  "Pedí que reconocieran la convivencia. ¿Se me pasó el plazo para reclamar una compensación?"
+ ],
+ "FALLO-009": [
+  "/fallos/hijo-vive-conmigo-otra-ciudad-juzgado-cuidado/",
+  "Mi hijo se quedó a vivir conmigo en otra ciudad. ¿Dónde se discute su cuidado?"
+ ],
+ "FALLO-010": [
+  "/fallos/mudanza-hijos-caba-juicio-comunicacion-provincia/",
+  "Nos mudamos a Capital. ¿El juicio por las visitas sigue en Provincia?"
+ ],
+ "FALLO-011": [
+  "/fallos/alquileres-herencia-rendicion-cuentas/",
+  "Hay un local en la sucesión. ¿Quién cobró los alquileres todos estos años?"
+ ],
+ "FALLO-012": [
+  "/fallos/desacuerdo-administrador-herencia/",
+  "En mi familia nadie se pone de acuerdo. ¿Quién administra la herencia?"
+ ],
+ "FALLO-013": [
+  "/fallos/dividir-inmuebles-heredados-sin-particion/",
+  "Heredamos dos inmuebles y quiero dividirlos. ¿Tengo que volver a la sucesión?"
+ ],
+ "FALLO-014": [
+  "/fallos/reparto-herencia-bienes-distinto-valor/",
+  "Queremos repartir la herencia y las propiedades valen distinto. ¿Se puede?"
+ ],
+ "FALLO-015": [
+  "/fallos/cesion-derechos-gananciales-inmueble-sucesion/",
+  "Firmamos la cesión de una casa y solo se autorizó inscribir la mitad. ¿Qué faltaba?"
+ ],
+ "FALLO-016": [
+  "/fallos/inquilino-no-devuelve-casa-sucesion/",
+  "La casa está en sucesión y la inquilina no la devuelve. ¿Quién puede reclamar?"
+ ],
+ "FALLO-017": [
+  "/fallos/garante-alquiler-contrato-prorrogado-danos/",
+  "Fui garante del alquiler. ¿Me pueden cobrar daños después de la prórroga?"
+ ],
+ "FALLO-018": [
+  "/fallos/recibo-alquiler-reclamo-expensas-impagas/",
+  "Tengo los recibos de alquiler. ¿Por qué me reclaman expensas atrasadas?"
+ ],
+ "FALLO-019": [
+  "/fallos/cobrar-alquiler-casa-compartida-hijo/",
+  "La casa es de los dos y también vive nuestro hijo. ¿Puedo reclamar un alquiler?"
+ ],
+ "FALLO-020": [
+  "/fallos/filtracion-vecino-no-responde-consorcio-ingreso/",
+  "Se filtra agua del piso de arriba y nadie responde. ¿Cómo entra el consorcio?"
+ ],
+ "FALLO-021": [
+  "/fallos/humedad-departamento-perdida-alquileres/",
+  "No pude alquilar el departamento por la humedad. ¿Me reconocen esos meses?"
+ ],
+ "FALLO-022": [
+  "/fallos/obra-vecina-filtraciones-medianera-edificio/",
+  "Empezó una obra al lado y entró agua al edificio. ¿Qué puede reclamar el consorcio?"
+ ],
+ "FALLO-023": [
+  "/fallos/duplicaron-chip-celular-vaciaron-cuenta-bancaria/",
+  "Me duplicaron el chip y vaciaron mi cuenta. ¿Quién responde?"
+ ],
+ "FALLO-024": [
+  "/fallos/prestamo-desconocido-descuentos-jubilacion-medida-urgente/",
+  "Me descuentan de la jubilación un préstamo que no pedí. ¿Hay que esperar al juicio?"
+ ],
+ "FALLO-025": [
+  "/fallos/prestamo-home-banking-banco-dice-use-clave/",
+  "El banco dice que usaron mis claves. ¿Cómo se revisa un préstamo que desconozco?"
+ ],
+ "FALLO-026": [
+  "/fallos/auto-cuotas-reclamo-credito-prendario/",
+  "Compré un auto en cuotas y me reclaman una prenda que no esperaba"
+ ],
+ "FALLO-027": [
+  "/fallos/gane-licitacion-plan-ahorro-no-entregan-auto/",
+  "Gané la licitación y todavía no me entregan el auto. ¿A quién le reclamo?"
+ ],
+ "FALLO-028": [
+  "/fallos/plan-ahorro-cuota-reducida-no-firme/",
+  "En mi plan figura una cuota reducida que nunca acepté. ¿Cómo revisaron los cobros?"
+ ],
+ "FALLO-029": [
+  "/fallos/fallecio-titular-plan-ahorro-seguro-cuotas/",
+  "Falleció el titular del plan de ahorro y las cuotas siguieron llegando"
+ ],
+ "FALLO-030": [
+  "/fallos/auto-garantia-misma-falla-taller/",
+  "Mi auto vuelve del taller con la misma falla. ¿Responde el fabricante?"
+ ],
+ "FALLO-031": [
+  "/fallos/me-cai-en-colectivo-chofer-me-llevo-hospital/",
+  "Me caí en el colectivo y el chofer me llevó al hospital. ¿Qué se pudo probar?"
+ ],
+ "FALLO-032": [
+  "/fallos/caida-micro-pasaje-sin-nombre/",
+  "Me caí en el micro y el pasaje no tiene mi nombre. ¿Qué faltó para acreditar el viaje?"
+ ],
+ "FALLO-033": [
+  "/fallos/choque-moto-derecha-quien-impacto-primero/",
+  "Venía por la derecha en moto. ¿Importa cuál de los dos vehículos golpeó al otro?"
+ ],
+ "FALLO-034": [
+  "/fallos/choque-lateral-moto-exceso-velocidad-auto/",
+  "El auto me chocó de costado en la moto. ¿Alcanza para probar que venía rápido?"
+ ],
+ "FALLO-035": [
+  "/fallos/choque-registro-vencido-rechazo-seguro/",
+  "Me chocó una conductora con la licencia vencida. ¿El seguro cubre igual?"
+ ],
+ "FALLO-036": [
+  "/fallos/seguro-auto-cuota-impaga-dia-choque/",
+  "Me chocaron y el seguro dice que había una cuota impaga. ¿Qué fecha importa?"
+ ],
+ "FALLO-037": [
+  "/fallos/despido-por-abandono-ausencia-por-enfermedad/",
+  "Falté por un problema de salud y me despidieron por abandono"
+ ],
+ "FALLO-038": [
+  "/fallos/telegrama-abandono-trabajo-domicilio-anterior/",
+  "La intimación para volver al trabajo llegó a mi domicilio anterior"
+ ],
+ "FALLO-039": [
+  "/fallos/horas-extra-diez-horas-por-dia-sin-detalle/",
+  "Trabajaba diez horas por día. ¿Por qué rechazaron mis horas extra?"
+ ],
+ "FALLO-040": [
+  "/fallos/companeros-testigos-horas-extra/",
+  "Mis compañeros conocían mis horarios. ¿Qué valor tuvieron sus testimonios?"
+ ],
+ "FALLO-041": [
+  "/fallos/despido-despues-denunciar-acoso-laboral/",
+  "Denuncié acoso en el trabajo y después me despidieron por abandono"
+ ],
+ "FALLO-042": [
+  "/fallos/avise-embarazo-preaviso-despido-fecha-telegrama/",
+  "Avisé del embarazo durante el preaviso. ¿Cuenta cuándo mandé el telegrama?"
+ ],
+ "FALLO-043": [
+  "/fallos/caida-camino-trabajo-art-pericia-incapacidad/",
+  "Me caí al bajar del colectivo camino al trabajo. ¿Por qué la ART no pagó?"
+ ],
+ "FALLO-044": [
+  "/fallos/art-apelo-monto-indemnizacion-accidente-trayecto/",
+  "Ya reconocieron mi accidente camino al trabajo. ¿Por qué se vuelve a discutir el monto?"
+ ],
+ "FALLO-045": [
+  "/fallos/prepaga-cirugia-medico-fuera-cartilla/",
+  "Me cubren la cirugía, pero no todos los honorarios del médico que elegí"
+ ],
+ "FALLO-046": [
+  "/fallos/prepaga-rechaza-cuarto-tratamiento-fertilidad/",
+  "La prepaga rechazó un cuarto tratamiento de fertilidad. ¿Cómo contó los intentos?"
+ ],
+ "FALLO-047": [
+  "/fallos/prepaga-cubre-parte-bomba-insulina-hija/",
+  "A mi hija le cubren los insumos, pero solo una parte de la bomba de insulina"
+ ],
+ "FALLO-048": [
+  "/fallos/certificado-discapacidad-ampliar-cautelar-medicamento/",
+  "Me dieron el certificado de discapacidad con el amparo en trámite. ¿Cambia la cobertura?"
+ ],
+ "FALLO-049": [
+  "/fallos/prepaga-no-responde-pedido-medicacion/",
+  "La prepaga no contesta y necesito empezar la medicación"
+ ],
+ "FALLO-050": [
+  "/fallos/obra-social-demora-medicacion-esclerosis-multiple/",
+  "Mi obra social me deriva a otro especialista y sigo sin la medicación"
  ]
 }

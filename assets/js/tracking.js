@@ -15,6 +15,7 @@
     document.head.appendChild(script);
   }
   const areas=[
+    ['/fallos/','FALLO'],
     ['/que-sigue/','SIGUE'],
     ['/alertas/','ALERTA'],
     ['/tramites/','TRAM'],
@@ -81,7 +82,7 @@
     const fromCode = fromPath.startsWith('/laboral-empleadores/') ? 'LAB' :
       fromPath.startsWith('/en/') ? 'EN' :
       areas.find(([path]) => fromPath.startsWith(path))?.[1] || 'FAM';
-    const fromGuide = fromPath && ['TRAM','ALERTA','SIGUE'].includes(fromCode) && code !== fromCode;
+    const fromGuide = fromPath && ['TRAM','ALERTA','SIGUE','FALLO'].includes(fromCode) && code !== fromCode;
     const differentArea = fromPath && fromCode !== code;
     const fromKey = differentArea ? 'cya_entry_' + fromCode : visitKey;
     const prev = JSON.parse(sessionStorage.getItem(fromKey) || 'null');
@@ -91,7 +92,7 @@
         now - prev.at >= 0 && (!prev.entry || /^[A-Z]+-\d{3,5}$/.test(prev.entry)) &&
         ['', 'Ads', 'Google'].includes(prev.channel)) {
       // Una entrada directa por un servicio no debe borrar la primera nota leída.
-      entry = ['TRAM','ALERTA','SIGUE'].includes(code) || (differentArea && !fromGuide) ? ownRef : prev.entry || ownRef;
+      entry = ['TRAM','ALERTA','SIGUE','FALLO'].includes(code) || (differentArea && !fromGuide) ? ownRef : prev.entry || ownRef;
       channel = prev.channel;
     }
     sessionStorage.setItem(visitKey, JSON.stringify({entry,channel,at:now.getTime()}));
@@ -102,6 +103,11 @@
   const tracking = gclid && time ? (en
     ? ' My automatic enquiry code is: GCLID ' + gclid + '; TIME ' + time + '. [Please do not delete].'
     : ' Mi código automático de consulta es: GCLID ' + gclid + '; TIME ' + time + '. [Por favor, no borrar].') : '';
+  // El diálogo de Fallos agrega exclusivamente su referencia y el canal.
+  if (code === 'FALLO' && document.querySelector('[data-wa-final]')) {
+    window.cyaFallos = Object.freeze({heading});
+    return;
+  }
   // El contacto de ¿Qué sigue? se habilita en su propio diálogo y sin adjuntar elecciones.
   if (code === 'SIGUE' && document.querySelector('[data-wa-final]')) {
     window.cyaSigue = Object.freeze({heading});
@@ -177,12 +183,12 @@
   async function resolveRefs() {
     clear();
     const request = version;
-    const refs = [...new Set(input.value.toUpperCase().match(/\b(?:FAM|SALUD|ARCA|TRAB|CONC|CONS|PATR|PENAL|PREV|ART|TRANS|EN|LAB|TRAM|ALERTA|SIGUE|NOTICIAS)-\d{3,5}\b/g) || [])].slice(0,2);
+    const refs = [...new Set(input.value.toUpperCase().match(/\b(?:FAM|SALUD|ARCA|TRAB|CONC|CONS|PATR|PENAL|PREV|ART|TRANS|EN|LAB|TRAM|ALERTA|SIGUE|FALLO|NOTICIAS)-\d{3,5}\b/g) || [])].slice(0,2);
     if (!refs.length) return;
     try {
       const data = Object.create(null);
       if (refs.some(ref => !ref.startsWith('NOTICIAS-'))) {
-        dictionary ||= fetch('/assets/js/article-refs.json?v=20261228-sigue').then(response => {
+        dictionary ||= fetch('/assets/js/article-refs.json?v=20261229-fallos').then(response => {
           if (!response.ok) throw new Error('refs');
           return response.json();
         });
