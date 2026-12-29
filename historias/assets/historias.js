@@ -16,8 +16,8 @@
   const documents = new Map(), pending = new Map();
   if (original) documents.set(+original.dataset.start, firstReader.innerHTML);
   const rootTitle = 'Historias jurídicas en video | Cárdenas y Asociados';
-  const homeDescription = 'Videos y artículos sobre derecho argentino. Explore las historias de Cárdenas y Asociados por tema o personaje.';
-  const homeGraph = {"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","name":"Historias · Cárdenas y Asociados","url":"https://www.cardenasyasociados.com.ar/historias/","publisher":{"@type":"Organization","name":"Estudio Jurídico Cárdenas y Asociados","url":"https://www.cardenasyasociados.com.ar/"},"description":"Videos y artículos sobre derecho argentino. Explore las historias de Cárdenas y Asociados por tema o personaje.","inLanguage":"es-AR"}]};
+  const homeDescription = 'Videos y artículos sobre alimentos, divorcio, sucesiones, trabajo y salud en Argentina. Asesoría jurídica arancelada con coordinación previa por WhatsApp.';
+  const homeGraph = {"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","name":"Historias · Cárdenas y Asociados","url":"https://www.cardenasyasociados.com.ar/historias/","publisher":{"@type":"Organization","name":"Estudio Jurídico Cárdenas y Asociados","url":"https://www.cardenasyasociados.com.ar/"},"description":"Videos y artículos sobre alimentos, divorcio, sucesiones, trabajo y salud en Argentina. Asesoría jurídica arancelada con coordinación previa por WhatsApp.","inLanguage":"es-AR"}]};
   function updateStoryGraph(story, url) {
     const id = String(story?.id || 0);
     let tag = $('script[type="application/ld+json"][data-page]');
@@ -31,12 +31,12 @@
       const uploadDate = story.uploadDate || story.published;
       const image = [new URL(story.image, collection.url).href];
       const videoId = url + '#video';
-      const page = {'@type':'WebPage', '@id':url + '#pagina', url, name:story.seoTitle,
+      const page = {'@type':'WebPage', '@id':url + '#pagina', url, name:story.seoTitle, description,
         inLanguage, mainEntity:{'@id':videoId}, hasPart:{'@id':url + '#articulo'}};
       graph = {
         '@context': homeGraph['@context'],
         '@graph': [
-          {'@type':'VideoObject', '@id':videoId, name, description, thumbnailUrl:image,
+          {'@type':'VideoObject', '@id':videoId, name, description:story.videoDescription || description, thumbnailUrl:image,
             contentUrl:new URL(story.video, collection.url).href, uploadDate,
             duration:story.duration, inLanguage, publisher, url, encodingFormat:'video/mp4',
             isAccessibleForFree:true, mainEntityOfPage:page},
@@ -111,7 +111,7 @@
   }
   const bySlug = new Map(stories.map(s => [s.slug,s]));
   const searchIndex = new Map(stories.map(s => [s, normalize(
-    `Historias-${pad(s.id)} ${s.voice || ''} ${s.category} ${plain(s.title)} ${s.seoTitle} ${s.description} ${s.deck} ${s.keywords}`
+    `Historias-${pad(s.id)} ${s.voice || ''} ${s.category} ${plain(s.title)} ${s.seoTitle} ${s.description} ${s.videoDescription || ''} ${s.deck} ${s.keywords}`
   )]));
   const home = $('#home'), feed = $('.feed'), gallery = $('#gallery'), reader = $('#reader');
   const consult = $('#consult'), share = $('#share'), form = $('#consult form');
