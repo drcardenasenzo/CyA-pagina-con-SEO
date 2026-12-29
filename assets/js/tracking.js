@@ -17,6 +17,7 @@
   const areas=[
     ['/quien-se-hace-cargo/','CARGO'],
     ['/en-claro/','EC'],
+    ['/y-mi-mascota/','ANI'],
     ['/detalle/','DETALLE'],
     ['/fallos/','FALLO'],
     ['/que-sigue/','SIGUE'],
@@ -85,7 +86,7 @@
     const fromCode = fromPath.startsWith('/laboral-empleadores/') ? 'LAB' :
       fromPath.startsWith('/en/') ? 'EN' :
       areas.find(([path]) => fromPath.startsWith(path))?.[1] || 'FAM';
-    const fromGuide = fromPath && ['TRAM','ALERTA','SIGUE','FALLO','DETALLE','CARGO','EC'].includes(fromCode) && code !== fromCode;
+    const fromGuide = fromPath && ['TRAM','ALERTA','SIGUE','FALLO','DETALLE','CARGO','EC','ANI'].includes(fromCode) && code !== fromCode;
     const differentArea = fromPath && fromCode !== code;
     const fromKey = differentArea ? 'cya_entry_' + fromCode : visitKey;
     const prev = JSON.parse(sessionStorage.getItem(fromKey) || 'null');
@@ -95,7 +96,7 @@
         now - prev.at >= 0 && (!prev.entry || /^[A-Z]+-\d{3,5}$/.test(prev.entry)) &&
         ['', 'Ads', 'Google'].includes(prev.channel)) {
       // Una entrada directa por un servicio no debe borrar la primera nota leída.
-      entry = ['TRAM','ALERTA','SIGUE','FALLO','DETALLE','CARGO','EC'].includes(code) || (differentArea && !fromGuide) ? ownRef : prev.entry || ownRef;
+      entry = ['TRAM','ALERTA','SIGUE','FALLO','DETALLE','CARGO','EC','ANI'].includes(code) || (differentArea && !fromGuide) ? ownRef : prev.entry || ownRef;
       channel = prev.channel;
     }
     sessionStorage.setItem(visitKey, JSON.stringify({entry,channel,at:now.getTime()}));
@@ -109,6 +110,11 @@
   // ¿Quién se hace cargo? conserva la referencia de la nota y el canal al abrir WhatsApp.
   if (code === 'CARGO' && document.querySelector('[data-wa-final]')) {
     window.cyaCargo = Object.freeze({heading});
+    return;
+  }
+  // La consulta de mascotas conserva su propio control de zona y arancel.
+  if (code === 'ANI' && document.querySelector('[data-wa-final]')) {
+    window.cyaMascota = Object.freeze({heading});
     return;
   }
   // En claro conserva la referencia de la nota y el canal al abrir WhatsApp.
@@ -201,12 +207,12 @@
   async function resolveRefs() {
     clear();
     const request = version;
-    const refs = [...new Set(input.value.toUpperCase().match(/\b(?:FAM|SALUD|ARCA|TRAB|CONC|CONS|PATR|PENAL|PREV|ART|TRANS|EN|LAB|TRAM|ALERTA|SIGUE|FALLO|DETALLE|CARGO|EC|NOTICIAS)-\d{3,5}\b/g) || [])].slice(0,2);
+    const refs = [...new Set(input.value.toUpperCase().match(/\b(?:FAM|SALUD|ARCA|TRAB|CONC|CONS|PATR|PENAL|PREV|ART|TRANS|EN|LAB|TRAM|ALERTA|SIGUE|FALLO|DETALLE|CARGO|EC|ANI|NOTICIAS)-\d{3,5}\b/g) || [])].slice(0,2);
     if (!refs.length) return;
     try {
       const data = Object.create(null);
       if (refs.some(ref => !ref.startsWith('NOTICIAS-'))) {
-        dictionary ||= fetch('/assets/js/article-refs.json?v=20261229-seis-1').then(response => {
+        dictionary ||= fetch('/assets/js/article-refs.json?v=20261229-mascota-1').then(response => {
           if (!response.ok) throw new Error('refs');
           return response.json();
         });
