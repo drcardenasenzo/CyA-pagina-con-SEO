@@ -28,16 +28,19 @@
       const {publisher, inLanguage} = collection;
       const name = story.ldName || plain(story.title);
       const description = story.description;
-      const uploadDate = story.uploadDate || "2026-12-25T13:42:00-03:00";
+      const uploadDate = story.uploadDate || story.published;
       const image = [new URL(story.image, collection.url).href];
       const videoId = url + '#video';
+      const page = {'@type':'WebPage', '@id':url + '#pagina', url, name:story.seoTitle,
+        inLanguage, mainEntity:{'@id':videoId}, hasPart:{'@id':url + '#articulo'}};
       graph = {
         '@context': homeGraph['@context'],
         '@graph': [
           {'@type':'VideoObject', '@id':videoId, name, description, thumbnailUrl:image,
             contentUrl:new URL(story.video, collection.url).href, uploadDate,
-            duration:story.duration, inLanguage, publisher},
-          {'@type':'Article', '@id':url + '#articulo', mainEntityOfPage:url, url,
+            duration:story.duration, inLanguage, publisher, url, encodingFormat:'video/mp4',
+            isAccessibleForFree:true, mainEntityOfPage:page},
+          {'@type':'Article', '@id':url + '#articulo', isPartOf:{'@id':page['@id']}, url,
             headline:name, image:new URL(story.shareImage, collection.url).href,
             datePublished:story.published, dateModified:story.modified, inLanguage, description,
             articleSection:story.category, author:publisher, publisher, video:{'@id':videoId}},
@@ -64,7 +67,7 @@
     $('link[rel=canonical]').href = url;
     $('meta[name=description]').content = description;
     $('meta[property="og:url"]').content = url;
-    $('meta[property="og:type"]').content = story ? 'article' : 'website';
+    $('meta[property="og:type"]').content = story ? 'video.other' : 'website';
     $('meta[property="og:title"]').content = title;
     $('meta[property="og:description"]').content = description;
     const picture = new URL(story ? story.shareImage : stories[0].image, homeGraph['@graph'][0].url).href;
@@ -88,9 +91,10 @@
     for (const [key,value] of Object.entries({title,description,image:picture,'image:alt':alt})) {
       setEntry('name', 'twitter:'+key, value);
     }
-    setEntry('property','article:section', story?.category);
-    setEntry('property','article:published_time', story?.published);
-    setEntry('property','article:modified_time', story?.modified);
+    const media = story && new URL(story.video, url).href;
+    setEntry('property','og:video',media);
+    setEntry('property','og:video:secure_url',media);
+    setEntry('property','og:video:type',media && 'video/mp4');
     updateStoryGraph(story, url);
   }
   function loadText(story) {
@@ -107,7 +111,7 @@
   }
   const bySlug = new Map(stories.map(s => [s.slug,s]));
   const searchIndex = new Map(stories.map(s => [s, normalize(
-    `Historias-${pad(s.id)} ${s.voice || ''} ${s.category} ${plain(s.title)} ${s.deck} ${s.keywords}`
+    `Historias-${pad(s.id)} ${s.voice || ''} ${s.category} ${plain(s.title)} ${s.seoTitle} ${s.description} ${s.deck} ${s.keywords}`
   )]));
   const home = $('#home'), feed = $('.feed'), gallery = $('#gallery'), reader = $('#reader');
   const consult = $('#consult'), share = $('#share'), form = $('#consult form');
@@ -293,6 +297,8 @@
     clearAhead();
     feed.replaceChildren();
     sections = [];
+    singleEntry = false;
+    feed.removeEventListener("wheel", firstWheel);
     active = null;
     index = -1;
     feed.hidden = true;
@@ -320,26 +326,47 @@
     home.focus({preventScroll:true});
   }
 
-  // Solo se monta el episodio actual y los afiches contiguos. El resto son puntos de anclaje.
+  // Una URL directa arranca con el video ya presente en el HTML, sin moverlo
+  // ni colocar títulos de otros episodios por delante del contenido principal.
+  let singleEntry = false;
   function setList(sequence) {
     if (sequence.length === sections.length && sequence.every((s,n) => s === list[n])) return;
     list = [...sequence];
     const initial = original ? list.findIndex(s => s.id === +original.dataset.start) : -1;
-    sections = list.map(s => {
-      if (original && s.id === +original.dataset.start) return original;
-      const section = document.createElement('section');
-      section.className = 'story';
-      section.setAttribute('aria-labelledby','story-' + s.id);
-      section.inert = true;
-      section.setAttribute('aria-hidden','true');
-      return section;
-    });
-    // Al abrir una URL compartida, mantener en su sitio el video que ya empezó a cargar.
-    if (initial >= 0) {
-      feed.prepend(...sections.slice(0,initial));
-      feed.append(...sections.slice(initial+1));
-    } else feed.replaceChildren(...sections);
+    singleEntry = initial >= 0;
+    sections = [];
+    if (singleEntry) {
+      sections[initial] = original;
+      feed.addEventListener('wheel',firstWheel,{passive:false});
+    } else {
+      sections = list.map(anchor);
+      feed.replaceChildren(...sections);
+    }
     original = null;
+  }
+
+  function anchor(s) {
+    const section = document.createElement('section');
+    section.className = 'story';
+    section.setAttribute('aria-labelledby','story-' + s.id);
+    section.inert = true;
+    section.setAttribute('aria-hidden','true');
+    return section;
+  }
+
+  // Incorporar los puntos de desplazamiento al empezar a navegar. El nodo
+  // del reproductor se conserva para que el primer gesto mantenga el audio.
+  function enableSequence() {
+    if (!singleEntry || !active) return;
+    singleEntry = false;
+    feed.removeEventListener('wheel',firstWheel);
+    const current = sections[index];
+    sections = list.map((s,n) => n === index ? current : anchor(s));
+    feed.prepend(...sections.slice(0,index));
+    feed.append(...sections.slice(index+1));
+    mount(index-1);
+    mount(index+1);
+    align();
   }
 
   function toolsFor(s) {
@@ -537,6 +564,7 @@
   }
   function select(n) {
     if (!list[n]) return;
+    if (active) enableSequence();
     if (active) {
       release();
       sections[index].inert = true;
@@ -550,7 +578,7 @@
     index = n;
     sections[n].inert = false;
     sections[n].setAttribute('aria-hidden','false');
-    [n,n-1,n+1].forEach(j => {
+    (singleEntry ? [n] : [n,n-1,n+1]).forEach(j => {
       mount(j);
       if (!sections[j]) return;
       const heading = $('.story-title',sections[j]), tag = n===j ? 'H1' : 'H2';
@@ -776,7 +804,18 @@
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
   // Detectar la intención de deslizar antes de que el navegador empiece a mover la página.
+  // El primer giro puede empezar antes de que el navegador conozca los
+  // nuevos puntos de ajuste. Aplicarlo una vez con la lista ya dispuesta.
+  function firstWheel(e) {
+    if (!singleEntry || !e.deltaY || e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    if (e.cancelable) e.preventDefault();
+    enableSequence();
+    if (!e.cancelable) return;
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? feed.clientHeight : 1;
+    feed.scrollBy({top:e.deltaY * unit, behavior:reduced.matches ? 'instant' : 'smooth'});
+  }
   feed.addEventListener('touchstart',e => {
+    enableSequence();
     dragged = false;
     const point = e.touches[0];
     touchStart = !reader.open && e.touches.length === 1 ? {x:point.clientX,y:point.clientY} : null;
@@ -799,7 +838,7 @@
   feed.addEventListener('touchend',finishSwipe,{passive:true});
   feed.addEventListener('touchcancel',finishSwipe,{passive:true});
   // Un arrastre corto puede generar también un clic, que invertiría la pausa al soltar.
-  feed.addEventListener('pointerdown',() => { dragged = false; },{passive:true});
+  feed.addEventListener('pointerdown',() => { dragged = false; enableSequence(); },{passive:true});
   feed.addEventListener('click',e => {
     if (dragged && e.detail) {
       e.preventDefault();
@@ -808,7 +847,7 @@
   },true);
 
   feed.addEventListener('scroll',() => {
-    if (!active || reader.open) return;
+    if (singleEntry || !active || reader.open) return;
     const height = feed.getBoundingClientRect().height;
     if (!height) return;
     const top = Math.max(0,Math.min(feed.scrollTop,(list.length-1)*height));
@@ -831,7 +870,8 @@
     if (Math.abs(distance) <= 1 || distance * delta < 0) resumeAfterScroll();
   },{passive:true});
   function go(n) {
-    if (!sections[n] || n === index) return;
+    if (!list[n] || n === index) return;
+    enableSequence();
     pauseForScroll();
     feed.scrollTo({top:sections[n].offsetTop,behavior:reduced.matches || Math.abs(index-n)>1 ? 'instant' : 'smooth'});
   }
