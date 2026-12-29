@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 38 92" fill="none">
+<defs>
+<linearGradient id="laton" gradientUnits="userSpaceOnUse" x1="2" y1="3" x2="31" y2="85">
+<stop stop-color="#79502c"/><stop offset=".06" stop-color="#e3b566"/><stop offset=".13" stop-color="#fff3c7"/><stop offset=".33" stop-color="#b8884d"/><stop offset=".5" stop-color="#efc475"/><stop offset=".73" stop-color="#a57338"/><stop offset=".82" stop-color="#f8d993"/><stop offset=".91" stop-color="#9d6b39"/><stop offset=".97" stop-color="#ffecaf"/><stop offset="1" stop-color="#664222"/>
+</linearGradient>
+<path id="aro" d="M4 19v-1C4-1 33-2 33 17v55C33 93 6 92 6 72V23c0-14 17-14 17 0v40"/>
+</defs>
+<g stroke-linecap="round"><use href="#aro" stroke="#795126" stroke-width="4.9"/><use href="#aro" stroke="url(#laton)" stroke-width="4.2"/><use href="#aro" stroke="#fff9d4" opacity=".72" stroke-width="1" transform="translate(-.85 -.85)"/></g></svg>

@@ -7722,5 +7722,413 @@
  "DETALLE-050": [
   "/detalle/pedi-historia-clinica-entregaron-epicrisis/",
   "Pedí mi historia clínica y solo me dieron el resumen de alta"
+ ],
+ "CARGO-000": [
+  "/quien-se-hace-cargo/",
+  "¿Quién se hace cargo? · Portada"
+ ],
+ "CARGO-001": [
+  "/quien-se-hace-cargo/una-rama-cayo-sobre-mi-auto/",
+  "Una rama cayó sobre mi auto"
+ ],
+ "CARGO-002": [
+  "/quien-se-hace-cargo/rompi-la-rueda-en-un-bache/",
+  "Rompí una rueda en un bache"
+ ],
+ "CARGO-003": [
+  "/quien-se-hace-cargo/maceta-caida-desde-un-balcon/",
+  "Una maceta cayó de un balcón y me golpeó"
+ ],
+ "CARGO-004": [
+  "/quien-se-hace-cargo/me-mordio-un-perro-con-paseador/",
+  "Me mordió un perro que llevaba un paseador"
+ ],
+ "CARGO-005": [
+  "/quien-se-hace-cargo/cemento-de-obra-sobre-mi-auto/",
+  "Mi auto apareció salpicado de cemento junto a una obra"
+ ],
+ "CARGO-006": [
+  "/quien-se-hace-cargo/se-desprendio-el-cartel-de-un-local/",
+  "Se desprendió el cartel de un local y dañó mi moto"
+ ],
+ "CARGO-007": [
+  "/quien-se-hace-cargo/se-rompio-una-hamaca-en-la-plaza/",
+  "Mi hijo se cayó al romperse una hamaca"
+ ],
+ "CARGO-008": [
+  "/quien-se-hace-cargo/me-cai-en-una-zanja-por-obras/",
+  "Me caí en una zanja que dejaron abierta en la vereda"
+ ],
+ "CARGO-009": [
+  "/quien-se-hace-cargo/me-tropece-con-una-baldosa-levantada/",
+  "Tropecé con una baldosa levantada"
+ ],
+ "CARGO-010": [
+  "/quien-se-hace-cargo/porton-garaje-me-golpeo-en-la-vereda/",
+  "Un portón de garaje me golpeó al pasar por la vereda"
+ ],
+ "CARGO-011": [
+  "/quien-se-hace-cargo/perdida-de-agua-del-piso-de-arriba/",
+  "Me entra agua del piso de arriba"
+ ],
+ "CARGO-012": [
+  "/quien-se-hace-cargo/tropece-al-salir-del-ascensor/",
+  "Tropecé porque el ascensor frenó a desnivel"
+ ],
+ "CARGO-013": [
+  "/quien-se-hace-cargo/filtracion-terraza-de-uso-exclusivo/",
+  "La terraza de uso exclusivo filtra agua a mi departamento"
+ ],
+ "CARGO-014": [
+  "/quien-se-hace-cargo/humo-incendio-vecino-en-mi-casa/",
+  "El humo del incendio de al lado arruinó mi casa"
+ ],
+ "CARGO-015": [
+  "/quien-se-hace-cargo/grietas-por-la-obra-de-al-lado/",
+  "Aparecieron grietas mientras construían al lado"
+ ],
+ "CARGO-016": [
+  "/quien-se-hace-cargo/zumbido-de-un-motor-no-me-deja-dormir/",
+  "Un motor del edificio no me deja dormir"
+ ],
+ "CARGO-017": [
+  "/quien-se-hace-cargo/rompieron-mi-bano-para-arreglar-un-cano-comun/",
+  "Rompieron los azulejos para arreglar un caño común"
+ ],
+ "CARGO-018": [
+  "/quien-se-hace-cargo/humedad-detras-del-placard-en-alquiler/",
+  "Encontré humedad detrás del placard del departamento que alquilo"
+ ],
+ "CARGO-019": [
+  "/quien-se-hace-cargo/se-rompio-el-termotanque-del-alquiler/",
+  "Se rompió el termotanque en la casa que alquilo"
+ ],
+ "CARGO-020": [
+  "/quien-se-hace-cargo/se-inundo-la-cochera-del-edificio/",
+  "Se inundó la cochera del edificio y entró agua al auto"
+ ],
+ "CARGO-021": [
+  "/quien-se-hace-cargo/resbale-en-el-supermercado/",
+  "Me resbalé en el supermercado"
+ ],
+ "CARGO-022": [
+  "/quien-se-hace-cargo/encontre-mi-auto-chocado-en-el-estacionamiento/",
+  "Encontré mi auto chocado en el estacionamiento"
+ ],
+ "CARGO-023": [
+  "/quien-se-hace-cargo/se-corto-el-cable-de-una-maquina-del-gimnasio/",
+  "Se cortó un cable mientras entrenaba en el gimnasio"
+ ],
+ "CARGO-024": [
+  "/quien-se-hace-cargo/me-faltan-cosas-de-la-habitacion-del-hotel/",
+  "Volví a la habitación del hotel y me faltaban cosas"
+ ],
+ "CARGO-025": [
+  "/quien-se-hace-cargo/perdieron-mi-campera-en-el-guardarropa/",
+  "Perdieron mi campera en el guardarropa"
+ ],
+ "CARGO-026": [
+  "/quien-se-hace-cargo/me-cai-a-la-salida-de-un-recital/",
+  "Me caí en una escalera a la salida de un recital"
+ ],
+ "CARGO-027": [
+  "/quien-se-hace-cargo/me-rompi-un-diente-por-un-objeto-en-la-comida/",
+  "Encontré algo duro en la comida y me rompí un diente"
+ ],
+ "CARGO-028": [
+  "/quien-se-hace-cargo/mi-hijo-se-lastimo-en-el-pelotero/",
+  "Mi hijo se lastimó en el pelotero de un cumpleaños"
+ ],
+ "CARGO-029": [
+  "/quien-se-hace-cargo/robaron-mis-cosas-en-una-cochera-paga/",
+  "Me robaron la mochila del auto en una cochera paga"
+ ],
+ "CARGO-030": [
+  "/quien-se-hace-cargo/mozo-derramo-cafe-sobre-mi/",
+  "El mozo derramó café sobre mí"
+ ],
+ "CARGO-031": [
+  "/quien-se-hace-cargo/puerta-colectivo-me-atrapo-al-subir/",
+  "La puerta del colectivo me atrapó al subir"
+ ],
+ "CARGO-032": [
+  "/quien-se-hace-cargo/me-chocaron-con-un-auto-prestado/",
+  "Me chocó alguien que manejaba un auto prestado"
+ ],
+ "CARGO-033": [
+  "/quien-se-hace-cargo/me-choco-un-repartidor-en-moto/",
+  "Me chocó un repartidor en moto"
+ ],
+ "CARGO-034": [
+  "/quien-se-hace-cargo/perdieron-mi-valija-en-el-micro/",
+  "Al bajar del micro mi valija no estaba"
+ ],
+ "CARGO-035": [
+  "/quien-se-hace-cargo/la-mudanza-rompio-mis-muebles/",
+  "En la mudanza me rompieron un mueble"
+ ],
+ "CARGO-036": [
+  "/quien-se-hace-cargo/grua-del-seguro-dano-mi-auto/",
+  "La grúa del seguro dañó mi auto"
+ ],
+ "CARGO-037": [
+  "/quien-se-hace-cargo/auto-rayado-al-salir-del-lavadero/",
+  "En el lavadero me rayaron el auto"
+ ],
+ "CARGO-038": [
+  "/quien-se-hace-cargo/choque-viajando-en-auto-de-aplicacion/",
+  "Chocamos durante un viaje pedido por una app"
+ ],
+ "CARGO-039": [
+  "/quien-se-hace-cargo/vendi-el-auto-y-me-reclaman-un-choque/",
+  "Vendí el auto y ahora me reclaman un choque"
+ ],
+ "CARGO-040": [
+  "/quien-se-hace-cargo/rentadora-me-cobro-un-golpe-al-devolver-el-auto/",
+  "La rentadora me cobró un golpe después de devolver el auto"
+ ],
+ "CARGO-041": [
+  "/quien-se-hace-cargo/compra-online-llego-con-la-pantalla-rota/",
+  "Mi compra llegó con la pantalla rota"
+ ],
+ "CARGO-042": [
+  "/quien-se-hace-cargo/instalador-de-aire-perforo-un-cano/",
+  "El instalador del aire perforó un caño"
+ ],
+ "CARGO-043": [
+  "/quien-se-hace-cargo/un-cargador-dano-mi-celular/",
+  "Un cargador nuevo dañó mi celular"
+ ],
+ "CARGO-044": [
+  "/quien-se-hace-cargo/tintoreria-arruino-mi-vestido/",
+  "La tintorería me devolvió el vestido desteñido"
+ ],
+ "CARGO-045": [
+  "/quien-se-hace-cargo/servicio-tecnico-perdio-mi-celular/",
+  "El servicio técnico perdió mi celular"
+ ],
+ "CARGO-046": [
+  "/quien-se-hace-cargo/heladera-nueva-dejo-de-enfriar-y-perdi-comida/",
+  "La heladera nueva dejó de enfriar y perdí la comida"
+ ],
+ "CARGO-047": [
+  "/quien-se-hace-cargo/mi-paquete-figura-entregado-y-no-lo-recibi/",
+  "El paquete figura entregado y yo no lo recibí"
+ ],
+ "CARGO-048": [
+  "/quien-se-hace-cargo/se-desprendio-la-alacena-recien-instalada/",
+  "Se cayó la alacena que acababan de instalar"
+ ],
+ "CARGO-049": [
+  "/quien-se-hace-cargo/notebook-volvio-con-la-misma-falla/",
+  "Mi notebook volvió del taller con la misma falla"
+ ],
+ "CARGO-050": [
+  "/quien-se-hace-cargo/fotografo-perdio-las-fotos-del-casamiento/",
+  "El fotógrafo perdió las fotos de mi casamiento"
+ ],
+ "EC-000": [
+  "/en-claro/",
+  "En claro · Portada"
+ ],
+ "EC-001": [
+  "/en-claro/denunciante-difiere-del-asegurado-choque/",
+  "Choqué con el auto de mi pareja. ¿Por qué el seguro pregunta quién denuncia?"
+ ],
+ "EC-002": [
+  "/en-claro/traslado-liquidacion-alimentos-cuotas-pagadas/",
+  "Me reclaman cuotas que ya pagué. ¿El juzgado aprobó esa deuda?"
+ ],
+ "EC-003": [
+  "/en-claro/pago-imputado-otro-periodo-monotributo/",
+  "Pagué el monotributo y ARCA todavía me reclama ese mes"
+ ],
+ "EC-004": [
+  "/en-claro/alimentos-provisorios-antes-audiencia/",
+  "Me fijaron alimentos antes de la audiencia. ¿Ya tengo que pagar?"
+ ],
+ "EC-005": [
+  "/en-claro/oficio-retencion-directa-alimentos-empleador/",
+  "Llegó un oficio a mi trabajo. ¿Tengo que seguir transfiriendo la cuota?"
+ ],
+ "EC-006": [
+  "/en-claro/homologacion-convenio-divorcio-ultimo-acuerdo/",
+  "El juez homologó nuestro convenio. ¿Qué versión quedó aprobada?"
+ ],
+ "EC-007": [
+  "/en-claro/medida-provisoria-retiro-efectos-personales/",
+  "Me permiten retirar mis cosas de la casa. ¿Puedo entrar cuando quiera?"
+ ],
+ "EC-008": [
+  "/en-claro/audiencia-escucha-hijo-juzgado-familia/",
+  "Citaron a mi hija al juzgado. ¿Tiene que elegir con quién vivir?"
+ ],
+ "EC-009": [
+  "/en-claro/cuidado-compartido-indistinto-residencia-principal/",
+  "El acuerdo dice «cuidado compartido indistinto». ¿Son siete días con cada uno?"
+ ],
+ "EC-010": [
+  "/en-claro/habilitacion-dias-horas-inhabiles-notificacion/",
+  "Me llegó una cédula el sábado. ¿Puede ser válida?"
+ ],
+ "EC-011": [
+  "/en-claro/cuota-alimentaria-piso-minimo-sueldo/",
+  "Bajó el sueldo y la cuota dice «con un piso mínimo». ¿Qué se paga?"
+ ],
+ "EC-012": [
+  "/en-claro/dispensado-prestar-tareas-durante-preaviso/",
+  "Me dieron preaviso y me pidieron que mañana no vuelva. ¿Me pagan esos días?"
+ ],
+ "EC-013": [
+  "/en-claro/despido-periodo-prueba-fecha-real-ingreso/",
+  "Ya trabajaba ahí antes del alta. ¿Me pueden despedir a prueba?"
+ ],
+ "EC-014": [
+  "/en-claro/reserva-puesto-licencia-enfermedad-sueldo/",
+  "Sigo de licencia. ¿Desde qué día me dejan de pagar por la reserva de puesto?"
+ ],
+ "EC-015": [
+  "/en-claro/alta-medica-restricciones-tareas-livianas/",
+  "Volví con el alta y me dicen que no hay tareas livianas"
+ ],
+ "EC-016": [
+  "/en-claro/suspension-disciplinaria-impugnar-carta/",
+  "Me suspendieron dos días y firmé la notificación. ¿Puedo discutirla?"
+ ],
+ "EC-017": [
+  "/en-claro/sac-proporcional-liquidacion-final-comisiones/",
+  "En mi liquidación dice «SAC proporcional». ¿Incluyeron las comisiones?"
+ ],
+ "EC-018": [
+  "/en-claro/certificados-trabajo-a-disposicion-despido/",
+  "Me dicen que los certificados están a disposición. ¿Dónde los busco?"
+ ],
+ "EC-019": [
+  "/en-claro/citacion-en-garantia-demanda-choque/",
+  "Me demandaron por un choque y citaron al seguro. ¿Quién me defiende?"
+ ],
+ "EC-020": [
+  "/en-claro/destruccion-total-auto-valor-plaza-ochenta/",
+  "El presupuesto supera el 80 % de la póliza. ¿Es destrucción total?"
+ ],
+ "EC-021": [
+  "/en-claro/limite-por-acontecimiento-varios-damnificados/",
+  "Hubo varios heridos en el choque. ¿El límite del seguro es para cada uno?"
+ ],
+ "EC-022": [
+  "/en-claro/robo-auto-prenda-pago-indemnizacion-banco/",
+  "Me robaron el auto. ¿Por qué el seguro espera una respuesta del banco?"
+ ],
+ "EC-023": [
+  "/en-claro/subrogacion-aseguradora-franquicia-despues-choque/",
+  "El seguro pagó el arreglo. ¿Ahora quién reclama mi franquicia?"
+ ],
+ "EC-024": [
+  "/en-claro/rechazo-denuncia-tardia-siniestro-internacion/",
+  "El seguro rechazó mi denuncia por tardía y yo estaba internado"
+ ],
+ "EC-025": [
+  "/en-claro/alquiler-vencido-continuacion-mismos-terminos/",
+  "¿Cobrar dos alquileres después del vencimiento renueva el contrato?"
+ ],
+ "EC-026": [
+  "/en-claro/intimacion-pago-alquiler-apercibimiento-desalojo/",
+  "Me intimaron a pagar el alquiler. ¿Ya ordenaron el desalojo?"
+ ],
+ "EC-027": [
+  "/en-claro/inquilinos-solidarios-mude-siguen-cobrando/",
+  "Me mudé y mi ex se quedó en el alquiler. ¿Por qué me cobran todo a mí?"
+ ],
+ "EC-028": [
+  "/en-claro/prohibicion-ceder-sublocar-habitacion/",
+  "Mi contrato solo dice «prohibido ceder». ¿Eso incluye alquilar un cuarto?"
+ ],
+ "EC-029": [
+  "/en-claro/aviso-venta-inmueble-cambio-cuenta-alquiler/",
+  "Vendieron el departamento y me piden que pague el alquiler a otra cuenta"
+ ],
+ "EC-030": [
+  "/en-claro/poder-general-administrar-vender-departamento/",
+  "Mi papá me dejó un poder general. ¿Puedo firmar la venta por él?"
+ ],
+ "EC-031": [
+  "/en-claro/reserva-ad-referendum-propietario-cambio-precio/",
+  "Hice una reserva y el dueño subió el precio. ¿Ya había aceptado?"
+ ],
+ "EC-032": [
+  "/en-claro/declaratoria-herederos-sin-perjuicio-terceros/",
+  "Salió la declaratoria y dice «sin perjuicio de terceros». ¿Falta alguien?"
+ ],
+ "EC-033": [
+  "/en-claro/edicto-sucesion-citacion-herederos-acreedores/",
+  "Encontré el nombre de mi papá en un edicto. ¿Ya empezaron la sucesión?"
+ ],
+ "EC-034": [
+  "/en-claro/tracto-abreviado-venta-casa-heredada/",
+  "La casa sigue a nombre de mi mamá. ¿Podemos vender por tracto abreviado?"
+ ],
+ "EC-035": [
+  "/en-claro/administrador-sucesion-alquilar-casa-heredada/",
+  "Nombraron a mi hermano administrador. ¿Puede alquilar la casa sin avisarnos?"
+ ],
+ "EC-036": [
+  "/en-claro/plazo-renovable-intimacion-aceptar-renunciar-herencia/",
+  "Me dan un mes para decidir sobre la herencia. ¿Ese plazo se renueva solo?"
+ ],
+ "EC-037": [
+  "/en-claro/usufructo-vitalicio-muerte-nudo-propietario/",
+  "Mi mamá donó la casa y se reservó el usufructo. ¿Qué pasa al fallecer?"
+ ],
+ "EC-038": [
+  "/en-claro/ultimo-periodo-informado-pago-prestamo-central-bcra/",
+  "Mi informe del BCRA es de hoy, pero el último período es anterior al pago"
+ ],
+ "EC-039": [
+  "/en-claro/credito-provisorio-tarjeta-compra-desconocida/",
+  "Me devolvieron una compra que desconozco y dice «crédito provisorio»"
+ ],
+ "EC-040": [
+  "/en-claro/garantia-celular-rechazada-humedad/",
+  "El servicio técnico anotó «daño por humedad» y rechazó la garantía"
+ ],
+ "EC-041": [
+  "/en-claro/baja-internet-cargo-preaviso-mes-adelantado/",
+  "Di de baja internet y me cobran otro mes por preaviso"
+ ],
+ "EC-042": [
+  "/en-claro/cesion-credito-deuda-banco-cobranzas/",
+  "El banco cedió mi deuda y otro estudio me pide que pague"
+ ],
+ "EC-043": [
+  "/en-claro/aviso-prejudicial-embargo-mensaje-cobranza/",
+  "Me llegó un «último aviso prejudicial» por WhatsApp. ¿Ya hay un embargo?"
+ ],
+ "EC-044": [
+  "/en-claro/prestador-fuera-cartilla-tratamiento-en-curso/",
+  "Mi médico salió de la cartilla en medio del tratamiento"
+ ],
+ "EC-045": [
+  "/en-claro/prepaga-valor-diferencial-preexistencia-declarada/",
+  "Declaré una enfermedad y me ofrecieron una cuota más cara"
+ ],
+ "EC-046": [
+  "/en-claro/auditoria-prepaga-pide-historia-clinica-completa/",
+  "Para autorizar un estudio me piden toda la historia clínica"
+ ],
+ "EC-047": [
+  "/en-claro/intimacion-baja-prepaga-cuotas-impagas/",
+  "La prepaga me avisó que me dará de baja y ya pagué una cuota"
+ ],
+ "EC-048": [
+  "/en-claro/notificacion-oficio-domicilio-fiscal-electronico/",
+  "No abrí el mensaje de ARCA. ¿Por qué figuro como notificado?"
+ ],
+ "EC-049": [
+  "/en-claro/exclusion-monotributo-pleno-derecho-ingresos/",
+  "ARCA me excluyó del monotributo por ingresos. ¿Puedo discutir la cuenta?"
+ ],
+ "EC-050": [
+  "/en-claro/mandamiento-intimacion-pago-ejecucion-fiscal/",
+  "Pagué antes de recibir el mandamiento de ARCA. ¿Por qué sigue el juicio?"
  ]
 }

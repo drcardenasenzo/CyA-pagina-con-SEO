@@ -1,0 +1,20 @@
+{
+  "id": "/fallos/",
+  "name": "Fallos en la vida real · Cárdenas & Asociados",
+  "short_name": "Fallos",
+  "lang": "es-AR",
+  "start_url": "/fallos/",
+  "scope": "/fallos/",
+  "display": "standalone",
+  "background_color": "#fcf5e9",
+  "theme_color": "#fcf5e9",
+  "icons": [
+    {"src": "icono.png", "sizes": "180x180", "type":"image/png"},
+    {"src": "icono-192.png", "sizes": "192x192", "type":"image/png"},
+    {"src": "icono-512.png", "sizes": "512x512", "type":"image/png"}
+  ],
+  "shortcuts": [
+    {"name":"Buscar un caso", "url":"/fallos/#buscar"},
+    {"name":"Comparar fallos", "url":"/fallos/#comparar"}
+  ]
+}

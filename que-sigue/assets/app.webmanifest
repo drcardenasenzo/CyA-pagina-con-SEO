@@ -1,0 +1,38 @@
+{
+  "id": "/que-sigue/",
+  "name": "¿Qué sigue? · Cárdenas & Asociados",
+  "short_name": "¿Qué sigue?",
+  "lang": "es-AR",
+  "start_url": "/que-sigue/",
+  "scope": "/que-sigue/",
+  "display": "standalone",
+  "background_color": "#061735",
+  "theme_color": "#061735",
+  "icons": [
+    {
+      "src": "icono.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Buscar una guía",
+      "url": "/que-sigue/#buscar"
+    },
+    {
+      "name": "Todas las guías",
+      "url": "/que-sigue/#guias"
+    }
+  ]
+}

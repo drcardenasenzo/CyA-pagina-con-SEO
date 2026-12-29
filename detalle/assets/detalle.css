@@ -707,3 +707,9 @@ h1,h2,h3,.firma b,.version blockquote,.pista,.nombre,.pie-foto i,.folio,.lamina 
  .entrada .folio,.entrada .materia,.entrada .nombre{display:inline;font-size:13pt;margin:0 9pt 0 0}
  *{animation:none!important;transition:none!important}
 }
+
+/* Lecturas sobre el mismo problema y contexto de la consulta. */
+@media screen{
+ article p.orientacion{margin-top:1.08em;text-align:justify;hyphens:auto;overflow-wrap:anywhere;line-height:1.68}
+}
+@media print{article p.orientacion{font-size:10pt;line-height:1.27;margin:4pt 0} .origen-lectura{display:none}}
