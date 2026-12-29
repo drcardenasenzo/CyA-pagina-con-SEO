@@ -62,7 +62,7 @@
       if(editor?.dirty||edited)return api.confirm('El mensaje en edición se reemplazará. Los archivos adjuntos no se conservarán.',fn,'¿Preparar otro correo?','Continuar');
       fn();
     }
-    function openComposer({id='nota',person,file,guard}={}){
+    function openComposer({id='nota',person,file,guard,turnCoupon=false}={}){
       const version=seq;
       replaceDraft(async()=>{
         if(version!==seq||!api.ready())return;
@@ -71,7 +71,16 @@
           if(version!==seq||!api.ready())return;
           const people=person?[selectedContact(person)]:[];
           if(person&&!valid(people[0].email))return tell('Primero completá el correo en la ficha del cliente.');
-          fresh(id,people,files,guard);editor=null;view='redactar';api.open();draw();api.top();
+          fresh(id,people,files,guard);
+          if(turnCoupon&&person&&file&&guard){
+            // Destinatario directo de una reserva pagada, aunque todavía no tenga ficha.
+            draft.people[0]={...draft.people[0],id:crypto.randomUUID(),direct:true};
+            draft.turnCoupon=true;
+            draft.template=templateCopy({...M.base.find(t=>t.id==='nota'),pdf:true,
+              title:'Beneficio por referido',subject:'Su cupón por referido · Cárdenas y Asociados',
+              body:'Hola, {{nombre}}.\n\nGracias por recomendar al estudio. '+turnCoupon+'\n\nPuede conservar el PDF adjunto como constancia.'});
+          }
+          editor=null;view='redactar';api.open();draw();api.top();
         }catch(err){tell(err.message)}
       });
     }
@@ -549,7 +558,8 @@
       const t=draft.template,m=draft.month;
       if(!draft.people.length)throw Error('Elegí al menos un destinatario.');
       if(cfg.from!==M.office)throw Error('Revisá el remitente.');
-      if(draft.binding&&!draft.binding())throw Error('El plan cambió. Volvé a generar el documento desde Caja.');
+      if(draft.binding&&!draft.binding())throw Error(draft.turnCoupon?'El beneficio cambió. Volvé a abrir el cupón desde Referidos.':'El plan cambió. Volvé a generar el documento desde Caja.');
+      if(draft.turnCoupon&&!draft.files.includes(draft.generated))throw Error('Volvé a generar el cupón desde Referidos para adjuntarlo.');
       if(t.pdf&&!draft.files.length)throw Error('Adjuntá el documento en PDF.');
       if((draft.files.length||draft.binding)&&personal().length!==1)throw Error('Los PDF se envían a un único destinatario por vez.');
       if(t.stage&&(m>refMonth()||t.stage==='saldo'&&today()<=M.dueDate(m,cfg.deadline)))throw Error('Revisá el mes y el día de vencimiento.');

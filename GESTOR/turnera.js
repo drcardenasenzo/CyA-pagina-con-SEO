@@ -2,7 +2,7 @@
 window.mountCyATurnera=function(host,services){
 
 const light=host.shadowRoot||host.attachShadow({mode:'open'});
-light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu37"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
+light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu38"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
 const M=CyATurneraModelo, $=s=>light.querySelector(s), $$=s=>[...light.querySelectorAll(s)];
 const root=$('#turnera-root'), abort=new AbortController();
 const syncTheme=()=>root.dataset.theme=document.documentElement.dataset.theme;
@@ -209,13 +209,13 @@ function costRows(p,admin=false){
  ${row(admin?'Precio final':'Total a pagar',money(p.total),'total')}</div>`;
 }
 function gestor(){
- const tabs=[['agenda','Calendario'],['hours','Disponibilidad'],['fees','Honorarios']];
+ const tabs=[['agenda','Calendario'],['hours','Disponibilidad'],['fees','Honorarios'],['referrals','Referidos']];
  const tabsHTML=tabs.map(([id,label])=>button('page',label,'',`data-key="${id}" aria-pressed="${page===id}"`)).join('');
  return `<div class="desk"><div class="desk-head"><div class="seg desk-tabs">${tabsHTML}</div>
  <div class="desk-actions">${button('connections',statusLabel(),'online-status'+(healthy()?' active':''))}${tool('searchBooking','search','Buscar turnos')}${button('client',icon('person',18)+'<span>Vista del cliente</span>','soft','aria-label="Vista del cliente" title="Vista del cliente"')}${tool('link','link','Copiar enlace para clientes')}</div></div>
   <div id="publication" role="status" aria-live="polite" class="attention" ${publication?'':'hidden'}>${publicationInfo()}</div>
   ${alerts.length?'<div class="attention">'+alerts.map(a=>button(a.booking?'incident':'connections',esc(a.reason)+(a.booking?' · '+esc(a.booking.slice(0,8).toUpperCase()):'')+' <b>Revisar</b>','incident','data-key="'+esc(a.booking)+'"')).join('')+'</div>':''}
- <section class="workspace">${page==='agenda'?agenda():page==='hours'?availability():charges()}</section></div>`;
+ <section class="workspace">${page==='agenda'?agenda():page==='hours'?availability():page==='referrals'?historyPage():charges()}</section></div>`;
 }
 function diary(d){return state.busy.filter(x=>x.day===d).sort((a,b)=>a.start-b.start)}
 function agenda(){
@@ -425,7 +425,7 @@ function creditPanel(b){
  const c=b.credit;
  if(!c&&!b.canAssign)return '';
  const label={available:'Disponible',held:'En una reserva',blocked:'En revisión',used:'Utilizado'};
- if(!c)return '<section class="service"><h3>Descuento por referido</h3><p class="info">Ya se acreditó el pago. Elegí cuánto descontar a quien recomendó esta consulta, hasta el 100 %.</p>'+
+ if(!c)return '<section class="service"><h3>Código manual</h3><p class="info">Esta consulta no usó un enlace de referido. Si necesitás otorgar un descuento especial, podés generar un código de un solo uso.</p>'+
    actButton('creditForm','Asignar descuento')+'</section>';
  const available=c.state==='available';
  return '<section class="service credit"><h3>Descuento por referido</h3>'+row(label[c.state]||'Revisar',pct(c.bps))+
@@ -455,7 +455,7 @@ function bookingDetail(b){
  '<p class="info">'+(p?esc(bookingStatus(b))+' · ':'')+(b.brief?'Llamada breve':esc(b.format))+' · '+asDMY(b.day)+' · '+time(b.start)+' a '+time(b.end)+' h'+(b.client?' · Cliente verificado':'')+'</p>'+issue+
  (p?'<div class="small-card">'+row('WhatsApp',esc(p.phone))+row('Correo',esc(p.email))+row('Residencia',esc(p.region==='CABA'?'Capital Federal':p.town+' · PBA'))+row('Tema',esc(p.area))+'</div><p class="story">'+esc(p.summary)+'</p>':'')+
  (b.meet&&!blocked&&!calendarIssue?'<a class="join-video" href="'+esc(b.meet)+'" rel="noreferrer noopener" target="_blank">Abrir Google Meet</a>':'')+
- '<section class="service">'+(b.discount?row('Precio original',money(b.cents+b.discount))+row((b.byReferral?'Referido':'Tarifa de cliente')+(b.discountBps?' · '+pct(b.discountBps):''),'−'+money(b.discount)):'')+row('Importe del turno',b.free?'Sin cargo':money(b.cents))+
+ '<section class="service">'+(b.discount?row(b.baseNet?'Honorario original':'Precio original',money(b.baseNet||b.cents+b.discount))+row((b.byReferral&&!b.betterClientRate?'Referido':'Tarifa de cliente')+(b.discountBps?' · '+pct(b.discountBps):''),'−'+money(b.netDiscount||b.discount)):'')+row('Importe del turno',b.free?'Sin cargo':money(b.cents))+
  (!b.free&&Number.isSafeInteger(b.expectedNet)?row('Neto esperado',money(b.expectedNet)):'')+
  (l?row('Descuentos de Mercado Pago',money(l.gross-l.net))+row('Neto acreditado',money(l.net))+
    (delta?row('Diferencia con el neto esperado',(delta>0?'+':'−')+money(Math.abs(delta))):'')+
@@ -730,10 +730,15 @@ function mergeFees(fresh,useRemote=false){
  if(keep('referral','Descuento por referido',state.referralBps,pricing.referralBps,fresh.referralBps,pct))next.referralBps=pricing.referralBps;
  if(keep('client-min','Llamada breve',state.clients.brief,pricing.clients.brief,fresh.clients.brief,v=>v?duration(v):'Desactivada'))next.clients.brief=pricing.clients.brief;
  next.formats.forEach((f,i)=>{
-   const rule=p=>JSON.stringify(p.clients[f.key]);
+   const key=f.key,rule=p=>JSON.stringify({mode:p.clients[key].mode,value:p.clients[key].value});
+   if(keep('client-length-'+key,f.title+' · Duración para clientes',state.clients[key].duration,pricing.clients[key].duration,
+       fresh.clients[key].duration,v=>v?duration(v):'General')){
+     if(pricing.clients[key].duration)next.clients[key].duration=pricing.clients[key].duration;
+     else delete next.clients[key].duration;
+   }
    if(keep('client-value-'+f.key,f.title+' · Clientes',rule(state),rule(pricing),rule(fresh),value=>{
-     const r=JSON.parse(value);return r.mode==='discount'?pct(r.value):r.mode==='fixed'?money(r.value):memberModes[r.mode];
-   }))next.clients[f.key]=pricing.clients[f.key];
+     const r=JSON.parse(value);return r.mode==='discount'?pct(r.value):r.mode==='fixed'?money(r.value)+' final':r.mode==='net'?money(r.value)+' neto':memberModes[r.mode];
+   }))Object.assign(next.clients[key],JSON.parse(rule(pricing)));
    const base=state.formats[i],mine=pricing.formats[i];
    if(keep('net-'+i,f.title,base.net,mine.net,f.net,money))f.net=mine.net;
    if(keep('length-'+i,f.title+' · Duración',base.duration,mine.duration,f.duration,duration))f.duration=mine.duration;
@@ -798,7 +803,7 @@ function feeField(f,i){
  ${general?`<label class="field"><span>Duración</span><span class="compound"><input aria-label="Duración de ${f.title}" inputmode="numeric" id="length-${i}" value="${f.duration}"><i>min</i></span></label>`:`<div class="scope-total"><small>Precio final</small><strong id="price-${i}"></strong></div>`}</div>
  <div class="outcome" id="result-${i}"></div></section>`;
 }
-const memberModes={standard:'Tarifa habitual',discount:'Descuento (%)',fixed:'Precio final ($)',free:'Sin cargo'};
+const memberModes={standard:'Tarifa habitual',discount:'Descuento (%)',net:'Honorario neto ($)',fixed:'Precio final ($)',free:'Sin cargo'};
 function clientCount(stats,synced){
  const count=synced??stats.count;
  const title=count===1?(synced!=null?'1 ficha sincronizada':'1 ficha lista'):count+(synced!=null?' fichas sincronizadas':' fichas listas');
@@ -869,22 +874,113 @@ async function openRequests(note=''){
    }finally{if(active())inbox.inert=false}
  });
 }
+// El historial es privado. Se descarta al salir o bloquear el Gestor.
+let historyTab='referrals',historyRows=[],historyNext=null,historySeq=0,historyBusy=false,historyError='';
+const stampTurn=at=>new Date(at).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',dateStyle:'short',timeStyle:'short'});
+const paymentPhase={ok:'Acreditado',refunded:'Devuelto',partial:'Devolución parcial',dispute:'En revisión',chargeback:'Contracargo',free:'Sin cargo'};
+function clearHistory(){
+ historySeq++;historyRows=[];historyNext=null;historyError='';historyBusy=false;
+}
+async function loadHistory(tab=historyTab,more=false){
+ if(!more){clearHistory();historyTab=tab}
+ if(historyBusy||host.hidden||page!=='referrals'||abort.signal.aborted)return;
+ const seq=++historySeq;
+ historyBusy=true;historyError='';draw();
+ try{
+   const res=services.turnHistory?await services.turnHistory(tab,historyNext):await serviceTask(tab,{cursor:historyNext});
+   if(seq!==historySeq||page!=='referrals'||host.hidden||abort.signal.aborted)return;
+   if(!Array.isArray(res.rows))throw Error();
+   historyRows.push(...res.rows);historyNext=res.next;
+ }catch{if(seq===historySeq)historyError='No se pudo actualizar el historial. Revisá la conexión y volvé a intentar.'}
+ finally{if(seq===historySeq){historyBusy=false;draw()}}
+}
+function emailEntry(r){
+ const states={pending:'Por sincronizar',applied:'Guardado',conflict:'Revisar ficha'};
+ const method={dni:'DNI',tax:'CUIT/CUIL',name:'Nombre completo'};
+ return '<article class="history-entry"><div><small>'+esc(stampTurn(r.created))+' · '+esc(method[r.method])+'</small>'+
+   '<h3>'+esc(r.name||'Ficha sin coincidencia actual')+'</h3><p>'+esc(r.email)+'</p></div><div class="history-amount"><b>'+
+   esc(states[r.state])+'</b><small>'+esc(r.finished?stampTurn(r.finished):'Verificación correcta')+'</small></div>'+
+   (r.state==='conflict'?'<p class="info history-actions">La ficha cambió o el correo ya estaba registrado. Se conservó el dato existente.</p>':'')+'</article>';
+}
+function referralEntry(r,i){
+ const amount=r.active?r.cents:0,used=r.used?.cents||0;
+ const phase=paymentPhase[r.phase]||'Revisar pago';
+ const label=!r.active?used?'Revisar crédito aplicado':!r.sourceOK?'Revisar pago de origen':phase:
+   used?(used>=amount?'Aplicado':'Aplicado en parte'):'Disponible';
+ const ref=r.id.slice(0,8).toUpperCase();
+ const action=(name,title,cls='soft')=>button(name,title,cls,'data-key="'+i+'"');
+ const ownUsed=r.ownUsed?.cents||0;
+ return '<article class="history-entry"><div><small>'+esc(stampTurn(r.paidAt))+' · '+esc(ref)+'</small>'+
+   '<h3>'+esc(r.owner.name)+'</h3><p>'+esc(r.owner.email)+'</p>'+
+   '<p class="info">Refirió a '+esc(r.guest)+' · '+(r.betterClientRate?'Tarifa de cliente más conveniente':pct(r.bps)+' de descuento')+'</p></div>'+
+   '<div class="history-amount"><strong>'+money(Math.max(0,amount-used))+'</strong><small>'+esc(label)+'</small></div>'+
+   '<div class="history-actions">'+action('historyDetail','Ver turno')+
+   (r.active&&used<amount?action('coupon','Ver cupón','primary'):'')+'</div>'+
+   '<details><summary>Movimientos</summary>'+row('Total pagado por el referido',money(r.guestTotal))+
+   row(r.betterClientRate?'Descuento de cliente':'Descuento al reservar',money(r.discount||0))+row('Consulta propia sin comisión',money(r.own))+
+   row('Cupón por referido sin comisión',money(amount))+
+   (ownUsed?row('Consulta propia aplicada',money(ownUsed)):'')+
+   (used?row('Referido aplicado a la primera cuota',money(used))+'<small>'+esc(stampTurn(r.used.at))+'</small>':'')+
+   (r.events||[]).map(e=>row(esc(stampTurn(e.created)),esc(paymentPhase[e.phase]||'Revisar'))).join('')+
+   (!r.sourceOK?'<p class="error">Revisá el pago de quien compartió el enlace.</p>':'')+
+   (used&&!r.active?'<p class="error">El beneficio ya se usó. Revisá la cuota en Caja.</p>':'')+
+   button('incident','Ver consulta de origen','text','data-key="'+esc(r.source)+'"')+'</details></article>';
+}
+function historyPage(){
+ const emails=historyTab==='emailHistory';
+ const part=(id,title)=>button('historyTab',title,'','aria-pressed="'+(historyTab===id)+'" data-key="'+id+'"');
+ const empty=emails?'Todavía no se registraron correos verificados para fichas sin correo.':'Acá vas a ver los beneficios cuando se confirmen consultas con enlace de referido.';
+ return '<div class="card history-card"><header><h2>Historial</h2>'+button('historyReload',historyBusy?'Actualizando…':'Actualizar','soft',disabled(historyBusy))+'</header>'+
+   '<div class="seg history-tabs" role="group" aria-label="Historial">'+part('referrals','Beneficios')+part('emailHistory','Correos verificados')+'</div>'+
+   (emails?'<p class="info">Altas automáticas de correo en las fichas de clientes. Nunca se reemplaza un correo existente.</p>':
+    '<div class="history-intro"><p class="info">'+(state.referralBps?'Descuento por enlace · '+pct(state.referralBps):'Enlaces desactivados. Configurá un porcentaje para habilitarlos.')+'</p>'+button('historyFees','Configurar descuento','text')+'</div>'+
+    '<p class="info">Usá el correo de la reserva en la ficha. Cada cupón vale lo que pagó quien recomendó al estudio por su propia consulta, sin comisión. Al crear el plan en pesos se descuentan de la primera cuota la consulta y los cupones.</p>')+
+   '<div aria-live="polite">'+historyRows.map(emails?emailEntry:referralEntry).join('')+
+   (historyBusy?'<p class="info">Consultando movimientos…</p>':historyError?'<p class="error" role="alert">'+esc(historyError)+'</p>':!historyRows.length?'<p class="info empty-history">'+empty+'</p>':'')+'</div>'+
+   (historyNext&&!historyBusy?button('historyMore','Ver más','soft wide spaced'):'')+'</div>';
+}
+async function previewCoupon(index){
+ const item=historyRows[index],seq=++dialogSeq;
+ if(!item?.active||!services.coupon)return;
+ modal('Cupón por referido','<p class="info">Verificando el beneficio…</p>');
+ try{
+   const coupon=await services.coupon(item);
+   if(seq!==dialogSeq||!sheet.open||host.hidden||abort.signal.aborted)return;
+   modal('Cupón por referido','<div class="history-coupon"><small>CÁRDENAS Y ASOCIADOS</small><h3>'+esc(item.owner.name)+'</h3>'+
+     '<strong>'+money(coupon.original)+'</strong><p>Cupón por referido</p><small>Referencia '+esc(coupon.ref)+'</small></div>'+
+     '<div class="bill">'+row(coupon.applied?'Saldo de la consulta':'Consulta propia',money(coupon.own))+
+     row(coupon.applied?'Saldo del cupón':'Este cupón',money(coupon.cents))+(coupon.others?row('Otros cupones de esta consulta',money(coupon.others)):'')+
+     row(coupon.applied?'Saldo sin aplicar':'Descuento en la primera cuota',money(coupon.total),'total')+'</div>'+
+     '<p class="info">Los importes excluyen la comisión de Mercado Pago. El PDF identifica solo a quien recibe el beneficio.</p>'+
+     button('couponFile','Descargar PDF','primary wide spaced')+button('couponMail','Preparar correo con PDF','soft wide spaced')+
+     (coupon.share?button('couponShare','Compartir PDF','soft wide spaced'):'')+
+     (coupon.whatsapp?'<a class="soft wide spaced" target="_blank" rel="noopener noreferrer" href="'+esc(coupon.whatsapp)+'">Preparar WhatsApp</a><p class="info">WhatsApp abre un mensaje para revisar. Podés adjuntar el PDF descargado.</p>':''));
+   $('#sheet [data-act="couponFile"]').onclick=()=>coupon.download();
+   $('#sheet [data-act="couponMail"]').onclick=()=>{dismiss();coupon.compose()};
+   if(coupon.share)$('#sheet [data-act="couponShare"]').onclick=async()=>{
+     try{await coupon.share()}catch(e){if(e.name!=='AbortError')toast('Descargá el PDF para adjuntarlo manualmente.')}
+   };
+ }catch(e){
+   if(seq===dialogSeq&&sheet.open)modal('Cupón por referido','<p class="error">'+esc(e.message||'No se pudo verificar el beneficio.')+'</p>');
+ }
+}
 function clientCard(){
  const stats=services.clientStats?.(),minutes=pricing.clients.brief;
  return `<section class="card client-fees">
  <header><h2>Clientes del estudio</h2></header>
- <p class="info">«Ya soy cliente» busca por correo, DNI, CUIT/CUIL o nombre completo. El cliente recibe un código en su correo registrado. Si no tiene correo en la ficha, revisá su solicitud antes de habilitar el acceso.</p>
+ <p class="info">«Ya soy cliente» busca por correo, DNI, CUIT/CUIL o nombre completo. Si hay una sola coincidencia y falta el correo, se agrega al verificar el código. Los correos existentes se conservan. Podés ver los cambios en Referidos.</p>
  ${stats?`<div class="member-sync"><span role="status" id="member-status">${clientCount(stats)}</span>${stats.review?.length?button('reviewClients','Revisar fichas','text'):''}${button('syncClients','Sincronizar fichas','text')}${services.clientRequests?button('clientRequests',requestsLabel(),'text'):''}</div>`:''}
- <p class="info">Los beneficios se aplican a todos los temas. Se respeta el precio más bajo. La vista previa usa ${esc(feeScope||'los honorarios generales')}.</p>
+ <p class="info">Dejá los minutos en blanco para usar la duración general. La tarifa se aplica a todos los temas y se respeta el precio más bajo. La vista previa usa ${esc(feeScope||'los honorarios generales')}.</p>
  ${pricing.formats.map(f=>{
     const r=pricing.clients[f.key],key=f.key;
     return `<div class="benefit-rule"><label class="field"><span>${esc(f.title)}</span>
     <select id="client-mode-${key}">${Object.entries(memberModes).map(([k,title])=>`<option value="${k}"${selected(r.mode===k)}>${title}</option>`).join('')}</select></label>
     <label class="field" id="client-input-${key}" hidden><span></span><input id="client-value-${key}" inputmode="decimal" maxlength="14" autocomplete="off" value="${r.value?String(r.value/100).replace('.',','):''}"></label>
+    <label class="field member-minutes"><span>Duración (min)</span><input aria-label="Minutos para clientes · ${esc(f.title)}" id="client-length-${key}" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="${f.duration}" value="${r.duration||''}"></label>
     <div class="benefit-final" id="client-total-${key}"></div></div>`;
  }).join('')}
  <label class="benefit-check"><input id="client-brief" type="checkbox" ${minutes?'checked':''}>Ofrecer una llamada breve sin cargo</label>
- <div id="brief-length" hidden>${textinput('client-min','Duración en minutos',`type="number" inputmode="numeric" min="5" max="60" step="1" value="${minutes||10}"`)}
+ <div id="brief-length" hidden>${textinput('client-min','Duración en minutos',`type="number" inputmode="numeric" min="5" max="60" step="1" value="${minutes||15}"`)}
  <p id="brief-note" class="info"></p></div>
  ${button('saveFees','Guardar todos los cambios','primary wide spaced')}
  </section>`;
@@ -922,10 +1018,10 @@ function charges(){
  ${feeScope?button('clearScope',parent?'Usar los valores de la rama':'Usar los honorarios generales','text wide','id="reset-scope"'):''}
  <div class="dialog-actions">${button('areas','Temas de consulta','soft')}${button('saveFees','Guardar todos los cambios','primary save-top')}</div></div>
  <div class="column">${clientCard()}<div class="card referral"><h2>Descuento por referido</h2>
- ${textinput('referral','Porcentaje sugerido (%)',`inputmode="decimal" autocomplete="off" maxlength="6" aria-describedby="referral-help referral-error" value="${String(pricing.referralBps/100).replace('.',',')}"`)}
+ ${textinput('referral','Descuento para quien recibe el enlace (%)',`inputmode="decimal" autocomplete="off" maxlength="6" aria-describedby="referral-help referral-error" value="${String(pricing.referralBps/100).replace('.',',')}"`)}
  <p class="error" aria-live="polite" id="referral-error" hidden>Ingresá de 0 a 100 % con hasta dos decimales.</p>
- <p class="info" id="referral-help">Una vez acreditado el pago, abrí el turno de la persona referida y elegí «Asignar descuento». Podés cambiar el porcentaje en cada caso, incluso al 100 %. Con 0 % se elige siempre a mano. Los códigos emitidos conservan su valor.</p>
- <div id="referral-example" aria-live="polite"></div></div>
+ <p class="info" id="referral-help">Con un porcentaje mayor que cero, toda persona que pague puede compartir su enlace. El descuento se muestra antes de pagar. Cuando se acredita el pago del referido, quien compartió el enlace recibe un cupón equivalente a los honorarios de su propia consulta. Ambos descuentos se aplican a la primera cuota si contrata al estudio. Ninguno incluye la comisión de Mercado Pago. Con 0 % se desactivan los enlaces. Los códigos ya emitidos conservan su valor.</p>
+  <div id="referral-example" aria-live="polite"></div>${button('saveFees','Guardar todos los cambios','primary wide spaced')}</div>
  <div class="card"><h2>Mercado Pago</h2>
  <label class="field"><span>Plazo de acreditación</span><select id="term">${M.amounts.map((x,i)=>`<option value="${i}"${selected(pricing.term===i)}>${x.label} · ${pct(x.bps)} + IVA</option>`).join('')}<option value="4"${selected(pricing.term===4)}>Tarifa personalizada</option></select></label>
  <div class="pair ratepair">${textinput('rate','Comisión (%)',`inputmode="decimal" value="${String(pricing.bps/100).replace('.',',')}"`)}${textinput('vat','IVA (%)',`inputmode="decimal" value="${String(pricing.iva/100).replace('.',',')}"`)}</div>
@@ -963,7 +1059,7 @@ function recalc(){
  const short=$('#client-brief').checked,minuteField=$('#client-min'),minuteCount=Number(minuteField.value);
  $('#brief-length').hidden=!short;minuteField.disabled=!short;
  const briefOK=validate(minuteField,!short||Number.isInteger(minuteCount)&&minuteCount>=5&&minuteCount<=60);
- temp.clients.brief=short?(briefOK?minuteCount:pricing.clients.brief||10):0;
+ temp.clients.brief=short?(briefOK?minuteCount:pricing.clients.brief||15):0;
  if(!briefOK)valid=false;
  demoMode=Number($('#demoFormat').value);
  const special={...temp.feesByArea[feeScope]};
@@ -994,24 +1090,28 @@ function recalc(){
    }else output.innerHTML=row('Precio final',money(p.total));
    const key=f.key,mode=$('#client-mode-'+key).value;
    const val=$('#client-value-'+key),wrap=$('#client-input-'+key),result=$('#client-total-'+key);
-   const percent=mode==='discount',needed=percent||mode==='fixed';
+   const percent=mode==='discount',needed=percent||mode==='fixed'||mode==='net';
    val.disabled=wrap.hidden=!needed;
-   if(needed)wrap.querySelector('span').textContent=percent?'Porcentaje (%)':'Importe ($)';
+   if(needed)wrap.querySelector('span').textContent=percent?'Porcentaje (%)':mode==='net'?'Neto ($)':'Precio final ($)';
    const value=needed?parseValue(val.value):0;
    const ruleOK=validate(val,!needed||(percent?/^\d{1,2}([.,]\d{1,2})?$/.test(val.value.trim())&&value>0&&value<10000:value>=100&&value<=1e9));
-   temp.clients[key]={mode,value:ruleOK?value:0};
-   if(!ruleOK)valid=false;
-   result.classList.toggle('error',!ruleOK);
+   const length=$('#client-length-'+key),mins=length.value.trim();
+   length.placeholder=String(f.duration);
+   const lengthOK=validate(length,!mins||/^\d{1,3}$/.test(mins)&&+mins>=5&&+mins<=300);
+   temp.clients[key]={mode,value:ruleOK?value:0,...(lengthOK&&mins?{duration:+mins}:{})};
+   if(!ruleOK||!lengthOK)valid=false;
+   result.classList.toggle('error',!ruleOK||!lengthOK);
    const specialPrice=ruleOK&&ok?M.clientFee(temp,f,feeScope).total:null;
-   result.textContent=!ruleOK?(percent?'Ingresá de 0,01 a 99,99 %. Para 100 % elegí «Sin cargo».':'Ingresá entre $1 y $10.000.000.'):
-     !f.active?'Modalidad inactiva':!ok?'—':specialPrice===0?'Sin cargo':money(specialPrice)+(mode==='fixed'&&value>specialPrice?' · Se conserva la tarifa menor':'');
+   result.textContent=!lengthOK?'Ingresá de 5 a 300 minutos o dejá el campo vacío.':!ruleOK?(percent?'Ingresá de 0,01 a 99,99 %. Para 100 % elegí «Sin cargo».':'Ingresá entre $1 y $10.000.000.'):
+     !f.active?'Modalidad inactiva':!ok?'—':specialPrice===0?'Sin cargo':'Total '+money(specialPrice)+(mode==='fixed'&&value>specialPrice||mode==='net'&&value>p.net?' · Se conserva la tarifa menor':'');
+   if(lengthOK&&ruleOK&&ok&&f.active)result.textContent+=' · '+duration(+mins||f.duration);
    if(key==='call')$('#brief-note').textContent=!briefOK?'Ingresá entre 5 y 60 minutos.':!f.active?'Activá la llamada habitual para ofrecer esta opción.':'Se ofrece además de la llamada habitual. No requiere pago.';
    if(i===demoMode){
      $('#simBill').innerHTML=ok?costRows(p,true):'';
      const show=ok&&referralOK&&referral>0;
-     const example=show&&M.discounted(p,referral);
+     const example=show&&M.linkFee(p,referral);
      $('#referral-example').innerHTML=!show?'':example?
-       '<div class="bill">'+row(esc(f.title),money(p.total))+row('Ahorro · '+pct(referral),'−'+money(example.discount))+
+       '<div class="bill">'+row(esc(f.title)+' · Honorarios',money(p.net))+row('Descuento · '+pct(referral),'−'+money(example.netDiscount))+row('Comisión con IVA',money(example.cost))+
         row('Total con descuento',example.total?money(example.total):'Sin cargo','total')+row('Neto estimado',money(example.net))+'</div>':
        '<p class="error">El descuento no se puede aplicar a este importe.</p>';
    }
@@ -1032,7 +1132,7 @@ function feeSummary(){
  const compare=(label,before,after,format=String)=>{
    if(before!==after)changes.push('<li><b>'+esc(label)+'</b><span>'+esc(format(before))+' → '+esc(format(after))+'</span></li>');
  };
- const mode=v=>v.mode==='discount'?pct(v.value)+' de descuento':v.mode==='fixed'?money(v.value)+' fijo':memberModes[v.mode];
+ const mode=v=>v.mode==='discount'?pct(v.value)+' de descuento':v.mode==='fixed'?money(v.value)+' final':v.mode==='net'?money(v.value)+' neto':memberModes[v.mode];
  const net=n=>n==null?'Heredado':money(n);
  compare('Plazo de acreditación',state.term,pricing.term,n=>M.amounts[n]?.label||'Personalizado');
  compare('Comisión',state.bps,pricing.bps,pct);
@@ -1045,6 +1145,7 @@ function feeSummary(){
    compare(f.title+' · Duración',base.duration,f.duration,duration);
    compare(f.title+' · Neto general',base.net,f.net,money);
    compare(f.title+' · Precio final general',fee(state,base).total,fee(pricing,f).total,money);
+   compare(f.title+' · Duración para clientes',state.clients[k].duration,pricing.clients[k].duration,v=>v?duration(v):'General');
    compare(f.title+' · Clientes',mode(state.clients[k]),mode(pricing.clients[k]));
    for(const scope of M.feeScopes){
      const before=state.feesByArea[scope]?.[k],after=pricing.feesByArea[scope]?.[k];
@@ -1139,7 +1240,18 @@ function actions(act,k,btn){
  case 'refresh':dismiss();connect();refreshMonth(true);return;
  case 'close':dismiss();return;
  case 'prev':case 'next':if(k==='change'){operation(act==='prev'?'opPrev':'opNext');return}day=shift(day,act==='next'?1:-1)+'-01';draw();refreshMonth();return;
- case 'page':page=k;draw(true);refreshMonth();return;
+ case 'page':
+   if(page==='referrals')clearHistory();
+   page=k;
+   if(page==='referrals'){services.scrollTop();loadHistory();return}
+   draw(true);refreshMonth();return;
+ case 'historyReload':loadHistory();return;
+ case 'historyMore':loadHistory(historyTab,true);return;
+ case 'historyTab':loadHistory(k);return;
+ case 'historyFees':
+   clearHistory();page='fees';draw();$('#referral').focus();$('#referral').scrollIntoView({block:'center'});return;
+ case 'historyDetail':openBooking(historyRows[Number(k)].id);return;
+ case 'coupon':previewCoupon(Number(k));return;
  case 'today':{
    const today=M.now().slice(0,10);
    day=today;draw();refreshMonth(true);return;
@@ -1255,9 +1367,10 @@ return {
  openBooking,
  openConnections:connections,
  openRequests,
- show(){restore();draw();connect();refreshMonth(true)},
+ show(){restore();draw();connect();if(page==='referrals')loadHistory();else refreshMonth(true)},
+ refreshHistory(){if(page==='referrals'&&!host.hidden&&!sheet.open)loadHistory();else if(page==='fees')refreshClientCount()},
  hide(){
-   linkRequest++;clearTimeout(linkTimer);
+   clearHistory();linkRequest++;clearTimeout(linkTimer);
    const link=$('[data-act="link"]');if(link)link.innerHTML=icon('link');
    dialogSeq++;searchSeq++;clearTimeout(searchTimer);lastQuery='';activeTurn=null;changing=null;dismiss();clearTimeout(toastTimer);root.append($('#notice'));
    app.replaceChildren();sheet.replaceChildren();
@@ -1282,7 +1395,7 @@ return {
        }
      }
    }
-   connect();refreshMonth(true);
+   connect();if(page==='referrals')loadHistory();else refreshMonth(true);
  },
  get unsaved(){return saving||pendingFees()},
  editing(){return sheet.open||saving},

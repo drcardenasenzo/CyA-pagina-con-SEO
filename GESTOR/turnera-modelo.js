@@ -73,22 +73,29 @@ const CyATurneraModelo=(()=>{
     clientIdentity(contact.name,contact.dni,contact.email)||''];
  }
  async function clientDirectory(contacts,hash){
-   const records=[],byKey=new Map();
+   const records=[],byKey=new Map(),autoLinks=[],byTarget=new Map();
    for(let i=0;i<contacts.length;i+=32){
      const rows=await Promise.all(contacts.slice(i,i+32).map(async contact=>{
        if(contact.archived||contact.group!=='current')return;
        const index=clientIndex(contact);
        if(!index)return;
-       return [contact,await Promise.all(index.map(value=>value?hash(value):''))];
+       const keys=await Promise.all(index.map(value=>value?hash(value):''));
+       // La clave sin correo permite reconocer la misma ficha al confirmar el alta.
+       // Un campo ocupado, incluso si su formato es inválido, nunca se completa.
+       const blank=clientIndex({...contact,email:''});
+       const target=!blank?'':!String(contact.email??'').trim()?keys[0]:keys[4]?await hash(blank[0]):'';
+       return [contact,keys,target];
      }));
      for(const row of rows){
        if(!row)continue;
-       const [contact,keys]=row;
+       const [contact,keys,target]=row;
+       if(target){autoLinks.push([target,keys[0]]);byTarget.set(target,contact)}
        records.push(keys);byKey.set(keys[0],contact);
      }
    }
    records.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
-   return {byKey,records,directory:[...new Set(records.map(r=>r[5]).filter(Boolean))].sort()};
+   autoLinks.sort((a,b)=>a[0].localeCompare(b[0]));
+   return {byKey,records,autoLinks,byTarget,directory:[...new Set(records.map(r=>r[5]).filter(Boolean))].sort()};
  }
  const validReferral=bps=>Number.isInteger(bps)&&bps>=0&&bps<=10000;
  // Sobre el total de la modalidad y el tema elegidos. Redondear una sola
@@ -119,42 +126,59 @@ const CyATurneraModelo=(()=>{
    while(total>1 && breakdown(total-1).net>=net)total--;
    return breakdown(total);
  };
- // Cada modalidad usa la tarifa habitual, un descuento sobre el total,
- // un importe final exacto o gratuidad. La llamada corta es una opción aparte.
+ // Los enlaces nuevos descuentan el honorario en centavos. Se calcula la
+ // comisión al final. Los códigos ya emitidos conservan su cálculo original.
+ function linkFee(payment,bps){
+   if(!validReferral(bps))throw Error('Porcentaje inválido.');
+   if(!bps)return payment;
+   const baseNet=payment.net,netDiscount=Math.round(baseNet*bps/10000);
+   if(!netDiscount||bps<10000&&netDiscount>=baseNet)return null;
+   const reduced=bps===10000?discounted(payment,bps):price(baseNet-netDiscount,payment.bps,payment.iva);
+   return {...reduced,baseNet,netDiscount,original:payment.total,discount:payment.total-reduced.total,referralBps:bps};
+ }
+ // Cada modalidad admite la tarifa habitual, un descuento sobre el total,
+ // un neto, un precio final o gratuidad. La llamada corta es una opción aparte.
  const defaultClients=()=>({call:{mode:'standard',value:0},video:{mode:'standard',value:0},office:{mode:'standard',value:0},brief:0});
  const validClients=r=>!!r&&typeof r==='object'&&!Array.isArray(r)&&Object.keys(r).every(k=>['call','video','office','brief'].includes(k))&&
    Number.isInteger(r.brief)&&(r.brief===0||r.brief>=5&&r.brief<=60)&&['call','video','office'].every(key=>{
-     const v=r[key];return v&&Number.isSafeInteger(v.value)&&Object.keys(v).every(k=>k==='mode'||k==='value')&&
-       (v.mode==='standard'||v.mode==='free'?v.value===0:v.mode==='discount'?v.value>0&&v.value<10000:v.mode==='fixed'&&v.value>=100&&v.value<=1e9);
+     const v=r[key];return v&&Number.isSafeInteger(v.value)&&Object.keys(v).every(k=>k==='mode'||k==='value'||k==='duration')&&
+       (v.duration===undefined||Number.isInteger(v.duration)&&v.duration>=5&&v.duration<=300)&&
+       (v.mode==='standard'||v.mode==='free'?v.value===0:v.mode==='discount'?v.value>0&&v.value<10000:(v.mode==='fixed'||v.mode==='net')&&v.value>=100&&v.value<=1e9);
    });
  function clientFee(s,f,topic){
    const p=fee(s,f,topic),r=s.clients[f.key];
-   if(f.brief||r.mode==='free')return {...discounted(p,10000),referralBps:0,clientBps:10000,client:true,brief:!!f.brief};
+   if(f.brief||r.mode==='free')return {...discounted(p,10000),baseNet:p.net,netDiscount:p.net,referralBps:0,clientBps:10000,client:true,brief:!!f.brief};
    if(r.mode==='standard')return p;
    if(r.mode==='discount'){
      const reduced=discounted(p,r.value);
-     return reduced?{...reduced,client:true,referralBps:0,clientBps:r.value}:p;
+     return reduced?{...reduced,client:true,baseNet:p.net,netDiscount:p.net-reduced.net,referralBps:0,clientBps:r.value}:p;
+   }
+   if(r.mode==='net'){
+     if(r.value>=p.net)return p;
+     const reduced=price(r.value,p.bps,p.iva);
+     return {...reduced,client:true,baseNet:p.net,netDiscount:p.net-r.value,original:p.total,discount:p.total-reduced.total};
    }
    // Nunca sustituir una tarifa por tema más baja por una tarifa de cliente mayor.
    const total=Math.min(p.total,r.value);
    if(total>=p.total)return p;
    const cost=Math.round(total*p.effective/10000),commission=Math.round(cost*10000/(10000+p.iva));
-   return {...p,client:true,original:p.total,discount:p.total-total,total,net:total-cost,cost,fee:commission,vat:cost-commission};
+   return {...p,client:true,baseNet:p.net,netDiscount:p.net-(total-cost),original:p.total,discount:p.total-total,total,net:total-cost,cost,fee:commission,vat:cost-commission};
  }
  function clientFormats(s){
-   const regular=s.formats.filter(f=>f.active);
+   const regular=s.formats.filter(f=>f.active).map(f=>({...f,duration:s.clients[f.key].duration||f.duration}));
    const call=regular.find(f=>f.key==='call');
    if(call&&s.clients.brief)regular.unshift({...call,title:'Llamada breve',duration:s.clients.brief,brief:true});
    return regular;
  }
  function memberFormat(s,f){
-   const payment=clientFee(s,f),totalsByArea={},normalByArea={};
+   const payment=clientFee(s,f),totalsByArea={},normalByArea={},netsByArea={},normalNetsByArea={};
    for(const topic of topics){
      if(s.disabled.includes(topic)||!feeSource(s,f.key,topic))continue;
-     totalsByArea[topic]=clientFee(s,f,topic).total;
-     normalByArea[topic]=fee(s,f,topic).total;
+     const adjusted=clientFee(s,f,topic),base=fee(s,f,topic);
+     totalsByArea[topic]=adjusted.total;netsByArea[topic]=adjusted.net;
+     normalByArea[topic]=base.total;normalNetsByArea[topic]=base.net;
    }
-   return {...f,key:f.brief?'brief':f.key,payment,totalsByArea,normalByArea,normal:fee(s,f).total};
+   return {...f,key:f.brief?'brief':f.key,payment,totalsByArea,netsByArea,normalByArea,normalNetsByArea,normal:fee(s,f).total};
  }
  const zone='America/Argentina/Buenos_Aires';
  const argentina=new Intl.DateTimeFormat('sv-SE',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
@@ -221,12 +245,12 @@ const CyATurneraModelo=(()=>{
  };
  const fee=(state,fmt,scope)=>price(netFor(state,fmt,scope),state.bps,state.iva);
  function publicFormat(state,fmt){
-   const payment=fee(state,fmt),totalsByArea={};
+   const payment=fee(state,fmt),totalsByArea={},netsByArea={};
    for(const topic of topics){
      if(state.disabled.includes(topic)||!feeSource(state,fmt.key,topic))continue;
-     totalsByArea[topic]=fee(state,fmt,topic).total;
+     const p=fee(state,fmt,topic);totalsByArea[topic]=p.total;netsByArea[topic]=p.net;
    }
-   return {...fmt,payment,totalsByArea};
+   return {...fmt,payment,totalsByArea,netsByArea};
  }
  function makeBooking(state,person,fmt,day,start,id){
    const payment=fee(state,fmt,person.area);
@@ -300,11 +324,74 @@ const CyATurneraModelo=(()=>{
    }
    return null;
  }
+ // Importes enteros en centavos. El cupón se expresa en pesos argentinos.
+ function pesosEnLetras(cents){
+   if(!Number.isSafeInteger(cents)||cents<0)throw Error('Importe inválido.');
+   const small=['cero','un','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince',
+     'dieciséis','diecisiete','dieciocho','diecinueve','veinte','veintiún','veintidós','veintitrés','veinticuatro','veinticinco','veintiséis','veintisiete','veintiocho','veintinueve'];
+   const tens=['','','','treinta','cuarenta','cincuenta','sesenta','setenta','ochenta','noventa'];
+   const hundreds=['','ciento','doscientos','trescientos','cuatrocientos','quinientos','seiscientos','setecientos','ochocientos','novecientos'];
+   const spell=n=>{
+     if(n<30)return small[n];
+     if(n<100)return tens[Math.floor(n/10)]+(n%10?' y '+small[n%10]:'');
+     if(n===100)return 'cien';
+     if(n<1000)return hundreds[Math.floor(n/100)]+(n%100?' '+spell(n%100):'');
+     const k=n>=1e12?1e12:n>=1e6?1e6:1000,head=Math.floor(n/k);
+     const unit=k===1e12?'billón':k===1e6?'millón':'mil';
+     const prefix=head===1?(k===1000?'mil':'un '+unit):spell(head)+' '+(k===1000?'mil':k===1e6?'millones':'billones');
+     return prefix+(n%k?' '+spell(n%k):'');
+   };
+   const ars=Math.floor(cents/100),rest=cents%100;
+   const whole=spell(ars).replace(/veintiún$/,'veintiuno').replace(/\bun$/,'uno');
+   return ((ars===1?'un peso':'pesos '+whole)+(rest?' con '+spell(rest)+(rest===1?' centavo':' centavos'):'')).toLocaleUpperCase('es-AR');
+ }
+ // El mismo enlace puede generar varios cupones. Cada uno acredita el neto
+ // original una vez, sin duplicar el valor de la consulta en el saldo total.
+ function couponSummary(rows,used,source,booking){
+   const ownId='own/'+source,refId='ref/'+booking;
+   const linked=new Map(rows.filter(r=>r.source===source).map(r=>[r.id,r.cents]));
+   const original=linked.get(ownId);
+   if(!Number.isSafeInteger(original)||original<1||linked.get(refId)!==original)
+     throw Error('El pago cambió. Actualizá el historial para revisar el beneficio.');
+   let own=0,cents=0,others=0,applied=0;
+   for(const [id,amount] of linked){
+     const spent=used?.[id]?.cents??0;
+     if(amount!==original||!Number.isSafeInteger(spent)||spent<0||spent>amount||
+       id!==ownId&&!/^ref\/[a-f0-9]{32}$/.test(id))throw Error('Revisá los importes en el historial.');
+     applied+=spent;
+     if(id===ownId)own=amount-spent;
+     else if(id===refId)cents=amount-spent;
+     else others+=amount-spent;
+   }
+   if(!cents)throw Error('El beneficio ya fue aplicado. Actualizá el historial.');
+   const total=own+cents+others;
+   const words=pesosEnLetras(total),amount=words+' ('+money(total)+')';
+   return {cents,original,own,others,total,amount,applied};
+ }
+ // Sólo distribuir el crédito disponible sobre la primera cuota. Un cobro
+ // puede aparecer de nuevo en el historial, pero su aplicación es única.
+ function firstInstallment(rows,used,limit){
+   if(!Number.isSafeInteger(limit)||limit<0||!Array.isArray(rows))throw Error('Revisá el importe de la primera cuota.');
+   const selected=[],seen=new Set();
+   let own=0,referred=0,remaining=limit,excess=0;
+   for(const row of [...rows].sort((a,b)=>a.id.slice(0,3).localeCompare(b.id.slice(0,3))||a.paidAt-b.paidAt||a.id.localeCompare(b.id))){
+     if(!/^(own|ref)\/[a-f0-9]{32}$/.test(row.id)||!Number.isSafeInteger(row.cents)||row.cents<1)throw Error('No se pudo verificar el pago.');
+     if(used?.[row.id]||seen.has(row.id))continue;
+     seen.add(row.id);
+     const cents=Math.min(remaining,row.cents);
+     excess+=row.cents-cents;
+     if(!cents)continue;
+     remaining-=cents;
+     if(row.id.startsWith('own/'))own+=cents;else referred+=cents;
+     selected.push({id:row.id,cents});
+   }
+   return {own,referred,cents:limit-remaining,remaining,excess,selected};
+ }
  function invitation(b){
    return {title:'Consulta · '+b.person.name,where:b.format.key==='video'?'Google Meet':b.format.key==='office'?'Estudio jurídico':'Llamada al '+b.person.phone,
      day:b.day,start:b.start,end:b.end,guest:b.person.email};
  }
  return {confirmedChange,amounts,areas,names,months,pad,plus,week,shift,fullMonth,longDay,monthDays,time,minutes,money,price,fee,now,restore,preferences,agendaRows,defaults,makeBooking,intervals,nearby,slots,first,invitation,
-   feeGroups,branches,parentFor,feeScopes,validFees,feeSource,netFor,publicFormat,validReferral,discounted,clientIdentity,clientPerson,clientValue,clientKey,clientFields,clientIndex,clientDirectory,defaultClients,validClients,clientFee,clientFormats,memberFormat};
+   feeGroups,branches,parentFor,feeScopes,validFees,feeSource,netFor,publicFormat,validReferral,discounted,linkFee,clientIdentity,clientPerson,clientValue,clientKey,clientFields,clientIndex,clientDirectory,defaultClients,validClients,clientFee,clientFormats,memberFormat,firstInstallment,pesosEnLetras,couponSummary};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=CyATurneraModelo;

@@ -5741,7 +5741,7 @@ SOFTWARE.
     <form method="dialog" class="tools"><button class="secondary" value="cancel">Cancelar</button><button class="primary" value="yes">Eliminar</button></form>
   </dialog>
   <div id="toast-container" aria-live="polite"></div>
-  <script src="./turnera-modelo.js?v=tu35"></script>
+  <script src="./turnera-modelo.js?v=tu36"></script>
   <script src="./notificaciones.js?v=nt6turnos"></script>
   <script src="./inicio.js?v=in4"></script>
   <script>
@@ -6013,11 +6013,11 @@ SOFTWARE.
     }
     // Descargar los componentes de cada vista en paralelo y ejecutar en orden de dependencia.
     const bundles={
-      session:["./correo.css?v=co5","./honorarios.js?v=hc16","./borradores.js?v=br1r1","./vendor/purify-3.5.2.min.js","./correo-modelo.js?v=co4","./correo.js?v=co5"],
+      session:["./correo.css?v=co5","./honorarios.js?v=hc16","./borradores.js?v=br1r1","./vendor/purify-3.5.2.min.js","./correo-modelo.js?v=co4","./correo.js?v=co6"],
       calculator:["./calculadora.css?v=hc16","./honorarios-pdf.js?v=hc17r1","./calculadora.js?v=hc17r1"],
       billing:["./facturacion.css?v=arcf1","./arca-pdf.js?v=arcf1","./arca.js?v=arcf1","./facturacion.js?v=arcf1"],
       links:["./links.css?v=ln1","./links.js?v=ln1"],
-      turnera:["./turnera.js?v=tu37"]
+      turnera:["./turnera.js?v=tu38"]
     };
     const loaded=new Map();
     function loadBundle(key){
@@ -6132,8 +6132,8 @@ SOFTWARE.
       return CyATurneraModelo.clientDirectory(activeTurnClients(),async value=>bytes64(new Uint8Array(await crypto.subtle.digest("SHA-256",encoder.encode(value)))));
     }
     async function turnDirectory(){
-      const {directory,records}=await turnIndex();
-      return {directory,records};
+      const {directory,records,autoLinks}=await turnIndex();
+      return {directory,records,autoLinks};
     }
     async function turnRequests(op="list",entry){
       const M=CyATurneraModelo,revision=bookRevision;
@@ -6169,6 +6169,58 @@ SOFTWARE.
       try{await turneraOnline("clientes");return {saved:true,synced:true}}
       catch{return {saved:true,synced:false}}
     }
+    // El libro se puede descifrar únicamente con el Gestor abierto. Se aplican
+    // las altas pendientes sobre la misma revisión, sin tocar fichas en edición.
+    function canApplyTurnEmails(revision){
+      return state.ready&&!locked&&!stale&&!writing&&!storageError&&revision===bookRevision&&
+        !dirtyClient&&!openRecord&&!turnera?.editing()&&!turnera?.unsaved&&!document.hidden&&
+        !document.querySelector("dialog[open]")&&!document.activeElement?.matches("input,textarea,select,[contenteditable=true]");
+    }
+    let takingTurnEmails=false,lastEmailCheck=0;
+    async function applyTurnEmails(pending,revision){
+      if(!pending?.length||!canApplyTurnEmails(revision))return;
+      const {byKey}=await turnIndex(),M=CyATurneraModelo;
+      if(!canApplyTurnEmails(revision))return;
+      const taken=new Set(activeTurnClients().map(c=>M.clientValue("email",c.email)).filter(Boolean));
+      const changes=new Map();
+      for(const item of pending){
+        const c=byKey.get(item.target),email=M.clientValue("email",item.email);
+        if(item.state!=="pending"||!c||!state.contacts.includes(c)||String(c.email||"").trim()||
+          !email||email!==item.email||taken.has(email)||changes.has(c))continue;
+        changes.set(c,{email,turnEmailEvents:[...new Set([...(c.turnEmailEvents||[]),item.id])]});taken.add(email);
+      }
+      if(!changes.size)return;
+      const contacts=state.contacts.map(c=>changes.has(c)?{...c,...changes.get(c)}:c);
+      let saved=false;
+      await commitBook({...book(),contacts},()=>{saved=true});
+      if(!saved||locked)return;
+      if(!el("clients-view").hidden&&!openRecord&&!dirtyClient)clientsHome();
+      showToast(changes.size===1?"Se agregó un correo verificado a una ficha.":"Se agregaron "+changes.size+" correos verificados.");
+      // commitBook publica nuevamente las huellas después de la escritura en la nube.
+    }
+    async function collectTurnEmails(force=false){
+      const revision=bookRevision;
+      if(takingTurnEmails||!canApplyTurnEmails(revision)||!navigator.onLine||(!force&&Date.now()-lastEmailCheck<55000))return;
+      takingTurnEmails=true;lastEmailCheck=Date.now();
+      try{
+        const {rows}=await turneraOnline("action",{action:"emailPending"});
+        if(rows?.length&&canApplyTurnEmails(revision))publishClientKeys();
+      }catch{/* La cola permanece en el servicio hasta la próxima conexión. */}
+      finally{takingTurnEmails=false}
+    }
+    setInterval(()=>collectTurnEmails(),60000);
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden)collectTurnEmails()});
+    async function turnHistory(action,cursor){
+      const result=await turneraOnline("action",{action,cursor});
+      if(action==="emailHistory"){
+        const {byTarget}=await turnIndex();
+        if(locked||stale)throw Error("Actualizá el Gestor.");
+        const savedNames=new Map();
+        for(const contact of state.contacts)for(const id of contact.turnEmailEvents||[])savedNames.set(id,contact.name);
+        return {...result,rows:result.rows.map(row=>({...row,name:savedNames.get(row.id)||byTarget.get(row.target)?.name}))};
+      }
+      return {...result,rows:result.rows.map(row=>({...row,used:state.turnUses?.["ref/"+row.id],ownUsed:state.turnUses?.["own/"+row.source]}))};
+    }
     let clientSyncTimer,clientSyncGeneration=0;
     function publishClientKeys(attempt=0){
       clearTimeout(clientSyncTimer);
@@ -6176,8 +6228,10 @@ SOFTWARE.
       if(!state.ready||locked||stale)return;
       clientSyncTimer=setTimeout(async()=>{
         if(token!==clientSyncGeneration||!state.ready||locked||stale)return;
-        try{await turneraOnline("clientes")}
-        catch{
+        try{
+          await turneraOnline("clientes");
+          if(token===clientSyncGeneration&&!locked)turnera?.refreshHistory?.();
+        }catch{
           if(token!==clientSyncGeneration||!state.ready||locked||stale)return;
           if(attempt<3)publishClientKeys(attempt+1);
           else showToast("No se actualizaron las fichas en Turnera. Reintentá desde Honorarios.","error");
@@ -6220,6 +6274,10 @@ SOFTWARE.
       const result=await r.json();
       if(locked)throw Error("Gestor bloqueado.");
       if(!r.ok)throw Error(result.error||"No se pudo actualizar la turnera.");
+      if(op==="clientes"&&Array.isArray(result.pending)){
+        await applyTurnEmails(result.pending,revision);
+        delete result.pending;
+      }
       return result;
     }
     // Ingresos conciliados, no editables. Se leen del diario de Turnera sin escribir en el libro cifrado.
@@ -6252,7 +6310,7 @@ SOFTWARE.
       const host=el("turnera-view");
       try{
         turnera??=window.mountCyATurnera(host,{
-          load:()=>state.turnera,clientStats:turnClientStats,showClient:openTurnClient,clientRequests:turnRequests,
+          load:()=>state.turnera,clientStats:turnClientStats,showClient:openTurnClient,clientRequests:turnRequests,turnHistory,coupon:turnCoupon,
           async save(settings){
             if(locked||!state.ready||writing||stale)return false;
             let done=false;
@@ -7476,7 +7534,7 @@ SOFTWARE.
     const isMonth=m=>/^(19|20|21)\d{2}-(0[1-9]|1[0-2])$/.test(m);
     const monthField='type="month" min="1900-01" max="2199-12" pattern="(19|20|21)[0-9]{2}-(0[1-9]|1[0-2])" placeholder="AAAA-MM"';
     const emptyCash=()=>({agreements:[],entries:[],expenses:[]});
-    const book=()=>({version:1,incomeReset:true,contacts:state.contacts,rates:state.rates,cash:state.cash,events:state.events,turnera:state.turnera,billing:state.billing});
+    const book=()=>({version:1,incomeReset:true,contacts:state.contacts,rates:state.rates,cash:state.cash,events:state.events,turnera:state.turnera,turnUses:state.turnUses,billing:state.billing});
     const cashViews={collections:"Control mensual","cash-plans":"Planes y acuerdos","cash-referrals":"Referidos","cash-incomes":"Ingresos puntuales","cash-expenses":"Egresos"};
     const bytes64=bytes=>{
       let result="";
@@ -7525,6 +7583,10 @@ SOFTWARE.
       state.events=value.events||[];
       inicio?.local(state.events);
       state.turnera=value.turnera;
+      state.turnUses=value.turnUses||{};
+      for(const c of value.contacts)for(const p of c.plans)for(const item of p.turnCredit?.selected||[]){
+        state.turnUses[item.id]??={cents:item.cents,contact:c.id,plan:p.id,at:item.at};
+      }
       state.billing=value.billing;
       billing?.update();
       if(state.ready)rememberDashboard();
@@ -8620,7 +8682,7 @@ SOFTWARE.
           if(!plan)return;
           person.plans=[plan];
         }
-        putClient(person,()=>{showContact(person);showToast("Ficha creada.")});
+        saveWithTurnCredit(person,person.plans[0],saved=>{showContact(saved);showToast("Ficha creada.")},form);
       };
     }
 
@@ -8640,9 +8702,84 @@ SOFTWARE.
       const last=Object.keys(p.adjustments||{}).filter(k=>k<=m).sort().pop();
       return p.adjustments?.[last]?.unit||p.unit;
     }
+    function turnCreditLabel(p){
+      const credit=p.turnCredit;
+      if(!credit)return "";
+      const m=CyATurneraModelo.money,parts=[];
+      if(credit.own)parts.push("consulta propia "+m(credit.own));
+      if(credit.referred)parts.push("referidos "+m(credit.referred));
+      return "Descuento en la primera cuota · "+parts.join(" + ")+". Saldo inicial "+valueLabel(dueValue(p,p.start))+".";
+    }
+    function turnFirstPlan(person,plan){
+      if(!person||!plan||person.archived||person.group!=="current"||plan.archived||
+          (plan.concept||"Honorarios")!=="Honorarios"||planUnitAt(plan,plan.start)!=="ars"||
+          plan.paid[plan.start]||!CyATurneraModelo.clientValue("email",person.email))return false;
+      return !person.plans.some(p=>p.id!==plan.id&&(p.concept||"Honorarios")==="Honorarios"&&p.start<=plan.start)&&
+        !Object.values(state.turnUses||{}).some(u=>u.contact===person.id&&u.plan!==plan.id);
+    }
+    // El importe de la cuota y el consumo se cifran en la misma escritura
+    // con control de revisión. No generar un segundo ingreso de Caja.
+    async function saveWithTurnCredit(person,plan,done,form,manual=false){
+      const normal=()=>putClient(person,()=>done(person));
+      if(!turnFirstPlan(person,plan))return manual?showToast("Revisá la ficha, el correo y la primera cuota.","error"):normal();
+      const revision=bookRevision,key=storageKey,M=CyATurneraModelo;
+      const email=M.clientValue("email",person.email),money=M.money;
+      const fresh=()=>state.ready&&!locked&&!stale&&!writing&&revision===bookRevision&&storageKey===key&&form.isConnected;
+      const changed=()=>showToast("El registro cambió. Volvé a revisar el plan.","error");
+      const prior=plan.turnCredit||{cents:0,own:0,referred:0,selected:[]};
+      const cap=Math.round(planValue(plan,plan.start)*100)-prior.cents;
+      const other=state.contacts.some(c=>c.id!==person.id&&!c.archived&&c.group==="current"&&M.clientValue("email",c.email)===email);
+      if(!fresh())return changed();
+      if(other||manual&&cap<1){
+        const reason=other?"Hay varias fichas con el mismo correo. Revisá el destinatario del beneficio.":"La primera cuota ya está cubierta.";
+        if(manual)return showToast(reason,"error");
+        return showConfirmModal(reason,()=>fresh()?normal():changed(),"Revisar descuento de Turnera","Guardar sin descuento");
+      }
+      if(form.dataset.checkingBenefit)return;
+      async function calculate(){
+        const {rows}=await turneraOnline("action",{action:"benefits",email});
+        if(!fresh())throw Error();
+        if(prior.selected.some(old=>!rows.some(v=>v.id===old.id&&v.cents>=old.cents)))throw Error();
+        return M.firstInstallment(rows,state.turnUses,cap);
+      }
+      async function checkCredit(expected){
+        if(!fresh())return changed();
+        form.dataset.checkingBenefit="1";form.inert=true;
+        let credit;
+        try{credit=await calculate()}
+        catch{
+          if(!fresh())return changed();
+          if(manual||expected)return showToast("No se pudo verificar el beneficio. Revisá el historial y reintentá.","error");
+          return showConfirmModal("No se pudieron consultar los pagos de Turnera. Podés reintentar o guardar el plan y revisar el descuento antes de cobrar la primera cuota.",()=>fresh()?normal():changed(),"Sin conexión con Turnera","Guardar sin descuento");
+        }finally{form.inert=false;delete form.dataset.checkingBenefit}
+        if(!fresh())return changed();
+        if(expected&&JSON.stringify(expected)!==JSON.stringify(credit))return showToast("El beneficio cambió. Volvé a revisar el plan.","error");
+        if(!credit.cents)return manual?showToast("No hay nuevos créditos disponibles para este correo."):normal();
+        if(!expected){
+          const breakdown=[credit.own?"Consulta propia "+money(credit.own):"",credit.referred?"Referidos "+money(credit.referred):""].filter(Boolean).join(" · ");
+          const message=person.name+" · "+email+". "+breakdown+". La primera cuota pasa de "+money(cap)+" a "+money(credit.remaining)+"."+
+            (credit.excess?" Quedan "+money(credit.excess)+" sin aplicar. Las demás cuotas se mantienen.":" Las demás cuotas se mantienen.");
+          return showConfirmModal(message,()=>checkCredit(credit),"Descuento de Turnera",manual?"Aplicar a la primera cuota":"Guardar con descuento");
+        }
+        const at=Date.now(),turnUses={...state.turnUses};
+        for(const item of credit.selected){
+          if(turnUses[item.id])return changed();
+          turnUses[item.id]={cents:item.cents,contact:person.id,plan:plan.id,at};
+        }
+        const turnCredit={cents:prior.cents+credit.cents,own:prior.own+credit.own,referred:prior.referred+credit.referred,
+          selected:[...prior.selected,...credit.selected.map(item=>({...item,at}))]};
+        const updated={...plan,turnCredit,paid:{...plan.paid}};
+        if(!credit.remaining)updated.paid[plan.start]={ars:0,uma:0,coveredByTurn:true,recordedOn:localDate()};
+        const changedPerson={...person,plans:person.plans.map(p=>p.id===updated.id?updated:p)};
+        const contacts=state.contacts.filter(c=>c.id!==person.id).concat(changedPerson);
+        await commitBook({...book(),contacts,turnUses},()=>done(changedPerson));
+      }
+      await checkCredit();
+    }
     function dueValue(p,m){
-      const amount=planValue(p,m);
+      const agreed=planValue(p,m);
       const unit=planUnitAt(p,m);
+      const amount=m===p.start&&p.turnCredit&&unit==="ars"?Math.max(0,Math.round(agreed*100)-p.turnCredit.cents)/100:agreed;
       if(unit==="usd")return {usd:amount,ars:0,uma:0};
       return unit==="uma"?{uma:amount,ars:state.rates[m]?Math.round(amount*state.rates[m]*100)/100:null}:{ars:amount,uma:0};
     }
@@ -8730,11 +8867,12 @@ SOFTWARE.
           },"pay-btn");
           function paint(){
             const paid=!!next.paid[m];
+            tick.disabled=!!next.paid[m]?.coveredByTurn;
             tick.classList.toggle("settled",paid);
             tick.setAttribute("aria-pressed",String(paid));
             tick.title=(paid?"Volver a pendiente":"Marcar como pagado")+" · "+monthLabel(m);
             tick.setAttribute("aria-label",tick.title);
-            status.textContent=(paid?"Pagado":"Pendiente")+" · "+valueLabel(next.paid[m]||dueValue(next,m));
+            status.textContent=(tick.disabled?"Cubierta por descuento":paid?"Pagado":"Pendiente")+" · "+valueLabel(next.paid[m]||dueValue(next,m));
           }
           paint();row.append(info,tick);list.append(row);
         }
@@ -8781,6 +8919,10 @@ SOFTWARE.
         const n=valid&&end.value?monthDifference(start.value,end.value)+1:0;
         const rows=[[sub?"Modalidad":"Cuotas",sub?"Abono mensual":n||"—"],["Inicio",first?monthLabel(start.value):"—"],["Fin",valid&&end.value?monthLabel(end.value):sub&&!end.value?"Sin fecha de fin":"—"],["Por mes",amount.value>0?fmt(+amount.value):"—"]];
         if(n&&amount.value>0&&(!sub||!adjustment))rows.push(["Total pactado",fmt(n*+amount.value)]);
+        if(previous?.turnCredit){
+          rows.push(["Descuento inicial",CyATurneraModelo.money(previous.turnCredit.cents)]);
+          rows.push(["Primera cuota",valueLabel(dueValue(draft(),start.value))]);
+        }
         el("summary-data").innerHTML=rows.map(([a,b])=>`<p><span>${a}</span><b>${b}</b></p>`).join("");
         months();
         el("plan-note").textContent=previous?"Los pagos registrados conservan sus importes.":"Los pagos se registran cuota por cuota en Caja.";
@@ -8874,14 +9016,25 @@ SOFTWARE.
         const contact=c||state.contacts.find(item=>item.id===owner?.value&&!item.archived);
         if(!contact)return showToast("Elegí el cliente del plan.","error");
         const plans=replaceCashItem(contact.plans,next);
-        putClient({...contact,plans},()=>{
+        const updated={...contact,plans};
+        if(previous?.turnCredit&&(next.concept!=="Honorarios"||next.start!==previous.start||planUnitAt(next,next.start)!=="ars"||
+          Math.round(planValue(next,next.start)*100)<previous.turnCredit.cents||
+          previous.paid[previous.start]&&planValue(next,next.start)!==planValue(previous,previous.start))){
+          return showToast("El plan tiene un descuento aplicado. Conservá la primera cuota, su moneda y los créditos ya usados.","error");
+        }
+        if(previous?.turnCredit&&!previous.paid[previous.start]&&Math.round(planValue(next,next.start)*100)===previous.turnCredit.cents){
+          next.paid[next.start]={ars:0,uma:0,coveredByTurn:true,recordedOn:localDate()};
+        }
+        const finished=()=>{
           if(fromCash)back();
           else{
             showContact(state.contacts.find(item=>item.id===contact.id),true);
             el("plans").scrollIntoView({block:"nearest"});
           }
           showToast("Plan guardado.");
-        });
+        };
+        if(previous)putClient(updated,finished);
+        else saveWithTurnCredit(updated,next,finished,form);
       };
     }
     function showPlans(c){
@@ -8901,6 +9054,7 @@ SOFTWARE.
           <strong class="plan-price">${unitFormat(currentUnit)(planValue(p,focusMonth))}<small> por mes</small></strong>
           <p>${p.kind==="subscription"?"Abono mensual":n+(n===1?" cuota":" cuotas")} · ${unit}</p>
           <p class="hint">${planSpan(p)}</p>
+          ${p.turnCredit?'<p class="hint">'+htmlText(turnCreditLabel(p))+'</p>':""}
           <div class="paid-track"><i style="width:${n?paid*100/n:0}%"></i></div>
           <small>${n?paid+" de "+n+(n===1?" mes pagado":" meses pagados"):"Próximo inicio"}${!p.end&&n?" · hasta "+monthLabel(ledger.rows.at(-1).m):""}</small>
           <div class="plan-foot"><button class="link schedule-btn" aria-expanded="false">Ver cuotas</button>
@@ -8922,7 +9076,7 @@ SOFTWARE.
             for(const {m} of ledger.rows){
               const row=create("div","schedule-row");
               row.append(create("span","",monthLabel(m)),create("b","",valueLabel(p.paid[m]||dueValue(p,m))));
-              row.append(create("span",p.paid[m]?"positive":"pending-label",p.paid[m]?"Pagado":"Pendiente"));
+              row.append(create("span",p.paid[m]?"positive":"pending-label",p.paid[m]?.coveredByTurn?"Cubierta por descuento":p.paid[m]?"Pagado":"Pendiente"));
               schedule.append(row);
             }
           }
@@ -9061,6 +9215,72 @@ SOFTWARE.
       ctx.putImageData(pixels,0,0);
       return canvas.toDataURL("image/png");
     }
+    async function turnCoupon(row){
+      const M=CyATurneraModelo,revision=bookRevision,key=storageKey;
+      const guard=()=>state.ready&&!locked&&!stale&&storageKey===key&&bookRevision===revision;
+      const data=await turneraOnline("action",{action:"benefits",email:row.owner.email});
+      const credit=M.couponSummary(data.rows,state.turnUses,row.source,row.id);
+      if(!row.active||credit.original!==row.cents||!guard())throw Error("El pago cambió. Actualizá el historial para revisar el beneficio.");
+      const {original,cents,own,others,total,amount,applied}=credit;
+      const ref="CYR-"+row.id.slice(0,8).toUpperCase(),money=M.money;
+      const person={name:row.owner.name,email:row.owner.email};
+      const extra=others?" Otros cupones de esta consulta suman "+money(others)+".":"";
+      const detail=(applied?"Quedan sin aplicar "+money(cents)+" de este cupón y "+money(own)+" de su consulta.":
+        "Si contrata al estudio, este cupón se suma a los "+money(own)+" que pagó por su consulta.")+extra;
+      const heading=applied?"El saldo sin aplicar a la primera cuota de honorarios asciende a":
+        "El descuento total sobre la primera cuota de honorarios asciende a";
+      const note="Los importes no incluyen la comisión de Mercado Pago.";
+      const description="Su cupón por referido es de "+money(original)+". "+detail+" "+heading+" "+amount+". "+note;
+      if(!window.jspdf?.jsPDF)await loadExport("pdf",()=>{});
+      if(!guard()||!window.jspdf?.jsPDF)throw Error("Volvé a abrir el cupón para generar el PDF.");
+      const documentPDF=h=>new window.jspdf.jsPDF({unit:"mm",format:[170,h],orientation:"landscape",compress:true});
+      const layout=documentPDF(111);
+      const wrap=(value,pt,weight,width=144)=>layout.setFont("helvetica",weight).setFontSize(pt)
+        .splitTextToSize(String(value).replace(/\s+/g," ").trim(),width);
+      const names=wrap(person.name,13,"bold",138);
+      const details=wrap(detail,9.4,"normal");
+      const written=wrap(amount,11.5,"bold",141);
+      const cut=72+(names.length-1)*5.4,baseline=cut+8+(details.length-1)*4.25;
+      const bottom=baseline+15+(written.length-1)*5.35;
+      const height=bottom+16,pdf=documentPDF(height);
+      const navy=[7,27,61],gold=[179,140,73],muted=[68,83,108],white=[255,255,255];
+      const line=(text,x,y,pt,color,weight="normal",width=140,align="left",family="helvetica")=>{
+        const label=String(text).replace(/\s+/g," ").trim();
+        pdf.setFont(family,weight).setTextColor(...color).setFontSize(pt);
+        if(pdf.getTextWidth(label)>width)pdf.setFontSize(pt*width/pdf.getTextWidth(label));
+        pdf.text(label,x,y,{align});
+      };
+      pdf.setProperties({title:"Cupón por referido · "+ref,author:"Cárdenas y Asociados"});
+      pdf.setFillColor(...navy).rect(0,0,170,height,"F");
+      pdf.setFillColor(...white).roundedRect(4,4,162,height-8,3,3,"F");
+      const logo=statementLogo();
+      if(logo)pdf.addImage(logo,logo.startsWith("data:image/png")?"PNG":"JPEG",10,7,22,22);
+      line("CÁRDENAS Y ASOCIADOS",35,15.5,10,navy,"bold");
+      line("ESTUDIO JURÍDICO",35,21,8,muted);
+      line(ref,156,15.5,10,navy,"bold",51,"right");
+      line("Emitido el "+shortCashDate(localDate()),156,21,8,muted,"normal",51,"right");
+      pdf.setDrawColor(...gold).setLineWidth(.35).line(13,30,157,30);
+      line("CUPÓN POR REFERIDO",85,39,10,gold,"bold",140,"center");
+      line(money(original),85,54,34,navy,"bold",137,"center","times");
+      names.forEach((v,i)=>line(v,85,64+i*5.4,13,navy,"bold",138,"center"));
+      pdf.setLineDashPattern([1.3,1.3],0).setLineWidth(.25).line(9,cut,161,cut);
+      pdf.setFillColor(...navy).circle(4,cut,3.5,"F").circle(166,cut,3.5,"F");
+      details.forEach((v,i)=>line(v,85,cut+8+i*4.25,9.4,navy,"normal",144,"center"));
+      line(heading,85,baseline+6,9.4,navy,"normal",145,"center");
+      written.forEach((v,i)=>line(v,85,baseline+15+i*5.35,11.5,navy,"bold",144,"center"));
+      line(note,85,bottom+6.5,8.25,muted,"normal",146,"center");
+      const filename="Cupon-"+ref+".pdf";
+      const file=new File([pdf.output("arraybuffer")],filename,{type:"application/pdf"});
+      const text="Cárdenas y Asociados · "+ref+"\n\n"+description;
+      let phone=row.owner.phone.replace(/\D/g,"").replace(/^0(?=\d{10}$)/,"");
+      if(/^\d{10}$/.test(phone))phone="549"+phone;
+      const whatsapp="https://wa.me/"+(/^\d{11,15}$/.test(phone)?phone:"")+"?text="+encodeURIComponent(text);
+      const payload={files:[file],title:"Cupón por referido",text};
+      const fresh=()=>guard()||showToast("El beneficio cambió. Volvé a abrir el cupón para actualizarlo.","error");
+      return {...credit,ref,whatsapp,download:()=>{if(fresh())pdf.save(filename)},
+        compose:()=>{if(fresh())correo.openComposer({person,file,guard,turnCoupon:description})},
+        share:navigator.share&&navigator.canShare?.(payload)?()=>fresh()&&navigator.share(payload):null};
+    }
     function planStatement(title,p){
       const letterhead=statementLogo();
       const pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4",compress:true});
@@ -9099,6 +9319,7 @@ SOFTWARE.
             text(cashTotals(items),x,y+18,13,white,"bold","left",50);
           });
           y+=32;
+          if(p.turnCredit){text(turnCreditLabel(p),16,y,9,muted);y+=7}
           if(!p.end){
             text("Abono sin fecha de fin. El detalle abarca hasta "+monthLabel(last)+" e incluye los pagos anticipados registrados.",16,y,9,muted);
             y+=7;
@@ -9116,7 +9337,7 @@ SOFTWARE.
         if(i%2===0)box(y,9,[247,249,251]);
         text(i+1,19,y+6,9,muted);
         text(monthLabel(m),39,y+6,9,navy,"normal","left",45);
-        text(payment?"Pagado":"Pendiente",103,y+6,9,payment?green:muted,"bold");
+        text(payment?.coveredByTurn?"Bonificada":payment?"Pagado":"Pendiente",103,y+6,9,payment?green:muted,"bold");
         text(valueLabel(value),191,y+6,9,navy,"bold","right",50);
         y+=9;
       });
@@ -9240,6 +9461,7 @@ SOFTWARE.
           <article class="panel sheet plan-overview">
             <h2>${htmlText(title)}</h2>
             <p class="hint">${htmlText(p.concept||"Honorarios")} · ${planName(p)} · ${planSpan(p)}</p>
+            ${p.turnCredit?'<p class="hint">'+htmlText(turnCreditLabel(p))+'</p>':""}
             <div class="plan-totals">${[[sub?"Meses":"Cuotas",rows],[sub?"Pagados":"Pagadas",paid],["Pendientes",pending]].map(([name,items])=>
               '<div><small>'+name+' · '+items.length+'</small><strong>'+cashTotals(items)+'</strong></div>').join("")}</div>
             <div class="row-between"><h2>${sub?"Detalle mensual":"Detalle de cuotas"}</h2></div>
@@ -9257,7 +9479,7 @@ SOFTWARE.
       rows.forEach(({m,payment,value},i)=>{
         const item=create("div","ledger-line");
         item.append(create("span","",(sub?"":(i+1)+". ")+monthLabel(m)),create("b","",valueLabel(value)),
-          create("small",payment?"done":"",payment?"Pagado":"Pendiente"));
+          create("small",payment?"done":"",payment?.coveredByTurn?"Bonificada":payment?"Pagado":"Pendiente"));
         list.append(item);
       });
       if(!rows.length)list.append(create("p","hint","El abono todavía no comenzó."));
@@ -9292,6 +9514,13 @@ SOFTWARE.
         showConfirmModal("¿Eliminar este plan de "+title+" y sus "+paid.length+" pagos registrados? La ficha del cliente se conservará. Esta acción no se puede deshacer.",()=>change(true));
       },"secondary");
       remove.classList.add("plan-remove");
+      if(turnFirstPlan(c,p)){
+        const apply=button("Revisar descuento de Turnera","review",()=>saveWithTurnCredit(c,p,saved=>{
+          const next=saved.plans.find(item=>item.id===p.id);
+          planDetail({...row,c:saved,p:next});showToast("Descuento aplicado a la primera cuota.");
+        },el("plan-tools"),true),"secondary");
+        el("plan-tools").append(apply);
+      }
       el("plan-tools").append(edit,archive,remove);
     }
     function statementButton(title,p){
@@ -9448,7 +9677,7 @@ SOFTWARE.
     }
     function monthlyCashRows(m){
       const plans=cashPlanRows().filter(({p})=>dueIn(p,m)&&(!p.archived||p.paid[m])).map(row=>({
-        ...row,type:"income",description:[row.p.concept,row.p.colleague===row.title?"":row.p.colleague,planPeriod(row.p,m),
+        ...row,type:"income",description:[row.p.concept,row.p.colleague===row.title?"":row.p.colleague,planPeriod(row.p,m),row.p.start===m&&row.p.turnCredit?"Descuento de Turnera "+CyATurneraModelo.money(row.p.turnCredit.cents):"",
           row.c?(row.c.archived?"Ficha archivada":""):row.p.colleague?"":"Acuerdo externo"].filter(Boolean).join(" · ")
       }));
       const expenses=state.cash.expenses.filter(p=>dueIn(p,m)).map(p=>({
@@ -9481,7 +9710,8 @@ SOFTWARE.
       },"pay-btn"+(paid?" settled":""));
       b.dataset.plan=p.id;
       b.setAttribute("aria-pressed",String(paid));
-      b.title=(paid?"Volver a pendiente":action)+" · "+title+" · "+monthLabel(m);
+      b.disabled=!!p.paid[m]?.coveredByTurn;
+      b.title=(b.disabled?"Cubierta por descuento":paid?"Volver a pendiente":action)+" · "+title+" · "+monthLabel(m);
       b.setAttribute("aria-label",b.title);
       return b;
     }
@@ -9916,7 +10146,7 @@ SOFTWARE.
       viewMemory.clear();openRecord=null;
       hideBudgetMenu();feeCalculator?.reset();feeCalculator=null;
       pendingTurn=null;viewLoad++;
-      turnCash=[];turnCashLast=0;turnCashFailed=false;turnera?.reset();turnera=null;state.turnera=undefined;
+      turnCash=[];turnCashLast=0;turnCashFailed=false;turnera?.reset();turnera=null;state.turnera=undefined;state.turnUses=undefined;clearTimeout(clientSyncTimer);clientSyncGeneration++;lastEmailCheck=0;
       stopWatching?.();stopWatching=null;
       preferences?.close();preferences=null;clearTimeout(preferenceTimer);
       if(!el("app-container").classList.contains("hidden")){

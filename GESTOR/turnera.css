@@ -596,3 +596,37 @@ dialog[open]{animation:arrive .25s var(--curve)}dialog::backdrop{background:#101
 @container campos-honorarios (max-width:15.6em){
  .charges .charge-fields>*{grid-column:1/-1}
 }
+
+/* Misma familia de tarjetas y selectores que Calendario y Honorarios. */
+.benefit-rule .field.member-minutes{flex:1 1 112px}
+.history-card{max-width:850px;margin:0 auto;min-width:0}
+.history-card header,.history-intro,.history-actions{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap}
+.history-tabs{margin:18px 0 12px;max-width:100%}
+.history-tabs button{white-space:normal}
+.history-intro .info{margin:0;flex:1 1 230px}
+.history-entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(116px,auto);gap:10px 16px;align-items:start;border-top:1px solid var(--line);padding:20px 0;overflow-wrap:anywhere}
+.history-entry:first-child,.empty-history{margin-top:20px}
+.history-entry h3{margin:6px 0}
+.history-entry .info{margin:6px 0 0;font-size:.9rem}
+.history-amount{display:grid;gap:4px;text-align:right}
+.history-amount strong{font-size:1.2rem;font-variant-numeric:tabular-nums}
+.history-actions,.history-entry details{grid-column:1/-1;justify-content:flex-start}
+.history-entry summary{font-size:.91rem;font-weight:550;cursor:pointer;padding:8px 0;color:var(--sub)}
+.history-entry details .row{padding:5px 0;gap:12px}
+.history-entry details .row strong{text-align:right}
+.history-coupon{background:#071b3d;color:#fff;border-radius:19px;padding:24px 18px;text-align:center;overflow-wrap:anywhere}
+.history-coupon small{color:#edd5a3;font-weight:570;font-size:.78rem;letter-spacing:.06em}
+.history-coupon h3{margin:18px 0 5px}
+.history-coupon strong{display:block;font-size:1.85rem;font-variant-numeric:tabular-nums}
+.history-coupon p{font-size:.94rem;padding:6px 0 18px;margin-bottom:12px;border-bottom:1px dashed #ffffff73}
+#sheet .modal-body>a.soft{display:flex;align-items:center;justify-content:center;text-decoration:none}
+@media(max-width:600px){
+ .desk-head .desk-tabs{display:grid;grid-template-columns:1fr 1fr;border-radius:18px;width:100%;gap:3px}
+ .desk-head .desk-tabs button{min-height:39px}
+ .history-entry{grid-template-columns:minmax(0,1fr)}
+ .history-amount{text-align:left;display:flex;gap:5px 10px;align-items:center;flex-wrap:wrap}
+ .history-tabs{display:flex}
+ .history-tabs button{min-width:0;flex:1;padding:5px 8px}
+ .history-actions>*{flex:1 1 108px}
+}
+.desk .charges input,.desk .charges select,.history-card button{scroll-margin-block:96px 114px}
