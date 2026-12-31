@@ -33,6 +33,91 @@ html[data-theme=dark] #push-toggle[aria-checked=true]::before{background:#30ae62
 #push-device .push-tools button,#install-web{gap:6px;color:var(--nt-blue,#1564c8);font:550 13px/1.2 var(--sans);min-height:36px;padding:0 3px;border-radius:9px}
 #push-device .push-tools .ic{width:16px;height:16px}
 #push-device #push-test{background:var(--soft);color:var(--ink);padding:0 15px;border-radius:99px}
+#push-device #push-choose{
+  display:flex;align-items:center;gap:9px;width:calc(100% - 52px);min-height:46px;
+  margin:12px 0 0 52px;padding:10px 12px;text-align:left;border-radius:14px;
+  color:var(--ink);background:var(--soft);font:550 14px/1.25 var(--sans);letter-spacing:-.02em;
+}
+#push-choose .ic{width:18px;height:18px;flex:none}
+#push-choose .ic:last-child{width:14px;height:14px;color:var(--sub)}
+#push-choose #push-summary{margin-left:auto;color:var(--sub);text-align:right;font:450 12.5px/1.3 var(--sans)}
+#push-choose span:first-of-type{flex:none}
+html[data-theme=dark] #push-choices{--pc-bg:#272727;--pc-alert:#ffafa0}
+html[data-theme] body #push-choices[open]:not([hidden]){
+  display:flex;flex-direction:column;gap:0;padding:0;overflow:hidden;isolation:isolate;
+  width:min(430px,calc(100vw - 32px));max-height:calc(100dvh - 36px);max-width:none;
+  border-radius:26px;--pc-pad:22px;background:var(--pc-bg,#f7f7f7);
+}
+html[data-theme] body #push-choices header{
+  display:flex;justify-content:space-between;flex:none;align-items:center;gap:8px;
+  margin:0;padding:16px var(--pc-pad) 6px;touch-action:pan-x;
+}
+html[data-theme] body #push-choices h2{font:620 21px/1.23 var(--sans);letter-spacing:-.04em;margin:0}
+html[data-theme] body #push-choices #push-exit{
+  display:grid;place-items:center;width:38px;height:38px;min-height:38px;flex:none;
+  color:var(--ink);background:var(--soft);border-radius:50%;padding:0;
+}
+#push-exit .ic{width:19px;height:19px}
+#push-choices .push-scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 var(--pc-pad) 18px}
+#push-choices p{font:440 13px/1.46 var(--sans);letter-spacing:-.008em;color:var(--sub);margin:0;text-wrap:pretty}
+#push-choices .push-presets{display:flex;gap:3px;align-items:stretch;padding:4px;background:var(--soft);border-radius:16px;margin-top:16px}
+html[data-theme] #push-choices .push-presets button{
+  font:535 13px/1.24 var(--sans);letter-spacing:-.022em;flex:1 1 auto;padding:6px 7px;min-height:37px;
+  justify-content:center;min-width:0;border-radius:13px;background:none;color:var(--sub);box-shadow:none;
+  transition:background-color .18s ease,color .18s ease;
+}
+html[data-theme] #push-choices .push-presets button[aria-pressed=true]{background:var(--ink);color:var(--on-ink)}
+#push-choices fieldset{border:none;margin:17px 0 0;min-width:0;padding:0;background:none}
+#push-choices legend{float:left;width:100%;padding:0 1px 8px;background:none;color:var(--sub);font:535 13px/1.36 var(--sans);letter-spacing:-.012em}
+#push-choices label{
+  display:flex;align-items:center;gap:12px;color:var(--ink);font:480 14px/1.34 var(--sans);letter-spacing:-.015em;
+  cursor:pointer;position:relative;min-height:46px;margin:0;padding:7px 14px;background:var(--soft);clear:both;
+}
+#push-choices label:first-of-type{border-radius:16px 16px 0 0}
+#push-choices label:last-of-type{border-radius:0 0 16px 16px}
+#push-choices label+label::before{content:"";position:absolute;top:0;inset-inline:14px;height:1px;background:var(--line)}
+html[data-theme] body #push-choices label input[type=checkbox]{
+  appearance:none;order:1;margin:0 0 0 auto;display:grid;place-content:center;flex:none;width:21px;height:21px;
+  min-height:0;background:none;border:1.5px solid var(--sub);box-shadow:none;border-radius:50%;
+  cursor:pointer;padding:0;color:var(--on-ink);transition:border-color .16s,background-color .16s;
+}
+html[data-theme] body #push-choices label input[type=checkbox]:checked{background:var(--ink);border-color:var(--ink)}
+#push-choices label input:checked::before{
+  content:"";width:10px;height:6px;border:solid currentColor;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg);
+}
+html[data-theme] body #push-choices :is(input,button):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#push-choices footer{flex:none;padding:13px var(--pc-pad) 17px;border-top:1px solid var(--line);margin:0;display:block}
+#push-choices .push-commands{display:flex;justify-content:flex-end;align-items:center;gap:10px}
+html[data-theme] body #push-choices .push-commands button{min-height:44px;justify-content:center;flex:1;margin:0;border-radius:99px;padding:8px 12px;font:555 14px/1.24 var(--sans)}
+#push-choices #push-options-status{margin:0 0 12px}
+#push-choices #push-options-status.push-error{color:var(--pc-alert,#ab3627)}
+#push-choices [hidden]{display:none!important}
+@media(hover:hover){
+ #push-device #push-choose:hover,#push-choices label:hover,html[data-theme] #push-choices .push-presets button[aria-pressed=false]:hover{background:var(--pressed);color:var(--ink)}
+}
+@media(max-width:580px){
+ #push-device #push-choose{margin:10px 0 0;width:100%;gap:8px;padding-inline:11px}
+ html[data-theme] body #push-choices[open]:not([hidden]){
+   width:100%;margin:auto 0 0;inset:auto 0 0;max-height:calc(100dvh - 16px - env(safe-area-inset-top,0px));
+   --pc-pad:clamp(15px,5vw,21px);border-radius:26px 26px 0 0;
+ }
+ html[data-theme] body #push-choices header{position:relative;padding-top:20px}
+ #push-choices header::before{content:"";position:absolute;top:8px;left:calc(50% - 18px);width:36px;height:4px;border-radius:9px;background:var(--sub);opacity:.32}
+ #push-choices footer{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:376px){
+ html[data-theme] #push-choices .push-presets button{font-size:12px;padding-inline:3px}
+ #push-device #push-choose{gap:5px;font-size:13.5px;padding-inline:9px}
+ #push-choose #push-summary{font-size:12px}
+ #push-choices label{padding-inline:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-theme] body #push-choices label input[type=checkbox],html[data-theme] #push-choices .push-presets button{transition:none}
+}
+@media(forced-colors:active){
+ html[data-theme] body #push-choices label input[type=checkbox]{appearance:auto}
+ html[data-theme] #push-choices .push-presets button[aria-pressed=true]{outline:2px solid Highlight}
+}
 #device-settings #push-settings{width:100%;border-bottom:1px solid var(--line);border-radius:0;justify-content:space-between;min-height:48px;gap:8px;text-align:left;}
 #push-settings .ic{color:var(--sub);width:18px;height:18px}
 #install-dialog #apk-status{font-size:13px;margin:10px 0;text-wrap:pretty}

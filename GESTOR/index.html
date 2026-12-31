@@ -5238,7 +5238,7 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
     body:has(#canvas:is([data-page=turnera],[data-page=notifications],[data-page=billing],[data-page=correo])) #desktop-tabs:not(.tracking):not(:focus-within) .desktop-lens{visibility:hidden}
   </style>
   <link rel="stylesheet" href="./notificaciones.css?v=nt4">
-  <link rel="stylesheet" href="./avisos-push.css?v=ap1">
+  <link rel="stylesheet" href="./avisos-push.css?v=ap4">
 </head>
 <body>
   <!-- Lucide Static 1.95.0 · https://lucide.dev
@@ -5565,7 +5565,12 @@ SOFTWARE.
               </div>
               <button id="push-toggle" type="button" role="switch" aria-checked="false" aria-labelledby="push-title" aria-describedby="push-state push-description"><i aria-hidden="true"></i></button>
             </div>
-            <p id="push-description">Recibí avisos de reservas, cambios y problemas aunque el Gestor esté cerrado.</p>
+            <p id="push-description">Recibí notificaciones aunque el Gestor esté cerrado.</p>
+            <button type="button" id="push-choose" aria-haspopup="dialog" aria-controls="push-choices" hidden>
+              <svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-settings"/></svg>
+              <span>Elegir avisos</span><span id="push-summary"></span>
+              <svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
+            </button>
             <div class="push-tools">
               <button id="push-test" type="button" hidden>Probar aviso</button>
               <button id="push-android" type="button" hidden><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"/></svg>App para Android</button>
@@ -5674,6 +5679,43 @@ SOFTWARE.
     <div id="notice-latest"></div>
     <button id="notice-more">Ver todas las notificaciones</button>
   </div>
+  <dialog id="push-choices" aria-labelledby="push-choices-title" aria-describedby="push-choices-help">
+    <header>
+      <h2 id="push-choices-title">Qué avisos recibir</h2>
+      <button type="button" class="icon" id="push-exit" aria-label="Cerrar sin guardar"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+    </header>
+    <div class="push-scroll">
+      <p id="push-choices-help">Tu selección se aplica a todos los dispositivos donde activaste los avisos con esta cuenta. La campana sigue mostrando todo.</p>
+      <div id="push-options" hidden>
+        <div class="push-presets" role="group" aria-label="Selección rápida">
+          <button type="button" data-preset="all" aria-pressed="false">Todos</button>
+          <button type="button" data-preset="problems" aria-pressed="false">Solo problemas</button>
+          <button type="button" data-preset="reservations" aria-pressed="false">Solo reservas</button>
+        </div>
+        <fieldset id="push-activity">
+          <legend>Actividad de la Turnera</legend>
+          <label><input type="checkbox" value="confirm"><span>Nuevas reservas</span></label>
+          <label><input type="checkbox" value="move"><span>Reprogramaciones</span></label>
+          <label><input type="checkbox" value="request"><span>Solicitudes de registro de correo</span></label>
+        </fieldset>
+        <fieldset id="push-problems">
+          <legend>Problemas</legend>
+          <label><input type="checkbox" value="payment"><span>Pagos y cobros</span></label>
+          <label><input type="checkbox" value="calendar"><span>Agenda y calendario</span></label>
+          <label><input type="checkbox" value="mail"><span>Envío de correos</span></label>
+          <label><input type="checkbox" value="issue"><span>Otros problemas del sistema</span></label>
+        </fieldset>
+      </div>
+    </div>
+    <footer>
+      <p id="push-options-status" role="status" aria-live="polite" hidden></p>
+      <div class="push-commands">
+        <button type="button" id="push-cancel" class="secondary">Cancelar</button>
+        <button type="button" id="push-reload" class="primary" hidden>Volver a cargar</button>
+        <button type="button" id="push-save" class="primary" disabled>Guardar</button>
+      </div>
+    </footer>
+  </dialog>
   <dialog id="device-settings" aria-labelledby="device-title">
     <header>
       <h2 id="device-title">Configuración</h2>
@@ -5771,7 +5813,7 @@ SOFTWARE.
   <script src="./deslizar.js?v=ds1" defer></script>
   <script src="./turnera-modelo.js?v=tu45"></script>
   <script src="./notificaciones.js?v=nt7cupones"></script>
-  <script src="./avisos-push.js?v=ap3"></script>
+  <script src="./avisos-push.js?v=ap4"></script>
   <script src="./inicio.js?v=in4"></script>
   <script>
   (() => {

@@ -1,6 +1,6 @@
 "use strict";
-// La configuración de avisos es propia del equipo. No se sincroniza con
-// presupuesto, agenda ni libro de clientes. No se almacena el endpoint aquí.
+// La suscripción es del equipo y la selección de tipos, de la cuenta.
+// Ninguna se guarda en los presupuestos, la agenda ni el libro de clientes.
 (function(){
   // Uri.Builder de Android codifica la barra del fragmento al reabrir la app.
   const readLaunch=()=>location.hash.replace(/%2f/i,"/").match(/^#android(-sin-avisos)?(?:\/(avisos|enlaces|facturacion|correo|search-console))?$/);
@@ -46,10 +46,135 @@
     document.body.appendChild(link);
     try{link.click()}finally{link.remove();setTimeout(()=>URL.revokeObjectURL(href),60000)}
   }
+  function mountChoices(el,request,toast){
+    const dialog=el("push-choices"),button=el("push-choose");
+    if(!dialog?.querySelectorAll||!button)return;
+    const options=el("push-options"),summary=el("push-summary"),status=el("push-options-status");
+    const save=el("push-save"),reload=el("push-reload"),exit=el("push-exit"),cancel=el("push-cancel");
+    const inputs=Array.from(dialog.querySelectorAll('input[type="checkbox"]'));
+    const presets=Array.from(dialog.querySelectorAll("[data-preset]"));
+    const keys=inputs.map(i=>i.value);
+    const groups={all:keys,problems:inputs.filter(i=>i.closest("#push-problems")).map(i=>i.value),reservations:["confirm"]};
+    const matches=(a,b)=>a.length===b.length&&a.every(key=>b.includes(key));
+    const selected=()=>inputs.filter(i=>i.checked).map(i=>i.value);
+    const activePreset=types=>presets.find(p=>matches(types,groups[p.dataset.preset]));
+    const query=body=>request(body,AbortSignal.timeout(15000));
+    let saved=null,editing=null,busy=false,epoch=0,previewing=false,lastRead=0;
+    function sync(value){
+      if(!Number.isSafeInteger(value?.revision)||value.revision<0||!Array.isArray(value.types)||
+         !value.types.length||new Set(value.types).size!==value.types.length||!value.types.every(t=>keys.includes(t)))return false;
+      if(saved&&value.revision<saved.revision)return false;
+      saved=value;lastRead=Date.now();
+      const preset=activePreset(value.types);
+      summary.textContent=preset?.textContent||("A medida · "+value.types.length);
+      return true;
+    }
+    function message(text="",error=false){
+      status.textContent=text;status.hidden=!text;
+      status.classList.toggle("push-error",error);
+    }
+    function update(){
+      const values=selected(),preset=activePreset(values);
+      for(const p of presets)p.setAttribute("aria-pressed",String(p===preset));
+      save.disabled=busy||!editing||!values.length||matches(values,editing.types);
+    }
+    function fill(types){
+      for(const input of inputs)input.checked=types.includes(input.value);
+      message();update();
+    }
+    function lock(waiting,saving=false){
+      busy=waiting;
+      dialog.setAttribute("aria-busy",String(waiting));
+      exit.disabled=cancel.disabled=saving;
+      options.inert=waiting||!reload.hidden;
+      save.textContent=saving?"Guardando…":"Guardar";
+      save.hidden=!reload.hidden;
+      update();
+    }
+    function display(){
+      editing=saved;
+      options.hidden=false;
+      fill(editing.types);
+      lock(false);
+    }
+    async function load(){
+      const id=++epoch;
+      reload.hidden=true;options.hidden=true;editing=null;
+      message("Cargando tu selección…");lock(true);
+      try{
+        const value=await query({op:"preferences"});
+        if(!dialog.open||epoch!==id)return;
+        if(!sync(value))throw Error();
+        display();
+      }catch{
+        if(!dialog.open||epoch!==id)return;
+        message("No se pudo cargar tu selección. Revisá tu conexión.",true);
+        reload.hidden=false;lock(false);
+      }
+    }
+    button.hidden=false;
+    button.onclick=()=>{
+      if(dialog.open)return;
+      reload.hidden=true;dialog.showModal();
+      dialog.querySelector(".push-scroll").scrollTop=0;
+      if(saved&&Date.now()-lastRead<15000)display();
+      else load();
+    };
+    reload.onclick=load;
+    exit.onclick=cancel.onclick=()=>{if(!cancel.disabled)dialog.close()};
+    dialog.addEventListener("cancel",event=>{if(cancel.disabled)event.preventDefault()});
+    dialog.addEventListener("close",()=>{
+      if(dialog.open)return;
+      epoch++;editing=null;previewing=false;
+      options.hidden=reload.hidden=true;message();lock(false);
+    });
+    for(const preset of presets)preset.onclick=()=>fill(groups[preset.dataset.preset]);
+    options.onchange=()=>{
+      const any=selected().length>0;
+      message(any?"":"Elegí al menos un tipo de aviso.",!any);
+      update();
+    };
+    save.onclick=async()=>{
+      if(busy||save.disabled||!editing)return;
+      const id=++epoch,types=selected();
+      message();lock(true,true);
+      try{
+        const reply=await query({op:"savePreferences",types,revision:editing.revision});
+        if(!dialog.open||epoch!==id)return;
+        if(!sync(reply)||!matches(reply.types,types))throw Error();
+        lock(false);dialog.close();toast("Selección de avisos guardada.");
+      }catch(error){
+        if(!dialog.open||epoch!==id)return;
+        lastRead=0;
+        if(error.status===409){
+          reload.hidden=false;
+          message("Tu selección cambió en otro dispositivo. Volvé a cargarla antes de editar.",true);
+        }else message("No se pudo confirmar el cambio. Volvé a intentarlo.",true);
+        lock(false);
+      }
+    };
+    return {sync,
+      async preview(){
+        if(dialog.open||previewing||Date.now()-lastRead<60000)return;
+        const id=epoch;previewing=true;
+        try{
+          const data=await query({op:"preferences"});
+          if(epoch===id)sync(data);
+        }catch{}finally{if(epoch===id)previewing=false}
+      },
+      reset(){
+        epoch++;saved=editing=null;lastRead=0;previewing=false;
+        summary.textContent="";
+        if(dialog.open)dialog.close();
+        options.hidden=reload.hidden=true;fill([]);lock(false);
+      }
+    };
+  }
   function mount({el,request,toast,open,install}){
     const box=el("push-device"),toggle=el("push-toggle"),test=el("push-test");
     const feedback=el("push-feedback"),retry=el("push-retry"),settings=el("push-settings");
-    const fallback="Recibí avisos de reservas, cambios y problemas aunque el Gestor esté cerrado.";
+    const fallback="Recibí notificaciones aunque el Gestor esté cerrado.";
+    const choices=mountChoices(el,request,toast);
     let running=false,busy=false,enabled=false,generation=0,task=null,scope=null;
     let pending=location.hash==="#avisos";
     const api=(op,device,more={})=>request({op,device,...more},AbortSignal.timeout(15000));
@@ -80,7 +205,7 @@
         retry.hidden=false;
         return;
       }
-      if(enabled)state("Activos en este dispositivo","Te avisamos de reservas, cambios y problemas sin mostrar datos del cliente.",true);
+      if(enabled)state("Activos en este dispositivo","Los avisos no muestran datos de los clientes.",true);
       else state("Desactivados en este dispositivo",fallback);
     }
     async function registration(){
@@ -166,6 +291,7 @@
       if(!live())return;
       const [info,previous]=await Promise.all([api("status",device),manager.getSubscription()]);
       if(!live())return;
+      choices?.sync(info.preferences);
       const applicationServerKey=raw(info.publicKey);
       let sub=previous;
       // El proveedor puede dar de baja el destino mientras Chrome conserva
@@ -281,9 +407,10 @@
         if(location.hash==="#avisos")history.replaceState(history.state,"",location.pathname+location.search);
         return true;
       },
-      show(){if(running&&!busy)render()},
+      show(){if(running&&!busy){render();choices?.preview()}},
       reset(){
         generation++;running=busy=enabled=false;
+        choices?.reset();
         toggle.disabled=test.disabled=retry.disabled=false;
         box.hidden=settings.hidden=true;
         report();
