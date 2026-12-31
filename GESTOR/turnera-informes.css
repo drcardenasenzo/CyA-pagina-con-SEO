@@ -76,6 +76,45 @@
 .stat-link .soft{min-width:109px}
 .stat-link input{width:100%;min-width:0}
 #stat-copy-status{border-top:1px solid var(--line);padding-top:17px;margin:0;min-height:56px}
+.stat-origins-head .stat-origins-views{margin-right:auto}
+.stat-origins-views button,.stat-page-sheet .seg button{white-space:nowrap;padding:0 15px}
+.stat-page-filters{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:-4px 0 16px}
+.stat-page-filters button{border-radius:30px;color:var(--muted);font-size:.86rem;min-height:35px;padding:0 13px}
+.stat-page-filters button[aria-pressed=true]{color:var(--surface);background:var(--ink)}
+.stat-route{display:block;font-size:.78rem;color:var(--muted);margin-top:4px;overflow-wrap:anywhere;line-height:1.34;font-weight:410}
+.stat-page-sheet[open]{display:flex;flex-direction:column;overflow:hidden;height:min(81dvh,710px)}
+.stat-page-sheet .modal-head,.stat-page-sheet .search,.stat-page-sheet .seg,.stat-page-sheet p,.stat-page-sheet #stat-count{flex:none}
+.stat-page-sheet .modal-body{flex:1;display:flex;flex-direction:column;min-height:0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.stat-page-sheet .seg button{flex:1}
+.stat-page-sheet #stat-copy-status{padding-top:12px;min-height:0;font-size:.82rem}
+.stat-page-sheet #stat-page-note{margin:12px 0;font-size:.91rem}
+#stat-pages{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -6px;padding:0 6px}
+#stat-pages .stat-link>div{min-width:0;flex:1}
+#stat-pages .stat-link strong{font-size:.92rem;line-height:1.3;letter-spacing:-.01em}
+#stat-pages .stat-link span{font-size:.76rem;line-height:1.32}
+#stat-pages .stat-link .soft{padding:8px 11px;min-width:97px}
+#stat-pages .stat-link input{flex:1 0 100%}
+#stat-count{padding-top:11px;color:var(--muted);font-size:.8rem}
+@container turnera (max-width:695px){
+ .stat-origins-head h3{flex:1 0 100%}
+ .stat-origins-head .stat-origins-views{flex:1}
+ .stat-origins-views button{flex:auto}
+}
+@container turnera (max-width:390px){
+ .stat-route{display:none}
+ .stat-page-filters{gap:2px}
+ .stat-page-filters button{font-size:.76rem;padding:0 7px}
+ .stat-page-sheet .seg button,.stat-origins-views button{font-size:.82rem;padding:0 8px}
+}
+@media (max-width:600px) and (min-height:551px){
+ .stat-page-sheet[open]{height:88dvh}
+}
+@media (max-height:550px){
+ .stat-page-sheet[open]{display:block;overflow:auto;height:auto}
+ .stat-page-sheet .modal-body{display:block}
+ #stat-pages{max-height:none;overflow:visible}
+ #stat-count{display:block}
+}
 @container turnera (max-width:560px){
  .stat-origins .stat-line{grid-template-columns:minmax(0,1fr) minmax(39px,.39fr) minmax(40px,.4fr) minmax(65px,.6fr)}
  .stat-origins-head{margin-bottom:15px;gap:10px}
