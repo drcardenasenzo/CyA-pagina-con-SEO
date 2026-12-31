@@ -5744,7 +5744,7 @@ SOFTWARE.
     <form method="dialog" class="tools"><button class="secondary" value="cancel">Cancelar</button><button class="primary" value="yes">Eliminar</button></form>
   </dialog>
   <div id="toast-container" aria-live="polite"></div>
-  <script src="./turnera-modelo.js?v=tu44"></script>
+  <script src="./turnera-modelo.js?v=tu45"></script>
   <script src="./notificaciones.js?v=nt7cupones"></script>
   <script src="./inicio.js?v=in4"></script>
   <script>
@@ -6032,7 +6032,7 @@ SOFTWARE.
       calculator:["./calculadora.css?v=hc16","./honorarios-pdf.js?v=hc17r1","./calculadora.js?v=hc17r1"],
       billing:["./facturacion.css?v=arcf1","./arca-pdf.js?v=arcf1","./arca.js?v=arcf1","./facturacion.js?v=arcf1"],
       links:["./links.css?v=ln3","./links.js?v=ln3"],
-      turnera:["./turnera.js?v=tu44"]
+      turnera:["./turnera.js?v=tu45"]
     };
     const loaded=new Map();
     function loadBundle(key){
@@ -6306,7 +6306,7 @@ SOFTWARE.
       if(locked||stale||!state.ready||body.directory&&revision!==bookRevision)throw Error("Cambió el registro. Vuelva a sincronizar.");
       const r=await fetch(url,{method:"POST",credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",redirect:"error",
         headers:{"Content-Type":"application/json","Authorization":"Bearer "+await Cloud.token()},
-        body:JSON.stringify(body),signal:requestDeadline(56000,signal)});
+        body:JSON.stringify(body),signal:requestDeadline(op==="action"&&body.action==="cancelOffice"?115000:56000,signal)});
       const result=await r.json();
       if(locked)throw Error("Gestor bloqueado.");
       if(!r.ok)throw Error(result.error||"No se pudo actualizar la turnera.");
@@ -6354,6 +6354,13 @@ SOFTWARE.
             return done;
           },
           agenda:turneraAgenda,online:turneraOnline,refreshCash:()=>refreshTurnCash(true),
+          removeCancelled(id){
+            for(const c of calendars){
+              c.events=c.events.filter(e=>e.turnKey!==id);
+              c.last=0;c.seq++;c.loading=false;
+            }
+            autoAgenda();
+          },
           refreshNotices:()=>notices?.refreshTurns(),
           showDay(day){showView("calendar","all","calendar",undefined,day)},
           scrollTop:()=>canvas.scrollTo(0,0)

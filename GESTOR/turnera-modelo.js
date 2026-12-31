@@ -184,20 +184,20 @@ const CyATurneraModelo=(()=>{
  const argentina=new Intl.DateTimeFormat('sv-SE',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
  const now=()=>argentina.format(new Date());
  const defaults=(today=now().slice(0,10))=>({
-   live:true,from:today.slice(0,7)+'-01',until:plus(shift(today,13)+'-01',-1),buffer:120,notice:48,moveNotice:48,unifiedLead:true,step:30,term:0,bps:amounts[0].bps,iva:2100,
+   live:true,from:today.slice(0,7)+'-01',until:plus(shift(today,13)+'-01',-1),buffer:120,notice:48,moveNotice:48,unifiedLead:true,graceMinutes:60,step:30,term:0,bps:amounts[0].bps,iva:2100,
    disabled:[],feesByArea:{},referralBps:0,clients:defaultClients(),formats:[
     {key:'call',title:'Llamada',via:'Por teléfono',icon:'phone',duration:30,net:3000000,active:true},
     {key:'video',title:'Videollamada',via:'Google Meet',icon:'video',duration:30,net:5000000,active:true},
     {key:'office',title:'Presencial',via:'En el estudio',icon:'building',duration:50,net:8000000,active:true}
    ],
    rules:names.map((_,i)=>i<5?[[600,780],[900,i===4?1020:1080]]:[]),
-   closed:[{a:'2027-01-01',b:'2027-01-31'}],custom:{},
+   closed:[{a:'2027-01-01',b:'2027-01-31'}],custom:{},openHolidays:[],
    busy:[], overrides:{}, loaded:''
  });
  // Mantener separados los ajustes permanentes, los eventos de Google y las pruebas del cliente.
  const preferences=state=>{
-   const {live,buffer,notice,step,term,bps,iva,disabled,formats,rules,closed,custom,overrides,feesByArea,referralBps,clients}=state;
-   return structuredClone({live,buffer,notice,moveNotice:notice,step,term,bps,iva,disabled,formats,rules,closed,custom,overrides,feesByArea,referralBps,clients});
+   const {live,buffer,notice,step,term,bps,iva,disabled,formats,rules,closed,custom,openHolidays,overrides,feesByArea,referralBps,clients}=state;
+   return structuredClone({live,buffer,notice,moveNotice:notice,step,term,bps,iva,disabled,formats,rules,closed,custom,openHolidays,overrides,feesByArea,referralBps,clients});
  };
  function restore(saved,today){
    const state=defaults(today);
@@ -213,6 +213,7 @@ const CyATurneraModelo=(()=>{
    if(!Number.isInteger(state.notice)||state.notice<0||state.notice>8760||
       (state.notice===24&&saved.moveNotice===48))state.notice=48;
    state.moveNotice=state.notice;
+   state.openHolidays=Array.isArray(state.openHolidays)?[...new Set(state.openHolidays.filter(d=>holiday(d)))].sort():[];
    if(![10,15,20,30,45,60].includes(state.step))state.step=30;
    if(!validReferral(state.referralBps))state.referralBps=0;
    if(!validClients(state.clients))state.clients=defaultClients();
@@ -281,8 +282,43 @@ const CyATurneraModelo=(()=>{
    }
    return [...rows.values()];
  }
+ // Feriados nacionales argentinos, Ley 27.399. Los traslados de fin de semana
+ // requieren una decisión específica. Los días no laborables no cierran la agenda.
+ const holidayYears=new Map();
+ function nationalHolidays(year){
+   const y=Number(year);
+   if(holidayYears.has(y))return holidayYears.get(y);
+   const dates={};
+   for(const [key,name] of Object.entries({
+     '01-01':'Año Nuevo','03-24':'Día de la Memoria por la Verdad y la Justicia',
+     '04-02':'Día del Veterano y de los Caídos en la Guerra de Malvinas',
+     '05-01':'Día del Trabajador','05-25':'Revolución de Mayo',
+     '06-20':'Paso a la Inmortalidad del General Belgrano','07-09':'Día de la Independencia',
+     '12-08':'Inmaculada Concepción de María','12-25':'Navidad'
+   }))dates[y+'-'+key]=name;
+   for(const [key,name] of Object.entries({
+     '06-17':'Paso a la Inmortalidad del General Güemes','08-17':'Paso a la Inmortalidad del General San Martín',
+     '10-12':'Día del Respeto a la Diversidad Cultural','11-20':'Día de la Soberanía Nacional'
+   })){
+     const original=y+'-'+key;
+     const day=original==='2025-10-12'?'2025-10-10':plus(original,[0,-1,-2,4,3,0,0][week(original)]);
+     dates[day]=name;
+   }
+   const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3);
+   const h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451);
+   const n=h+l-7*m+114,easter=y+'-'+pad(Math.floor(n/31))+'-'+pad(n%31+1);
+   for(const [diff,name] of [[-48,'Lunes de Carnaval'],[-47,'Martes de Carnaval'],[-2,'Viernes Santo']]){
+     const day=plus(easter,diff);
+     dates[day]=dates[day]?dates[day]+' · '+name:name;
+   }
+   const calendar=Object.freeze(Object.fromEntries(Object.keys(dates).sort().map(d=>[d,dates[d]])));
+   holidayYears.set(y,calendar);
+   return calendar;
+ }
+ const holiday=day=>typeof day==='string'&&/^20\d\d-\d\d-\d\d$/.test(day)?nationalHolidays(day.slice(0,4))[day]||'':'';
  function intervals(state,day){
    if(day<state.from||day>state.until||state.closed.some(x=>x.a<=day&&day<=x.b))return [];
+   if(holiday(day)&&!state.openHolidays?.includes(day))return [];
    return state.custom[day]??state.rules[week(day)];
  }
  // Se aplica el margen una sola vez entre dos compromisos, si alguno requiere traslado.
@@ -497,7 +533,7 @@ const CyATurneraModelo=(()=>{
    return {title:'Consulta · '+b.person.name,where:b.format.key==='video'?'Google Meet':b.format.key==='office'?'Estudio jurídico':'Llamada al '+b.person.phone,
      day:b.day,start:b.start,end:b.end,guest:b.person.email};
  }
- return {confirmedChange,amounts,areas,names,months,pad,plus,week,shift,fullMonth,longDay,monthDays,time,minutes,money,price,fee,now,restore,preferences,agendaRows,defaults,makeBooking,intervals,nearby,slots,first,invitation,
+ return {confirmedChange,amounts,areas,names,months,pad,plus,week,shift,fullMonth,longDay,monthDays,time,minutes,money,price,fee,now,restore,preferences,agendaRows,defaults,makeBooking,nationalHolidays,holiday,intervals,nearby,slots,first,invitation,
    feeGroups,branches,parentFor,feeScopes,validFees,feeSource,netFor,publicFormat,validReferral,discounted,linkFee,clientIdentity,clientPerson,clientValue,clientKey,clientFields,clientIndex,clientDirectory,defaultClients,validClients,clientFee,clientFormats,memberFormat,firstInstallment,pesosEnLetras,couponSummary,couponMailbox,couponPhone,couponDay,couponTerm,couponBalance,turnAllocations,turnCreditAt,turnUsage,planCoupon,applyCoupon};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=CyATurneraModelo;

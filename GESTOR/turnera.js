@@ -2,7 +2,7 @@
 window.mountCyATurnera=function(host,services){
 
 const light=host.shadowRoot||host.attachShadow({mode:'open'});
-light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu44"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
+light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu45"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
 const M=CyATurneraModelo, $=s=>light.querySelector(s), $$=s=>[...light.querySelectorAll(s)];
 const root=$('#turnera-root'), abort=new AbortController();
 const syncTheme=()=>root.dataset.theme=document.documentElement.dataset.theme;
@@ -56,9 +56,10 @@ let committed=JSON.stringify(M.preferences(state));
 const bookingStates={
  confirmed:'Confirmado',pending:'Pago en revisión',checking:'Verificando el pago',blocked:'Pago bloqueado',
  hold:'En espera de pago',paid:'Pago aprobado',creating:'Enviando invitación',review:'Horario a revisar',
- expired:'Reserva vencida',cancelled:'Reserva liberada'
+ expired:'Reserva vencida',cancelled:'Reserva liberada',cancel_pending:'Cancelación en curso',cancelled_by_office:'Cancelado por el estudio'
 };
 function bookingStatus(b){
+ if(b.state==='cancel_pending'||b.state==='cancelled_by_office')return bookingStates[b.state];
  if(b.blocked)return 'Pago en revisión';
  if(b.state==='hold'&&(b.free||b.cents===0))return 'Por confirmar · Sin cargo';
  return bookingStates[b.state]||'Revisar turno';
@@ -71,7 +72,7 @@ function statusText(){
  if(loading&&!state.loaded)return '<p class="sync" role="status">Consultando las agendas…</p>';
  return '';
 }
-const occupiesTime=b=>b.occupies??!['review','blocked','checking'].includes(b.state);
+const occupiesTime=b=>b.occupies??!['review','blocked','checking','cancelled_by_office'].includes(b.state);
 function calendarEvents(month,rows,web){
  const bookings=new Map(),differences=new Set();
  for(const b of [...web.rows.filter(occupiesTime),...(web.moves||[])]){
@@ -227,7 +228,7 @@ function agenda(){
    const dots=list.slice(0,3).map(x=>x.occupies===false?'<i class="note"></i>':'<i></i>').join('');
    // Los horarios visibles forman parte del nombre del botón. La fecha completa
    // y el estado del día se anuncian en la descripción si hay compromisos.
-   const summary=longDay(d)+' · '+list.length+(list.length===1?' evento':' eventos')+(closed?' · cerrado':'');
+   const summary=longDay(d)+(M.holiday(d)?' · '+M.holiday(d):'')+' · '+list.length+(list.length===1?' evento':' eventos')+(closed?' · cerrado':'');
    const hint=list.length?'<span hidden id="calendar-info-'+d+'">'+esc(summary)+'</span>':'';
    const accessible=list.length?'aria-describedby="calendar-info-'+d+'"':'aria-label="'+esc(summary)+'"';
    return button('day',`<span class="num">${i+1}</span><div class="snips">${items}${list.length>2?`<small>+${list.length-2} más</small>`:''}</div><div class="dots">${dots}</div>${hint}`,'cell'+(closed?' closed':''),`data-key="${d}" ${d===today?'aria-current="date"':''} aria-pressed="${d===day}" ${accessible}`);
@@ -245,6 +246,7 @@ function agenda(){
  <div class="big-grid">${M.names.map(n=>`<b>${n.slice(0,3)}</b>`).join('')}${'<div class="cell"></div>'.repeat(week(days[0]))}${grid}${'<div class="cell"></div>'.repeat(6-week(days.at(-1)))}</div>
  <div class="legend"><span><i class="busy"></i>Compromisos</span><span><i class="none"></i>Sin atención</span></div></div>
  <aside class="card day"><header><h2>${longDay(day)}</h2>${tool('custom','edit','Editar horarios del día')}</header>
+ ${M.holiday(day)?'<p class="holiday-note">'+icon('calendar',16)+esc(M.holiday(day))+'</p>':''}
  <p class="info">${status}</p>${statusText()}${bookings}
  ${entries.length?`<div class="day-list"><h3>Compromisos</h3>${entries.map(eventRow).join('')}</div>`:''}
  ${button('calendar',icon('calendar',16)+'Ver en Calendario','soft wide spaced')}
@@ -341,6 +343,8 @@ function connections(){
  ${verified?'<p class="info">Última publicación verificada · Versión '+verified.version+' · '+esc(instantAR(verified.at))+' h</p>':''}
  <section class="service"><h3>Google Calendar y Meet</h3>
  <p class="info">${g?'Agendas personal y del estudio conectadas.':'Se consultarán los horarios ocupados de las dos agendas. El estudio enviará la invitación al aprobarse el pago, con Meet si es videollamada.'}</p>
+ ${watch?.cancellation?'<p class="'+(watch.cancellation==='offline'?'error':'info')+'" role="status">'+
+   (watch.cancellation==='owner'?'Permiso para cancelar verificado en ambas agendas.':watch.cancellation==='restricted'?'Solo la cuenta titular del estudio puede cancelar turnos.':'No se pudo comprobar el permiso para cancelar en ambas agendas.')+'</p>':''}
  ${button('googleLink',g?'Volver a conectar':'Conectar Google','soft wide spaced','id="apply-connection"')}</section>
  <section class="service"><h3>Mercado Pago</h3><p class="info">${mp?'Cuenta de cobro conectada.':'Conecte Checkout Pro para recibir pagos.'}</p>
  ${button('mpSettings',mp?'Actualizar credenciales':'Conectar Mercado Pago','soft wide spaced')}</section>
@@ -440,6 +444,38 @@ function creditPanel(b){
     actButton('copyCredit','Copiar código')+'<p class="info">Compartilo solo con la persona indicada. No se envió ningún correo.</p>':'')+
    (available||c.state==='blocked'?actButton('confirmRevoke','Anular código','text'):'')+'</section>';
 }
+function cancellationPanel(b){
+ const c=b.cancellation;
+ if(!c)return '';
+ let text='';
+ if(c.completed)text='<h3>Cancelado por el estudio</h3><p class="info">'+esc(instantAR(c.completed))+
+    ' h · Horario liberado en ambas agendas.</p><p class="info">'+(c.notified?'Aviso de cancelación enviado.':'Aviso al consultante pendiente. Se reintentará automáticamente durante las primeras 24 horas.')+'</p>'+
+    (!c.notified&&c.allowed?actButton('retryCancellationMail','Reintentar solo el aviso'):'');
+ else if(c.pending)text='<h3>Cancelación en curso</h3><p class="info">Los recordatorios se suspendieron. El horario no se volverá a ofrecer hasta comprobar las dos agendas.</p>'+
+   row('Agenda personal',c.personal?'Verificada':'Pendiente')+row('Agenda del estudio',c.studio?'Verificada':'Pendiente')+
+   (c.allowed?actButton('reviewCancellation','Retomar cancelación'):'');
+ else if(c.allowed)text=actButton('reviewCancellation','Cancelar turno y liberar horario','soft danger');
+ return text?'<section class="service cancellation">'+text+'</section>':'';
+}
+function reviewCancellation(b,extra){
+ const c=b.cancellation;
+ if(!c?.allowed||c.completed)return;
+ const card='<div class="small-card"><b>'+esc(b.customer.name)+'</b><p class="info">'+esc(b.format)+' · '+asDMY(b.day)+' · '+time(b.start)+' a '+time(b.end)+' h</p>'+
+  row('Referencia',esc(b.id.slice(0,8).toUpperCase()))+row('Importe original',b.free?'Sin cargo':money(b.cents))+'</div>';
+ const back=actButton('detail',c.pending?'Volver al turno':'Conservar el turno','text');
+ if(extra&&c.extra){
+   modal('Confirmar sin devolución',card+
+     '<div class="cancel-warning"><b>No hay una devolución total registrada.</b><p>Esta acción cancela la consulta. Si corresponde devolver dinero, deberás gestionarlo por separado en Mercado Pago.</p></div>'+
+     '<label class="benefit-check"><input id="cancel-ack" type="checkbox">Entiendo que cancelar el turno no devuelve el dinero.</label>'+
+     actButton('cancelOffice','Confirmar cancelación sin devolver dinero','primary destructive')+back);
+   $('[data-key="cancelOffice"]').disabled=true;
+   return;
+ }
+ modal(c.pending?'Retomar cancelación':'Cancelar turno',card+
+  '<p class="info">Se quitará la consulta de las dos agendas, se detendrán los recordatorios y se enviará un aviso a '+esc(b.customer.email)+'. Se conservará el historial.</p>'+
+  (c.payment==='refunded'?'<p class="info">Mercado Pago ya informó la devolución total.</p>':c.extra?'<p class="info">El cobro se conserva. Antes de cancelar vas a poder revisarlo.</p>':'')+
+  actButton(c.extra?'confirmPaidCancellation':'cancelOffice',c.extra?'Continuar y revisar el cobro':'Confirmar cancelación y liberar horario',c.extra?'primary':'primary destructive')+back);
+}
 function bookingDetail(b){
  const p=b.customer,l=b.ledger;
  const drift=alerts.find(a=>a.booking===b.id&&a.calendarDrift);
@@ -467,10 +503,10 @@ function bookingDetail(b){
    (delta?row('Diferencia con el neto esperado',(delta>0?'+':'−')+money(Math.abs(delta))):'')+
    (l.reversed?row('Reversión en Caja','−'+money(l.reversed))+row('Saldo en Caja',money(l.net-l.reversed)):''):'')+
  (b.pid?'<small class="ref-pay">Mercado Pago · '+esc(l?.payment||b.pid)+'</small>':'')+
- (b.deadline?row('Fecha original',asDMY(b.original))+row('Última fecha disponible',asDMY(b.deadline)):'')+'</section>'+
- (b.state==='confirmed'&&b.canMove&&b.moveNotice!=null?'<p class="info">'+(b.clientCutoffPassed?'Ya venció el plazo de cambio en línea. Podés reprogramar por excepción desde el estudio.':b.moveNotice?'El consultante puede reprogramar hasta el '+esc(instantAR(b.changeUntil))+' h.':'El consultante puede reprogramar hasta antes del inicio del turno.')+'</p>':'')+
+ (b.deadline?row('Fecha original',asDMY(b.original))+(!b.cancellation?.completed&&!b.cancellation?.pending?row('Última fecha disponible',asDMY(b.deadline)):''):'')+'</section>'+
+ (b.state==='confirmed'&&b.canMove&&b.moveNotice!=null?'<p class="info">'+(b.clientCutoffPassed?'Ya venció el plazo de cambio en línea. Podés reprogramar por excepción desde el estudio.':b.moveNotice?(b.graceApplied?'Con la hora de gracia, el consultante':'El consultante')+' puede reprogramar hasta el '+esc(instantAR(b.changeUntil))+' h.':'El consultante puede reprogramar hasta antes del inicio del turno.')+'</p>':'')+
  (b.terms?'<section class="service"><a href="'+publicURL+'terminos/'+encodeURIComponent(b.terms.version)+'" target="_blank" rel="noopener noreferrer">Términos aceptados</a><p class="info">'+esc(instantAR(b.terms.accepted))+' h · Argentina</p></section>':'')+
- creditPanel(b)+actions.join('')+(lastQuery?button('backSearch','Volver a los resultados','soft wide spaced'):'')+button('close','Cerrar','text wide spaced'));
+ creditPanel(b)+actions.join('')+cancellationPanel(b)+(lastQuery?button('backSearch','Volver a los resultados','soft wide spaced'):'')+button('close','Cerrar','text wide spaced'));
 }
 function leadSheet(){
  const hours=[0,1,6,12,24,48,72,96],n=state.notice;
@@ -491,7 +527,7 @@ function leadSheet(){
      M.names[Math.floor(limit/24)].toLowerCase()+' a las '+time((limit%24)*60)+'.':
      h?'Se requiere una anticipación de '+label(h)+' para elegir un horario o cambiar el turno vigente.':
      'Se puede reservar o confirmar un cambio hasta antes del inicio del turno.';
-   preview.textContent=example+' Al publicar se actualizan las preguntas frecuentes y las condiciones.';
+   preview.textContent=example+(h?' Si al confirmar la reserva inicial queda menos de una hora, el cliente tiene una hora desde esa confirmación para cambiarla, siempre antes del turno.':'')+' Al publicar se actualizan las preguntas frecuentes y las condiciones.';
  }
  $('#lead').oninput=$('#lead').onchange=explain;$('#lead-value').oninput=explain;explain();
 }
@@ -541,6 +577,7 @@ async function operation(k){
  const current=()=>sheet.open&&activeTurn===b&&!abort.signal.aborted&&!host.hidden;
  try{
   if(k==='detail')return await openBooking(b.id);
+  if(k==='reviewCancellation'||k==='confirmPaidCancellation')return reviewCancellation(b,k==='confirmPaidCancellation');
   if(k==='creditForm'){
     modal('Asignar descuento','<p class="info">Elegí el beneficio para una sola asesoría. Se vincula al correo que ingreses y no se suma a la tarifa de cliente.</p>'+
       textinput('credit-email','Correo de quien recomendó','type="email" required autocapitalize="off" autocomplete="off" maxlength="128"')+
@@ -570,6 +607,15 @@ async function operation(k){
     modal('Ampliar plazo','<p class="info">'+(b.state==='confirmed'&&b.clientCutoffPassed?'El plazo de cambio en línea ya venció. Ampliar la fecha límite no lo reabre ni envía un aviso al consultante.':'El consultante recibirá el nuevo vencimiento por correo.')+'</p>'+textinput('newDeadline','Nueva fecha límite','type="date" required min="'+min+'" max="'+state.until+'" value="'+proposed+'"')+actButton('extend','Guardar plazo','primary')+actButton('detail','Volver al turno','text'));return;
   }
   const args={id:b.id,revision:b.revision};
+  if(k==='cancelOffice'||k==='retryCancellationMail'){
+    const c=b.cancellation;
+    if(!c?.allowed)return;
+    Object.assign(args,{day:b.day,start:b.start});
+    if(k==='cancelOffice'){
+      if(c.extra&&!$('#cancel-ack')?.checked)return toast('Confirmá primero que el pago se gestiona por separado.');
+      Object.assign(args,{confirmCancel:true,paymentState:c.payment,acceptNoRefund:!!$('#cancel-ack')?.checked});
+    }
+  }
   if(k==='assignCredit'){
     const input=$('#credit-email');
     const field=$('#credit-bps'),v=field.value.trim();
@@ -590,12 +636,15 @@ async function operation(k){
   }
   if(k==='ackNet')args.net=b.ledger.net;
   sheet.querySelectorAll('button:not([data-act=close])').forEach(e=>e.disabled=true);
-  toast('Procesando…');
+  toast(k==='cancelOffice'?'Comprobando las dos agendas…':'Procesando…');
   const r=await serviceTask(k,args)||{};
   if(abort.signal.aborted)return;
   const blocked=r.blocked||r.turn?.blocked;
   const pending=r.pending||k==='move'&&!M.confirmedChange(b,r.turn,args.day,args.start);
-  const result=blocked?'Pago en revisión. Verifique la operación.':pending?'Sincronización pendiente.':k==='notice'?'Correo enviado.':k==='move'?'Turno reprogramado.':k==='recheck'?'Verificación terminada.':'Estado actualizado.';
+  const result=k==='cancelOffice'?pending?'Cancelación pendiente. Revise las agendas.':r.notified?'Turno cancelado y aviso enviado.':'Horario liberado. Aviso pendiente.':
+    k==='retryCancellationMail'?r.notified?'Aviso enviado.':'El aviso sigue pendiente.':
+    blocked?'Pago en revisión. Verifique la operación.':pending?'Sincronización pendiente.':k==='notice'?'Correo enviado.':k==='move'?'Turno reprogramado.':k==='recheck'?'Verificación terminada.':'Estado actualizado.';
+  if(k==='cancelOffice'&&!pending&&r.ok)services.removeCancelled?.(b.id);
   if(current()){
     if(k==='move'&&!pending&&!blocked)day=r.turn.day;
     await openBooking(b.id);
@@ -604,7 +653,7 @@ async function operation(k){
   refreshMonth(true);services.refreshCash?.();services.refreshNotices?.();
  }catch(e){
   if(!current())return;
-  if(['move','extend','assignCredit','revokeCredit'].includes(k)){
+  if(['move','extend','assignCredit','revokeCredit','cancelOffice','retryCancellationMail'].includes(k)){
     await openBooking(b.id);
     refreshMonth(true);
     if(!sheet.open||activeTurn?.id!==b.id)return;
@@ -619,6 +668,7 @@ const closingInfo='Las reservas provisorias fuera de los nuevos horarios ya no p
 const liveInfo=()=>state.live?'Al pausar se dejan de aceptar reservas nuevas. Los turnos confirmados se podrán reprogramar.':'Reservas nuevas en pausa. Los turnos confirmados admiten cambios de horario.';
 function availability(){
  if(undoBlock&&undoBlock.after!==JSON.stringify(state.closed))undoBlock=null;
+ const open=upcomingHolidays().filter(d=>intervals(state,d).length).length;
  return `<div class="desk-grid settings"><div class="card"><header><h2>Semana habitual</h2>${tool('rules','sliders','Configurar intervalos y margen')}</header>
  <p class="info">Seleccione un día para ajustar sus franjas horarias.</p><div class="settings-list">
  ${state.rules.map((r,i)=>button('weekday',`<b>${M.names[i]}</b><span class="${r.length?'':'muted'}">${spans(r)}</span>${icon('edit',16)}`,'setting',`data-key="${i}"`)).join('')}</div>
@@ -628,6 +678,7 @@ function availability(){
  <p class="info" id="live-info">${liveInfo()}</p>
  ${button('areas','<b>Temas de consulta</b><span>'+activeLabel(topicList.filter(a=>!state.disabled.includes(a)).length)+'</span>'+icon('edit',16),'setting lead-setting','aria-haspopup="dialog"')}
  ${button('lead','<b>Anticipación para reservar y reprogramar</b><span>'+(state.notice?state.notice+' h':'Sin mínimo')+'</span>'+icon('edit',16),'setting lead-setting','aria-haspopup="dialog"')}
+ ${button('holidays','<b>Feriados nacionales</b><span>'+(open?open+(open===1?' habilitado':' habilitados'):'Bloqueados')+'</span>'+icon('edit',16),'setting lead-setting','aria-haspopup="dialog"')}
  ${row('Inicio de turnos','Cada '+duration(state.step))}
  ${row('Antes y después de presenciales',duration(state.buffer))}</div>
  <div class="card"><header><h2>Fechas sin atención</h2>${tool('block','plus','Bloquear fechas')}</header>
@@ -638,13 +689,49 @@ function availability(){
  ${Object.keys(state.custom).sort().map(d=>button('custom',`<b>${asDMY(d)}</b><span>${spans(state.custom[d])}</span>${icon('edit',16)}`,'setting',`data-key="${d}"`)).join('')||'<p class="info">Puede abrir o cerrar un día puntual desde el calendario.</p>'}</div>
  </div></div>`;
 }
+function upcomingHolidays(){
+ const today=M.now().slice(0,10),days=[];
+ for(let y=+today.slice(0,4);y<=+state.until.slice(0,4);y++)
+   days.push(...Object.keys(M.nationalHolidays(y)).filter(d=>today<=d&&d<=state.until));
+ return days;
+}
+function holidaySheet(){
+ let previous='';
+ const rows=upcomingHolidays().map(d=>{
+   const year=d.slice(0,4),heading=year===previous?'':'<h3>'+year+'</h3>';
+   previous=year;
+   const blocked=state.closed.some(v=>v.a<=d&&d<=v.b);
+   const ranges=state.custom[d]??state.rules[week(d)];
+   const label=longDay(d),title=M.holiday(d);
+   const copy='<span><b>'+label+'</b><small>'+esc(title)+'</small>';
+   if(blocked||!ranges.length)return heading+'<div class="topic holiday-row">'+copy+'<small>'+(blocked?'Fecha bloqueada manualmente':'Sin franjas de atención')+'</small></span>'+
+      button('holidayHours','Horarios','soft',`data-key="${d}" aria-label="Editar horarios del ${label}"`)+'</div>';
+   return heading+`<label class="topic holiday-row">${copy}<small class="holiday-times">${spans(ranges)}</small></span>
+    <input type="checkbox" role="switch" aria-label="Habilitar ${label} · ${esc(title)}" value="${d}" ${state.openHolidays.includes(d)?'checked':''}></label>`;
+ }).join('');
+ modal('Feriados nacionales',`<p class="info">Están bloqueados por defecto. Active solo los que quiera atender. Se respetan los turnos ya confirmados.</p>
+ <div class="picklist">${rows||'<p class="info">No hay feriados próximos en esta agenda.</p>'}
+ <p class="info">Los días no laborables y los cierres del estudio se gestionan en «Fechas sin atención».</p></div>
+ <footer class="topic-save"><span id="holiday-count" role="status"></span>${button('saveHolidays','Guardar feriados','primary')}</footer>`,'area-sheet holiday-sheet');
+ countHolidays();
+}
+function countHolidays(){
+ const inputs=$$('.holiday-row input'),n=inputs.filter(c=>c.checked).length;
+ $('#holiday-count').textContent=n?n+(n===1?' habilitado':' habilitados'):'Todos bloqueados';
+ $('[data-act="saveHolidays"]').disabled=!inputs.some(c=>c.checked!==state.openHolidays.includes(c.value));
+}
+function setHoliday(d,enabled){
+ const list=new Set(state.openHolidays);
+ if(enabled)list.add(d);else list.delete(d);
+ state.openHolidays=[...list].sort();
+}
 function reopenSheet(i){
  const range=state.closed[i];
  if(!range)return;
  const {a,b}=range,single=a===b;
  modal('Quitar bloqueo',`
  <h3>${single?asDMY(a):asDMY(a)+' al '+asDMY(b)}</h3>
- <p class="info">Se volverán a aplicar los horarios habituales y especiales. Se respetan los turnos ya asignados.</p>
+ <p class="info">Se volverán a aplicar los horarios habituales y especiales. Se respetan los turnos ya asignados y el bloqueo de feriados.</p>
  ${single?'':textinput('reopen-day','Elegir un solo día',`type="date" required min="${a}" max="${b}" value="${a}"`)+
  button('reopenDay','Habilitar solo este día','primary wide spaced',`data-key="${i}"`)}
  ${button('reopenRange',single?'Habilitar el '+asDMY(a):'Habilitar todo el período',(single?'primary':'soft')+' wide spaced',`data-key="${i}"`)}
@@ -672,15 +759,17 @@ function startSchedule(key,custom=false){
 }
 function scheduleSheet(){
  const {key,custom,ranges}=scheduleEdit;
+ const holiday=custom&&M.holiday(key);
  const field=(value,i,pos)=>`<input type="time" required aria-label="${pos?'Hasta':'Desde'}, franja ${i+1}" data-idx="${i}" data-pos="${pos}" value="${Number.isFinite(value)?time(value%1440):''}">`;
  modal(custom?longDay(key):M.names[key],`<p class="info">${custom?'Cambios solo para el '+asDMY(key)+'.':'Cambios en todas las semanas. Los turnos existentes se conservan.'}</p>
+ ${holiday?'<p class="holiday-note">'+esc(holiday)+'</p><p class="info">Al guardar franjas habilitará solo este feriado. Sin franjas quedará bloqueado.</p>':''}
  <p class="info">${closingInfo}</p>
  <div class="ranges">${ranges.map(([a,b],i)=>`<div>${field(a,i,0)}<span>a</span>${field(b,i,1)}${tool('delRange','close','Quitar franja',`data-key="${i}"`)}</div>`).join('')||'<p>Sin atención</p>'}</div>
  <small>Como hora de fin, 00:00 indica la medianoche al terminar el día.</small>
  ${button('addRange',icon('plus',16)+'Agregar franja','text')}
  ${custom&&state.closed.some(e=>e.a<=key&&e.b>=key)?'<p class="info">Al guardar horarios, este día se quitará del período bloqueado.</p>':''}
  <p role="alert" class="error" id="range-error" hidden></p>
- <div class="dialog-actions">${button('clearDay','Sin atención','soft')}${button('saveRule','Guardar','primary')}</div>
+ <div class="dialog-actions">${button('clearDay','Sin atención','soft')}${button('saveRule',holiday&&ranges.length?'Habilitar y guardar':'Guardar','primary')}</div>
  ${custom&&state.custom[key]?button('restoreDay','Usar semana habitual','text wide'):''}`);
 }
 function saveRule(){
@@ -690,6 +779,7 @@ function saveRule(){
    $('#range-error').textContent='Revise las horas. Las franjas deben estar completas y no pueden superponerse.';$('#range-error').hidden=false;$('#range-error').scrollIntoView({block:'nearest'});return;
  }
  if(custom){
+    if(M.holiday(key))setHoliday(key,sorted.length>0);
     state.custom[key]=sorted;
     if(sorted.length)state.closed=state.closed.flatMap(r=>r.a>key||r.b<key?[r]:[{a:r.a,b:M.plus(key,-1)},{a:M.plus(key,1),b:r.b}].filter(v=>v.a<=v.b));
  }else state.rules[key]=sorted;
@@ -1359,6 +1449,15 @@ function actions(act,k,btn){
  case 'opDay':if(changing.day!==k){changing.day=k;changing.start=null;opCalendar(act)}return;
  case 'opTime':changing.start=Number(k);opCalendar(act);return;
  case 'lead':leadSheet();return;
+ case 'holidays':holidaySheet();return;
+ case 'holidayHours':
+   if(!$('[data-act="saveHolidays"]').disabled)return toast('Guarde primero los feriados que modificó.');
+   startSchedule(k,true);return;
+ case 'saveHolidays':{
+   if(restore()){draw();return toast('La disponibilidad cambió. Revise los feriados nuevamente.')}
+   for(const c of $$('.holiday-row input'))setHoliday(c.value,c.checked);
+   dismiss();draw();return;
+ }
  case 'saveLead':{
    const val=$('#lead').value==='-1'?$('#lead-value').value:$('#lead').value;
    if(val===''||!Number.isInteger(+val)||+val<0||+val>8760)return toast('Ingrese horas enteras entre 0 y 8.760.');
@@ -1485,13 +1584,15 @@ light.addEventListener('click',event=>{
 sheet.addEventListener('click',e=>{if(e.target===sheet){const b=sheet.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dismiss()}});
 light.addEventListener('input',e=>{
  const el=e.target,id=el.id;
+ if(id==='cancel-ack')$('[data-key="cancelOffice"]').disabled=!el.checked;
  if(el.dataset.idx!==undefined){
    const pos=Number(el.dataset.pos),n=el.value?minutes(el.value):NaN;
    scheduleEdit.ranges[+el.dataset.idx][pos]=pos===1&&n===0?1440:n;
    $('#range-error').hidden=true;
  }
  if(id==='from'&&$('#until')&&el.value>$('#until').value)$('#until').value=el.value;
- if(el.matches('.area-sheet .topic input'))countAreas();
+ if(el.matches('.holiday-row input'))countHolidays();
+ else if(el.matches('.area-sheet .topic input'))countAreas();
  if(id==='search-fees')filterFees(el.value);
  if(id==='coupon-search'||id==='coupon-status')filterHistory();
  if(id==='booking-q')lookupBookings();
