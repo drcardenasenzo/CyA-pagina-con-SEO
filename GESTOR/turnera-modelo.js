@@ -183,6 +183,14 @@ const CyATurneraModelo=(()=>{
  const zone='America/Argentina/Buenos_Aires';
  const argentina=new Intl.DateTimeFormat('sv-SE',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
  const now=()=>argentina.format(new Date());
+ // La agenda anterior sigue siendo la de llamada y video. Nunca inferir
+ // disponibilidad de una sala a partir de las franjas de atención a distancia.
+ const emptyOffice=()=>({rules:names.map(()=>[]),custom:{},openHolidays:[]});
+ const hoursFor=(state,kind)=>kind==='office'?state.officeHours:state;
+ const officeScheduled=(state,today=now().slice(0,10))=>{
+   const h=state.officeHours;
+   return !!h&&(h.rules.some(r=>r.length>0)||Object.entries(h.custom).some(([d,r])=>d>=today&&d<=state.until&&r.length>0));
+ };
  const defaults=(today=now().slice(0,10))=>({
    live:true,from:today.slice(0,7)+'-01',until:plus(shift(today,13)+'-01',-1),buffer:120,notice:48,moveNotice:48,unifiedLead:true,graceMinutes:60,step:30,term:0,bps:amounts[0].bps,iva:2100,
    disabled:[],feesByArea:{},referralBps:0,clients:defaultClients(),formats:[
@@ -191,13 +199,13 @@ const CyATurneraModelo=(()=>{
     {key:'office',title:'Presencial',via:'En el estudio',icon:'building',duration:50,net:8000000,active:true}
    ],
    rules:names.map((_,i)=>i<5?[[600,780],[900,i===4?1020:1080]]:[]),
-   closed:[{a:'2027-01-01',b:'2027-01-31'}],custom:{},openHolidays:[],
+   closed:[{a:'2027-01-01',b:'2027-01-31'}],custom:{},openHolidays:[],officeHours:emptyOffice(),
    busy:[], overrides:{}, loaded:''
  });
  // Mantener separados los ajustes permanentes, los eventos de Google y las pruebas del cliente.
  const preferences=state=>{
-   const {live,buffer,notice,step,term,bps,iva,disabled,formats,rules,closed,custom,openHolidays,overrides,feesByArea,referralBps,clients}=state;
-   return structuredClone({live,buffer,notice,moveNotice:notice,step,term,bps,iva,disabled,formats,rules,closed,custom,openHolidays,overrides,feesByArea,referralBps,clients});
+   const {live,buffer,notice,step,term,bps,iva,disabled,formats,rules,closed,custom,openHolidays,officeHours,overrides,feesByArea,referralBps,clients}=state;
+   return structuredClone({live,buffer,notice,moveNotice:notice,step,term,bps,iva,disabled,formats,rules,closed,custom,openHolidays,officeHours,overrides,feesByArea,referralBps,clients});
  };
  function restore(saved,today){
    const state=defaults(today);
@@ -213,7 +221,10 @@ const CyATurneraModelo=(()=>{
    if(!Number.isInteger(state.notice)||state.notice<0||state.notice>8760||
       (state.notice===24&&saved.moveNotice===48))state.notice=48;
    state.moveNotice=state.notice;
-   state.openHolidays=Array.isArray(state.openHolidays)?[...new Set(state.openHolidays.filter(d=>holiday(d)))].sort():[];
+   const holidays=list=>Array.isArray(list)?[...new Set(list.filter(d=>holiday(d)))].sort():[];
+   state.openHolidays=holidays(state.openHolidays);
+   if(!validHours(state.officeHours))state.officeHours=emptyOffice();
+   state.officeHours.openHolidays=holidays(state.officeHours.openHolidays);
    if(![10,15,20,30,45,60].includes(state.step))state.step=30;
    if(!validReferral(state.referralBps))state.referralBps=0;
    if(!validClients(state.clients))state.clients=defaultClients();
@@ -316,10 +327,18 @@ const CyATurneraModelo=(()=>{
    return calendar;
  }
  const holiday=day=>typeof day==='string'&&/^20\d\d-\d\d-\d\d$/.test(day)?nationalHolidays(day.slice(0,4))[day]||'':'';
- function intervals(state,day){
+ function validHours(h){
+   const ranges=a=>Array.isArray(a)&&a.length<=48&&a.every((r,k)=>Array.isArray(r)&&r.length===2&&
+     r.every(Number.isInteger)&&r[0]>=0&&r[0]<r[1]&&r[1]<=1440&&(!k||r[0]>=a[k-1][1]));
+   return !!h&&Array.isArray(h.rules)&&h.rules.length===7&&h.rules.every(ranges)&&
+     !!h.custom&&typeof h.custom==='object'&&!Array.isArray(h.custom)&&
+     Object.entries(h.custom).every(([d,r])=>/^20\d\d-[01]\d-[0-3]\d$/.test(d)&&Number.isFinite(Date.parse(d))&&plus(d,0)===d&&ranges(r));
+ }
+ function intervals(state,day,kind='call'){
    if(day<state.from||day>state.until||state.closed.some(x=>x.a<=day&&day<=x.b))return [];
-   if(holiday(day)&&!state.openHolidays?.includes(day))return [];
-   return state.custom[day]??state.rules[week(day)];
+   const schedule=hoursFor(state,kind);
+   if(!schedule||holiday(day)&&!schedule.openHolidays?.includes(day))return [];
+   return schedule.custom[day]??schedule.rules[week(day)];
  }
  // Se aplica el margen una sola vez entre dos compromisos, si alguno requiere traslado.
  function nearby(state,day){
@@ -339,7 +358,7 @@ const CyATurneraModelo=(()=>{
    const today=now(),cutoff=Date.now()+(state.notice||0)*3600000;
    const midnight=Date.parse(day+'T00:00:00-03:00');
    if(day<today.slice(0,10))return [];
-   const ranges=intervals(state,day);
+   const ranges=intervals(state,day,fmt.key);
    if(!ranges.length)return [];
    const events=nearby(state,day);
    const result=[];
@@ -533,7 +552,7 @@ const CyATurneraModelo=(()=>{
    return {title:'Consulta · '+b.person.name,where:b.format.key==='video'?'Google Meet':b.format.key==='office'?'Estudio jurídico':'Llamada al '+b.person.phone,
      day:b.day,start:b.start,end:b.end,guest:b.person.email};
  }
- return {confirmedChange,amounts,areas,names,months,pad,plus,week,shift,fullMonth,longDay,monthDays,time,minutes,money,price,fee,now,restore,preferences,agendaRows,defaults,makeBooking,nationalHolidays,holiday,intervals,nearby,slots,first,invitation,
+ return {confirmedChange,amounts,areas,names,months,pad,plus,week,shift,fullMonth,longDay,monthDays,time,minutes,money,price,fee,now,restore,preferences,agendaRows,defaults,makeBooking,nationalHolidays,holiday,hoursFor,validHours,officeScheduled,intervals,nearby,slots,first,invitation,
    feeGroups,branches,parentFor,feeScopes,validFees,feeSource,netFor,publicFormat,validReferral,discounted,linkFee,clientIdentity,clientPerson,clientValue,clientKey,clientFields,clientIndex,clientDirectory,defaultClients,validClients,clientFee,clientFormats,memberFormat,firstInstallment,pesosEnLetras,couponSummary,couponMailbox,couponPhone,couponDay,couponTerm,couponBalance,turnAllocations,turnCreditAt,turnUsage,planCoupon,applyCoupon};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=CyATurneraModelo;

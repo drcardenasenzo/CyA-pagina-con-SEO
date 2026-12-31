@@ -166,6 +166,10 @@ details p{padding:0 0 20px;color:var(--sub);line-height:1.55}
 .desk .under .info{margin:0;font-size:.89rem}
 .settings{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr)}.column{display:grid;gap:20px;min-width:0}
 .settings-list{margin:16px 0}
+.hours-tabs{margin-top:12px}
+.seg.hours-tabs button{flex:1;min-height:42px;padding:6px 9px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+.seg.hours-tabs button:first-child{flex:1.55}
+.settings .hours-tabs~.settings-list{margin-bottom:0}
 .setting,.exception{width:100%;min-height:57px;gap:12px;font-size:.93rem;border-top:1px solid var(--line);padding:10px 1px;line-height:1.36;text-align:left}
 .setting b{font-weight:530}.setting svg{color:var(--muted)}
 .setting span{font-size:.9rem;letter-spacing:-.012em;font-weight:430;margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}

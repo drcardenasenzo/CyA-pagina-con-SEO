@@ -2,7 +2,7 @@
 window.mountCyATurnera=function(host,services){
 
 const light=host.shadowRoot||host.attachShadow({mode:'open'});
-light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu45"><link rel="stylesheet" href="./turnera-informes.css?v=tu48"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
+light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu51"><link rel="stylesheet" href="./turnera-informes.css?v=tu48"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
 const M=CyATurneraModelo, $=s=>light.querySelector(s), $$=s=>[...light.querySelectorAll(s)];
 const root=$('#turnera-root'), abort=new AbortController();
 const syncTheme=()=>root.dataset.theme=document.documentElement.dataset.theme;
@@ -55,6 +55,8 @@ const row=(left,right,more='')=>`<div class="row ${more}"><span>${left}</span><s
 
 let state=M.restore(services.load()),day=M.now().slice(0,10),page='agenda',toastTimer,pricing=null,scheduleEdit=null,saving=false;
 let monthKey='',requested=0,refreshed=0,loading=false,failure=false,raw=[],preferred='call',alerts=[];
+let hoursKind='call';
+const hoursTitle=kind=>kind==='office'?'Presencial':'Llamada y videollamada';
 let monthRequest,undoBlock=null,feeReview='';
 let committed=JSON.stringify(M.preferences(state));
 const reports=window.CyAInformes?.create({M,light,services,active:()=>page==='stats'&&!host.hidden&&!abort.signal.aborted,
@@ -240,9 +242,11 @@ function gestor(){
 }
 function diary(d){return state.busy.filter(x=>x.day===d).sort((a,b)=>a.start-b.start)}
 function agenda(){
- const ym=day.slice(0,7),today=M.now().slice(0,10),days=monthDays(ym),entries=diary(day),closed=!intervals(state,day).length;
+ const formats=M.clientFormats(state).map(x=>x.brief?{...x,key:'brief'}:x);
+ const f=formats.find(x=>x.key===preferred)||formats.find(x=>!x.brief);
+ const ym=day.slice(0,7),today=M.now().slice(0,10),days=monthDays(ym),entries=diary(day),ranges=intervals(state,day,f?.key);
  const grid=days.map((d,i)=>{
-   const list=diary(d),closed=!intervals(state,d).length;
+   const list=diary(d),closed=!intervals(state,d,f?.key).length;
    const items=list.slice(0,2).map(x=>`<span class="snippet ${x.occupies===false?'held':'busy'}" title="${esc(x.origin)}">${x.all?'Todo el día':time(x.start)}<span class="source"> ${esc(x.origin)}</span></span>`).join('');
    const dots=list.slice(0,3).map(x=>x.occupies===false?'<i class="note"></i>':'<i></i>').join('');
    // Los horarios visibles forman parte del nombre del botón. La fecha completa
@@ -252,19 +256,17 @@ function agenda(){
    const accessible=list.length?'aria-describedby="calendar-info-'+d+'"':'aria-label="'+esc(summary)+'"';
    return button('day',`<span class="num">${i+1}</span><div class="snips">${items}${list.length>2?`<small>+${list.length-2} más</small>`:''}</div><div class="dots">${dots}</div>${hint}`,'cell'+(closed?' closed':''),`data-key="${d}" ${d===today?'aria-current="date"':''} aria-pressed="${d===day}" ${accessible}`);
  }).join('');
- const formats=M.clientFormats(state).map(x=>x.brief?{...x,key:'brief'}:x);
- const f=formats.find(x=>x.key===preferred)||formats.find(x=>!x.brief);
  const free=slots(state,day,f);
- const open=state.loaded===ym&&!closed&&state.live;
- const status=closed?'Sin atención':!state.live?'Disponibilidad en pausa':intervals(state,day).map(r=>r.map(time).join(' a ')+' h').join(' · ');
+ const open=state.loaded===ym&&state.live&&f;
+ const status=!state.live?'Disponibilidad en pausa':!ranges.length?'Sin atención · '+hoursTitle(f?.key):ranges.map(r=>r.map(time).join(' a ')+' h').join(' · ');
  const bookings=open?`<div class="slotlist"><h3>Horarios disponibles</h3>
  <div class="seg format-tabs">${formats.map(x=>button('checkFormat',x.title,'',`data-key="${x.key}" aria-pressed="${f===x}"`)).join('')}</div>
  ${f?.brief?'<p class="info">Solo para clientes verificados · '+duration(f.duration)+' sin cargo</p>':''}
- ${free.length?`<div class="timeslots">${free.map(t=>`<span title="${time(t)} a ${time(t+f.duration)}">${time(t)}</span>`).join('')}</div><small>${duration(f.duration)} por consulta</small>`:'<p class="info">Sin horarios libres para este día.</p>'}</div>`:'';
+ ${free.length?`<div class="timeslots">${free.map(t=>`<span title="${time(t)} a ${time(t+f.duration)}">${time(t)}</span>`).join('')}</div><small>${duration(f.duration)} por consulta</small>`:f.key==='office'&&!M.officeScheduled(state)?button('officeHours','Configurar horarios presenciales','soft wide spaced'):'<p class="info">Sin horarios libres para este día.</p>'}</div>`:'';
  return `<div class="desk-grid"><div class="card month"><div class="agenda-nav">${button('today','Hoy','soft')}${monthNav(ym,'agenda')}</div>
  <div class="big-grid">${M.names.map(n=>`<b>${n.slice(0,3)}</b>`).join('')}${'<div class="cell"></div>'.repeat(week(days[0]))}${grid}${'<div class="cell"></div>'.repeat(6-week(days.at(-1)))}</div>
  <div class="legend"><span><i class="busy"></i>Compromisos</span><span><i class="none"></i>Sin atención</span></div></div>
- <aside class="card day"><header><h2>${longDay(day)}</h2>${tool('custom','edit','Editar horarios del día')}</header>
+ <aside class="card day"><header><h2>${longDay(day)}</h2>${tool('custom','edit','Editar horarios del día · '+hoursTitle(f?.key),`data-kind="${f?.key==='office'?'office':'call'}"`)}</header>
  ${M.holiday(day)?'<p class="holiday-note">'+icon('calendar',16)+esc(M.holiday(day))+'</p>':''}
  <p class="info">${status}</p>${statusText()}${bookings}
  ${entries.length?`<div class="day-list"><h3>Compromisos</h3>${entries.map(eventRow).join('')}</div>`:''}
@@ -737,25 +739,31 @@ const closingInfo='Las reservas provisorias fuera de los nuevos horarios ya no p
 const liveInfo=()=>state.live?'Al pausar se dejan de aceptar reservas nuevas. Los turnos confirmados se podrán reprogramar.':'Reservas nuevas en pausa. Los turnos confirmados admiten cambios de horario.';
 function availability(){
  if(undoBlock&&undoBlock.after!==JSON.stringify(state.closed))undoBlock=null;
- const open=upcomingHolidays().filter(d=>intervals(state,d).length).length;
- return `<div class="desk-grid settings"><div class="card"><header><h2>Semana habitual</h2>${tool('rules','sliders','Configurar intervalos y margen')}</header>
- <p class="info">Seleccione un día para ajustar sus franjas horarias.</p><div class="settings-list">
- ${state.rules.map((r,i)=>button('weekday',`<b>${M.names[i]}</b><span class="${r.length?'':'muted'}">${spans(r)}</span>${icon('edit',16)}`,'setting',`data-key="${i}"`)).join('')}</div>
- ${button('rules',icon('sliders',17)+'Intervalos y traslados','soft wide')}
+ const schedule=M.hoursFor(state,hoursKind),office=hoursKind==='office';
+ const open=upcomingHolidays().filter(d=>intervals(state,d,hoursKind).length).length;
+ const hint=office?(M.officeScheduled(state)?'Los turnos deben terminar dentro de la franja de la sala.':'Sin turnos presenciales. Seleccione un día y guarde una franja para habilitarlos.'):'Llamada y videollamada comparten estos horarios. Seleccione un día para editarlo.';
+ return `<div class="desk-grid settings"><div class="column"><div class="card"><header><h2>Semana habitual</h2>${tool('rules','sliders','Configurar intervalos y margen')}</header>
+ <div class="seg hours-tabs" role="group" aria-label="Horarios por modalidad">${['call','office'].map(kind=>button('hoursKind',hoursTitle(kind),'',`data-key="${kind}" aria-pressed="${hoursKind===kind}"`)).join('')}</div>
+ <p class="info" role="status">${hint}</p><div class="settings-list">
+ ${schedule.rules.map((r,i)=>button('weekday',`<b>${M.names[i]}</b><span class="${r.length?'':'muted'}">${spans(r)}</span>${icon('edit',16)}`,'setting',`data-key="${i}"`)).join('')}</div>
+ ${button('holidays','<b>Feriados nacionales</b><span>'+(open?open+(open===1?' habilitado':' habilitados'):'Bloqueados')+'</span>'+icon('edit',16),'setting lead-setting','aria-haspopup="dialog"')}
+ </div>
+ <div class="card"><header><h2>Horarios especiales</h2>${tool('special','plus','Agregar horario especial')}</header>
+ <p class="info">${hoursTitle(hoursKind)} · Solo para la fecha elegida.</p>
+ ${Object.keys(schedule.custom).sort().map(d=>button('custom',`<b>${asDMY(d)}</b><span>${spans(schedule.custom[d])}</span>${icon('edit',16)}`,'setting',`data-key="${d}"`)).join('')||button('special','Agregar horario especial','soft wide spaced')}</div>
  </div><div class="column">
  <div class="card"><header><h2>Ofrecer horarios</h2>${button('live','<i></i>','switch',`role="switch" aria-label="Recibir turnos" aria-checked="${state.live}"`)}</header>
  <p class="info" id="live-info">${liveInfo()}</p>
  ${button('areas','<b>Temas de consulta</b><span>'+activeLabel(topicList.filter(a=>!state.disabled.includes(a)).length)+'</span>'+icon('edit',16),'setting lead-setting','aria-haspopup="dialog"')}
  ${button('lead','<b>Anticipación para reservar y reprogramar</b><span>'+(state.notice?state.notice+' h':'Sin mínimo')+'</span>'+icon('edit',16),'setting lead-setting','aria-haspopup="dialog"')}
- ${button('holidays','<b>Feriados nacionales</b><span>'+(open?open+(open===1?' habilitado':' habilitados'):'Bloqueados')+'</span>'+icon('edit',16),'setting lead-setting','aria-haspopup="dialog"')}
  ${row('Inicio de turnos','Cada '+duration(state.step))}
- ${row('Antes y después de presenciales',duration(state.buffer))}</div>
+ ${row('Antes y después de presenciales',duration(state.buffer))}
+ ${button('rules',icon('sliders',17)+'Intervalos y traslados','soft wide spaced')}</div>
  <div class="card"><header><h2>Fechas sin atención</h2>${tool('block','plus','Bloquear fechas')}</header>
+ <p class="info">Estos bloqueos se aplican a todas las modalidades.</p>
  ${undoBlock?'<div class="exception" role="status"><div><b>Bloqueo quitado</b><small>'+esc(undoBlock.label)+'</small></div>'+button('undoReopen','Deshacer','soft')+'</div>':''}
  <div class="settings-list">${state.closed.map(({a,b},i)=>`<div class="exception"><div><b>${a===b?asDMY(a):a.endsWith('-01')&&a.slice(0,7)===b.slice(0,7)&&b===monthDays(a.slice(0,7)).at(-1)?fullMonth(a):asDMY(a)+' – '+asDMY(b)}</b><small>${a===b?'Día completo':asDMY(a)+' al '+asDMY(b)}</small></div>${button('reopen','Habilitar','text',`data-key="${i}"`)}</div>`).join('')||'<p class="info">Sin fechas bloqueadas.</p>'}</div>
  ${button('block','Bloquear fechas','soft wide')}</div>
- <div class="card"><header><h2>Horarios especiales</h2>${tool('special','plus','Agregar horario especial')}</header>
- ${Object.keys(state.custom).sort().map(d=>button('custom',`<b>${asDMY(d)}</b><span>${spans(state.custom[d])}</span>${icon('edit',16)}`,'setting',`data-key="${d}"`)).join('')||'<p class="info">Puede abrir o cerrar un día puntual desde el calendario.</p>'}</div>
  </div></div>`;
 }
 function upcomingHolidays(){
@@ -765,20 +773,21 @@ function upcomingHolidays(){
  return days;
 }
 function holidaySheet(){
+ const schedule=M.hoursFor(state,hoursKind);
  let previous='';
  const rows=upcomingHolidays().map(d=>{
    const year=d.slice(0,4),heading=year===previous?'':'<h3>'+year+'</h3>';
    previous=year;
    const blocked=state.closed.some(v=>v.a<=d&&d<=v.b);
-   const ranges=state.custom[d]??state.rules[week(d)];
+   const ranges=schedule.custom[d]??schedule.rules[week(d)];
    const label=longDay(d),title=M.holiday(d);
    const copy='<span><b>'+label+'</b><small>'+esc(title)+'</small>';
    if(blocked||!ranges.length)return heading+'<div class="topic holiday-row">'+copy+'<small>'+(blocked?'Fecha bloqueada manualmente':'Sin franjas de atención')+'</small></span>'+
       button('holidayHours','Horarios','soft',`data-key="${d}" aria-label="Editar horarios del ${label}"`)+'</div>';
    return heading+`<label class="topic holiday-row">${copy}<small class="holiday-times">${spans(ranges)}</small></span>
-    <input type="checkbox" role="switch" aria-label="Habilitar ${label} · ${esc(title)}" value="${d}" ${state.openHolidays.includes(d)?'checked':''}></label>`;
+    <input type="checkbox" role="switch" aria-label="Habilitar ${label} · ${esc(title)}" value="${d}" ${schedule.openHolidays.includes(d)?'checked':''}></label>`;
  }).join('');
- modal('Feriados nacionales',`<p class="info">Están bloqueados por defecto. Active solo los que quiera atender. Se respetan los turnos ya confirmados.</p>
+ modal('Feriados nacionales',`<p class="info"><b>${hoursTitle(hoursKind)}</b> · Solo se habilitan los feriados seleccionados para esta modalidad. Se respetan los turnos ya confirmados.</p>
  <div class="picklist">${rows||'<p class="info">No hay feriados próximos en esta agenda.</p>'}
  <p class="info">Los días no laborables y los cierres del estudio se gestionan en «Fechas sin atención».</p></div>
  <footer class="topic-save"><span id="holiday-count" role="status"></span>${button('saveHolidays','Guardar feriados','primary')}</footer>`,'area-sheet holiday-sheet');
@@ -787,12 +796,13 @@ function holidaySheet(){
 function countHolidays(){
  const inputs=$$('.holiday-row input'),n=inputs.filter(c=>c.checked).length;
  $('#holiday-count').textContent=n?n+(n===1?' habilitado':' habilitados'):'Todos bloqueados';
- $('[data-act="saveHolidays"]').disabled=!inputs.some(c=>c.checked!==state.openHolidays.includes(c.value));
+ const {openHolidays}=M.hoursFor(state,hoursKind);
+ $('[data-act="saveHolidays"]').disabled=!inputs.some(c=>c.checked!==openHolidays.includes(c.value));
 }
-function setHoliday(d,enabled){
- const list=new Set(state.openHolidays);
+function setHoliday(d,enabled,kind=hoursKind){
+ const schedule=M.hoursFor(state,kind),list=new Set(schedule.openHolidays);
  if(enabled)list.add(d);else list.delete(d);
- state.openHolidays=[...list].sort();
+ schedule.openHolidays=[...list].sort();
 }
 function reopenSheet(i){
  const range=state.closed[i];
@@ -821,42 +831,47 @@ function reopen(i,oneDay){
  undoBlock={before,after:JSON.stringify(state.closed),label:d===last?asDMY(d):asDMY(d)+' al '+asDMY(last)};
  dismiss();draw();
 }
-function startSchedule(key,custom=false){
-
- scheduleEdit={key,custom,ranges:(custom?(state.custom[key]??state.rules[week(key)]):state.rules[key]).map(x=>[...x])};
+function startSchedule(key,custom=false,kind=hoursKind){
+ const schedule=M.hoursFor(state,kind);
+ const blocked=custom&&state.closed.some(e=>e.a<=key&&e.b>=key);
+ // Abrir un día puntual nunca debe habilitar en forma indirecta el otro canal.
+ const keepBlock=blocked&&intervals({...state,closed:[]},key,kind==='office'?'call':'office').length>0;
+ scheduleEdit={key,custom,kind,blocked,keepBlock,ranges:(custom?(schedule.custom[key]??schedule.rules[week(key)]):schedule.rules[key]).map(x=>[...x])};
  scheduleSheet();
 }
 function scheduleSheet(){
- const {key,custom,ranges}=scheduleEdit;
+ const {key,custom,ranges,kind,blocked,keepBlock}=scheduleEdit;
  const holiday=custom&&M.holiday(key);
  const field=(value,i,pos)=>`<input type="time" required aria-label="${pos?'Hasta':'Desde'}, franja ${i+1}" data-idx="${i}" data-pos="${pos}" value="${Number.isFinite(value)?time(value%1440):''}">`;
- modal(custom?longDay(key):M.names[key],`<p class="info">${custom?'Cambios solo para el '+asDMY(key)+'.':'Cambios en todas las semanas. Los turnos existentes se conservan.'}</p>
- ${holiday?'<p class="holiday-note">'+esc(holiday)+'</p><p class="info">Al guardar franjas habilitará solo este feriado. Sin franjas quedará bloqueado.</p>':''}
+ modal(custom?longDay(key):M.names[key],`<p class="info"><b>${hoursTitle(kind)}</b> · ${custom?'Cambios solo para el '+asDMY(key)+'.':'Cambios en todas las semanas. Los turnos existentes se conservan.'}</p>
+ ${holiday?'<p class="holiday-note">'+esc(holiday)+'</p>'+(!keepBlock?'<p class="info">Al guardar franjas habilitará solo este feriado. Sin franjas quedará bloqueado.</p>':''):''}
  <p class="info">${closingInfo}</p>
  <div class="ranges">${ranges.map(([a,b],i)=>`<div>${field(a,i,0)}<span>a</span>${field(b,i,1)}${tool('delRange','close','Quitar franja',`data-key="${i}"`)}</div>`).join('')||'<p>Sin atención</p>'}</div>
  <small>Como hora de fin, 00:00 indica la medianoche al terminar el día.</small>
  ${button('addRange',icon('plus',16)+'Agregar franja','text')}
- ${custom&&state.closed.some(e=>e.a<=key&&e.b>=key)?'<p class="info">Al guardar horarios, este día se quitará del período bloqueado.</p>':''}
+ ${keepBlock?'<p class="info">La fecha seguirá bloqueada para todas las modalidades. Para ofrecer estos horarios, quite el bloqueo en «Fechas sin atención».</p>':blocked?'<p class="info">Al guardar horarios, este día se quitará del período bloqueado.</p>':''}
  <p role="alert" class="error" id="range-error" hidden></p>
- <div class="dialog-actions">${button('clearDay','Sin atención','soft')}${button('saveRule',holiday&&ranges.length?'Habilitar y guardar':'Guardar','primary')}</div>
- ${custom&&state.custom[key]?button('restoreDay','Usar semana habitual','text wide'):''}`);
+ <div class="dialog-actions">${button('clearDay','Sin atención','soft')}${button('saveRule',holiday&&ranges.length&&!keepBlock?'Habilitar y guardar':'Guardar','primary')}</div>
+ ${custom&&M.hoursFor(state,kind).custom[key]?button('restoreDay','Usar semana habitual','text wide'):''}`);
 }
 function saveRule(){
- const {key,custom,ranges}=scheduleEdit;
+ if(restore()){draw();return toast('La disponibilidad cambió. Revise las franjas de nuevo.')}
+ const {key,custom,ranges,kind,blocked,keepBlock}=scheduleEdit;
+ const schedule=M.hoursFor(state,kind);
  const sorted=ranges.map(r=>[...r]).sort((a,b)=>a[0]-b[0]);
  if(sorted.some(([a,b],i)=>![a,b].every(Number.isFinite)||a>=b||(i&&a<sorted[i-1][1]))){
    $('#range-error').textContent='Revise las horas. Las franjas deben estar completas y no pueden superponerse.';$('#range-error').hidden=false;$('#range-error').scrollIntoView({block:'nearest'});return;
  }
  if(custom){
-    if(M.holiday(key))setHoliday(key,sorted.length>0);
-    state.custom[key]=sorted;
-    if(sorted.length)state.closed=state.closed.flatMap(r=>r.a>key||r.b<key?[r]:[{a:r.a,b:M.plus(key,-1)},{a:M.plus(key,1),b:r.b}].filter(v=>v.a<=v.b));
- }else state.rules[key]=sorted;
+    if(M.holiday(key))setHoliday(key,sorted.length>0,kind);
+    schedule.custom[key]=sorted;
+    if(sorted.length&&blocked&&!keepBlock)state.closed=state.closed.flatMap(r=>r.a>key||r.b<key?[r]:[{a:r.a,b:M.plus(key,-1)},{a:M.plus(key,1),b:r.b}].filter(v=>v.a<=v.b));
+ }else schedule.rules[key]=sorted;
  dismiss();draw();
 }
 function enterBlock(special=false){
  const attrs=`type="date" min="${state.from}" max="${state.until}" value="${day}"`;
- modal(special?'Horario especial':'Bloquear fechas',`<p class="info">${special?'Elija una fecha para personalizar los horarios.':'El período incluye ambas fechas. Se mantienen los turnos confirmados. '+closingInfo}</p>
+ modal(special?'Horario especial':'Bloquear fechas',`<p class="info">${special?hoursTitle(hoursKind)+' · Elija una fecha para personalizar los horarios.':'Todas las modalidades. El período incluye ambas fechas. Se mantienen los turnos confirmados. '+closingInfo}</p>
  ${textinput('from',special?'Fecha':'Desde',attrs)}
  ${special?'':textinput('until','Hasta',attrs)}
  ${button(special?'chooseDate':'blockSave',special?'Editar horarios':'Bloquear fechas','primary wide spaced')}`);
@@ -1585,6 +1600,8 @@ function actions(act,k,btn){
 
  case 'calendar':services.showDay(day);return;
  case 'checkFormat':preferred=k;draw();return;
+ case 'officeHours':hoursKind='office';page='hours';draw(true);return;
+ case 'hoursKind':hoursKind=k;draw();return;
  case 'live':
    if(state.live){
      modal('Pausar reservas','<p class="info">Se mantienen los turnos confirmados y la reprogramación sin cargo. Las reservas provisorias ya no podrán confirmarse. Si se acredita un pago en curso, se ofrecerá elegir otro horario.</p>'+
@@ -1593,7 +1610,7 @@ function actions(act,k,btn){
    }
    state.live=true;draw();return;
  case 'pause':state.live=false;dismiss();draw();return;
- case 'custom':startSchedule(k||day,true);return;
+ case 'custom':startSchedule(k||day,true,btn.dataset.kind||hoursKind);return;
  case 'weekday':startSchedule(Number(k));return;
  case 'addRange':{
    const ranges=scheduleEdit.ranges;
@@ -1607,7 +1624,10 @@ function actions(act,k,btn){
  case 'delRange':scheduleEdit.ranges.splice(Number(k),1);scheduleSheet();return;
  case 'clearDay':scheduleEdit.ranges=[];scheduleSheet();return;
  case 'saveRule':saveRule();return;
- case 'restoreDay':delete state.custom[scheduleEdit.key];dismiss();draw();return;
+ case 'restoreDay':{
+   if(restore()){draw();return toast('La disponibilidad cambió. Revise las franjas de nuevo.')}
+   delete M.hoursFor(state,scheduleEdit.kind).custom[scheduleEdit.key];dismiss();draw();return;
+ }
  case 'rules':config();return;
  case 'configSave':state.step=Number($('#spacing').value);state.buffer=Number($('#margin').value);dismiss();draw();return;
  case 'block':case 'special':enterBlock(act==='special');return;
