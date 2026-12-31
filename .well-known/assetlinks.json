@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ar.com.cardenasyasociados.gestor",
+      "sha256_cert_fingerprints": [
+        "04:BA:9E:0C:DE:1A:75:80:52:0D:5B:E6:A2:D0:96:0D:44:E2:E2:C4:98:4F:E5:A9:74:D1:B8:2C:C5:E0:50:BD"
+      ]
+    }
+  }
+]
