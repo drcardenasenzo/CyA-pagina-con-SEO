@@ -5,9 +5,9 @@ const CyATurneraModelo=(()=>{
  const amounts=[{label:'Al instante',bps:660},{label:'10 días',bps:460},{label:'18 días',bps:355},{label:'35 días',bps:156}];
  const oldRates=[629,439,339,149];
  const areas=[
-   ['Derecho de Familia','Alimentos','Divorcio','Régimen de comunicación','Cuidado personal','Filiación','Violencia familiar','Autorización para viajar','Unión convivencial','Compensación económica'],
-   ['Sucesiones y patrimonio','Sucesiones','Donaciones','Cuestiones patrimoniales','Concursos y quiebras'],
-   ['Otras consultas','Derecho del Consumidor','Derecho de la Salud','Derecho laboral · empleadores','Derecho laboral · trabajadores','Accidentes laborales','Accidentes de tránsito','Derecho penal','Derecho previsional','Ejecuciones fiscales de ARCA']
+   ['Derecho de Familia','Alimentos','Divorcio','Régimen de comunicación','Cuidado personal','Filiación','Adopción','Violencia familiar','Autorización para viajar','Unión convivencial','Compensación económica','Restricción de la capacidad y sistemas de apoyo'],
+   ['Sucesiones y patrimonio','Sucesiones','Donaciones','Cuestiones patrimoniales','Daños y perjuicios','Concursos y quiebras'],
+   ['Otras consultas','Derecho animal y mascotas','Derecho del Consumidor','Derecho de la Salud','Derecho laboral · empleadores','Derecho laboral · trabajadores','Accidentes laborales','Accidentes de tránsito','Derecho penal','Contravenciones en CABA','Derecho previsional','Ejecuciones fiscales de ARCA']
  ];
  const names=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
  const months=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
@@ -218,7 +218,7 @@ const CyATurneraModelo=(()=>{
  // solo agregan un nivel de precios, sin alterar la lista del consultante.
  const feeGroups=[
    [...areas[0]],
-   ['Sucesiones y patrimonio','Sucesiones','Donaciones','Cuestiones patrimoniales'],
+   ['Sucesiones y patrimonio','Sucesiones','Donaciones','Cuestiones patrimoniales','Daños y perjuicios'],
    ['Derecho laboral','Derecho laboral · empleadores','Derecho laboral · trabajadores','Accidentes laborales']
  ];
  const topics=areas.flatMap(group=>group.slice(1));
