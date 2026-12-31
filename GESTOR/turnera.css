@@ -422,6 +422,33 @@ dialog[open]{animation:arrive .25s var(--curve)}dialog::backdrop{background:#101
 }
 
 .lead-setting{width:100%;margin:10px 0;min-height:46px;border-bottom:1px solid var(--line)}
+.lead-setting+.lead-setting{margin-top:-10px;border-top:0}
+.lead-setting span{flex-shrink:0}
+.area-sheet[open]{display:flex;flex-direction:column;overflow:hidden}
+.area-sheet .modal-head{flex:none}
+.area-sheet .modal-body{display:flex;flex-direction:column;min-height:0;padding-bottom:0}
+.area-sheet .picklist{overflow:auto;overscroll-behavior:contain;scroll-padding-block:10px;margin-inline:-6px;padding-inline:6px}
+.area-sheet .picklist section:first-child h3{margin-top:5px}
+.area-sheet .topic{font-size:.96rem;min-height:52px;opacity:1}
+.area-sheet .topic input{appearance:none;cursor:pointer;position:relative;border:0;background:var(--rim);margin:0;padding:3px;width:42px;height:25px;border-radius:30px;transition:background-color .2s}
+.area-sheet .topic input::before{content:"";display:block;width:19px;height:19px;border-radius:50%;background:var(--surface);box-shadow:0 1px 4px #0002;transition:transform .22s var(--curve)}
+.area-sheet .topic input:checked{background:var(--ink)}
+.area-sheet .topic input:checked::before{transform:translateX(17px)}
+.area-sheet .topic input:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.area-sheet .topic:has(input:not(:checked)) span{color:var(--muted)}
+.area-sheet .topic:has(input:not(:checked)) span::after{content:"En pausa";display:inline-block;margin-left:7px;font-size:.76rem;font-weight:540;background:var(--soft);color:var(--sub);border-radius:7px;padding:3px 7px}
+.topic-save{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:15px 0 calc(16px + env(safe-area-inset-bottom))}
+.topic-save span{font-size:.88rem;color:var(--sub);font-variant-numeric:tabular-nums}
+.topic-save .primary{min-height:45px;font-size:.94rem;padding-inline:15px}
+@media(max-height:480px){
+ .area-sheet[open]{max-height:96dvh}
+ .area-sheet .modal-head{min-height:48px;padding-block:7px}
+ .area-sheet .topic-save{padding-block:7px}
+}
+@media(forced-colors:active){
+ .area-sheet .topic input{appearance:auto}
+ .area-sheet .topic input::before{display:none}
+}
 .incident{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;border-radius:12px;background:var(--soft);font-size:.92rem}
 .incident b{color:var(--ink);font-weight:560}
 .incident+.incident{margin-top:7px}

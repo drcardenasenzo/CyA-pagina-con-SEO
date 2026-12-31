@@ -2,7 +2,7 @@
 window.mountCyATurnera=function(host,services){
 
 const light=host.shadowRoot||host.attachShadow({mode:'open'});
-light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu40"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
+light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu44"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
 const M=CyATurneraModelo, $=s=>light.querySelector(s), $$=s=>[...light.querySelectorAll(s)];
 const root=$('#turnera-root'), abort=new AbortController();
 const syncTheme=()=>root.dataset.theme=document.documentElement.dataset.theme;
@@ -49,7 +49,7 @@ const topicList=M.areas.flatMap(group=>group.slice(1));
 const textinput=(key,label,attrs='')=>`<label class="field"><span>${label}</span><input id="${key}" ${attrs}></label>`;
 const row=(left,right,more='')=>`<div class="row ${more}"><span>${left}</span><strong>${right}</strong></div>`;
 
-let state=M.restore(services.load()),day=M.now().slice(0,10),page='agenda',toastTimer,pricing=null,scheduleEdit=null,chosenAreas=[],saving=false;
+let state=M.restore(services.load()),day=M.now().slice(0,10),page='agenda',toastTimer,pricing=null,scheduleEdit=null,saving=false;
 let monthKey='',requested=0,refreshed=0,loading=false,failure=false,raw=[],preferred='call',alerts=[];
 let monthRequest,undoBlock=null,feeReview='';
 let committed=JSON.stringify(M.preferences(state));
@@ -271,7 +271,7 @@ const healthy=()=>!!connection?.ready&&!connection.error&&!connection.monitor?.i
 const statusLabel=()=>publication==='failed'?'Sin publicar':publication?'Publicando…':!connection?'Conexiones':connection.error||connection.monitor?.issues?.length?'Revisar conexión':connection.ready?'Reservas activas':!connection.live?'Reservas en pausa':'Conectar servicios';
 function publicationInfo(){
  if(publication==='sending')return '<span>Guardado en el gestor. Publicando los cambios…</span>';
- if(publication==='failed')return '<span>Publicación pendiente. La página de clientes puede seguir mostrando los valores u horarios anteriores.</span>'+button('publish','Reintentar','text');
+ if(publication==='failed')return '<span>Publicación pendiente. La página de clientes puede seguir mostrando la configuración anterior.</span>'+button('publish','Reintentar','text');
  return '';
 }
 function connectionLabel(){
@@ -472,13 +472,10 @@ function bookingDetail(b){
  (b.terms?'<section class="service"><a href="'+publicURL+'terminos/'+encodeURIComponent(b.terms.version)+'" target="_blank" rel="noopener noreferrer">Términos aceptados</a><p class="info">'+esc(instantAR(b.terms.accepted))+' h · Argentina</p></section>':'')+
  creditPanel(b)+actions.join('')+(lastQuery?button('backSearch','Volver a los resultados','soft wide spaced'):'')+button('close','Cerrar','text wide spaced'));
 }
-function leadSheet(changes=false){
- const hours=[0,1,6,12,24,48,72,96],n=changes?state.moveNotice:state.notice;
+function leadSheet(){
+ const hours=[0,1,6,12,24,48,72,96],n=state.notice;
  const label=h=>h===0?'Sin anticipación':h===1?'1 hora':h+' horas';
- const title=changes?'Plazo para reprogramar':'Anticipación para reservar';
- const help=changes?'Este plazo se cuenta hacia atrás desde el inicio del turno vigente. Rige para nuevas reservas. Las anteriores mantienen sus condiciones.':
-   'Se aplica al elegir un horario, tanto para una reserva nueva como para la nueva fecha de una reprogramación.';
- modal(title,'<p class="info">'+help+'</p><label class="field"><span>Tiempo mínimo</span><select id="lead" data-rule="'+(changes?'moveNotice':'notice')+'">'+
+ modal('Reservas y reprogramaciones','<p class="info">El mismo plazo rige para reservar y confirmar un cambio. Los turnos anteriores conservan su plazo para reprogramar.</p><label class="field"><span>Anticipación mínima</span><select id="lead">'+
  hours.map(h=>'<option value="'+h+'"'+selected(h===n)+'>'+label(h)+'</option>').join('')+
  '<option value="-1"'+selected(!hours.includes(n))+'>Personalizada</option></select></label>'+
  '<label class="field" id="lead-extra"'+(hours.includes(n)?' hidden':'')+'><span>Anticipación en horas</span><input type="number" inputmode="numeric" min="0" max="8760" id="lead-value" value="'+n+'"></label>'+
@@ -486,12 +483,17 @@ function leadSheet(changes=false){
  function explain(){
    const raw=$('#lead').value==='-1'?$('#lead-value').value:$('#lead').value;
    const h=Number(raw);
-   $('#lead-preview').textContent=raw===''||!Number.isInteger(h)||h<0||h>8760?'Usá horas enteras entre 0 y 8.760.':
-   (changes?(h?'El consultante debe confirmar el cambio con al menos '+label(h)+' de anticipación.':'El consultante puede confirmar el cambio hasta antes de que empiece el turno.')+
-     (h>state.notice?' Los turnos reservados con menos de '+label(h)+' no admitirán cambios en línea.':''):'')+
-   ' Al publicar, se actualizarán las preguntas frecuentes y los términos y condiciones.';
+   $('#lead-extra').hidden=$('#lead').value!=='-1';
+   const preview=$('#lead-preview');
+   if(raw===''||!Number.isInteger(h)||h<0||h>8760){preview.textContent='Ingrese horas enteras entre 0 y 8.760.';return}
+   const limit=4*24+15-h; // Horas desde el lunes hasta el viernes a las 15, menos el plazo.
+   const example=h>0&&h<=96?'Para un turno del viernes a las 15:00, el límite para reservar o reprogramar es el '+
+     M.names[Math.floor(limit/24)].toLowerCase()+' a las '+time((limit%24)*60)+'.':
+     h?'Se requiere una anticipación de '+label(h)+' para elegir un horario o cambiar el turno vigente.':
+     'Se puede reservar o confirmar un cambio hasta antes del inicio del turno.';
+   preview.textContent=example+' Al publicar se actualizan las preguntas frecuentes y las condiciones.';
  }
- $('#lead').onchange=explain;$('#lead-value').oninput=explain;explain();
+ $('#lead').oninput=$('#lead').onchange=explain;$('#lead-value').oninput=explain;explain();
 }
 async function opMonth(ym){
  const b=activeTurn,seq=++dialogSeq;
@@ -624,8 +626,8 @@ function availability(){
  </div><div class="column">
  <div class="card"><header><h2>Ofrecer horarios</h2>${button('live','<i></i>','switch',`role="switch" aria-label="Recibir turnos" aria-checked="${state.live}"`)}</header>
  <p class="info" id="live-info">${liveInfo()}</p>
- ${button('lead','<b>Anticipación para reservar</b><span>'+(state.notice?state.notice+' h':'Sin mínimo')+'</span>'+icon('edit',16),'setting lead-setting')}
- ${button('moveLead','<b>Plazo para reprogramar</b><span>'+(state.moveNotice?state.moveNotice+' h antes':'Hasta el inicio')+'</span>'+icon('edit',16),'setting lead-setting')}
+ ${button('areas','<b>Temas de consulta</b><span>'+activeLabel(topicList.filter(a=>!state.disabled.includes(a)).length)+'</span>'+icon('edit',16),'setting lead-setting','aria-haspopup="dialog"')}
+ ${button('lead','<b>Anticipación para reservar y reprogramar</b><span>'+(state.notice?state.notice+' h':'Sin mínimo')+'</span>'+icon('edit',16),'setting lead-setting','aria-haspopup="dialog"')}
  ${row('Inicio de turnos','Cada '+duration(state.step))}
  ${row('Antes y después de presenciales',duration(state.buffer))}</div>
  <div class="card"><header><h2>Fechas sin atención</h2>${tool('block','plus','Bloquear fechas')}</header>
@@ -1330,9 +1332,19 @@ function saveFees(confirm=false){
    else toast(publication?'Publicación en curso.':'Los honorarios ya están publicados.');
  }
 }
+const activeLabel=n=>n+' de '+topicList.length+(n===1?' activo':' activos');
 function areaSheet(){
- chosenAreas=[...state.disabled];
- modal('Temas de consulta',`<p class="info">Deje activos solo los temas que desea recibir.</p><div class="picklist">${M.areas.map(([name,...list])=>`<section><h3>${name}</h3>${list.map(a=>`<label class="topic">${a}<input type="checkbox" value="${topicList.indexOf(a)}" ${chosenAreas.includes(a)?'':'checked'}></label>`).join('')}</section>`).join('')}</div>${button('saveAreas','Guardar temas','primary wide spaced')}`);
+ modal('Temas de consulta',`<p class="info">Al pausar un tema, desaparece de la lista y del buscador. Se conservan los honorarios y los turnos ya tomados.</p>
+ <div class="picklist">${M.areas.map(([name,...list])=>`<section><h3>${name}</h3>${list.map(a=>
+   `<label class="topic"><span>${esc(a)}</span><input type="checkbox" role="switch" value="${topicList.indexOf(a)}" ${state.disabled.includes(a)?'':'checked'}></label>`
+ ).join('')}</section>`).join('')}</div>
+ <footer class="topic-save"><span id="area-count" role="status"></span>${button('saveAreas','Guardar temas','primary')}</footer>`,'area-sheet');
+ countAreas();
+}
+function countAreas(){
+ const n=$$('.area-sheet .topic input:checked').length;
+ $('#area-count').textContent=n?activeLabel(n):'Deje al menos un tema activo.';
+ $('[data-act="saveAreas"]').disabled=!n;
 }
 
 
@@ -1347,12 +1359,10 @@ function actions(act,k,btn){
  case 'opDay':if(changing.day!==k){changing.day=k;changing.start=null;opCalendar(act)}return;
  case 'opTime':changing.start=Number(k);opCalendar(act);return;
  case 'lead':leadSheet();return;
- case 'moveLead':leadSheet(true);return;
  case 'saveLead':{
    const val=$('#lead').value==='-1'?$('#lead-value').value:$('#lead').value;
    if(val===''||!Number.isInteger(+val)||+val<0||+val>8760)return toast('Ingrese horas enteras entre 0 y 8.760.');
-   if($('#lead').dataset.rule==='moveNotice')state.moveNotice=Number(val);
-   else state.notice=Number(val);
+   state.notice=state.moveNotice=Number(val);
    dismiss();draw();return;
  }
  case 'sync':refreshMonth(true);return;
@@ -1462,7 +1472,7 @@ function actions(act,k,btn){
  case 'saveAreas':{
    const off=$$('.picklist input:not(:checked)').map(c=>topicList[Number(c.value)]);
    if(off.length===topicList.length)return toast('Seleccione al menos un tema.');
-   state.disabled=off;dismiss();return;
+   state.disabled=off;dismiss();if(page==='hours')draw();return;
  }
  }
 }
@@ -1481,7 +1491,7 @@ light.addEventListener('input',e=>{
    $('#range-error').hidden=true;
  }
  if(id==='from'&&$('#until')&&el.value>$('#until').value)$('#until').value=el.value;
- if(id==='lead')$('#lead-extra').hidden=el.value!=='-1';
+ if(el.matches('.area-sheet .topic input'))countAreas();
  if(id==='search-fees')filterFees(el.value);
  if(id==='coupon-search'||id==='coupon-status')filterHistory();
  if(id==='booking-q')lookupBookings();
