@@ -2,7 +2,7 @@
 window.mountCyATurnera=function(host,services){
 
 const light=host.shadowRoot||host.attachShadow({mode:'open'});
-light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu51"><link rel="stylesheet" href="./turnera-informes.css?v=tu48"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
+light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu52"><link rel="stylesheet" href="./turnera-informes.css?v=tu48"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
 const M=CyATurneraModelo, $=s=>light.querySelector(s), $$=s=>[...light.querySelectorAll(s)];
 const root=$('#turnera-root'), abort=new AbortController();
 const syncTheme=()=>root.dataset.theme=document.documentElement.dataset.theme;
@@ -55,7 +55,7 @@ const row=(left,right,more='')=>`<div class="row ${more}"><span>${left}</span><s
 
 let state=M.restore(services.load()),day=M.now().slice(0,10),page='agenda',toastTimer,pricing=null,scheduleEdit=null,saving=false;
 let monthKey='',requested=0,refreshed=0,loading=false,failure=false,raw=[],preferred='call',alerts=[];
-let hoursKind='call';
+let hoursKind='call',slotAudience='public';
 const hoursTitle=kind=>kind==='office'?'Presencial':'Llamada y videollamada';
 let monthRequest,undoBlock=null,feeReview='';
 let committed=JSON.stringify(M.preferences(state));
@@ -241,9 +241,18 @@ function gestor(){
  <section class="workspace">${page==='agenda'?agenda():page==='hours'?availability():page==='referrals'?historyPage():page==='stats'?reports.render():charges()}</section></div>`;
 }
 function diary(d){return state.busy.filter(x=>x.day===d).sort((a,b)=>a.start-b.start)}
+function slotDurations(general,client){
+ if(client.brief)return '<p class="info">Solo para clientes verificados · '+duration(client.duration)+' sin cargo</p>';
+ if(general.duration===client.duration)return '<p class="info">'+duration(general.duration)+' · Público general y clientes verificados</p>';
+ const option=(key,label,f)=>button('checkAudience',label+' <strong>'+duration(f.duration)+'</strong>','',`data-key="${key}" aria-pressed="${slotAudience===key}"`);
+ return '<div class="seg slot-audience" role="group" aria-label="Duración según el tipo de consultante">'+
+   option('public','Público general',general)+option('client','Clientes verificados',client)+'</div>';
+}
 function agenda(){
  const formats=M.clientFormats(state).map(x=>x.brief?{...x,key:'brief'}:x);
- const f=formats.find(x=>x.key===preferred)||formats.find(x=>!x.brief);
+ const client=formats.find(x=>x.key===preferred)||formats.find(x=>!x.brief);
+ const general=state.formats.find(x=>x.active&&x.key===client?.key);
+ const f=client?.brief||slotAudience==='client'?client:general;
  const ym=day.slice(0,7),today=M.now().slice(0,10),days=monthDays(ym),entries=diary(day),ranges=intervals(state,day,f?.key);
  const grid=days.map((d,i)=>{
    const list=diary(d),closed=!intervals(state,d,f?.key).length;
@@ -260,9 +269,9 @@ function agenda(){
  const open=state.loaded===ym&&state.live&&f;
  const status=!state.live?'Disponibilidad en pausa':!ranges.length?'Sin atención · '+hoursTitle(f?.key):ranges.map(r=>r.map(time).join(' a ')+' h').join(' · ');
  const bookings=open?`<div class="slotlist"><h3>Horarios disponibles</h3>
- <div class="seg format-tabs">${formats.map(x=>button('checkFormat',x.title,'',`data-key="${x.key}" aria-pressed="${f===x}"`)).join('')}</div>
- ${f?.brief?'<p class="info">Solo para clientes verificados · '+duration(f.duration)+' sin cargo</p>':''}
- ${free.length?`<div class="timeslots">${free.map(t=>`<span title="${time(t)} a ${time(t+f.duration)}">${time(t)}</span>`).join('')}</div><small>${duration(f.duration)} por consulta</small>`:f.key==='office'&&!M.officeScheduled(state)?button('officeHours','Configurar horarios presenciales','soft wide spaced'):'<p class="info">Sin horarios libres para este día.</p>'}</div>`:'';
+ <div class="seg format-tabs">${formats.map(x=>button('checkFormat',x.title,'',`data-key="${x.key}" aria-pressed="${client===x}"`)).join('')}</div>
+ ${slotDurations(general,client)}
+ ${free.length?`<div class="timeslots">${free.map(t=>`<span title="${time(t)} a ${time(t+f.duration)}">${time(t)}</span>`).join('')}</div>`:f.key==='office'&&!M.officeScheduled(state)?button('officeHours','Configurar horarios presenciales','soft wide spaced'):'<p class="info">Sin horarios libres para este día.</p>'}</div>`:'';
  return `<div class="desk-grid"><div class="card month"><div class="agenda-nav">${button('today','Hoy','soft')}${monthNav(ym,'agenda')}</div>
  <div class="big-grid">${M.names.map(n=>`<b>${n.slice(0,3)}</b>`).join('')}${'<div class="cell"></div>'.repeat(week(days[0]))}${grid}${'<div class="cell"></div>'.repeat(6-week(days.at(-1)))}</div>
  <div class="legend"><span><i class="busy"></i>Compromisos</span><span><i class="none"></i>Sin atención</span></div></div>
@@ -1600,6 +1609,7 @@ function actions(act,k,btn){
 
  case 'calendar':services.showDay(day);return;
  case 'checkFormat':preferred=k;draw();return;
+ case 'checkAudience':slotAudience=k;draw();return;
  case 'officeHours':hoursKind='office';page='hours';draw(true);return;
  case 'hoursKind':hoursKind=k;draw();return;
  case 'live':

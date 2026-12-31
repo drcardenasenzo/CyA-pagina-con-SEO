@@ -360,9 +360,11 @@ dialog[open]{animation:arrive .25s var(--curve)}dialog::backdrop{background:#101
 .day h3{font-size:1rem;font-weight:565;margin:0 0 12px}
 .format-tabs{width:100%;padding:3px}
 .format-tabs button{flex:1;font-size:.86rem;min-height:35px;padding:0 4px}
+.slot-audience{display:grid;grid-template-columns:1fr 1fr;align-items:stretch;margin-top:8px;border-radius:18px}
+.slot-audience button{flex-direction:column;gap:2px;min-width:0;min-height:46px;padding:6px 3px;border-radius:14px;font-size:.8rem;line-height:1.2;overflow-wrap:anywhere}
+.slot-audience strong{font-size:.9rem}
 .slotlist .timeslots{grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:7px}
 .slotlist .timeslots span{font-size:.94rem;padding:9px 5px;border:1px solid var(--line);text-align:center;border-radius:11px;font-variant-numeric:tabular-nums}
-.slotlist small{display:block;margin-top:11px}
 .day .soft{min-height:43px;font-size:.94rem}
 .sync{margin-top:14px;color:var(--muted);font-size:.91rem}
 .sync.error button{text-decoration:underline}
