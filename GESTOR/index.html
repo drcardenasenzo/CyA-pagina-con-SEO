@@ -5812,7 +5812,7 @@ SOFTWARE.
   <div id="toast-container" aria-live="polite"></div>
   <script src="./deslizar.js?v=ds1" defer></script>
   <script src="./turnera-modelo.js?v=tu45"></script>
-  <script src="./notificaciones.js?v=nt7cupones"></script>
+  <script src="./notificaciones.js?v=nt8agenda"></script>
   <script src="./avisos-push.js?v=ap4"></script>
   <script src="./inicio.js?v=in4"></script>
   <script>
@@ -6101,7 +6101,7 @@ SOFTWARE.
       calculator:["./calculadora.css?v=hc16","./honorarios-pdf.js?v=hc17r1","./calculadora.js?v=hc17r1"],
       billing:["./facturacion.css?v=arcf1","./arca-pdf.js?v=arcf1","./arca.js?v=arcf1","./facturacion.js?v=arcf1"],
       links:["./links.css?v=ln3","./links.js?v=ln3"],
-      turnera:["./turnera-informes.js?v=tu48","./turnera.js?v=tu48"]
+      turnera:["./turnera-informes.js?v=tu48","./turnera.js?v=tu49"]
     };
     const loaded=new Map();
     function loadBundle(key){
@@ -6273,7 +6273,7 @@ SOFTWARE.
         !dirtyClient&&!openRecord&&!turnera?.editing()&&!turnera?.unsaved&&!document.hidden&&
         !document.querySelector("dialog[open]")&&!document.activeElement?.matches("input,textarea,select,[contenteditable=true]");
     }
-    let takingTurnEmails=false,lastEmailCheck=0;
+    let takingTurnEmails=false,lastEmailCheck=0,lastTurnSnapshot=0;
     async function applyTurnEmails(pending,revision){
       if(!pending?.length||!canApplyTurnEmails(revision))return;
       const {byKey}=await turnIndex(),M=CyATurneraModelo;
@@ -6297,7 +6297,7 @@ SOFTWARE.
     }
     async function collectTurnEmails(force=false){
       const revision=bookRevision;
-      if(takingTurnEmails||!canApplyTurnEmails(revision)||!navigator.onLine||(!force&&Date.now()-lastEmailCheck<55000))return;
+      if(takingTurnEmails||!canApplyTurnEmails(revision)||!navigator.onLine||(!force&&(Date.now()-lastEmailCheck<55000||Date.now()-lastTurnSnapshot<95000)))return;
       takingTurnEmails=true;lastEmailCheck=Date.now();
       try{
         const {rows}=await turneraOnline("action",{action:"emailPending"});
@@ -6343,8 +6343,37 @@ SOFTWARE.
         }
       },[300,3000,12000,45000][attempt]);
     }
-    window.addEventListener("online",()=>publishClientKeys());
+    let agendaTimer,agendaGeneration=0,agendaPending=false;
+    function resetAgendaPublication(){
+      clearTimeout(agendaTimer);agendaGeneration++;agendaPending=false;
+    }
+    function publishAgenda(attempt=0){
+      if(!state.ready||locked||stale)return;
+      clearTimeout(agendaTimer);agendaPending=true;
+      const generation=++agendaGeneration;
+      agendaTimer=setTimeout(async()=>{
+        if(generation!==agendaGeneration||locked||stale||!state.ready)return;
+        try{
+          const result=await turneraOnline("sync");
+          if(result.published!==true||result.agendaPending)throw Error("Pendiente");
+          if(generation===agendaGeneration)resetAgendaPublication();
+        }catch{
+          if(generation!==agendaGeneration||locked||stale||!state.ready)return;
+          if(!attempt)showToast("Publicación pendiente. Se conservan los horarios bloqueados y se reintentará automáticamente.","error");
+          publishAgenda(Math.min(5,attempt+1));
+        }
+      },[0,5000,15000,60000,180000,300000][attempt]);
+    }
+    window.addEventListener("online",()=>{publishClientKeys();if(agendaPending)publishAgenda()});
     // Compartir solo las franjas del calendario local. Los títulos y notas quedan en el gestor.
+    function localSlots(events,turnera){
+      return events.filter(e=>/^20\d\d-/.test(e.date)).map(e=>{
+        const start=e.time?CyATurneraModelo.minutes(e.time):0;
+        const id=e.id+"|"+e.date+(e.time?" "+e.time:"");
+        const face=turnera?.overrides?.[id]??(/\bpresencial(es)?\b/i.test(e.title)&&!/no presencial|virtual|remot[ao]|videollamada/i.test(e.title));
+        return {day:e.date,start,end:e.time?start+60:1440,face};
+      });
+    }
     function requestDeadline(ms,signal){
       const timeout=AbortSignal.timeout(ms);
       return signal&&AbortSignal.any?AbortSignal.any([signal,timeout]):timeout;
@@ -6363,12 +6392,7 @@ SOFTWARE.
           marks[bytes64(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)))]=face;
         }
         settings.overrides=marks;
-        const local=state.events.filter(e=>/^20\d\d-/.test(e.date)).map(e=>{
-          const start=e.time?CyATurneraModelo.minutes(e.time):0;
-          const id=e.id+"|"+e.date+(e.time?" "+e.time:"");
-          const face=state.turnera?.overrides?.[id]??(/\bpresencial(es)?\b/i.test(e.title)&&!/no presencial|virtual|remot[ao]|videollamada/i.test(e.title));
-          return {day:e.date,start,end:e.time?start+60:1440,face};
-        });
+        const local=localSlots(state.events,state.turnera);
         if(revision!==bookRevision||stale)throw Error("Cambió el registro. Vuelva a sincronizar.");
         body={local,settings,bookRevision:revision,...await turnDirectory()};
       }
@@ -6378,8 +6402,10 @@ SOFTWARE.
         body:JSON.stringify(body),signal:requestDeadline(op==="action"&&body.action==="cancelOffice"?115000:56000,signal)});
       const result=await r.json();
       if(locked)throw Error("Gestor bloqueado.");
-      if(!r.ok&&op==="push")throw Object.assign(Error(result.error||"No se pudieron actualizar los avisos."),{status:r.status});
+      if(!r.ok&&(op==="push"||op==="agenda"))throw Object.assign(Error(result.error||"No se pudieron actualizar los avisos."),{status:r.status});
       if(!r.ok)throw Error(result.error||"No se pudo actualizar la turnera.");
+      if((op==="clientes"||op==="status")&&result.agendaPending&&!agendaPending)publishAgenda();
+      if((op==="sync"||op==="link")&&result.published&&!result.agendaPending&&revision===bookRevision&&agendaPending)resetAgendaPublication();
       if(op==="clientes"&&Array.isArray(result.pending)){
         await applyTurnEmails(result.pending,revision);
         delete result.pending;
@@ -6387,7 +6413,22 @@ SOFTWARE.
       return result;
     }
     // Ingresos conciliados, no editables. Se leen del diario de Turnera sin escribir en el libro cifrado.
-    let turnCash=[],checkingTurnCash=false,turnCashLast=0,turnCashFailed=false;
+    let turnCash=[],turnCashVersion,checkingTurnCash=false,turnCashLast=0,turnCashFailed=false;
+    // El mismo control de la campana permite omitir dos consultas privadas
+    // cuando las fichas y Caja siguen iguales. Sin campana se usa el respaldo.
+    function applyTurnSnapshot(data,revision){
+      if(locked||!state.ready||stale||revision!==bookRevision||document.hidden)return;
+      if(typeof data.emailWaiting==="boolean"){
+        lastTurnSnapshot=data.emailWaiting?0:Date.now();
+        if(data.emailWaiting&&canApplyTurnEmails(revision)&&Date.now()-lastEmailCheck>=55000){
+          lastEmailCheck=Date.now();publishClientKeys();
+        }
+      }
+      if(Number.isSafeInteger(data.cashVersion)&&turnCashVersion!==undefined&&!checkingTurnCash){
+        if(data.cashVersion===turnCashVersion&&!turnCashFailed)turnCashLast=Date.now();
+        else refreshTurnCash(true);
+      }
+    }
     const cashEntries=()=>state.cash.entries.concat(turnCash);
     function viewPaidTurn(id){
       viewTurn(panel=>panel.openBooking(id));
@@ -6397,8 +6438,11 @@ SOFTWARE.
       checkingTurnCash=true;
       const epoch=storageKey;
       try{
-        const {entries}=await turneraOnline("action",{action:"cash"});
+        const data=await turneraOnline("action",{action:"cash",version:force?undefined:turnCashVersion});
         if(locked||!state.ready||epoch!==storageKey)return;
+        const entries=data.unchanged&&Number.isSafeInteger(turnCashVersion)&&data.version===turnCashVersion?turnCash:data.entries;
+        if(!Array.isArray(entries))throw Error("Caja pendiente de actualización");
+        turnCashVersion=data.version;
         turnCashLast=Date.now();
         const updated=turnCashFailed||JSON.stringify(entries)!==JSON.stringify(turnCash);
         turnCash=entries;turnCashFailed=false;
@@ -7144,7 +7188,7 @@ SOFTWARE.
         [...dest.children].forEach((b,k)=>b.setAttribute("aria-pressed",String(k===i)));
       }
       [...dest.children].forEach((b,i)=>b.onclick=()=>pick(i));pick(choice);
-      const id=g?.id||clientId();
+      const id=g?.id||entry?.id||clientId();
       const submit=el("event-save");
       form.onsubmit=async e=>{
         e.preventDefault();
@@ -7770,6 +7814,7 @@ SOFTWARE.
       if(storageError)return showToast("Guardado bloqueado. Revisá el almacenamiento del navegador.","error");
       writing=true;
       area().inert=true;
+      let staging=false,staged=false;
       try{
         const media=dniChanges(state.contacts,value.contacts,add);
         const next=await packBook(value);
@@ -7777,14 +7822,26 @@ SOFTWARE.
           showToast("Hubo cambios en otra pestaña. Recargá antes de guardar.","error");
           return;
         }
-        await unpackBook(next);await Cloud.write(next,undefined,media);bookRevision++;
+        await unpackBook(next);
+        const syncLocal=state.events!==value.events&&JSON.stringify(localSlots(state.events,state.turnera))!==JSON.stringify(localSlots(value.events,value.turnera));
+        if(syncLocal){
+          staging=true;
+          const prepared=await turneraOnline("agenda",{bookRevision,local:localSlots(value.events,value.turnera)});
+          if(!prepared.staged||stale||locked||!state.ready)throw Error("No se pudo proteger el horario en la Turnera.");
+          staged=true;
+        }
+        await Cloud.write(next,undefined,media);bookRevision++;
         savedBook=next;
-        const syncLocal=state.events!==value.events&&JSON.stringify(state.events)!==JSON.stringify(value.events);
         const syncClients=state.contacts!==value.contacts;
         applyBook(value);
         if(syncClients)publishClientKeys();
-        if(syncLocal)turneraOnline("sync").catch(()=>showToast("Actualice la disponibilidad desde Turnera.","error"));
+        if(syncLocal)publishAgenda();
       }catch(error){
+        if(staged)publishAgenda(1);
+        if(staging&&!staged){
+          publishClientKeys();
+          return showToast("No se guardó el evento. "+(error.status===409?error.message:"No se pudo proteger el horario en la Turnera. Volvé a intentar."),"error");
+        }
         if(error.message==="DNI_CHANGED")return showToast("Quitá las imágenes del DNI antes de cambiar su número.","error");
         showToast("No se guardó. Revisá tu conexión y recargá si hubo cambios en otro dispositivo.","error");
         return;
@@ -10041,8 +10098,11 @@ SOFTWARE.
         return rows;
       },
       async online(body){
+        const revision=bookRevision,session=storageKey;
         const data=await turneraOnline("action",body);
+        if(locked||!state.ready||session!==storageKey)throw Error("Sesión cerrada.");
         if(body.action==="notifications"&&Array.isArray(data.turns)){
+          applyTurnSnapshot(data,revision);
           inicio?.turns(data.turns);
           data.usedCoupons=(data.invalidCoupons||[]).filter(r=>state.turnUses?.[r.id]?.cents>0);
         }
@@ -10313,7 +10373,8 @@ SOFTWARE.
       viewMemory.clear();openRecord=null;
       hideBudgetMenu();feeCalculator?.reset();feeCalculator=null;
       pendingTurn=null;viewLoad++;
-      turnCash=[];turnCashLast=0;turnCashFailed=false;turnera?.reset();turnera=null;state.turnera=undefined;state.turnUses=undefined;clearTimeout(clientSyncTimer);clientSyncGeneration++;lastEmailCheck=0;
+      resetAgendaPublication();
+      turnCash=[];turnCashVersion=undefined;turnCashLast=0;turnCashFailed=false;turnera?.reset();turnera=null;state.turnera=undefined;state.turnUses=undefined;clearTimeout(clientSyncTimer);clientSyncGeneration++;lastEmailCheck=0;lastTurnSnapshot=0;
       stopWatching?.();stopWatching=null;
       preferences?.close();preferences=null;clearTimeout(preferenceTimer);
       if(!el("app-container").classList.contains("hidden")){
@@ -10612,7 +10673,7 @@ SOFTWARE.
           if(turnCashFailed||checkingTurnCash||!turnCashLast||Date.now()-turnCashLast>60000){
             showConfirmModal("No se pudieron actualizar los cobros de Turnera. La exportación podría estar incompleta. ¿Continuar con los datos disponibles?",()=>{
               if(!locked&&key===storageKey&&state.ready&&!stale)try{action()}catch(e){showToast(e.message,"error")}
-            });return;
+            },"Exportar sin actualizar los cobros","Continuar con la exportación");return;
           }
         }
         action();

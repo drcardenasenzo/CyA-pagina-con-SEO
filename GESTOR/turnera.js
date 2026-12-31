@@ -72,6 +72,19 @@ function bookingStatus(b){
 }
 function updateBusy(){
  state.busy=raw.map(e=>({...e,face:state.overrides[e.id]??e.face}));
+ alerts=alerts.filter(a=>!a.liveOverlap);
+ const busy=state.busy.filter(e=>!e.reservation);
+ for(const e of state.busy){
+   const b=e.reservation;
+   if(!b||b.state!=='confirmed'||b.blocked||b.attendance&&b.attendance!=='open'||!e.occupies||
+     Date.parse(b.day+'T00:00:00-03:00')+b.start*60000<=Date.now())continue;
+   if(alerts.some(a=>a.booking===b.id&&(a.calendarDrift||a.reason?.startsWith('Superposición con '))))continue;
+   const hit=M.nearby({busy},b.day).find(x=>{
+     const gap=x.face||b.kind==='office'?state.buffer:0;
+     return b.start<x.end+gap&&b.end+gap>x.start;
+   });
+   if(hit)alerts.push({booking:b.id,liveOverlap:true,reason:'Superposición con '+(hit.origin==='Gestor'?'un evento del Gestor':'otro evento de Google Calendar')+' o su margen de traslado'});
+ }
 }
 function statusText(){
  if(failure)return `<div class="sync error" role="alert">No se pudieron leer las agendas. ${button('sync','Reintentar')}</div>`;
@@ -343,6 +356,40 @@ async function connect(action='sync',body={}){
    if(syncQueued){syncQueued=false;connect()}
  }
 }
+function mailStatus(){
+ const info=connection?.monitor?.mail;
+ let active=info?.reminders??connection?.reminders;
+ if(connection?.error||info?.failed)active=false;
+ const state=active?'Envío activo · Confirmación y recordatorios de 24 h y 1 h.':info?.failed?'Google no confirmó los envíos. Los correos pendientes se reintentarán dentro de su plazo.':'No se ha podido verificar el envío de recordatorios.';
+ const summary=`<p class="${info?.failed?'error':'info'}">${state}</p>`;
+ if(!info)return summary;
+ return summary+`<p class="info">Turnera · ${esc(info.sent)} envíos confirmados en las últimas 24 h. Hasta ${esc(info.planned)} avisos pendientes o previstos en las próximas 24 h.</p>`+
+   (Number.isInteger(info.remaining)?`<p class="info">Google informó ${info.remaining} destinatarios disponibles a las ${esc(instantAR(info.sampled))} h. La cuota se comparte con otros scripts de la cuenta.</p>`:
+   '<p class="info">Saldo de Google sin actualizar. Otros scripts de la cuenta también consumen cuota.</p>')+
+   (info.low?'<p class="error" role="alert">Queda poco margen para correos automáticos. Revise los envíos pendientes y evite reenvíos innecesarios.</p>':'');
+}
+let readingStatus=false;
+async function refreshConnections(){
+ const spot=$('#mail-status');
+ if(!spot||readingStatus||linking||!sheet.open||document.hidden||abort.signal.aborted)return;
+ readingStatus=true;
+ const prior=connection;
+ try{
+   const health=await services.online('status',{});
+   if(!spot.isConnected||!sheet.open||connection!==prior||abort.signal.aborted||!health.monitor)return;
+   if(prior?.monitor?.cancellation)health.monitor.cancellation=prior.monitor.cancellation;
+   connection=health;connectionLabel();
+   spot.innerHTML=mailStatus();
+   const control=$('#control-status');
+   if(control)control.innerHTML=controlStatus(health.monitor);
+ }catch{if(spot.isConnected&&connection===prior)spot.innerHTML='<p class="error">No se pudo actualizar el estado del correo.</p>'}
+ finally{readingStatus=false}
+}
+function showConnections(){connections();refreshConnections()}
+function controlStatus(watch){
+ return `<p class="info">${watch?.ok?'Controles al día':watch?.issues?.length?'Hay problemas que requieren atención':'Verificación pendiente'}${watch?.last?' · '+esc(instantAR(watch.last))+' h':''}</p>
+ ${(watch?.issues||[]).map(issue=>'<p class="error">'+esc(issue)+'</p>').join('')}`;
+}
 function connections(){
  const g=connection?.google,mp=connection?.mp,watch=connection?.monitor;
  modal('Conexiones',`<p class="info">${publication==='failed'?'No se pudo confirmar la publicación de la configuración.':publication?'Comprobando la publicación…':connection?.error?'No se pudo completar la última sincronización.':connection?.monitor?.issues?.length?'Revise las alertas de los servicios.':connection?.ready?'Los clientes pueden reservar y pagar en línea.':connection?.live===false?'Las reservas nuevas están pausadas.':'La reserva se habilita al conectar ambas agendas y la cuenta de cobro y ofrecer horarios.'}</p>
@@ -355,11 +402,10 @@ function connections(){
  <section class="service"><h3>Mercado Pago</h3><p class="info">${mp?'Cuenta de cobro conectada.':'Conecte Checkout Pro para recibir pagos.'}</p>
  ${button('mpSettings',mp?'Actualizar credenciales':'Conectar Mercado Pago','soft wide spaced')}</section>
  <section class="service"><h3>Correos automáticos</h3>
- <p class="info">${connection?.reminders?'Envío activo · Confirmación y recordatorios de 24 h y 1 h.':'No se ha podido verificar el envío de recordatorios.'}</p>
+ <div id="mail-status" aria-live="polite">${mailStatus()}</div>
  ${actButton('texts','Ver textos de los correos')}</section>
  <section class="service"><h3>Control automático</h3>
- <p class="info">${watch?.ok?'Controles al día':watch?.issues?.length?'Hay problemas que requieren atención':'Verificación pendiente'}${watch?.last?' · '+esc(instantAR(watch.last))+' h':''}</p>
- ${(watch?.issues||[]).map(issue=>'<p class="error">'+esc(issue)+'</p>').join('')}
+ <div id="control-status">${controlStatus(watch)}</div>
  <p class="info">Se revisan las reservas, los próximos turnos y los cobros pendientes. El estudio recibe un correo si se detecta un problema.</p>
  ${button('checkServices','Consultar estado','soft wide spaced')}</section>
  <section class="service"><a href="${publicURL}terminos" target="_blank" rel="noopener noreferrer">Ver términos y condiciones</a></section>
@@ -485,8 +531,9 @@ function reviewCancellation(b,extra){
 function bookingDetail(b){
  const p=b.customer,l=b.ledger;
  const drift=alerts.find(a=>a.booking===b.id&&a.calendarDrift);
+ const overlap=alerts.find(a=>a.booking===b.id&&a.liveOverlap);
  const blocked=b.blocked||b.state==='blocked',calendarIssue=b.moving||drift||b.issues?.includes('Revisar turno en Google Calendar');
- const pendingCalendar=b.issues?.some(x=>x==='Avisos internos de Google Calendar pendientes'||x==='Prórroga pendiente en Google Calendar');
+ const pendingCalendar=overlap||b.issues?.some(x=>x.startsWith('Superposición con ')||x==='No se pudieron comprobar las dos agendas'||x==='Avisos internos de Google Calendar pendientes'||x==='Prórroga pendiente en Google Calendar');
  const actions=[];
  if(!blocked&&(b.state==='paid'||b.moving||b.state==='creating'))actions.push(actButton('retry',b.moving?'Reintentar cambio':'Reintentar invitación','primary'));
  else if(!blocked&&b.state==='confirmed'&&(calendarIssue||pendingCalendar))actions.push(actButton('retry','Verificar en Google Calendar','primary'));
@@ -498,7 +545,7 @@ function bookingDetail(b){
  if(l&&b.issues?.includes('Diferencia en el neto acreditado'))actions.push(actButton('ackNet','Marcar diferencia revisada','soft'));
  if(b.issues?.includes('Cambio rechazado por superposición'))actions.push(actButton('ackMove','Marcar cambio rechazado como revisado','soft'));
  const delta=l&&Number.isSafeInteger(b.expectedNet)?l.net-b.expectedNet:0;
- const issue=[...new Set([b.issue,drift?.reason,...(b.issues||[])].filter(Boolean))].map(a=>'<p class="error">'+esc(a)+'</p>').join('');
+ const issue=[...new Set([b.issue,drift?.reason,overlap?.reason,...(b.issues||[])].filter(Boolean))].map(a=>'<p class="error">'+esc(a)+'</p>').join('');
  modal('Turno '+esc(b.id.slice(0,8).toUpperCase()),'<h3 class="person">'+esc(p?.name||bookingStatus(b))+'</h3>'+
  '<p class="info">'+(p?esc(bookingStatus(b))+' · ':'')+(b.brief?'Llamada breve':esc(b.format))+' · '+asDMY(b.day)+' · '+time(b.start)+' a '+time(b.end)+' h'+(b.client?' · Cliente verificado':'')+'</p>'+issue+
  (p?'<div class="small-card">'+row('WhatsApp',esc(p.phone))+row('Correo',esc(p.email))+row('Residencia',esc(p.region==='CABA'?'Capital Federal':p.town+' · PBA'))+row('Tema',esc(p.area))+'</div><p class="story">'+esc(p.summary)+'</p>':'')+
@@ -1475,12 +1522,12 @@ function actions(act,k,btn){
  case 'publish':attempt=0;connect();return;
  case 'client':window.open(publicURL+'#vista=gestor','_blank','noopener,noreferrer');return;
  case 'link':copyLink(btn);return;
- case 'connections':connections();return;
+ case 'connections':showConnections();return;
  case 'checkServices':{
    btn.disabled=true;btn.textContent='Consultando…';
    services.online('monitor',{}).then(monitor=>{
      if(abort.signal.aborted)return;
-     connection={...connection,monitor};connectionLabel();
+     connection={...connection,monitor,reminders:monitor.mail?.reminders??connection?.reminders};connectionLabel();
      services.refreshNotices?.();
      if(btn.isConnected&&sheet.open&&!$('[data-key="texts"]:disabled'))connections();
    }).catch(()=>{if(btn.isConnected){btn.disabled=false;btn.textContent='Reintentar';toast('No se pudo consultar el estado.')}});return;
@@ -1621,15 +1668,15 @@ light.addEventListener('focusout',e=>{
  if(cents>0&&cents<=1e9)input.value=money(cents).slice(1);
 });
 
-const refreshTimer=setInterval(()=>refreshMonth(),60000);
-const auto=()=>{refreshMonth(true);retryPublication()};
+const refreshTimer=setInterval(()=>{refreshMonth();refreshConnections()},60000);
+const auto=()=>{refreshMonth(true);retryPublication();refreshConnections()};
 for(const [target,name] of [[window,'online'],[window,'focus'],[document,'visibilitychange']]){
  target.addEventListener(name,auto,{signal:abort.signal});
 }
 return {
  openBooking,
  showBenefits,
- openConnections:connections,
+ openConnections:showConnections,
  openRequests,
  show(){restore();draw();connect();if(page==='stats')reports.reload();else if(page==='referrals')loadHistory();else refreshMonth(true)},
  refreshHistory(){if(page==='referrals'&&!host.hidden&&!sheet.open)loadHistory();else if(page==='fees')refreshClientCount()},
