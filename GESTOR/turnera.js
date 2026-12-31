@@ -368,6 +368,15 @@ function mailStatus(){
    '<p class="info">Saldo de Google sin actualizar. Otros scripts de la cuenta también consumen cuota.</p>')+
    (info.low?'<p class="error" role="alert">Queda poco margen para correos automáticos. Revise los envíos pendientes y evite reenvíos innecesarios.</p>':'');
 }
+function connectionSummary(){
+ if(publication==='failed')return 'No se pudo confirmar la publicación de la configuración.';
+ if(publication)return 'Comprobando la publicación…';
+ if(connection?.error)return 'No se pudo completar la última sincronización.';
+ if(connection?.monitor?.issues?.length)return 'Revise las alertas de los servicios.';
+ if(connection?.ready)return 'Los clientes pueden reservar y pagar en línea.';
+ if(connection?.live===false)return 'Las reservas nuevas están pausadas.';
+ return 'La reserva se habilita al conectar ambas agendas y la cuenta de cobro y ofrecer horarios.';
+}
 let readingStatus=false;
 async function refreshConnections(){
  const spot=$('#mail-status');
@@ -379,10 +388,17 @@ async function refreshConnections(){
    if(!spot.isConnected||!sheet.open||connection!==prior||abort.signal.aborted||!health.monitor)return;
    if(prior?.monitor?.cancellation)health.monitor.cancellation=prior.monitor.cancellation;
    connection=health;connectionLabel();
+   $('#connection-summary').textContent=connectionSummary();
    spot.innerHTML=mailStatus();
    const control=$('#control-status');
    if(control)control.innerHTML=controlStatus(health.monitor);
- }catch{if(spot.isConnected&&connection===prior)spot.innerHTML='<p class="error">No se pudo actualizar el estado del correo.</p>'}
+ }catch{
+   if(spot.isConnected&&sheet.open&&connection===prior&&!abort.signal.aborted){
+     $('#connection-summary').textContent='No se pudo consultar el estado actual de los servicios.';
+     spot.innerHTML='<p class="error">No se pudo actualizar el estado del correo.</p>';
+     $('#control-status').innerHTML='<p class="info">Verificación pendiente</p>';
+   }
+ }
  finally{readingStatus=false}
 }
 function showConnections(){connections();refreshConnections()}
@@ -392,7 +408,7 @@ function controlStatus(watch){
 }
 function connections(){
  const g=connection?.google,mp=connection?.mp,watch=connection?.monitor;
- modal('Conexiones',`<p class="info">${publication==='failed'?'No se pudo confirmar la publicación de la configuración.':publication?'Comprobando la publicación…':connection?.error?'No se pudo completar la última sincronización.':connection?.monitor?.issues?.length?'Revise las alertas de los servicios.':connection?.ready?'Los clientes pueden reservar y pagar en línea.':connection?.live===false?'Las reservas nuevas están pausadas.':'La reserva se habilita al conectar ambas agendas y la cuenta de cobro y ofrecer horarios.'}</p>
+ modal('Conexiones',`<p class="info" id="connection-summary">${connectionSummary()}</p>
  ${verified?'<p class="info">Última publicación verificada · Versión '+verified.version+' · '+esc(instantAR(verified.at))+' h</p>':''}
  <section class="service"><h3>Google Calendar y Meet</h3>
  <p class="info">${g?'Agendas personal y del estudio conectadas.':'Se consultarán los horarios ocupados de las dos agendas. El estudio enviará la invitación al aprobarse el pago, con Meet si es videollamada.'}</p>
