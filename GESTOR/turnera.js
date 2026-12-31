@@ -2,7 +2,7 @@
 window.mountCyATurnera=function(host,services){
 
 const light=host.shadowRoot||host.attachShadow({mode:'open'});
-light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu45"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
+light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu45"><link rel="stylesheet" href="./turnera-informes.css?v=tu46"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
 const M=CyATurneraModelo, $=s=>light.querySelector(s), $$=s=>[...light.querySelectorAll(s)];
 const root=$('#turnera-root'), abort=new AbortController();
 const syncTheme=()=>root.dataset.theme=document.documentElement.dataset.theme;
@@ -13,6 +13,10 @@ const {money,time,minutes,fee,longDay,shift,fullMonth,week,monthDays,slots,inter
 const app=$('#app'), sheet=$('#sheet');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icons={
+ chart:'<path d="M4 3v17h17M8 15v-4m5 4V5m5 10V8"/>',
+ reload:'<path d="M20 10a8 8 0 1 0-.5 6.2M20 4v6h-6"/>',
+ excel:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M3 15h18M10 10v10"/>',
+ pdf:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/>',
  copyDone:'<rect x="7" y="7" width="14" height="14" rx="3"/><path d="M3 14V6a3 3 0 0 1 3-3h8m-3.5 11 2.5 2.5 4.5-5"/>',
  person:'<circle cx="12" cy="7.5" r="4"/><path d="M4.5 21v-2c0-3.5 3.5-5 7.5-5s7.5 1.5 7.5 5v2z"/>',
  panel:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M3 9h6"/>',
@@ -53,6 +57,8 @@ let state=M.restore(services.load()),day=M.now().slice(0,10),page='agenda',toast
 let monthKey='',requested=0,refreshed=0,loading=false,failure=false,raw=[],preferred='call',alerts=[];
 let monthRequest,undoBlock=null,feeReview='';
 let committed=JSON.stringify(M.preferences(state));
+const reports=window.CyAInformes?.create({M,light,services,active:()=>page==='stats'&&!host.hidden&&!abort.signal.aborted,
+   modal,dismiss,toast,esc,icon,signal:abort.signal});
 const bookingStates={
  confirmed:'Confirmado',pending:'Pago en revisión',checking:'Verificando el pago',blocked:'Pago bloqueado',
  hold:'En espera de pago',paid:'Pago aprobado',creating:'Enviando invitación',review:'Horario a revisar',
@@ -214,10 +220,10 @@ function gestor(){
  const tabs=[['agenda','Calendario'],['hours','Disponibilidad'],['fees','Honorarios'],['referrals','Referidos']];
  const tabsHTML=tabs.map(([id,label])=>button('page',label,'',`data-key="${id}" aria-pressed="${page===id}"`)).join('');
  return `<div class="desk"><div class="desk-head"><div class="seg desk-tabs">${tabsHTML}</div>
- <div class="desk-actions">${button('connections',statusLabel(),'online-status'+(healthy()?' active':''))}${tool('searchBooking','search','Buscar turnos')}${button('client',icon('person',18)+'<span>Vista del cliente</span>','soft','aria-label="Vista del cliente" title="Vista del cliente"')}${tool('link','link','Copiar enlace para clientes')}</div></div>
+ <div class="desk-actions">${button('connections',statusLabel(),'online-status'+(healthy()?' active':''))}${reports?tool('page','chart','Estadísticas','data-key="stats" aria-pressed="'+(page==='stats')+'"'):''}${tool('searchBooking','search','Buscar turnos')}${button('client',icon('person',18)+'<span>Vista del cliente</span>','soft','aria-label="Vista del cliente" title="Vista del cliente"')}${tool('link','link','Copiar enlace para clientes')}</div></div>
   <div id="publication" role="status" aria-live="polite" class="attention" ${publication?'':'hidden'}>${publicationInfo()}</div>
   ${alerts.length?'<div class="attention">'+alerts.map(a=>button(a.booking?'incident':'connections',esc(a.reason)+(a.booking?' · '+esc(a.booking.slice(0,8).toUpperCase()):'')+' <b>Revisar</b>','incident','data-key="'+esc(a.booking)+'"')).join('')+'</div>':''}
- <section class="workspace">${page==='agenda'?agenda():page==='hours'?availability():page==='referrals'?historyPage():charges()}</section></div>`;
+ <section class="workspace">${page==='agenda'?agenda():page==='hours'?availability():page==='referrals'?historyPage():page==='stats'?reports.render():charges()}</section></div>`;
 }
 function diary(d){return state.busy.filter(x=>x.day===d).sort((a,b)=>a.start-b.start)}
 function agenda(){
@@ -1022,6 +1028,7 @@ function resetHistoryScope(){
  historyScope={};historyQuery='';historyStatus='';
 }
 function showBenefits(scope={}){
+ if(page==='stats')reports.hide();
  dismiss();resetHistoryScope();historyScope=scope;page='referrals';services.scrollTop();
  loadHistory(scope.kind==='own'?'ownBenefits':'referrals');
 }
@@ -1466,7 +1473,7 @@ function actions(act,k,btn){
  }
  case 'sync':refreshMonth(true);return;
  case 'publish':attempt=0;connect();return;
- case 'client':window.open(publicURL,'_blank','noopener,noreferrer');return;
+ case 'client':window.open(publicURL+'#vista=gestor','_blank','noopener,noreferrer');return;
  case 'link':copyLink(btn);return;
  case 'connections':connections();return;
  case 'checkServices':{
@@ -1489,7 +1496,9 @@ function actions(act,k,btn){
  case 'prev':case 'next':if(k==='change'){operation(act==='prev'?'opPrev':'opNext');return}day=shift(day,act==='next'?1:-1)+'-01';draw();refreshMonth();return;
  case 'page':
    if(page==='referrals'){clearHistory();resetHistoryScope()}
+   if(page==='stats')reports.hide();
    page=k;
+   if(page==='stats'){draw(true);reports.reload();return}
    if(page==='referrals'){services.scrollTop();loadHistory();return}
    draw(true);refreshMonth();return;
  case 'historyReload':loadHistory();return;
@@ -1622,10 +1631,10 @@ return {
  showBenefits,
  openConnections:connections,
  openRequests,
- show(){restore();draw();connect();if(page==='referrals')loadHistory();else refreshMonth(true)},
+ show(){restore();draw();connect();if(page==='stats')reports.reload();else if(page==='referrals')loadHistory();else refreshMonth(true)},
  refreshHistory(){if(page==='referrals'&&!host.hidden&&!sheet.open)loadHistory();else if(page==='fees')refreshClientCount()},
  hide(){
-   clearHistory();resetHistoryScope();linkRequest++;clearTimeout(linkTimer);
+   reports?.hide();clearHistory();resetHistoryScope();linkRequest++;clearTimeout(linkTimer);
    const link=$('[data-act="link"]');if(link)link.innerHTML=icon('link');
    dialogSeq++;searchSeq++;clearTimeout(searchTimer);lastQuery='';activeTurn=null;changing=null;dismiss();clearTimeout(toastTimer);root.append($('#notice'));
    app.replaceChildren();sheet.replaceChildren();
@@ -1650,7 +1659,7 @@ return {
        }
      }
    }
-   connect();if(page==='referrals')loadHistory();else refreshMonth(true);
+   connect();if(page==='stats')reports.reload();else if(page==='referrals')loadHistory();else refreshMonth(true);
  },
  get unsaved(){return saving||pendingFees()},
  editing(){return sheet.open||saving},

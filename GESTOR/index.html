@@ -5744,6 +5744,7 @@ SOFTWARE.
     <form method="dialog" class="tools"><button class="secondary" value="cancel">Cancelar</button><button class="primary" value="yes">Eliminar</button></form>
   </dialog>
   <div id="toast-container" aria-live="polite"></div>
+  <script src="./deslizar.js?v=ds1" defer></script>
   <script src="./turnera-modelo.js?v=tu45"></script>
   <script src="./notificaciones.js?v=nt7cupones"></script>
   <script src="./inicio.js?v=in4"></script>
@@ -6032,7 +6033,7 @@ SOFTWARE.
       calculator:["./calculadora.css?v=hc16","./honorarios-pdf.js?v=hc17r1","./calculadora.js?v=hc17r1"],
       billing:["./facturacion.css?v=arcf1","./arca-pdf.js?v=arcf1","./arca.js?v=arcf1","./facturacion.js?v=arcf1"],
       links:["./links.css?v=ln3","./links.js?v=ln3"],
-      turnera:["./turnera.js?v=tu45"]
+      turnera:["./turnera-informes.js?v=tu46","./turnera.js?v=tu46"]
     };
     const loaded=new Map();
     function loadBundle(key){
@@ -6354,6 +6355,7 @@ SOFTWARE.
             return done;
           },
           agenda:turneraAgenda,online:turneraOnline,refreshCash:()=>refreshTurnCash(true),
+          exportFile:loadExport,
           removeCancelled(id){
             for(const c of calendars){
               c.events=c.events.filter(e=>e.turnKey!==id);
@@ -6908,6 +6910,7 @@ SOFTWARE.
           list.style.top=(above?box.top-6-list.offsetHeight:box.bottom+6)+"px";
         }
         hideBudgetMenu=close;
+        window.CyAMenuDeslizable?.(list,()=>{close();trigger.focus({preventScroll:true})});
         for(const option of select.options){
           const item=create("button","",option.textContent);
           item.type="button";item.tabIndex=-1;

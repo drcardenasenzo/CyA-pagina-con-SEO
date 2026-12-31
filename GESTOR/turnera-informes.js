@@ -1,0 +1,384 @@
+'use strict';
+// Interfaz privada. La pantalla y las dos exportaciones usan una misma
+// respuesta agrupada, sin leer fichas, importes ni datos de contacto.
+window.CyAInformes=(()=>{
+ const labels=['Abrieron el enlace','Consulta','Modalidad','Fecha y hora','Datos personales','Pago o confirmación','Reserva confirmada'];
+ const num=n=>n.toLocaleString('es-AR');
+ const rate=(a,b)=>b?a/b:null;
+ const pct=n=>n==null?'—':(100*n).toLocaleString('es-AR',{maximumFractionDigits:1})+' %';
+ const date=s=>s.split('-').reverse().join('/');
+ const compact=s=>date(s).slice(0,5);
+ const at=ms=>new Date(ms-10800000).toISOString().slice(0,16);
+ const hour=ms=>at(ms).slice(11);
+ const period=(a,b)=>a===b?date(a):date(a)+' al '+date(b);
+ const sort=(a,b)=>b.visits-a.visits||b.orders-a.orders||a.label.localeCompare(b.label,'es');
+ const source=d=>'Datos desde el '+date(d.since)+' a las '+hour(d.started)+' h';
+ const total=(list,k)=>list.reduce((a,b)=>a+b[k],0);
+ function summarize(r){
+   const {daily}=r;
+   const stages=labels.map((_,i)=>daily.reduce((sum,d)=>sum+d.stages[i],0));
+   const visits=stages[0],won=stages[6],orders=total(daily,'orders');
+   const branches=new Map();
+   const topics=r.topics.slice().sort(sort);
+   for(const t of topics){
+     if(!branches.has(t.branch))branches.set(t.branch,{label:t.branch,visits:0,orders:0});
+     const group=branches.get(t.branch);group.visits+=t.visits;group.orders+=t.orders;
+   }
+   const steps=labels.map((label,i)=>({label,n:stages[i],rate:rate(stages[i],visits),
+     drop:i<6?stages[i]-stages[i+1]:null}));
+   const clicks=total(daily,'clicks'),unlinked=total(daily,'unlinked'),free=total(daily,'free');
+   if(steps.some(s=>s.drop<0||!Number.isSafeInteger(s.n))||won>orders||free>orders||unlinked>orders||
+     total(topics,'orders')!==orders||total(r.modes,'orders')!==orders||total(r.actions,'clicks')!==clicks)
+       throw Error('No coinciden los totales. Volvé a consultar el período.');
+   return {...r,visits,won,orders,clicks,unlinked,free,conversion:rate(won,visits),steps,topics,
+     branches:[...branches.values()].sort(sort),modes:r.modes.slice().sort(sort),
+     actions:r.actions.slice().sort((a,b)=>b.clicks-a.clicks),
+     range:period(r.from,r.to),generated:date(at(r.asOf).slice(0,10))+' · '+hour(r.asOf)+' h'};
+ }
+ const cards=d=>[['Visitas',num(d.visits)],['Clics',num(d.clicks)],['Turnos confirmados',num(d.orders)],['Conversión',pct(d.conversion)]];
+ function barsFor(daily,max){
+   const size=Math.max(1,Math.ceil(daily.length/max));
+   const bins=[];
+   for(let i=0;i<daily.length;i+=size){
+     const chunk=daily.slice(i,i+size);
+     bins.push({label:chunk.length===1?compact(chunk[0].day):compact(chunk[0].day)+' al '+compact(chunk.at(-1).day),
+       visits:chunk.reduce((a,b)=>a+b.stages[0],0),orders:total(chunk,'orders')});
+   }
+   return bins;
+ }
+ const create=({M,light,services,active,modal,dismiss,toast,esc,icon,signal})=>{
+   const $=s=>light.querySelector(s);
+   const today=()=>M.now().slice(0,10);
+   let preset='30',from=M.plus(today(),-29),to=today(),view='branches',data=null,error='',loading=false;
+   let job=null,download='',expand=new Set();
+   const button=(a,label,cls='soft',more='')=>`<button type="button" data-m="${a}" class="${cls}" ${more}>${label}</button>`;
+   const moreButton=(k,n)=>n>6?button('more',expand.has(k)?'Mostrar menos':'Ver todos ('+num(n)+')','text stat-more',
+      'data-group="'+k+'" aria-expanded="'+expand.has(k)+'"'):'';
+   const none=label=>'<p class="stat-empty">'+label+'</p>';
+   const meter=n=>`<span class="stat-meter" aria-hidden="true"><i style="width:${(100*(n||0)).toFixed(3)}%"></i></span>`;
+   function top(){
+     return `<div class="stat-head"><div><h2 tabindex="-1" id="stat-title">Estadísticas</h2>
+       ${button('dates',icon('calendar',16)+'<span>'+period(from,to)+'</span>'+icon('down',15),'text stat-dates','aria-haspopup="dialog" aria-label="Cambiar período, '+period(from,to)+'"')}</div>
+       <div class="stat-tools">
+        ${button('reload',icon('reload',18),'tool','aria-label="Actualizar estadísticas" title="Actualizar estadísticas"'+(loading?' disabled':''))}
+        ${['excel','pdf'].map(k=>button(k,icon(k,17)+(download===k?'Preparando…':k==='excel'?'Excel':'PDF'),'soft',
+          'aria-label="Exportar a '+(k==='excel'?'Excel':'PDF')+'"'+(download||!data?.daily.length||loading?' disabled':''))).join('')}
+       </div></div>`;
+   }
+   function funnel(d){
+     const worst=d.steps.filter(s=>s.drop>0).sort((a,b)=>b.drop-a.drop)[0];
+     return `<section class="card stat-funnel"><h3>Recorrido de las visitas</h3>
+       <div class="stat-stage head"><span>Etapa</span><span>Visitas</span><span>Del total</span><span>Sin avanzar</span></div>
+       ${d.steps.map(s=>`<div class="stat-stage"><div><span>${s.label}</span>${meter(s.rate)}</div><b>${num(s.n)}</b><span>${pct(s.rate)}</span><span>${s.drop==null?'—':num(s.drop)}</span></div>`).join('')}
+       <p class="stat-caption">${worst?'El mayor descenso se da después de «'+worst.label+'» ('+num(worst.drop)+(worst.drop===1?' visita).':' visitas).'):
+         d.visits?'Todas las visitas llegaron a confirmar.':'Los pasos se completarán con las primeras visitas.'}</p></section>`;
+   }
+   function table(d,k){
+     const clicks=k==='actions',list=d[k].filter(t=>t.visits||t.orders||t.clicks);
+     const shown=expand.has(k)?list:list.slice(0,6);
+     const header=clicks?'Acción':{branches:'Rama',topics:'Tema',modes:'Modalidad'}[k];
+     const first=clicks?'clicks':'visits',second=clicks?'visits':'orders';
+     const max=Math.max(1,...list.map(t=>t[first]));
+     return `<div class="stat-list" role="table" aria-label="${header}">
+       <div role="row" class="stat-line head"><span role="columnheader">${header}</span><span role="columnheader">${clicks?'Clics':'Visitas'}</span><span role="columnheader">${clicks?'Visitas':'Turnos'}</span></div>
+       ${shown.map(t=>`<div role="row" class="stat-line"><div role="cell">${esc(t.label)}${meter(t[first]/max)}</div><b role="cell">${num(t[first])}</b><span role="cell">${num(t[second])}</span></div>`).join('')}</div>
+       ${!list.length?none(clicks?'Todavía no se registraron clics.':'Sin selecciones en este período.'):moreButton(k,list.length)}`;
+   }
+   function interest(d){
+     return `<section class="card stat-interest"><h3>Qué consultaron</h3>
+       <div role="group" class="seg" aria-label="Agrupar consultas">${[['branches','Ramas'],['topics','Temas'],['modes','Modalidades']].map(([k,label])=>
+          button('view',label,'','data-group="'+k+'" aria-pressed="'+(view===k)+'"')).join('')}</div>
+       ${table(d,view)}
+       <p class="stat-caption">Cada visita cuenta en su última selección. Los turnos se agrupan según la reserva confirmada.</p></section>`;
+   }
+   function trend(d){
+     const bars=barsFor(d.daily,30);
+     const max=Math.max(1,...bars.map(b=>Math.max(b.visits,b.orders)));
+     const title=b=>b.label+' · '+num(b.visits)+(b.visits===1?' visita':' visitas')+' · '+num(b.orders)+(b.orders===1?' turno':' turnos');
+     const note=bars.length?'Último período · '+title(bars.at(-1)):'';
+     const rows=expand.has('days')?d.daily.slice().reverse().map(t=>`<div role="row" class="stat-line"><span role="cell">${date(t.day)}</span><b role="cell">${num(t.stages[0])}</b><span role="cell">${num(t.orders)}</span></div>`).join(''):'';
+     return `<section class="card stat-trend"><h3>Actividad por fecha</h3>
+       <div class="stat-key"><span>Visitas</span><span>Turnos</span></div>
+       ${!d.visits&&!d.orders?none('Sin actividad en las fechas elegidas.'):`<div class="stat-plot">${bars.map((b,i)=>
+         button('bar','<i style="height:'+b.visits/max*100+'%"></i><i style="height:'+b.orders/max*100+'%"></i>','stat-bar',
+         'data-group="'+i+'" aria-label="'+title(b)+'" title="'+title(b)+'" aria-pressed="'+(i===bars.length-1)+'"')).join('')}</div>
+       <div class="stat-axis"><span>${compact(d.daily[0].day)}</span>${bars.length>1?'<span>'+compact(d.daily.at(-1).day)+'</span>':''}</div>
+       <p id="stat-readout" aria-live="polite">${note}</p>`}
+       ${button('more',rows?'Ocultar detalle diario':'Ver detalle diario','text stat-more','data-group="days" aria-expanded="'+!!rows+'"')}
+       ${rows?'<div class="stat-days" role="table" aria-label="Detalle diario" tabindex="0"><div role="row" class="stat-line head"><span role="columnheader">Fecha</span><span role="columnheader">Visitas</span><span role="columnheader">Turnos</span></div>'+rows+'</div>':''}</section>`;
+   }
+   function body(d){
+     if(!d.daily.length)return '<section class="card stat-zero"><h3>Período anterior a la medición</h3><p>'+source(d)+'. Elegí un período posterior.</p></section>';
+     return `<div class="stat-summary card">${cards(d).map(([title,n])=>'<div><span>'+title+'</span><b>'+n+'</b></div>').join('')}</div>
+       <div class="stat-stamp"><span>${source(d)} · Hora argentina</span><span>Actualizado el ${d.generated}</span></div>
+       ${!d.visits&&!d.orders?'<p role="status" class="stat-zero">Aún no hay actividad registrada en este período.</p>':''}
+       <div class="stat-panels"><div>${funnel(d)}${trend(d)}</div>
+       <div>${interest(d)}<section class="card stat-actions"><h3>Clics por acción</h3>${table(d,'actions')}
+       <p class="stat-caption">Un mismo visitante puede pulsar varias veces el mismo botón.</p></section></div></div>
+       <details class="stat-notes"><summary>Cómo se cuentan los resultados ${icon('down',16)}</summary>
+       <p>Una visita representa un recorrido en una pestaña. Las recargas cercanas y los pasos repetidos se cuentan una vez. Una persona puede iniciar varias visitas. Se excluyen las vistas del Gestor, los accesos directos a reprogramación y los regresos del pago.</p>
+       <p>Las visitas se agrupan por fecha de apertura. «Sin avanzar» indica cuántas aún no llegaron al paso siguiente. La conversión es el porcentaje de visitas que alcanzaron una confirmación.</p>
+       <p>Cada reserva confirmada por el servidor cuenta una sola vez, aunque después se reprograme o cancele. Hubo ${num(d.orders-d.free)} con cargo y ${num(d.free)} sin cargo. ${d.unlinked?num(d.unlinked)+' sin visita asociada se contabilizan por fecha de reserva y se excluyen del cálculo de conversión.':''}</p>
+       <p>Los bloqueos de privacidad o los problemas de conexión pueden reducir el recuento de visitas y clics. La medición abarca las acciones principales del formulario.</p></details>`;
+   }
+   function render(){
+     return `<div class="stats" aria-labelledby="stat-title">${top()}<div class="stat-body" aria-busy="${loading}">${error?
+       '<div class="card stat-zero"><p role="alert">'+esc(error)+'</p>'+button('reload','Reintentar')+'</div>':data?body(data):
+       '<p class="card stat-zero" role="status">Consultando estadísticas…</p>'}</div></div>`;
+   }
+   const redraw=focus=>{
+     const el=$('.stats');
+     if(!active()||!el)return;
+     el.outerHTML=render();
+     if(focus)$(focus)?.focus({preventScroll:true});
+   };
+   function hide(){
+     job?.abort();job=null;data=null;loading=false;download='';error='';expand.clear();
+   }
+   async function reload(){
+     if(!active())return;
+     job?.abort();const ticket=job=new AbortController();
+     if(preset){to=today();from=M.plus(to,1-Number(preset))}
+     loading=true;error='';data=null;download='';redraw();
+     try{
+       const r=await services.online('estadisticas',{from,to},ticket.signal);
+       if(ticket!==job||!active())return;
+       if(r.from!==from||r.to!==to)throw Error('El período cambió. Volvé a consultar.');
+       data=summarize(r);
+     }catch(e){
+       if(ticket===job&&active())error=e.message||'No se pudieron consultar las estadísticas.';
+     }finally{if(ticket===job&&active()){loading=false;redraw()}}
+   }
+   function choosePeriod(){
+     const max=today();
+     modal('Período',`<div class="stat-presets">${[['1','Hoy'],['7','Últimos 7 días'],['30','Últimos 30 días'],['90','Últimos 90 días']].map(([k,l])=>button('period',l,'soft','data-group="'+k+'" aria-pressed="'+(k===preset)+'"')).join('')}</div>
+       <div class="stat-range">${[['from','Desde',from],['to','Hasta',to]].map(([k,l,v])=>'<label class="field"><span>'+l+'</span><input id="stats-'+k+'" type="date" min="2020-01-01" max="'+max+'" required value="'+v+'"></label>').join('')}</div>
+       <p id="stat-dates-error" role="alert" class="info">Hasta 366 días, en hora argentina.</p>${button('apply','Ver período','primary wide')}`,'stat-picker');
+   }
+   async function save(k){
+     const copy=data;
+     if(!copy||!copy.daily.length||loading||download)return;
+     download=k;redraw();
+     try{
+       await services.exportFile(k,()=>{
+         if(!active()||data!==copy||signal.aborted)return;
+         if(k==='pdf')pdf(copy,window.jspdf.jsPDF);
+         else excel(copy,window.XLSX);
+       });
+     }catch{if(active()&&data===copy)toast('No se pudo generar el archivo. Volvé a intentarlo.')}
+     finally{if(copy===data&&active()){download='';redraw('[data-m="'+k+'"]')}}
+   }
+   light.addEventListener('click',event=>{
+     const btn=event.target.closest('[data-m]');if(!btn||!active()||btn.disabled)return;
+     const {m,group:k}=btn.dataset;
+     if(m==='dates')return choosePeriod();
+     if(m==='period'||m==='apply'){
+       if(m==='apply'){
+         const a=$('#stats-from'),b=$('#stats-to');
+         if(!a.checkValidity()||!b.checkValidity()||a.value>b.value||M.plus(a.value,365)<b.value){
+           const err=$('#stat-dates-error');err.textContent='Revisá ambas fechas. El período admite hasta 366 días y termina como máximo hoy.';err.className='error';return;
+         }
+         from=a.value;to=b.value;preset='';
+       }else preset=k;
+       dismiss();expand.clear();services.scrollTop();return reload();
+     }
+     if(m==='reload')return reload();
+     if(m==='pdf'||m==='excel')return save(m);
+     if(m==='bar'){
+       for(const b of light.querySelectorAll('.stat-bar'))b.setAttribute('aria-pressed',String(b===btn));
+       $('#stat-readout').textContent=btn.title;return;
+     }
+     if(m==='view')view=k;
+     else if(m==='more')expand.has(k)?expand.delete(k):expand.add(k);
+     else return;
+     redraw('[data-m="'+m+'"][data-group="'+k+'"]');
+   },{signal});
+   return {render,reload,hide};
+ };
+
+ const filename=(d,ext)=>'Turnera-'+d.from+'-al-'+d.to+'.'+ext;
+ function excel(d,X){
+   const book=X.utils.book_new(),end=d.daily.length+1;
+   const number='#,##0',percent='0.0%';
+   const value=(v,f,z=number)=>({v:v??'n.a.',t:v==null?'s':'n',f,z});
+   const quotient=(n,b,v)=>value(v,'IF('+b+'=0,"n.a.",'+n+'/'+b+')',percent);
+   const sum=(col,v)=>value(v,'SUM(Diario!'+col+'2:'+col+end+')');
+   function add(name,rows,widths,filter=true){
+     const sheet=X.utils.aoa_to_sheet(rows);
+     sheet['!cols']=widths.map(wch=>({wch}));
+     sheet['!rows']=rows.map((_,i)=>({hpt:filter&&i===0?24:17}));
+     if(filter)sheet['!autofilter']={ref:X.utils.encode_range({r:0,c:0},{r:rows.length-1,c:widths.length-1})};
+     for(const [key,cell] of Object.entries(sheet)){
+       if(!key.startsWith('!')&&cell.t==='n'&&!cell.z)cell.z=number;
+     }
+     X.utils.book_append_sheet(book,sheet,name);
+   }
+   const summary=[
+     [],[null,'Cárdenas y Asociados'],[null,'Estadísticas de la turnera'],[],
+     [null,'Indicador','Resultado',null,'Período',d.range],
+     [null,'Visitas',sum('B',d.visits),null,'Medición desde',date(d.since)+' a las '+hour(d.started)+' h'],
+     [null,'Clics',sum('C',d.clicks),null,'Actualizado',d.generated.replace(' · ',' a las ')],
+     [null,'Turnos confirmados',sum('D',d.orders),null,'Zona horaria','Buenos Aires'],
+     [null,'Visitas con reserva',sum('E',d.won),null,'Fuente','Turnera del estudio'],
+     [null,'Conversión',quotient('C9','C6',d.conversion)],
+     [null,'Turnos con cargo',value(d.orders-d.free,'C8-C12')],
+     [null,'Turnos sin cargo',sum('F',d.free)],
+     [null,'Turnos sin visita asociada',sum('G',d.unlinked)],
+     [],[],[null,'Etapa','Visitas','Del total','Sin avanzar'],
+     ...d.steps.map((s,i)=>{
+       const r=i+17,col=['B','H','I','J','K','L','E'][i];
+       return [null,s.label,i===0||i===6?value(s.n,i?'C9':'C6'):sum(col,s.n),quotient('C'+r,'$C$6',s.rate),
+          i<6?value(s.drop,'C'+r+'-C'+(r+1)):null];
+     }),
+     [],[null,'Criterios de medición'],
+     [null,'Una visita corresponde a un recorrido en una pestaña. Los clics pueden repetirse.'],
+     [null,'La conversión mide las visitas que llegaron a una confirmación sobre las visitas registradas.'],
+     [null,'Cada visita se atribuye al día en que comenzó y a su último tema elegido.'],
+     [null,'Un turno sin visita asociada se asigna al día de la reserva y se excluye de la conversión.'],
+     [null,'Los cambios de fecha y las cancelaciones posteriores conservan el registro de la confirmación.']
+   ];
+   add('Resumen',summary,[3,34,16,15,24,36],false);
+   const dayNumber=s=>Date.parse(s+'T00:00:00Z')/86400000+25569;
+   add('Diario',[['Fecha','Visitas','Clics','Confirmados','Visitas con reserva','Sin cargo','Sin visita asociada','Consulta','Modalidad','Fecha y hora','Datos personales','Pago o confirmación','Conversión'],
+     ...d.daily.map((t,i)=>[{t:'n',v:dayNumber(t.day),z:'dd/mm/yyyy'},t.stages[0],t.clicks,t.orders,t.stages[6],t.free,t.unlinked,
+       ...t.stages.slice(1,6),quotient('E'+(i+2),'B'+(i+2),rate(t.stages[6],t.stages[0]))])],
+     [17,14,13,18,23,15,23,15,16,19,22,25,16]);
+   add('Ramas',[['Rama','Visitas','Turnos confirmados'],...d.branches.map((r,i)=>{
+     const l=d.topics.length+1;
+     const by=(col,n)=>value(n,'SUMIF(Temas!$B$2:$B$'+l+',A'+(i+2)+',Temas!$'+col+'$2:$'+col+'$'+l+')');
+     return [r.label,by('C',r.visits),by('D',r.orders)];
+   })],[43,16,25]);
+   add('Temas',[['Tema','Rama','Visitas','Turnos confirmados'],...d.topics.map(t=>[t.label,t.branch,t.visits,t.orders])],[57,43,16,25]);
+   add('Modalidades',[['Modalidad','Visitas','Turnos confirmados'],...d.modes.map(t=>[t.label,t.visits,t.orders])],[30,16,25]);
+   add('Clics',[['Acción','Clics','Visitas que la usaron'],...d.actions.map(t=>[t.label,t.clicks,t.visits])],[40,16,28]);
+   book.Props={Title:'Estadísticas de la turnera',Author:'Cárdenas y Asociados'};
+   X.writeFile(book,filename(d,'xlsx'),{compression:true});
+ }
+
+ function pdf(d,PDF){
+   const doc=new PDF({unit:'mm',format:'a4',orientation:'portrait',compress:true,putOnlyUsedFonts:true});
+   doc.setProperties({title:'Estadísticas de la turnera',author:'Cárdenas y Asociados',subject:d.range});
+   const L=17,R=193;
+   const text=(x,y,s,size=10,bold=false,grey=29,align='left',max=180)=>{
+     const value=String(s).replace(/\u202f|\u00a0/g,' ');
+     doc.setFont('helvetica',bold?'bold':'normal').setFontSize(size).setTextColor(grey);
+     const width=doc.getTextWidth(value);
+     if(width>max)doc.setFontSize(Math.max(7,size*max/width));
+     doc.text(value,x,y,{align});
+   };
+   const right=(x,y,s,size=10,b=false,c=29,max=58)=>text(x,y,s,size,b,c,'right',max);
+   const line=(y,c=222,x=L,w=R)=>doc.setLineWidth(.19).setDrawColor(c).line(x,y,w,y);
+   const block=(x,y,w,h,c)=>{if(w>0&&h>0)doc.setFillColor(c).rect(x,y,w,h,'F')};
+   const bar=(x,y,w,r)=>{block(x,y,w,1.15,234);if(r>0)block(x,y,Math.min(w,Math.max(.3,w*r)),1.15,50)};
+   const page=(title,extra=false)=>{
+     if(extra)doc.addPage();
+     doc.setFillColor(27).roundedRect(L,13,11,11,2.8,2.8,'F');
+     text(L+5.5,19.7,'CyA',9.4,true,255,'center');
+     text(32,19.7,'Cárdenas y Asociados',10,true);
+     right(R,19.6,'TURNERA    /    ESTADÍSTICAS',8,true,98);
+     line(29,50);
+     text(L,42,title,21,true);
+     right(R,41.4,d.range,10,false,78);
+   };
+   const head=(y,title,c1='Visitas',c2='Turnos')=>{
+     text(L,y,title,12,true);
+     right(161,y,c1,8.6,true,92);
+     right(R,y,c2,8.6,true,92);
+     line(y+3.5,126);
+   };
+   page('Reservas y visitas');
+   cards(d).forEach(([title,n],i)=>{
+     const x=L+45*i;
+     text(x,56,title,9,false,90);
+     text(x,66.4,n,20,true,26,'left',40);
+   });
+   text(L,76,num(d.orders-d.free)+' con cargo   /   '+num(d.free)+' sin cargo   /   '+num(d.unlinked)+' sin visita asociada',9,false,82);
+   line(81);
+   text(L,93,'Recorrido de las visitas',12,true);
+   right(132,93,'Visitas',8.6,true,92);
+   right(160,93,'Del total',8.6,true,92);
+   right(R,93,'Sin avanzar',8.6,true,92);line(96.5,126);
+   d.steps.forEach((s,i)=>{
+     const y=105+10.1*i;
+     text(L,y,s.label,10,i===6);
+     bar(66,y-1.8,44,s.rate);
+     right(132,y,num(s.n),10,true,26,20);
+     right(160,y,pct(s.rate),10,false,70,23);
+     right(R,y,s.drop==null?'—':num(s.drop),10,false,70,26);
+     line(y+3.8);
+   });
+   text(L,178,'La conversión indica qué porcentaje de las visitas llegó a confirmar al menos una reserva.',9,false,87);
+   text(L,183,'Cada etapa cuenta una vez por visita. «Sin avanzar» incluye a quienes siguen completando la reserva.',9,false,87);
+   const bins=barsFor(d.daily,31),max=Math.max(1,...bins.map(b=>Math.max(b.visits,b.orders)));
+   text(L,197,'Actividad por fecha',12,true);
+   block(143,194.3,3,3,191);text(148,197,'Visitas',9,false,75);
+   block(171,194.3,3,3,31);text(176,197,'Turnos',9,false,75);
+   if(d.visits||d.orders){
+     const w=166/bins.length;
+     [0,.5,1].forEach(f=>line(237-31*f,226,27,R));
+     right(24,207.5,num(max),8,false,94,10);right(24,238.3,'0',8,false,94);
+     bins.forEach((b,i)=>{
+       const x=27+w*(i+.5),width=Math.min(13,w*.68);
+       for(const [n,c,r] of [[b.visits,191,1],[b.orders,31,.68]]){
+         const h=n?Math.max(.55,31*n/max):0;
+         block(x-width*r/2,237-h,width*r,h,c);
+       }
+     });
+     const picks=new Set([0,Math.floor((bins.length-1)/2),bins.length-1]);
+     for(const i of picks){
+       const x=27+w*(i+.5);
+       text(Math.max(40,Math.min(181,x)),244,bins[i].label,8,false,87,'center',32);
+     }
+   }else{
+     line(207);text(105,224,'No se registró actividad durante el período medido.',10,false,100,'center');line(237);
+   }
+   text(L,256,source(d)+'. Horarios de Buenos Aires.',9,false,80);
+   text(L,262,'Las visitas se atribuyen a la fecha de apertura. Una persona puede iniciar varias visitas.',9,false,80);
+   text(L,268,'Los turnos sin visita se asignan a la fecha de reserva y se excluyen de la conversión.',9,false,80);
+   const sections=d.branches.map(branch=>[branch,...d.topics.filter(t=>t.branch===branch.label&&t.label!==branch.label)]);
+   if(d.visits||d.orders){
+     page('Ramas y temas',true);
+     head(55,'Última selección');
+     let y=65;
+     for(const group of sections){
+       const height=group.length*6.1+1;
+       if(y+height>264){page('Ramas y temas',true);head(55,'Última selección');y=65}
+       for(const [i,row] of group.entries()){
+         if(!i)block(L,y-4.6,R-L,6.15,244);
+         text(i?25:19.2,y,row.label,9.35,!i,i?72:26,'left',110);
+         right(161,y,num(row.visits),9.35,!i,34,25);
+         right(R-2.1,y,num(row.orders),9.35,!i,34,24);
+         y+=6.1;
+       }
+       y+=1;
+     }
+     text(L,267,'Las filas resaltadas son los totales de cada rama e incluyen los temas que aparecen debajo.',9,false,80);
+     text(L,273,'Los turnos se cuentan una sola vez, aun si después se reprograman o cancelan.',9,false,80);
+     page('Modalidades y clics',true);
+     const table=(rows,first,second,start,step)=>{
+       const peak=Math.max(1,...rows.map(r=>r[first]));
+       rows.forEach((row,i)=>{
+         const y=start+step*i;
+         text(L,y,row.label,9.6,false,35,'left',75);
+         bar(96,y-1.65,36,row[first]/peak);
+         right(161,y,num(row[first]),9.6,true,32,24);
+         right(R,y,num(row[second]),9.6,false,58,26);
+         line(y+2.45,232);
+       });
+     };
+     head(56,'Modalidad');table(d.modes,'visits','orders',65,7.5);
+     head(104,'Acción','Clics','Visitas');table(d.actions,'clicks','visits',113,7);
+     text(L,266,'Los clics incluyen repeticiones. La columna Visitas cuenta cada recorrido una vez por acción.',9,false,80);
+     text(L,272,'La vista del estudio, los accesos directos a reprogramación y los retornos del pago se excluyen.',9,false,80);
+   }
+   const pages=doc.getNumberOfPages();
+   for(let n=1;n<=pages;n++){
+     doc.setPage(n);line(280,164);
+     text(L,286,'Actualizado el '+d.generated+'   /   Hora argentina',8.4,false,90);
+     right(R,286,n+'   /   '+pages,8.4,true,65);
+   }
+   doc.save(filename(d,'pdf'));
+ }
+
+ return {create,summarize,pdf,excel};
+})();
