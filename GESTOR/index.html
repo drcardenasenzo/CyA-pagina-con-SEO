@@ -5238,6 +5238,7 @@ html[data-theme] body #finder #matches{overflow:auto;overscroll-behavior:contain
     body:has(#canvas:is([data-page=turnera],[data-page=notifications],[data-page=billing],[data-page=correo])) #desktop-tabs:not(.tracking):not(:focus-within) .desktop-lens{visibility:hidden}
   </style>
   <link rel="stylesheet" href="./notificaciones.css?v=nt4">
+  <link rel="stylesheet" href="./avisos-push.css?v=ap1">
 </head>
 <body>
   <!-- Lucide Static 1.95.0 · https://lucide.dev
@@ -5555,6 +5556,23 @@ SOFTWARE.
               <button id="notice-refresh" class="notice-tool" aria-label="Actualizar notificaciones" title="Actualizar"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-refresh"/></svg></button>
             </div>
           </div>
+          <section id="push-device" aria-labelledby="push-title" hidden>
+            <div class="push-row">
+              <span class="push-icon"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bell"/></svg></span>
+              <div class="push-copy">
+                <h3 id="push-title">Avisos de la Turnera</h3>
+                <span id="push-state" role="status" aria-live="polite">En este dispositivo</span>
+              </div>
+              <button id="push-toggle" type="button" role="switch" aria-checked="false" aria-labelledby="push-title" aria-describedby="push-state push-description"><i aria-hidden="true"></i></button>
+            </div>
+            <p id="push-description">Recibí avisos de reservas, cambios y problemas aunque el Gestor esté cerrado.</p>
+            <div class="push-tools">
+              <button id="push-test" type="button" hidden>Probar aviso</button>
+              <button id="push-android" type="button" hidden><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"/></svg>App para Android</button>
+              <button id="push-retry" type="button" hidden>Reintentar</button>
+            </div>
+            <p id="push-feedback" hidden role="status" aria-live="polite"></p>
+          </section>
           <div id="notice-list"></div>
         </section>
         <section id="budgets-view" aria-label="Presupuestos" hidden>
@@ -5680,6 +5698,9 @@ SOFTWARE.
     </div>
     <p class="device-caption">Este dispositivo</p>
     <div class="device-group">
+      <button type="button" id="push-settings" class="device-row" hidden>
+        <span>Avisos de la Turnera</span><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
+      </button>
       <button type="button" id="trust-toggle" role="switch" aria-checked="false" aria-describedby="trust-status trust-help">
         <span>Dispositivo de confianza</span><i aria-hidden="true"></i>
       </button>
@@ -5715,7 +5736,10 @@ SOFTWARE.
     </div>
     <ol id="install-help"></ol>
     <p class="hint" id="install-hint">La foto y el fondo se sincronizan entre las dos cuentas del estudio.</p>
+    <p id="apk-status" class="hint" role="status" hidden></p>
+    <button type="button" id="install-web" hidden>Instalar como aplicación web</button>
     <footer><button id="install-dismiss" class="secondary" data-dismiss>Cancelar</button>
+      <button type="button" class="primary" id="install-apk" hidden>Descargar APK</button>
       <button class="primary" id="install-now" hidden>Instalar</button></footer>
   </dialog>
  <dialog id="record-export" aria-label="Exportar registros">
@@ -5747,6 +5771,7 @@ SOFTWARE.
   <script src="./deslizar.js?v=ds1" defer></script>
   <script src="./turnera-modelo.js?v=tu45"></script>
   <script src="./notificaciones.js?v=nt7cupones"></script>
+  <script src="./avisos-push.js?v=ap1"></script>
   <script src="./inicio.js?v=in4"></script>
   <script>
   (() => {
@@ -5801,7 +5826,7 @@ SOFTWARE.
       finance: ["Inicio", "layout", "home", {
         "Inicio": [["home","layout","Resumen"], ["month","list","Movimientos del mes"]],
         "Informes": [["projection","chart","Proyección"], ["history","history","Historial mensual"]],
-        "Exportar registros": [["pdf","file","Descargar PDF"], ["excel","table","Descargar Excel"], ["install","download","Descargar PWA"]]
+        "Exportar registros": [["pdf","file","Descargar PDF"], ["excel","table","Descargar Excel"], ["install","download",window.CyAAvisos?.android?"Aplicación Android":"Instalar Gestor"]]
       }],
       clients:["Clientes","clients","current",{
         "Directorio":[["current","clients","Clientes"],["past","clock","Clientes anteriores"],["clients","list","Todos"],["support","book","Otros contactos"],["filed","archive","Archivo"]]
@@ -5958,11 +5983,12 @@ SOFTWARE.
       return route;
     }
     function startViews(){
-      const route=readView(history.state)||{index:0,page:location.hash==="#search-console"?"links-console":location.hash==="#enlaces"?"links":location.hash==="#facturacion"?"billing":location.hash==="#correo"?"correo":"home"};
+      const fromPush=pushDevice?.consume();
+      const route=fromPush?{index:0,page:"notifications"}:readView(history.state)||{index:0,page:location.hash==="#search-console"?"links-console":location.hash==="#enlaces"?"links":location.hash==="#facturacion"?"billing":location.hash==="#correo"?"correo":"home"};
       viewIndex=route.index;
       history.scrollRestoration="manual";
       history.replaceState({cyaView:route},"");
-      showView(route.page,"all",moduleFor(route.page),{});
+      showView(route.page,"all",moduleFor(route.page),fromPush?{filter:"turnera"}:{});
     }
     function rememberView(){
       const saved={top:canvas.scrollTop,kind:state.kind,month:state.month};
@@ -6310,6 +6336,7 @@ SOFTWARE.
         body:JSON.stringify(body),signal:requestDeadline(op==="action"&&body.action==="cancelOffice"?115000:56000,signal)});
       const result=await r.json();
       if(locked)throw Error("Gestor bloqueado.");
+      if(!r.ok&&op==="push")throw Object.assign(Error(result.error||"No se pudieron actualizar los avisos."),{status:r.status});
       if(!r.ok)throw Error(result.error||"No se pudo actualizar la turnera.");
       if(op==="clientes"&&Array.isArray(result.pending)){
         await applyTurnEmails(result.pending,revision);
@@ -6447,7 +6474,7 @@ SOFTWARE.
       }
       if(["turnera","calculator","billing","links"].includes(key))openSection(key,page,saved);
       if(key==="correo")correo.show();
-      if(key==="notifications")notices?.show(saved?.filter);
+      if(key==="notifications"){notices?.show(saved?.filter);pushDevice?.show()}
       if(key==="finance")renderAll();
       el("privacy").hidden=key!=="finance"&&key!=="billing";
       el("privacy").setAttribute("aria-pressed",String(state.masked));
@@ -10002,6 +10029,23 @@ SOFTWARE.
         });
       }
     });
+    const pushDevice=window.CyAAvisos?.mount({
+      el,toast:showToast,request:(body,signal)=>turneraOnline("push",body,signal),
+      install:()=>installApp(true),
+      open(){
+        if(locked||!state.ready)return;
+        if(writing||document.querySelector("dialog[open]")||turnera?.unsaved||correo?.unsaved){
+          showToast("Hay avisos en la campana del Gestor.");
+          return;
+        }
+        leaveClient(()=>{
+          profile(false);
+          showView("notifications","all","notifications");
+          notices?.show("turnera");
+          notices?.refreshTurns();
+        });
+      }
+    });
     let encryptedDirectory,accounts,activeEmail,cloudCipher,locked=false,stale=false;
     let sessionUid,stopWatching,signingOut=false,preferences,preferenceTimer;
     let workspace,budgetDrafts,receiptHistory=[],manualRate="",editingBudgetRate=false;
@@ -10219,6 +10263,7 @@ SOFTWARE.
         el(id).replaceChildren();
       inicio?.reset();
       notices?.reset();
+      pushDevice?.reset();
       correo?.reset();
       billing?.reset();state.billing=undefined;
       budgetDrafts?.close();budgetDrafts=null;
@@ -10261,11 +10306,12 @@ SOFTWARE.
       // Ocultar los datos y terminar las escrituras antes de cerrar la sesión de Google.
       const finishing=preferences,work=workspace,drafts=budgetDrafts;
       preferences=null;workspace=null;budgetDrafts=null;
+      const disconnectPush=pushDevice?.logout();
       hideBook();
       accessPanel("Gestor del estudio","Cerrando sesión…");
       const forgetDevice=quick?.forget().catch(()=>{});
       try{
-        const pending=Promise.allSettled([finishing?.flush(),work?.flush()]);
+        const pending=Promise.allSettled([finishing?.flush(),work?.flush(),disconnectPush]);
         await Promise.race([pending,new Promise(resolve=>setTimeout(resolve,5000))]);
         drafts?.close();work?.close();finishing?.close();
         // Esperar a que Firebase elimine la sesión guardada antes de recargar.
@@ -10393,6 +10439,7 @@ SOFTWARE.
         budgetDrafts=window.mountBudgetDrafts(workspace,{el,addCost:addBudgetCost,refresh:updateBudgetVisibility,notify:showToast,confirmAction:showConfirmModal});
       }catch{workspaceError()}
       notices?.start(sessionUid,workspace);
+      pushDevice?.start();
       refreshTurnCash(true);
       startViews();
       stopWatching=Cloud.watch(receive,accessFailed);
@@ -10577,12 +10624,37 @@ SOFTWARE.
     })();
     const installSheet=el("install-dialog"), installNow=el("install-now");
     const mobileDevice=["iPhone","iPad","Android"].includes(installDevice);
-    let installRequest=null,installedThisSession=false;
+    let installRequest=null,installedThisSession=false,installMode="";
+    const installAPK=el("install-apk"),installWeb=el("install-web"),apkStatus=el("apk-status");
+    const initialHint=el("install-hint").textContent;
     function renderInstall(){
-      const installed=installedWindow()||installedThisSession;
+      const native=window.CyAAvisos?.app;
+      const installed=native||installedWindow()||installedThisSession;
       const usePrompt=installableOrigin&&!installed&&!!installRequest;
       const device=installDevice,ua=navigator.userAgent;
-      el("install-gestor").querySelector("span").textContent=installed?"Aplicación instalada":"Instalar en "+device;
+      const apk=!!window.CyAAvisos&&!native&&(installMode==="apk"||device==="Android"&&installMode!=="web");
+      el("install-gestor").querySelector("span").textContent=native?"Gestor para Android":device==="Android"?"Descargar app Android":installed?"Aplicación instalada":"Instalar en "+device;
+      installAPK.hidden=!apk;
+      installWeb.hidden=!apk||installed||device!=="Android";
+      if(apk){
+        installSheet.dataset.platform="mobile";
+        el("install-title").textContent="Instalar en Android";
+        el("install-location").textContent="Versión 1.0 · Android 8 o posterior";
+        el("install-help").replaceChildren(...[
+          "Descargá el APK y abrilo desde Descargas en tu teléfono.",
+          "Tocá Instalar y abrí Gestor CyA.",
+          "Permití las notificaciones e ingresá con tu cuenta del estudio."
+        ].map(t=>create("li","",t)));
+        el("install-help").classList.remove("single");
+        el("install-hint").hidden=false;
+        el("install-hint").textContent="La app abre este mismo Gestor. Probá los avisos en Configuración → Avisos de la Turnera.";
+        installNow.hidden=true;
+        el("install-dismiss").textContent="Cerrar";
+        el("install-dismiss").className="secondary";
+        return;
+      }
+      apkStatus.hidden=true;
+      el("install-hint").textContent=initialHint;
       el("install-title").textContent=installed?"Gestor CyA instalado":"Instalar en "+device;
       el("install-location").textContent=mobileDevice?"Pantalla de inicio":device==="Mac"?"Aplicación para Mac":device==="Windows"?"Aplicación para Windows":"Aplicación de escritorio";
       installSheet.dataset.platform=mobileDevice?"mobile":device==="Windows"?"windows":"mac";
@@ -10639,7 +10711,22 @@ SOFTWARE.
         installNow.disabled=false;renderInstall();
       }
     };
-    function installApp(){
+    installAPK.onclick=async()=>{
+      if(installAPK.disabled||locked||!state.ready)return;
+      installAPK.disabled=true;installWeb.disabled=true;
+      apkStatus.hidden=false;apkStatus.textContent="Verificando el instalador…";
+      try{
+        await window.CyAAvisos.download(()=>turneraOnline("android"));
+        apkStatus.textContent="Descarga iniciada. Buscá Gestor-CyA-1.0.apk en Descargas.";
+      }catch(e){
+        apkStatus.textContent=e.name==="Error"?e.message:"No se pudo descargar la app. Volvé a intentar.";
+      }finally{installAPK.disabled=false;installWeb.disabled=false}
+    };
+    installWeb.onclick=()=>{installMode="web";renderInstall()};
+    installSheet.addEventListener("close",()=>{installMode="";renderInstall()});
+    function installApp(fromNotice=false){
+      installMode=fromNotice===true?"apk":"";
+      apkStatus.hidden=true;
       renderInstall();
       installSheet.showModal();
     }

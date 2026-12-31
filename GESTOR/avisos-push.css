@@ -1,0 +1,53 @@
+/* Ajustes locales de la Turnera. Respeta el tema y las superficies del Gestor. */
+#push-device{
+  margin:18px 1px 0;
+  padding:16px 18px;
+  border-radius:var(--nt-radius,20px);
+  box-shadow:0 0 0 1px var(--line),0 4px 15px #00000004;
+  background:var(--surface);
+  color:var(--ink);
+  text-align:left;
+}
+#push-device .push-row{display:flex;gap:12px;align-items:center}
+#push-device .push-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--soft);color:var(--ink);flex:none;transition:background-color .22s,color .22s}
+#push-device.push-enabled .push-icon{background:color-mix(in srgb,var(--nt-blue) 11%,transparent);color:var(--nt-blue)}
+#push-device .push-icon svg{height:21px;width:21px}
+#push-device .push-copy{flex:1;min-width:0}
+#push-device h3{font:600 15px/1.3 var(--sans);letter-spacing:-.023em;margin:0}
+#push-state{display:block;margin-top:2px;font:480 12.5px/1.4 var(--sans);color:var(--sub)}
+#push-device.push-enabled #push-state{color:var(--nt-blue)}
+#push-device p{margin:10px 0 0 52px;max-width:56ch;font:430 13px/1.45 var(--sans);color:var(--sub);text-wrap:pretty}
+#push-device #push-feedback{color:var(--ink)}
+#push-device #push-feedback.push-error{color:var(--nt-warning)}
+#push-toggle{
+  width:52px;height:44px;background:none;display:grid;flex:none;place-items:center;
+  position:relative;border-radius:30px;min-width:0;padding:0;touch-action:manipulation;
+}
+#push-toggle::before{content:"";width:48px;height:29px;border-radius:18px;background:#83838c70;transition:background-color .21s}
+#push-toggle i{position:absolute;width:23px;height:23px;left:5px;background:white;box-shadow:0 2px 5px #0003,0 0 0 .5px #0001;border-radius:50%;transition:transform .21s cubic-bezier(.2,.7,.2,1)}
+#push-toggle[aria-checked=true]::before{background:#178548}
+#push-toggle[aria-checked=true] i{transform:translateX(19px)}
+html[data-theme=dark] #push-toggle[aria-checked=true]::before{background:#30ae62}
+#push-device .push-tools{display:flex;gap:5px 14px;flex-wrap:wrap;align-items:center;margin-left:52px}
+#push-device .push-tools:has(button:not([hidden])){margin-top:8px}
+#push-device .push-tools button,#install-web{gap:6px;color:var(--nt-blue,#1564c8);font:550 13px/1.2 var(--sans);min-height:36px;padding:0 3px;border-radius:9px}
+#push-device .push-tools .ic{width:16px;height:16px}
+#push-device #push-test{background:var(--soft);color:var(--ink);padding:0 15px;border-radius:99px}
+#device-settings #push-settings{width:100%;border-bottom:1px solid var(--line);border-radius:0;justify-content:space-between;min-height:48px;gap:8px;text-align:left;}
+#push-settings .ic{color:var(--sub);width:18px;height:18px}
+#install-dialog #apk-status{font-size:13px;margin:10px 0;text-wrap:pretty}
+#install-dialog #install-web{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+#install-dialog #install-apk{white-space:nowrap;min-width:142px}
+@media(max-width:580px){
+ #push-device{margin-top:11px;padding:13px 14px}
+ #push-device .push-row{gap:9px}
+ #push-device .push-icon{width:35px;height:35px}
+ #push-device p,#push-device .push-tools{margin-left:0}
+ #push-device .push-tools button{min-height:40px}
+ #push-device .push-tools{gap:5px 10px}
+}
+@media(max-width:358px){#push-device .push-icon{display:none}#install-dialog footer{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){
+ #push-device .push-icon,#push-toggle::before,#push-toggle i{transition:none}
+}
+#push-device[hidden],#push-device [hidden],#push-settings[hidden],#install-dialog [hidden]{display:none!important}

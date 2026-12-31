@@ -1,10 +1,10 @@
 // Solo la interfaz y los iconos del gestor. No se interceptan otras rutas.
-const cacheName="cya-gestor-shell-v81";
+const cacheName="cya-gestor-shell-v82";
 const files=["index.html","honorarios.js?v=hc16","honorarios-pdf.js?v=hc17r1","calculadora.js?v=hc17r1","borradores.js?v=br1r1","calculadora.css?v=hc16","cloud.js?v=ar2","manifest.webmanifest?v=ca13","icon-192.png?v=ca13","icon-512.png?v=ca13","icon-maskable.png?v=ca13","favicon-32.png?v=ca13","favicon-64.png?v=ca13","apple-touch-icon.png?v=ca13"]
   .concat(["deslizar.js?v=ds1","turnera-informes.js?v=tu48","turnera-paginas.json?v=tu48","turnera.js?v=tu48","turnera-modelo.js?v=tu45","turnera.css?v=tu45","turnera-informes.css?v=tu48","arca-pdf.js?v=arcf1","arca.js?v=arcf1","facturacion.js?v=arcf1","facturacion.css?v=arcf1","notificaciones.js?v=nt7cupones","notificaciones.css?v=nt4"])
   .concat(["vendor/purify-3.5.2.min.js","correo-modelo.js?v=co4","correo.js?v=co6","correo.css?v=co5"])
   .concat(["correo/puente-01.png","correo/avenida-01.png","correo/portico-01.png"])
-  .concat(["inicio.js?v=in4"])
+  .concat(["inicio.js?v=in4","avisos-push.js?v=ap1","avisos-push.css?v=ap1"])
   .concat(["links.css?v=ln3","links.js?v=ln3"])
   .map(path=>new URL(path,self.registration.scope).href);
 // La imagen opcional solo se descarga cuando se elige ese fondo.
@@ -27,7 +27,7 @@ async function installShell(){
   // Un portal de acceso o una copia anterior del HTML no deben desplazar
   // la última instalación completa durante un cambio de versión.
   const html=await readPage(await cache.match(files[0]));
-  const scripts=files.filter(url=>/\/(?:cloud\.js|deslizar\.js|turnera(-modelo|-informes)?\.js|links\.(?:js|css))\?/.test(url));
+  const scripts=files.filter(url=>/\/(?:cloud\.js|deslizar\.js|turnera(-modelo|-informes)?\.js|(?:links|avisos-push)\.(?:js|css))\?/.test(url));
   if(!html||!scripts.every(url=>html.includes(url.slice(self.registration.scope.length)))){
     throw Error("La interfaz y los archivos del Gestor no coinciden.");
   }
@@ -78,4 +78,46 @@ self.addEventListener("fetch",event=>{
     }
     return response;
   }));
+});
+
+// Solo vocabulario local. El contenido recibido no puede añadir enlaces,
+// datos de la consulta, nombres ni texto libre a la pantalla de bloqueo.
+const pushLabels=Object.freeze({
+  confirm:["Turno confirmado","Hay una nueva reserva en la Turnera."],
+  move:["Turno reprogramado","Se confirmó un cambio de horario."],
+  payment:["Revisar un pago","Hay un aviso de cobro en la Turnera."],
+  calendar:["Revisar la agenda","La Turnera detectó un problema de calendario."],
+  mail:["Revisar un envío","La Turnera detectó un problema con un correo."],
+  request:["Solicitud pendiente","Hay una solicitud para revisar en la Turnera."],
+  issue:["Revisar la Turnera","Hay un aviso pendiente en el Gestor."],
+  test:["Gestor CyA","Los avisos de la Turnera ya llegan a este dispositivo."]
+});
+self.addEventListener("push",event=>{
+  let info;
+  try{info=event.data?.json()}catch{}
+  const kind=typeof info?.kind==="string"&&Object.hasOwn(pushLabels,info.kind)?info.kind:"issue";
+  const [title,body]=pushLabels[kind];
+  const tag=/^[\w-]{20,32}$/.test(info?.tag)?"cya-"+info.tag:"cya-turnera";
+  event.waitUntil(self.registration.showNotification(title,{
+    body,tag,lang:"es-AR",icon:new URL("icon-192.png?v=ca13",self.registration.scope).href,
+    data:{gestor:true}
+  }));
+});
+self.addEventListener("notificationclick",event=>{
+  event.notification.close();
+  event.waitUntil((async()=>{
+    const scope=self.registration.scope;
+    const list=await self.clients.matchAll({type:"window",includeUncontrolled:true});
+    for(const client of list){
+      const location=new URL(client.url);
+      const page=location.origin+location.pathname;
+      if(page!==scope&&page!==scope+"index.html")continue;
+      try{
+        await client.focus();
+        client.postMessage({type:"cya-abrir-avisos"});
+        return;
+      }catch{}
+    }
+    await self.clients.openWindow(scope+"#avisos");
+  })());
 });
