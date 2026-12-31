@@ -2,7 +2,7 @@
 window.mountCyATurnera=function(host,services){
 
 const light=host.shadowRoot||host.attachShadow({mode:'open'});
-light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu45"><link rel="stylesheet" href="./turnera-informes.css?v=tu46"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
+light.innerHTML=`<link rel="stylesheet" href="./turnera.css?v=tu45"><link rel="stylesheet" href="./turnera-informes.css?v=tu47"><div id="turnera-root"><div id="app"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div role="status" id="notice" hidden></div></div>`;
 const M=CyATurneraModelo, $=s=>light.querySelector(s), $$=s=>[...light.querySelectorAll(s)];
 const root=$('#turnera-root'), abort=new AbortController();
 const syncTheme=()=>root.dataset.theme=document.documentElement.dataset.theme;
@@ -58,7 +58,7 @@ let monthKey='',requested=0,refreshed=0,loading=false,failure=false,raw=[],prefe
 let monthRequest,undoBlock=null,feeReview='';
 let committed=JSON.stringify(M.preferences(state));
 const reports=window.CyAInformes?.create({M,light,services,active:()=>page==='stats'&&!host.hidden&&!abort.signal.aborted,
-   modal,dismiss,toast,esc,icon,signal:abort.signal});
+   modal,dismiss,toast,esc,icon,getURL:()=>publicURL,signal:abort.signal});
 const bookingStates={
  confirmed:'Confirmado',pending:'Pago en revisión',checking:'Verificando el pago',blocked:'Pago bloqueado',
  hold:'En espera de pago',paid:'Pago aprobado',creating:'Enviando invitación',review:'Horario a revisar',

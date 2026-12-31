@@ -3,6 +3,7 @@
 // respuesta agrupada, sin leer fichas, importes ni datos de contacto.
 window.CyAInformes=(()=>{
  const labels=['Abrieron el enlace','Consulta','Modalidad','Fecha y hora','Datos personales','Pago o confirmación','Reserva confirmada'];
+ const channels=['web','instagram','whatsapp','google','facebook'];
  const num=n=>n.toLocaleString('es-AR');
  const rate=(a,b)=>b?a/b:null;
  const pct=n=>n==null?'—':(100*n).toLocaleString('es-AR',{maximumFractionDigits:1})+' %';
@@ -27,10 +28,14 @@ window.CyAInformes=(()=>{
    const steps=labels.map((label,i)=>({label,n:stages[i],rate:rate(stages[i],visits),
      drop:i<6?stages[i]-stages[i+1]:null}));
    const clicks=total(daily,'clicks'),unlinked=total(daily,'unlinked'),free=total(daily,'free');
+   const sources=(r.sources||[]).map(s=>({...s,rate:rate(s.won,s.visits)}));
+   if(total(sources,'visits')!==visits||total(sources,'won')!==won||total(sources,'orders')!==orders||
+      !channels.every(key=>sources.some(s=>s.key===key))||sources.some(s=>s.won>s.orders||s.won>s.visits))
+      throw Error('No se pudo verificar el origen de las visitas. Volvé a consultar.');
    if(steps.some(s=>s.drop<0||!Number.isSafeInteger(s.n))||won>orders||free>orders||unlinked>orders||
      total(topics,'orders')!==orders||total(r.modes,'orders')!==orders||total(r.actions,'clicks')!==clicks)
        throw Error('No coinciden los totales. Volvé a consultar el período.');
-   return {...r,visits,won,orders,clicks,unlinked,free,conversion:rate(won,visits),steps,topics,
+   return {...r,visits,won,orders,clicks,unlinked,free,conversion:rate(won,visits),steps,topics,sources,
      branches:[...branches.values()].sort(sort),modes:r.modes.slice().sort(sort),
      actions:r.actions.slice().sort((a,b)=>b.clicks-a.clicks),
      range:period(r.from,r.to),generated:date(at(r.asOf).slice(0,10))+' · '+hour(r.asOf)+' h'};
@@ -46,7 +51,7 @@ window.CyAInformes=(()=>{
    }
    return bins;
  }
- const create=({M,light,services,active,modal,dismiss,toast,esc,icon,signal})=>{
+ const create=({M,light,services,active,modal,dismiss,toast,esc,icon,getURL,signal})=>{
    const $=s=>light.querySelector(s);
    const today=()=>M.now().slice(0,10);
    let preset='30',from=M.plus(today(),-29),to=today(),view='branches',data=null,error='',loading=false;
@@ -64,6 +69,49 @@ window.CyAInformes=(()=>{
         ${['excel','pdf'].map(k=>button(k,icon(k,17)+(download===k?'Preparando…':k==='excel'?'Excel':'PDF'),'soft',
           'aria-label="Exportar a '+(k==='excel'?'Excel':'PDF')+'"'+(download||!data?.daily.length||loading?' disabled':''))).join('')}
        </div></div>`;
+   }
+   function origins(d){
+     const rows=d.sources.filter(s=>s.visits||s.orders||channels.slice(0,3).includes(s.key));
+     const max=Math.max(1,...rows.map(s=>s.visits));
+     const expanded=expand.has('origins');
+     const head=button('links',icon('link',16)+'Enlaces por medio','soft','aria-haspopup="dialog"');
+     return `<section class="card stat-origins"><div class="stat-origins-head"><h3>Origen de las visitas</h3>${head}</div>
+       <div class="stat-list" role="table" aria-label="Visitas y turnos por medio">
+       <div role="row" class="stat-line head"><span role="columnheader">Medio</span><span role="columnheader">Visitas</span><span role="columnheader">Turnos</span><span role="columnheader">Conversión</span></div>
+       ${(expanded?d.sources:rows).map(s=>`<div role="row" class="stat-line"><div role="cell">${esc(s.label)}${s.key==='unlinked'?'':meter(s.visits/max)}</div><span role="cell">${s.key==='unlinked'?'—':num(s.visits)}</span><b role="cell">${num(s.orders)}</b><span role="cell">${pct(s.rate)}</span></div>`).join('')}
+       </div>
+       ${d.sources.length>rows.length?button('more',expanded?'Mostrar menos':'Ver todos los medios','text stat-more','data-group="origins" aria-expanded="'+expanded+'"'):''}
+       <p class="stat-caption">El enlace de cada medio permite contar sus reservas aunque el navegador oculte el origen. Si se reenvía, conserva el medio original.</p></section>`;
+   }
+   function showLinks(){
+     if(!data)return;
+     const list=channels.map(key=>{
+       const label=esc(data.sources.find(s=>s.key===key).label);
+       const url=getURL()+'?origen='+key;
+       return `<div class="stat-link"><div><strong>${label}</strong><span>${esc(url.slice(url.indexOf('?')))}</span></div>
+        ${button('copy',icon('copy',16)+'Copiar','soft','data-group="'+key+'" aria-label="Copiar enlace para '+label+'"')}
+        <input type="text" readonly hidden aria-label="Enlace para ${label}" value="${esc(url)}"></div>`;
+     }).join('');
+     modal('Enlaces por medio','<p class="info">Usá el enlace que corresponde a cada medio. Todos abren la misma turnera.</p><div class="stat-link-list">'+list+
+       '</div><p class="info" role="status" id="stat-copy-status">El botón de enlace de la barra superior sigue copiando el enlace general.</p>','stat-link-sheet');
+   }
+   async function copy(btn,key){
+     if(!channels.includes(key))return;
+     const field=btn.parentElement.querySelector('input'),msg=$('#stat-copy-status');
+     if(!field||!msg||field.value!==getURL()+'?origen='+key)return;
+     const label=btn.parentElement.querySelector('strong').textContent;
+     try{
+       await navigator.clipboard.writeText(field.value);
+       if(!btn.isConnected||!active())return;
+       for(const other of light.querySelectorAll('.stat-link button')){
+         other.innerHTML=other===btn?icon('tick',16)+'Copiado':icon('copy',16)+'Copiar';
+       }
+       msg.textContent='Enlace para '+label+' copiado.';
+     }catch{
+       if(!btn.isConnected||!active())return;
+       field.hidden=false;field.focus();field.select();
+       msg.textContent='Seleccioná y copiá el enlace de '+label+' en el campo.';
+     }
    }
    function funnel(d){
      const worst=d.steps.filter(s=>s.drop>0).sort((a,b)=>b.drop-a.drop)[0];
@@ -112,6 +160,7 @@ window.CyAInformes=(()=>{
      return `<div class="stat-summary card">${cards(d).map(([title,n])=>'<div><span>'+title+'</span><b>'+n+'</b></div>').join('')}</div>
        <div class="stat-stamp"><span>${source(d)} · Hora argentina</span><span>Actualizado el ${d.generated}</span></div>
        ${!d.visits&&!d.orders?'<p role="status" class="stat-zero">Aún no hay actividad registrada en este período.</p>':''}
+       ${origins(d)}
        <div class="stat-panels"><div>${funnel(d)}${trend(d)}</div>
        <div>${interest(d)}<section class="card stat-actions"><h3>Clics por acción</h3>${table(d,'actions')}
        <p class="stat-caption">Un mismo visitante puede pulsar varias veces el mismo botón.</p></section></div></div>
@@ -119,6 +168,7 @@ window.CyAInformes=(()=>{
        <p>Una visita representa un recorrido en una pestaña. Las recargas cercanas y los pasos repetidos se cuentan una vez. Una persona puede iniciar varias visitas. Se excluyen las vistas del Gestor, los accesos directos a reprogramación y los regresos del pago.</p>
        <p>Las visitas se agrupan por fecha de apertura. «Sin avanzar» indica cuántas aún no llegaron al paso siguiente. La conversión es el porcentaje de visitas que alcanzaron una confirmación.</p>
        <p>Cada reserva confirmada por el servidor cuenta una sola vez, aunque después se reprograme o cancele. Hubo ${num(d.orders-d.free)} con cargo y ${num(d.free)} sin cargo. ${d.unlinked?num(d.unlinked)+' sin visita asociada se contabilizan por fecha de reserva y se excluyen del cálculo de conversión.':''}</p>
+       <p>El medio se determina al entrar. Se usa primero el enlace específico y, si falta, el sitio que informa el navegador. «Sin identificar» reúne accesos directos, visitas anteriores sin medio y visitas sin un origen reconocible. «Otros sitios» agrupa el resto de las webs. «Sin visita asociada» incluye confirmaciones sin un recorrido medible.</p>
        <p>Los bloqueos de privacidad o los problemas de conexión pueden reducir el recuento de visitas y clics. La medición abarca las acciones principales del formulario.</p></details>`;
    }
    function render(){
@@ -171,6 +221,8 @@ window.CyAInformes=(()=>{
    light.addEventListener('click',event=>{
      const btn=event.target.closest('[data-m]');if(!btn||!active()||btn.disabled)return;
      const {m,group:k}=btn.dataset;
+     if(m==='links')return showLinks();
+     if(m==='copy')return copy(btn,k);
      if(m==='dates')return choosePeriod();
      if(m==='period'||m==='apply'){
        if(m==='apply'){
@@ -235,7 +287,9 @@ window.CyAInformes=(()=>{
      [null,'La conversión mide las visitas que llegaron a una confirmación sobre las visitas registradas.'],
      [null,'Cada visita se atribuye al día en que comenzó y a su último tema elegido.'],
      [null,'Un turno sin visita asociada se asigna al día de la reserva y se excluye de la conversión.'],
-     [null,'Los cambios de fecha y las cancelaciones posteriores conservan el registro de la confirmación.']
+     [null,'Los cambios de fecha y las cancelaciones posteriores conservan el registro de la confirmación.'],
+     [null,'Origen usa el enlace de entrada o el sitio que informa el navegador. Un reenvío conserva el medio del enlace.'],
+     [null,'Sin identificar incluye los accesos directos y las visitas cuyo medio se desconoce.']
    ];
    add('Resumen',summary,[3,34,16,15,24,36],false);
    const dayNumber=s=>Date.parse(s+'T00:00:00Z')/86400000+25569;
@@ -251,6 +305,9 @@ window.CyAInformes=(()=>{
    add('Temas',[['Tema','Rama','Visitas','Turnos confirmados'],...d.topics.map(t=>[t.label,t.branch,t.visits,t.orders])],[57,43,16,25]);
    add('Modalidades',[['Modalidad','Visitas','Turnos confirmados'],...d.modes.map(t=>[t.label,t.visits,t.orders])],[30,16,25]);
    add('Clics',[['Acción','Clics','Visitas que la usaron'],...d.actions.map(t=>[t.label,t.clicks,t.visits])],[40,16,28]);
+   add('Origen',[['Medio','Visitas','Turnos confirmados','Visitas con reserva','Conversión'],
+     ...d.sources.map((s,i)=>[s.label,s.visits,s.orders,s.won,quotient('D'+(i+2),'B'+(i+2),s.rate)])],
+     [31,17,25,24,18]);
    book.Props={Title:'Estadísticas de la turnera',Author:'Cárdenas y Asociados'};
    X.writeFile(book,filename(d,'xlsx'),{compression:true});
  }
@@ -354,22 +411,33 @@ window.CyAInformes=(()=>{
      }
      text(L,267,'Las filas resaltadas son los totales de cada rama e incluyen los temas que aparecen debajo.',9,false,80);
      text(L,273,'Los turnos se cuentan una sola vez, aun si después se reprograman o cancelan.',9,false,80);
-     page('Modalidades y clics',true);
+     page('Origen, modalidades y clics',true);
+     text(L,55,'Origen de las visitas',12,true);
+     right(129,55,'Visitas',8.6,true,92);right(157,55,'Turnos',8.6,true,92);right(R,55,'Conversión',8.6,true,92);line(58.4,126);
+     const peakSource=Math.max(1,...d.sources.map(s=>s.visits));
+     d.sources.forEach((s,i)=>{
+       const y=64+i*5.6;
+       text(L,y,s.label,9.5,true,36,'left',56);
+       if(s.key!=='unlinked')bar(77,y-1.65,29,s.visits/peakSource);
+       right(129,y,s.key==='unlinked'?'—':num(s.visits),9.4,false,55,19);
+       right(157,y,num(s.orders),9.4,true,35,23);right(R,y,pct(s.rate),9.4,false,55,28);
+       line(y+2.35,232);
+     });
      const table=(rows,first,second,start,step)=>{
        const peak=Math.max(1,...rows.map(r=>r[first]));
        rows.forEach((row,i)=>{
          const y=start+step*i;
-         text(L,y,row.label,9.6,false,35,'left',75);
+         text(L,y,row.label,9.25,false,35,'left',75);
          bar(96,y-1.65,36,row[first]/peak);
          right(161,y,num(row[first]),9.6,true,32,24);
          right(R,y,num(row[second]),9.6,false,58,26);
          line(y+2.45,232);
        });
      };
-     head(56,'Modalidad');table(d.modes,'visits','orders',65,7.5);
-     head(104,'Acción','Clics','Visitas');table(d.actions,'clicks','visits',113,7);
-     text(L,266,'Los clics incluyen repeticiones. La columna Visitas cuenta cada recorrido una vez por acción.',9,false,80);
-     text(L,272,'La vista del estudio, los accesos directos a reprogramación y los retornos del pago se excluyen.',9,false,80);
+     head(114,'Modalidad');table(d.modes,'visits','orders',121,5.5);
+     head(147,'Acción','Clics','Visitas');table(d.actions,'clicks','visits',154,5.14);
+     text(L,266,'El medio corresponde al enlace o al sitio de procedencia. Un enlace reenviado conserva su medio.',8.9,false,80);
+     text(L,272,'Los clics incluyen repeticiones. La columna Visitas cuenta cada recorrido una vez por acción.',8.9,false,80);
    }
    const pages=doc.getNumberOfPages();
    for(let n=1;n<=pages;n++){
