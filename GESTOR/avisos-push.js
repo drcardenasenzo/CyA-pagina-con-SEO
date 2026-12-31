@@ -2,7 +2,8 @@
 // La configuración de avisos es propia del equipo. No se sincroniza con
 // presupuesto, agenda ni libro de clientes. No se almacena el endpoint aquí.
 (function(){
-  const launch=location.hash.match(/^#android(-sin-avisos)?(?:\/(avisos|enlaces|facturacion|correo|search-console))?$/);
+  // Uri.Builder de Android codifica la barra del fragmento al reabrir la app.
+  const launch=location.hash.replace(/%2f/i,"/").match(/^#android(-sin-avisos)?(?:\/(avisos|enlaces|facturacion|correo|search-console))?$/);
   const embedded=document.referrer.startsWith("android-app://ar.com.cardenasyasociados.gestor/")||
     document.referrer==="android-app://ar.com.cardenasyasociados.gestor";
   const marker="cya-gestor-android-v1",storage="cya-gestor-avisos-v1";
@@ -148,7 +149,7 @@
       if(!live())return;
       enabled=false;render();report("Los avisos se desactivaron en este dispositivo.");
     }
-    async function enable(live,manual){
+    async function enable(live,manual,renew=false){
       if(!supported()||blocked){render();return}
       // El diálogo web solo se solicita mediante el botón, nunca al cargar la página.
       const permission=manual&&Notification.permission==="default"?await Notification.requestPermission():Notification.permission;
@@ -166,7 +167,9 @@
       if(!live())return;
       const applicationServerKey=raw(info.publicKey);
       let sub=previous;
-      if(sub&&(!sameKey(sub,applicationServerKey)||sub.expirationTime&&sub.expirationTime<=Date.now())){
+      // El proveedor puede dar de baja el destino mientras Chrome conserva
+      // la suscripción. No volver a registrar una dirección ya retirada.
+      if(sub&&(renew||(!info.enabled&&pref.mode==="on")||!sameKey(sub,applicationServerKey)||sub.expirationTime&&sub.expirationTime<=Date.now())){
         await remove(sub);sub=null;
       }
       if(!live())return;
@@ -207,19 +210,30 @@
     test.onclick=()=>run(async live=>{
       const pref=preference();
       if(pref.mode!=="on")return;
-      let result;
-      try{result=await api("test",pref.device)}
-      catch(error){
-        if(error.status===409&&live()){
+      for(let attempt=0;attempt<2&&live();attempt++){
+        try{
+          const result=await api("test",pref.device);
+          if(live()&&result.accepted)report("Prueba enviada. Buscá el aviso de Gestor CyA en este dispositivo.");
+          return;
+        }catch(error){
+          if(error.status!==409||!live())throw error;
+          if(preference().mode!=="on"||preference().device!==pref.device)return;
+          // Solo se reintenta si la baja es definitiva. Un error de red
+          // podría corresponder a una prueba que ya se envió.
+          if(!attempt){
+            enabled=false;render();report("Renovando la conexión de este dispositivo…");
+            await enable(live,false,true);
+            if(!enabled)return;
+            continue;
+          }
           const manager=(await registration()).pushManager;
           await remove(await manager.getSubscription());
+          if(!live())return;
           remember({mode:"off",device:pref.device});
           enabled=false;render();
           return report("La conexión venció. Volvé a activar los avisos en este equipo.",true);
         }
-        throw error;
       }
-      if(live()&&result.accepted)report("Prueba enviada. Buscá el aviso de Gestor CyA en este dispositivo.");
     });
     settings.onclick=()=>{el("device-settings").close();open()};
     el("push-android").onclick=install;

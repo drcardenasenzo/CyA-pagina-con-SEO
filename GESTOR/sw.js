@@ -1,10 +1,10 @@
 // Solo la interfaz y los iconos del gestor. No se interceptan otras rutas.
-const cacheName="cya-gestor-shell-v82";
+const cacheName="cya-gestor-shell-v83";
 const files=["index.html","honorarios.js?v=hc16","honorarios-pdf.js?v=hc17r1","calculadora.js?v=hc17r1","borradores.js?v=br1r1","calculadora.css?v=hc16","cloud.js?v=ar2","manifest.webmanifest?v=ca13","icon-192.png?v=ca13","icon-512.png?v=ca13","icon-maskable.png?v=ca13","favicon-32.png?v=ca13","favicon-64.png?v=ca13","apple-touch-icon.png?v=ca13"]
   .concat(["deslizar.js?v=ds1","turnera-informes.js?v=tu48","turnera-paginas.json?v=tu48","turnera.js?v=tu48","turnera-modelo.js?v=tu45","turnera.css?v=tu45","turnera-informes.css?v=tu48","arca-pdf.js?v=arcf1","arca.js?v=arcf1","facturacion.js?v=arcf1","facturacion.css?v=arcf1","notificaciones.js?v=nt7cupones","notificaciones.css?v=nt4"])
   .concat(["vendor/purify-3.5.2.min.js","correo-modelo.js?v=co4","correo.js?v=co6","correo.css?v=co5"])
   .concat(["correo/puente-01.png","correo/avenida-01.png","correo/portico-01.png"])
-  .concat(["inicio.js?v=in4","avisos-push.js?v=ap1","avisos-push.css?v=ap1"])
+  .concat(["inicio.js?v=in4","avisos-push.js?v=ap2","avisos-push.css?v=ap1"])
   .concat(["links.css?v=ln3","links.js?v=ln3"])
   .map(path=>new URL(path,self.registration.scope).href);
 // La imagen opcional solo se descarga cuando se elige ese fondo.
