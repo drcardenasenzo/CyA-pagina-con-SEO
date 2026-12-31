@@ -3,7 +3,8 @@
 // presupuesto, agenda ni libro de clientes. No se almacena el endpoint aquí.
 (function(){
   // Uri.Builder de Android codifica la barra del fragmento al reabrir la app.
-  const launch=location.hash.replace(/%2f/i,"/").match(/^#android(-sin-avisos)?(?:\/(avisos|enlaces|facturacion|correo|search-console))?$/);
+  const readLaunch=()=>location.hash.replace(/%2f/i,"/").match(/^#android(-sin-avisos)?(?:\/(avisos|enlaces|facturacion|correo|search-console))?$/);
+  const launch=readLaunch();
   const embedded=document.referrer.startsWith("android-app://ar.com.cardenasyasociados.gestor/")||
     document.referrer==="android-app://ar.com.cardenasyasociados.gestor";
   const marker="cya-gestor-android-v1",storage="cya-gestor-avisos-v1";
@@ -237,9 +238,26 @@
     });
     settings.onclick=()=>{el("device-settings").close();open()};
     el("push-android").onclick=install;
+    function openInbox(){
+      if(!running){pending=true;return}
+      if(location.hash==="#avisos")history.replaceState(history.state,"",location.pathname+location.search);
+      open();
+    }
     navigator.serviceWorker?.addEventListener?.("message",event=>{
       if(event.data?.type!=="cya-abrir-avisos"||event.origin!==location.origin)return;
-      if(running)open();else pending=true;
+      openInbox();
+    });
+    // Cuando Android reutiliza la actividad, Chrome solo cambia el fragmento.
+    window.addEventListener("hashchange",()=>{
+      const route=readLaunch();
+      if(app&&route){
+        const changed=blocked!==!!route[1];
+        blocked=!!route[1];
+        try{sessionStorage.setItem(marker,blocked?"blocked":"app")}catch{}
+        history.replaceState(history.state,"",location.pathname+location.search+(route[2]?"#"+route[2]:""));
+        if(changed)reconcile();
+      }
+      if(location.hash==="#avisos")openInbox();
     });
     window.addEventListener("storage",event=>{
       if(event.key!==storage||!running)return;
