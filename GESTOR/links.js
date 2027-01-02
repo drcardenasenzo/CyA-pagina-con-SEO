@@ -37,7 +37,7 @@
   function numbered(text,{id,prefix}){
     return JSON.parse(text).map(([number,path,title,topic,subject])=>({
       id,path,title,topic,subject,code:prefix+"-"+String(number).padStart(3,"0")
-    })).filter(row=>/^[A-Z]+-\d{3,5}$/.test(row.code)&&!row.code.endsWith("-000"));
+    })).filter(row=>/^[A-Z]+-\d{3,5}$/.test(row.code)&&(!row.code.endsWith("-000")||id==="busco-abogado"));
   }
   function references(text){
     return Object.entries(JSON.parse(text)).flatMap(([code,value])=>{
@@ -55,7 +55,9 @@
       const cover=section?.path===path;
       if(section?.prefix){
         if(!path.startsWith(section.path)||!code.startsWith(section.prefix+"-")||!/^[A-Z]+-\d{3,5}$/.test(code))return;
-        if(cover?code!==section.prefix+"-000":path.split("/").length!==4||code.endsWith("-000"))return;
+        const level=path.split("/").length;
+        const validLevel=id==="busco-abogado"?level>=4&&level<=6:level===4;
+        if(cover?code!==section.prefix+"-000":!validLevel||code.endsWith("-000"))return;
       }else if(!/^\/(?:articulos|en\/articles|[a-z0-9-]+\/articulos)\/[a-z0-9-]+\/$/.test(path))return;
       // El registro de referencias tiene prioridad si dos índices se actualizan a destiempo.
       if(code&&codes.has(code)&&codes.get(code).path!==path)return;
@@ -183,7 +185,7 @@
       img.alt="";
       img.width=img.height=44;
       img.onerror=()=>img.replaceWith(create("span","links-logo-fallback","C|A"));
-      img.src=path==="/"?"/assets/img/site/logo.webp":path+"assets/cya-96.png";
+      img.src=path==="/"?"/assets/img/site/logo.webp":path+(path==="/busco-abogado/"?"assets/marca.svg":"assets/cya-96.png");
       return img;
     }
     function buildConsole(){
@@ -502,6 +504,13 @@
         row.append(a,copy(title,path));
         list.append(row);
       }
+      if(end<matches.length&&matches.length>180&&matches.some(row=>row.id==="busco-abogado")){
+        const more=create("button","links-all","Ver más · "+(matches.length-end)+" restantes");
+        more.type="button";
+        more.onclick=()=>{more.remove();appendRows(list,matches,batch,end);list.children[end]?.querySelector("a")?.focus({preventScroll:true})};
+        list.append(more);
+        return;
+      }
       if(end<matches.length)requestAnimationFrame(()=>{
         if(list.isConnected&&!host.hidden)appendRows(list,matches,batch,end);
       });
@@ -534,7 +543,7 @@
           const list=create("div","links-results");
           // Mientras se escribe, una búsqueda amplia puede tener miles de
           // resultados. Priorizar la primera pantalla y abandonar la anterior.
-          appendRows(list,matches,terms.length?80:matches.length);
+          appendRows(list,matches,terms.length||section?.id==="busco-abogado"?80:matches.length);
           if(matches.length)fragment.append(summary,list);
           else if((section||!fragment.childElementCount)&&(!updating||rows.length))fragment.append(create("p","links-empty",terms.length?
             "No hay coincidencias. Probá con otro término.":"No hay publicaciones disponibles."));

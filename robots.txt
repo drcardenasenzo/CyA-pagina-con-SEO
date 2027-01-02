@@ -13,4 +13,5 @@ Sitemap: https://www.cardenasyasociados.com.ar/detalle/sitemap.xml
 Sitemap: https://www.cardenasyasociados.com.ar/quien-se-hace-cargo/sitemap.xml
 Sitemap: https://www.cardenasyasociados.com.ar/en-claro/sitemap.xml
 Sitemap: https://www.cardenasyasociados.com.ar/y-mi-mascota/sitemap.xml
+Sitemap: https://www.cardenasyasociados.com.ar/busco-abogado/sitemap.xml
 Sitemap: https://www.cardenasyasociados.com.ar/sitemap-index.xml
