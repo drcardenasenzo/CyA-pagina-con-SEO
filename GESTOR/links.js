@@ -444,10 +444,27 @@
     const topicFor=row=>section?.id==="articulos"?row.area:row.topic;
     // Un código completo vale en cualquier sección. El número solo se
     // interpreta dentro de la lista abierta o muestra todas las coincidencias.
+    // Un mensaje BA puede combinar cualquier tema y zona. Si no hay ficha
+    // propia, abrir la guía con la zona sugerida, sin crear filas en la lista.
+    function lookup(code){
+      const exact=codes.get(code);
+      if(exact)return exact;
+      const ref=/^BA-([1-9]\d{2,4})$/.exec(code);
+      if(!ref)return;
+      const number=Number(ref[1]),id=number%100;
+      if(!id||(id>=15&&id<20))return;
+      const guide=codes.get("BA-"+String(id).padStart(3,"0"));
+      const zone=codes.get("BA-"+(number-id));
+      if(guide?.id!=="busco-abogado"||zone?.id!=="busco-abogado"||zone.topic!=="Zonas")return;
+      const slug=/^\/busco-abogado\/([a-z0-9-]+)\/$/.exec(zone.path)?.[1];
+      if(!slug)return;
+      const place=zone.title.replace(/^Abogados en /,"");
+      return {...guide,code,path:guide.path+"#zona="+slug,topic:[guide.topic,place].join(" · ")};
+    }
     function origins(fragment,refs,pair,byNumber){
-      const matches=refs.map(code=>codes.get(code));
+      const matches=refs.map(lookup);
       const identified=matches.filter(Boolean);
-      const unknown=refs.filter(code=>!codes.has(code));
+      const unknown=refs.filter((code,i)=>!matches[i]);
       const plural=identified.length>1;
       const heading=create("h2","links-identified",byNumber&&plural?"Coincidencias por número":
         pair?"Recorrido de la consulta":plural?"Referencias encontradas":identified[0]?.cover?"Sección identificada":"Artículo identificado");
@@ -531,6 +548,7 @@
         fragment.append(notice);
       }else if(refs.length||number){
         const found=number?[...codes.values()].filter(row=>row.code.endsWith("-"+number)&&(!section||belongs(row,section.id))).map(row=>row.code):refs;
+        if(number&&(!section||section.id==="busco-abogado")&&!codes.has("BA-"+number)&&lookup("BA-"+number))found.push("BA-"+number);
         origins(fragment,found,pair,!!number);
       }else{
         const items=section?rows.filter(row=>belongs(row,section.id)):rows;
